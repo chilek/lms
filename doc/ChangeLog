@@ -1338,6 +1338,11 @@ version 28-git (????-??-??):
   - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
     resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
+  - enhancement: document send dialog with recipient picker and editable subject/body with substituted
+    placeholders, each selected document is sent in a separate e-mail to the chosen recipients;
+    if selected documents use different mail templates, per-type templates are kept unless
+    the operator chooses a common subject and body
+    (variable: phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
 
 version 27.0 (2021-08-20):
 
