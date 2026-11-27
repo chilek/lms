@@ -316,7 +316,6 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                     || hash_file('sha256', $name) != $sha256sum) {
                     $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
                     die(trans('Specified file exists in database!'));
-                    break;
                 }
             }
 

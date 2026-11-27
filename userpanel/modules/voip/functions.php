@@ -57,7 +57,6 @@ switch ($_GET['action']) {
                                   WHERE voip_account_id = ? ORDER BY vn.number_index', array($id));
 
         die(json_encode($info));
-    break;
 
     case 'updateaccountinfo':
         if (!$SESSION->validatePostToken()) {
@@ -118,7 +117,6 @@ switch ($_GET['action']) {
 
         $LMS->DB->CommitTrans();
         die(json_encode(1)); // success
-    break;
 }
 
 if (isset($_GET['record'])) {
