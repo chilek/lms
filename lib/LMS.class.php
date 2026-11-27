@@ -4546,16 +4546,6 @@ class LMS
     }
 
     /**
-     * Returns authorization handler
-     *
-     * @return Auth Authorization handler
-     */
-    public function getAuth()
-    {
-        return $this->AUTH;
-    }
-
-    /**
      * Returns internal cache handler
      *
      * @return LMSCache Internal cache handler
@@ -4566,123 +4556,13 @@ class LMS
     }
 
     /**
-     * Returns syslog
+     * Sets internal cache handler
      *
-     * @return Syslog Syslog
+     * @param LMSCache $cache Internal cache handler
      */
-    public function getSyslog()
+    public function setCache(LMSCache $cache)
     {
-        return $this->SYSLOG;
-    }
-
-    /**
-     * Sets user manager
-     *
-     * @param LMSUserManagerInterface $manager Manager
-     */
-    public function setUserManager(LMSUserManagerInterface $manager)
-    {
-        $this->user_manager = $manager;
-    }
-
-    /**
-     * Sets customer manager
-     *
-     * @param LMSCustomerManagerInterface $manager Manager
-     */
-    public function setCustomerManager(LMSCustomerManagerInterface $manager)
-    {
-        $this->customer_manager = $manager;
-    }
-
-    /**
-     * Sets customer manager
-     *
-     * @param LMSCustomerGroupManagerInterface $manager Manager
-     */
-    public function setCustomerGroupManager(LMSCustomerGroupManagerInterface $manager)
-    {
-        $this->customer_group_manager = $manager;
-    }
-
-    /**
-     * Sets cash manager
-     *
-     * @param LMSCashManagerInterface $manager Manager
-     */
-    public function setCashManager(LMSCashManagerInterface $manager)
-    {
-        $this->cash_manager = $manager;
-    }
-
-    /**
-     * Sets network manager
-     *
-     * @param LMSNetworkManagerInterface $manager Manager
-     */
-    public function setNetworkManager(LMSNetworkManagerInterface $manager)
-    {
-        $this->network_manager = $manager;
-    }
-
-    /**
-     * Sets voip account manager
-     *
-     * @param LMSVoipAccountManagerInterface $manager Manager
-     */
-    public function setVoipAccountManager(LMSVoipAccountManagerInterface $manager)
-    {
-        $this->voip_account_manager = $manager;
-    }
-
-    /**
-     * Sets location manager
-     *
-     * @param LMSLocationManagerInterface $manager Manager
-     */
-    public function setLocationManager(LMSLocationManagerInterface $manager)
-    {
-        $this->location_manager = $manager;
-    }
-
-    /**
-     * Sets node manager
-     *
-     * @param LMSNodeManagerInterface $manager Manager
-     */
-    public function setNodeManager(LMSNodeManagerInterface $manager)
-    {
-        $this->node_manager = $manager;
-    }
-
-    /**
-     * Sets node group manager
-     *
-     * @param LMSNodeGroupManagerInterface $manager Manager
-     */
-    public function setNodeGroupManager(LMSNodeGroupManagerInterface $manager)
-    {
-        $this->node_group_manager = $manager;
-    }
-
-    /**
-     * Sets net dev manager
-     *
-     * @param LMSNetDevManagerInterface $manager Manager
-     */
-    public function setNetDevManager(LMSNetDevManagerInterface $manager)
-    {
-        $this->net_dev_manager = $manager;
-    }
-
-    /**
-     * Sets helpdesk manager
-     *
-     * @param LMSHelpdeskManagerInterface $manager Manager
-     */
-    public function setHelpdeskManager(LMSHelpdeskManagerInterface $manager)
-    {
-        $this->helpdesk_manager = $manager;
+        $this->cache = $cache;
     }
 
     /**
@@ -4700,87 +4580,6 @@ class LMS
     {
         $this->setFinanceManager($manager);
     }
-
-    /**
-     * Sets event manager
-     *
-     * @param LMSEventManagerInterface $manager Manager
-     */
-    public function setEventManager(LMSEventManagerInterface $manager)
-    {
-        $this->event_manager = $manager;
-    }
-
-    /**
-     * Sets document manager
-     *
-     * @param LMSDocumentManagerInterface $manager Manager
-     */
-    public function setDocumentManager(LMSDocumentManagerInterface $manager)
-    {
-        $this->document_manager = $manager;
-    }
-
-    /**
-     * Sets message manager
-     *
-     * @param LMSMessageManagerInterface $manager Manager
-     */
-    public function setMessageManager(LMSMessageManagerInterface $manager)
-    {
-        $this->message_manager = $manager;
-    }
-
-    /**
-     * Sets config manager
-     *
-     * @param LMSConfigManagerInterface $manager Manager
-     */
-    public function setConfigManager(LMSConfigManagerInterface $manager)
-    {
-        $this->config_manager = $manager;
-    }
-
-    /**
-     * Sets database connection handler
-     *
-     * @param LMSDBInterface $db Database connection handler
-     */
-    public function setDb(LMSDBInterface $db)
-    {
-        $this->DB = $db;
-    }
-
-    /**
-     * Sets authorization handler
-     *
-     * @param AUTH $auth Authorization handler
-     */
-    public function setAuth(AUTH $auth)
-    {
-        $this->AUTH = $auth;
-    }
-
-    /**
-     * Sets internal cache handler
-     *
-     * @param LMSCache $cache Internal cache handler
-     */
-    public function setCache(LMSCache $cache)
-    {
-        $this->cache = $cache;
-    }
-
-    /**
-     * Sets syslog
-     *
-     * @param Syslog $syslog Syslog
-     */
-    public function setSyslog(Syslog $syslog)
-    {
-        $this->SYSLOG = $syslog;
-    }
-
 
     /**
      * Returns user group manager
