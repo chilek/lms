@@ -335,6 +335,18 @@ if ($AUTH->islogged) {
     LMSDivisionManager::setCurrentDivision($tabDivisionContext);
     $layout['division'] = $tabDivisionContext;
 
+    $backid = $_GET['backid'] ?? $SESSION->get('backid');
+    if (is_string($backid) && preg_match('/\A(?:ticket-[0-9]+|event-day--?[0-9]+|event-all)\z/', $backid)) {
+        if (isset($_GET['backid'])) {
+            $SESSION->save('backid', $backid);
+        }
+        if (!$api) {
+            $SMARTY->assign('backid', $backid);
+        }
+    } elseif ($backid !== null) {
+        $SESSION->remove('backid');
+    }
+
     if (!$api) {
         $SMARTY->assign('division_context', $tabDivisionContext);
         $SMARTY->assign('main_menu_sortable_order', $SESSION->get_persistent_setting('main-menu-order'));
@@ -348,12 +360,6 @@ if ($AUTH->islogged) {
         }
         $SMARTY->assign('qs_fields', $qs_fields);
 
-        if (isset($_GET['backid'])) {
-            $SESSION->save('backid', $_GET['backid']);
-        }
-        if ($backid = $SESSION->get('backid')) {
-            $SMARTY->assign('backid', $backid);
-        }
     }
 
     // Load plugin files and register hook callbacks

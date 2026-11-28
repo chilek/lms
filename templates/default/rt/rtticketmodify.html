@@ -485,7 +485,7 @@
 	{if $layout.module != 'eventadd'}
 	{box_buttons}
 		{button type="submit" icon="save" accesskey="s" label="Submit"}
-		{button icon="cancel" onclick="location.href = '?m=rtqueueview{if isset($backid)}#{$backid}{/if}'"
+		{button icon="cancel" onclick="location.href = '?m=rtqueueview{if isset($backid)}#{$backid|escape:'url'}{/if}'"
 			label="Cancel"}
 	{/box_buttons}
 	{/if}
