@@ -1140,7 +1140,7 @@ class KSeF
                         $correctedRecipientTen = preg_replace('/[^0-9]/', '', $correctedRecipientTen);
                         $xml .= "\t\t\t\t<NIP>" . $correctedRecipientTen . "</NIP>" . PHP_EOL;
                     }
-                    if (!empty($correcredRecipientName)) {
+                    if (!empty($correctedRecipientName)) {
                         $xml .= "\t\t\t\t<Nazwa>" . htmlspecialchars($correctedRecipientName) . "</Nazwa>" . PHP_EOL;
                     }
                     $xml .= "\t\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
@@ -1218,7 +1218,7 @@ class KSeF
                         $correctedRecipientTen2 = preg_replace('/[^0-9]/', '', $correctedRecipientTen2);
                         $xml .= "\t\t\t\t<NIP>" . $correctedRecipientTen2 . "</NIP>" . PHP_EOL;
                     }
-                    if (!empty($correcredRecipientName2)) {
+                    if (!empty($correctedRecipientName2)) {
                         $xml .= "\t\t\t\t<Nazwa>" . htmlspecialchars($correctedRecipientName2) . "</Nazwa>" . PHP_EOL;
                     }
                     $xml .= "\t\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
