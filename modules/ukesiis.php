@@ -967,7 +967,7 @@ if ($netdevices) {
 
         $netnodes[$netnodename]['netdevices'][] = $netdevice['id'];
 
-        if (!isset($netnodes[$netnodename]['longitutde']) && !isset($netnodes[$netnodename]['latitude'])
+        if (!isset($netnodes[$netnodename]['longitude']) && !isset($netnodes[$netnodename]['latitude'])
         && !empty($netdevice['longitude']) && !empty($netdevice['latitude'])) {
             $netnodes[$netnodename]['longitudes'][] = $netdevice['longitude'];
             $netnodes[$netnodename]['latitudes'][] = $netdevice['latitude'];
