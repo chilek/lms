@@ -510,12 +510,12 @@ function module_updatepin()
             )
         );
         if (!validate_random_string($userdata['pin'], $pin_min_size, $pin_max_size, $pin_allowed_characters)) {
-            $splitted_pin_allowed_characters = str_split($pin_allowed_characters, 30);
+            $split_pin_allowed_characters = str_split($pin_allowed_characters, 30);
             $error['pin'] = $error['pin2'] = trans(
                 'PIN should have at least $a, maximum $b characters and contain only \'$c\' characters!',
                 $pin_min_size,
                 $pin_max_size,
-                implode('<br>', $splitted_pin_allowed_characters)
+                implode('<br>', $split_pin_allowed_characters)
             );
         }
     }
