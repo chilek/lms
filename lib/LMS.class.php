@@ -4782,13 +4782,19 @@ class LMS
     }
 
     /**
-     * Sets fianance manager
+     * Sets finance manager
      *
      * @param LMSFinanceManagerInterface $manager Manager
      */
-    public function setFinanaceManager(LMSFinanceManagerInterface $manager)
+    public function setFinanceManager(LMSFinanceManagerInterface $manager)
     {
         $this->finance_manager = $manager;
+    }
+
+    /** @deprecated Use setFinanceManager(). */
+    public function setFinanaceManager(LMSFinanceManagerInterface $manager)
+    {
+        $this->setFinanceManager($manager);
     }
 
     /**

@@ -602,9 +602,9 @@ if ($voip_cdr_only) {
             TARIFF_FLAG_SPLIT_PAYMENT,
             LIABILITY_FLAG_SPLIT_PAYMENT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             DISPOSABLE, $today, DAILY, WEEKLY, $weekday, MONTHLY, $doms, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday,
             $currtime, $currtime
         )

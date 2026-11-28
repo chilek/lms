@@ -1204,7 +1204,8 @@ $TARIFF_FLAGS = array(
 );
 
 // Liability flags
-const LIABILITY_FLAG_NET_ACCOUT = 16,
+const LIABILITY_FLAG_NET_ACCOUNT = 16,
+    LIABILITY_FLAG_NET_ACCOUT = LIABILITY_FLAG_NET_ACCOUNT, // Legacy spelling.
     LIABILITY_FLAG_SPLIT_PAYMENT = 32;
 
 // VoIP call directions

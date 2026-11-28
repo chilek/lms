@@ -145,7 +145,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             END) AS splitpayment,
             (CASE WHEN t.flags IS NULL
                 THEN
-                    (CASE WHEN (l.flags & ' . LIABILITY_FLAG_NET_ACCOUT . ') > 0 THEN 1 ELSE 0 END)
+                    (CASE WHEN (l.flags & ' . LIABILITY_FLAG_NET_ACCOUNT . ') > 0 THEN 1 ELSE 0 END)
                 ELSE
                     (CASE WHEN (t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ') > 0 THEN 1 ELSE 0 END)
             END) AS netflag,
@@ -178,7 +178,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 THEN 0
                 ELSE 1
             END) AS expired,
-            commited
+            a.commited
             FROM
             assignments a
             LEFT JOIN tariffs t     ON (a.tariffid = t.id)
@@ -636,7 +636,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                                 'name' => trans('Activation payment'),
                                 'value' => str_replace(',', '.', $grossValue),
                                 'flags' => ($tariff['splitpayment'] ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                    + (intval($tariff['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                    + (intval($tariff['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                                 'taxcategory' => $tariff['taxcategory'],
                                 'currency' => $tariff['currency'],
                                 SYSLOG::RES_TAX => intval($tariff['taxid']),
@@ -1117,7 +1117,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                             'name' => $data['name'],
                             'value' => str_replace(',', '.', $data['value']),
                             'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                             'taxcategory' => intval($data['taxcategory']),
                             'currency' => $data['currency'],
                             SYSLOG::RES_TAX => intval($data['taxid']),
@@ -1198,7 +1198,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                             'name' => $data['name'],
                             'value' => str_replace(',', '.', $data['value']),
                             'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                             'taxcategory' => intval($data['taxcategory']),
                             'currency' => $data['currency'],
                             SYSLOG::RES_TAX => intval($data['taxid']),
@@ -1267,7 +1267,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         'name' => $data['name'],
                         'value' => str_replace(',', '.', $data['value']),
                         'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                            + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                            + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                         'taxcategory' => intval($data['taxcategory']),
                         'currency' => $data['currency'],
                         SYSLOG::RES_TAX => intval($data['taxid']),
