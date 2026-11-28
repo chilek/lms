@@ -2167,6 +2167,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         ($direction=='desc') ? $direction = 'desc' : $direction = 'asc';
 
         switch ($order) {
+            default:
             case 'id':
                 $sqlord = ' ORDER BY d.id';
                 break;
