@@ -688,7 +688,7 @@
 			const netPriceElem = $("#netprice");
 			const grossPriceElem = $("#grossprice");
 
-			function claculatePriceFromGross() {
+			function calculatePriceFromGross() {
 				let grossPriceElemVal = grossPriceElem.val();
 				grossPriceElemVal = parseFloat(grossPriceElemVal.replace(/[\,]+/, '.'));
 
@@ -710,7 +710,7 @@
 				}
 			}
 
-			function claculatePriceFromNet() {
+			function calculatePriceFromNet() {
 				let netPriceElemVal = netPriceElem.val();
 				netPriceElemVal = parseFloat(netPriceElemVal.replace(/[\,]+/, '.'))
 
@@ -736,28 +736,28 @@
 				if (netFlagElem.is(':checked')) {
 					grossPriceElem.prop('disabled', true);
 					netPriceElem.prop('disabled', false);
-					claculatePriceFromNet();
+					calculatePriceFromNet();
 				} else {
 					grossPriceElem.prop('disabled', false);
 					netPriceElem.prop('disabled', true);
-					claculatePriceFromGross();
+					calculatePriceFromGross();
 				}
 			});
 
 			$("#tax").on('change', function () {
 				if (netFlagElem.is(':checked')) {
-					claculatePriceFromNet();
+					calculatePriceFromNet();
 				} else {
-					claculatePriceFromGross();
+					calculatePriceFromGross();
 				}
 			});
 
 			$("#grossprice").on('change', function () {
-				claculatePriceFromGross();
+				calculatePriceFromGross();
 			});
 
 			$("#netprice").on('change', function () {
-				claculatePriceFromNet();
+				calculatePriceFromNet();
 			});
 
 			$('#tariff').submit(function (evt) {

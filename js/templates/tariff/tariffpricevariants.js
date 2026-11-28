@@ -167,11 +167,11 @@ function toggleEditManagementTariffPriceVariant(id) {
         tariffPriceVariantNetPriceEditElem.prop('disabled', !parseInt(tariffNetFlagValue));
 
         tariffPriceVariantGrossPriceEditElem.on('change', function () {
-            claculatePriceVariantFromGross($(this), tariffPriceVariantNetPriceEditElem);
+            calculatePriceVariantFromGross($(this), tariffPriceVariantNetPriceEditElem);
         });
 
         tariffPriceVariantNetPriceEditElem.on('change', function () {
-            claculatePriceVariantFromNet($(this), tariffPriceVariantGrossPriceEditElem);
+            calculatePriceVariantFromNet($(this), tariffPriceVariantGrossPriceEditElem);
         });
 
     } else {
@@ -211,7 +211,7 @@ let tariffPriceVariantGrossPriceElem = $('#tariff-price-variant-grossprice');
 tariffPriceVariantGrossPriceElem.prop('disabled', parseInt(tariffNetFlagValue));
 tariffPriceVariantNetPriceElem.prop('disabled', !parseInt(tariffNetFlagValue));
 
-function claculatePriceVariantFromGross(grossPriceElem, netPriceElem) {
+function calculatePriceVariantFromGross(grossPriceElem, netPriceElem) {
     let grossPriceElemVal = grossPriceElem.val();
     grossPriceElemVal = parseFloat(grossPriceElemVal.replace(/[\,]+/, '.'));
 
@@ -230,7 +230,7 @@ function claculatePriceVariantFromGross(grossPriceElem, netPriceElem) {
     }
 }
 
-function claculatePriceVariantFromNet(netPriceElem, grossPriceElem) {
+function calculatePriceVariantFromNet(netPriceElem, grossPriceElem) {
     let netPriceElemVal = netPriceElem.val();
     netPriceElemVal = parseFloat(netPriceElemVal.replace(/[\,]+/, '.'));
 
@@ -250,9 +250,9 @@ function claculatePriceVariantFromNet(netPriceElem, grossPriceElem) {
 }
 
 tariffPriceVariantGrossPriceElem.on('change', function () {
-    claculatePriceVariantFromGross($(this), tariffPriceVariantNetPriceElem);
+    calculatePriceVariantFromGross($(this), tariffPriceVariantNetPriceElem);
 });
 
 tariffPriceVariantNetPriceElem.on('change', function () {
-    claculatePriceVariantFromNet($(this), tariffPriceVariantGrossPriceElem);
+    calculatePriceVariantFromNet($(this), tariffPriceVariantGrossPriceElem);
 });
