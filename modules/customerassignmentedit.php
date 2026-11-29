@@ -25,8 +25,10 @@
  */
 
 // get customer name and check privileges using customerview
-$aids = $_POST['customerassignments'] ?? array($_GET['id']);
-$aids = Utils::filterIntegers($aids);
+$suspend = ($_GET['action'] ?? '') === 'suspend';
+$aids = $suspend && isset($_POST['customerassignments'])
+    ? (array) $_POST['customerassignments'] : array($_GET['id'] ?? null);
+$aids = array_unique(Utils::filterIntegers($aids));
 if (empty($aids)) {
     $SESSION->redirect_to_history_entry();
 }
@@ -56,7 +58,7 @@ if (count($aids) == 1) {
     }
 }
 
-if (isset($_GET['action']) && $_GET['action'] == 'suspend') {
+if ($suspend) {
     foreach ($aids as $aid) {
         $LMS->toggleAssignmentSuspension($aid);
     }
