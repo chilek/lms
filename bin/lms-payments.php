@@ -52,8 +52,8 @@ $script_help = <<<EOF
                                 override system date for generated cash record issue date;
     --sale-date=YYYY/MM/DD|fake-date
                                 override system date for generated cash record sale date;
-    --customerid=<id>
-                                limit assignments to specified customer;
+    --customerid=<id[,id,...]>
+                                limit assignments to the specified customers;
     --division=<shortname>
                                 limit assignments to customers which belong to specified
                                 division;
@@ -69,6 +69,35 @@ $script_help = <<<EOF
                                 take only VoIP billing record settlements into account;
 EOF;
 
+// getopt can omit missing values and script-options keeps only the first repeated value.
+$scope = array();
+foreach (array_slice($argv ?? array(), 1, null, true) as $index => $argument) {
+    $parts = explode('=', $argument, 2);
+    $option = $parts[0];
+    if ($option !== '--customerid' && $option !== '--division') {
+        continue;
+    }
+    $value = $parts[1] ?? ($argv[$index + 1] ?? '');
+    if (isset($scope[$option]) || trim($value) === '' || $value[0] === '-' || strpos($value, '=') !== false) {
+        fwrite(STDERR, "$option requires exactly one non-empty value." . PHP_EOL);
+        exit(1);
+    }
+    $scope[$option] = $value;
+}
+
+$customerid = null;
+if (isset($scope['--customerid'])) {
+    $customerid = array();
+    foreach (explode(',', $scope['--customerid']) as $id) {
+        $number = (int) $id;
+        if (!preg_match('/^[0-9]+$/D', $id) || $number < 1 || (string) $number !== ltrim($id, '0')) {
+            fwrite(STDERR, "--customerid requires positive integer IDs separated by commas." . PHP_EOL);
+            exit(1);
+        }
+        $customerid[] = $number;
+    }
+}
+
 require_once('script-options.php');
 
 $SYSLOG = SYSLOG::getInstance();
@@ -81,8 +110,13 @@ $LMS = new LMS($DB, $AUTH, $SYSLOG);
 $plugin_manager = LMSPluginManager::getInstance();
 $LMS->setPluginManager($plugin_manager);
 
-$divisionid = isset($options['division']) ? $LMS->getDivisionIdByShortName($options['division']) : null;
-if (!empty($divisionid)) {
+$divisionid = null;
+if (isset($scope['--division'])) {
+    $divisionid = $LMS->getDivisionIdByShortName($options['division'] ?? $scope['--division']);
+    if (empty($divisionid)) {
+        fwrite(STDERR, "Unknown --division short name." . PHP_EOL);
+        exit(1);
+    }
     ConfigHelper::setFilter($divisionid);
 }
 
@@ -183,20 +217,6 @@ if (isset($options['force-date'])) {
     $fakedate = null;
 }
 $issuedate = $options['issue-date'] ?? null;
-if (isset($options['customerid'])) {
-    if (preg_match('/^[0-9]+(,[0-9]+)*$/', $options['customerid'])) {
-        $customerid = array_map(
-            function ($customerid) {
-                return intval($customerid);
-            },
-            explode(',', $options['customerid'])
-        );
-    } else {
-        $customerid = null;
-    }
-} else {
-    $customerid = null;
-}
 $voip_cdr_only = isset($options['voip-cdr-only']);
 
 if (empty($fakedate)) {
@@ -1286,7 +1306,7 @@ $cashes = $DB->GetAll(
 setlocale(LC_NUMERIC, 'C');
 
 // solid payments
-$payments = $DB->GetAll(
+$payments = $customerid === null && $divisionid === null ? $DB->GetAll(
     "SELECT * FROM payments WHERE value <> 0
 			AND (period = ? OR (period = ? AND at = ?)
 				OR (period = ? AND at = ?)
@@ -1294,9 +1314,20 @@ $payments = $DB->GetAll(
 				OR (period = ? AND at = ?)
 				OR (period = ? AND at = ?))",
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
-);
+) : array();
 
-$DB->BeginTrans();
+if ($DB->BeginTrans() === false) {
+    fwrite(STDERR, "Unable to start billing transaction." . PHP_EOL);
+    exit(1);
+}
+
+$executeBillingUpdate = function ($sql, $params) use ($DB) {
+    if ($DB->Execute($sql, $params) === false) {
+        $DB->RollbackTrans();
+        fwrite(STDERR, "Billing update failed." . PHP_EOL);
+        exit(1);
+    }
+};
 
 if (!empty($documents)) {
     foreach ($documents as &$document) {
@@ -1311,7 +1342,7 @@ if (!empty($documents)) {
                 continue;
             }
         }
-        $DB->Execute(
+        $executeBillingUpdate(
             'UPDATE documents
             SET currencyvalue = ?
             WHERE id = ?',
@@ -1320,7 +1351,7 @@ if (!empty($documents)) {
                 $document['id'],
             )
         );
-        $DB->Execute(
+        $executeBillingUpdate(
             'UPDATE cash
             SET currencyvalue = ?
             WHERE docid = ?',
@@ -1347,7 +1378,7 @@ if (!empty($cashes)) {
                 continue;
             }
         }
-        $DB->Execute(
+        $executeBillingUpdate(
             'UPDATE cash
             SET currencyvalue = ?
             WHERE id = ?',
@@ -1363,7 +1394,7 @@ if (!empty($cashes)) {
 
 if (!empty($payments)) {
     foreach ($payments as $payment) {
-        $DB->Execute(
+        $executeBillingUpdate(
             "INSERT INTO cash (time, type, value, customerid, comment)
 			VALUES (?, ?, ?, ?, ?)",
             array($issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor'])
@@ -1376,7 +1407,7 @@ if (!empty($payments)) {
 
 // invoice auto-closes
 if ($check_invoices) {
-    $DB->Execute(
+    $executeBillingUpdate(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
 			SELECT cash.customerid
@@ -1395,7 +1426,11 @@ if ($check_invoices) {
 }
 
 if (empty($assigns)) {
-    die;
+    if (($test ? $DB->RollbackTrans() : $DB->CommitTrans()) === false) {
+        fwrite(STDERR, "Unable to finish billing transaction." . PHP_EOL);
+        exit(1);
+    }
+    exit(0);
 }
 
 $document_dirs = array(DOC_DIR);
@@ -2675,7 +2710,7 @@ foreach ($assigns as $assign) {
 
 // invoice auto-closes
 if ($check_invoices) {
-    $DB->Execute(
+    $executeBillingUpdate(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
 			SELECT cash.customerid
@@ -2719,10 +2754,20 @@ if ($delete_old_assignments_after_days) {
 }
 
 // clear voip tariff rule states
-$DB->Execute("DELETE FROM voip_rule_states");
-
-if ($test) {
-    $DB->RollbackTrans();
+if ($customerid === null && $divisionid === null) {
+    $executeBillingUpdate("DELETE FROM voip_rule_states", array());
 } else {
-    $DB->CommitTrans();
+    $executeBillingUpdate(
+        'DELETE FROM voip_rule_states WHERE voip_account_id IN (
+            SELECT v.id FROM voipaccounts v JOIN customers c ON c.id = v.ownerid
+            WHERE 1 = 1'
+            . ($customerid === null ? '' : ' AND c.id IN (' . implode(',', $customerid) . ')')
+            . ($divisionid === null ? '' : ' AND c.divisionid = ' . (int) $divisionid) . ')',
+        array()
+    );
+}
+
+if (($test ? $DB->RollbackTrans() : $DB->CommitTrans()) === false) {
+    fwrite(STDERR, "Unable to finish billing transaction." . PHP_EOL);
+    exit(1);
 }
