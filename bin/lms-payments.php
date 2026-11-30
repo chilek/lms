@@ -580,7 +580,8 @@ if ($voip_cdr_only) {
         WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
             . $customer_status_condition
             . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-            . " AND a.commited = 1
+            . " AND d.status = 0
+            AND a.commited = 1
             AND ((a.period = ? AND at = ?)
                 OR ((a.period = ?
                 OR (a.period = ? AND at = ?)
@@ -753,7 +754,8 @@ $query = "SELECT
 	    WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
            . $customer_status_condition
            . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-           . " AND t.type = ? AND
+           . " AND d.status = 0
+          AND t.type = ? AND
 	      a.commited = 1 AND
 		  ((a.period = ? AND at = ?) OR
 		  ((a.period = ? OR
