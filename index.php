@@ -345,6 +345,7 @@ if ($AUTH->islogged) {
         }
     } elseif ($backid !== null) {
         $SESSION->remove('backid');
+        unset($backid);
     }
 
     if (!$api) {
