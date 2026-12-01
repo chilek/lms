@@ -160,7 +160,8 @@ if (empty($_GET['action'])) {
 
 if (in_array($_GET['action'], array('add', 'edit', 'remove', 'changestate'), true)
     && !ConfigHelper::checkPrivilege('voip_number_pool_management')) {
-    access_denied();
+    header('Content-Type: application/json');
+    die(json_encode(array('error' => trans('Access denied!'))));
 }
 
 switch ($_GET['action']) {
