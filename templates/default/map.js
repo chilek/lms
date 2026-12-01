@@ -13,7 +13,7 @@
 				id: {$device.id},
 				type: "netdevinfo",
 				url: escapeHtml("{$device.url|replace:'"':'\\"'}"),
-				comment: escapeHtml("{$device.comment|replace:'"':'\\"'}"),
+				comment: escapeHtml("{$device.comment|escape:'javascript'}"),
 				radiosectors: [
 				{foreach $device.radiosectors as $radiosector}
 					{
@@ -69,7 +69,7 @@
 				id: {$node.id},
 				type: "nodeinfo",
 				url: escapeHtml("{$node.url|replace:'"':'\\"'}"),
-				comment: escapeHtml("{$node.comment|replace:'"':'\\"'}"),
+				comment: escapeHtml("{$node.comment|escape:'javascript'}"),
 				linktype: "{$node.linktype}",
 				linktypeicon: "{$node.linktypeicon}",
 				linktypename: "{$node.linktypename}",
