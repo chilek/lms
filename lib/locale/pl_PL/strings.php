@@ -285,6 +285,7 @@ $_LANG['No documents to JPK export!'] = 'Brak dokumentów do eksportu JPK!';
 $_LANG['No document attachments meet document view filter settings!'] = 'Brak załączników dokumentów spełniających ustawienia filtra podglądu dokumentów!';
 
 $_LANG['Customer has not any assigned email contacts with "documents" flag!'] = 'Klient nie posiada przypisanych żadnych adresów poczty elektronicznej z ustawioną flagą "dokumenty"!';
+$_LANG['A customer has scheduled membership in the destination group.'] = 'Klient ma zaplanowane członkostwo w grupie docelowej.';
 
 $_LANG['show average speed'] = 'pokaż prędkość średnią';
 $_LANG['show maximum speed'] = 'pokaż prędkość maksymalną';
