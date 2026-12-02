@@ -1296,7 +1296,13 @@ $payments = $DB->GetAll(
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
 );
 
-$DB->BeginTrans();
+if ($DB->BeginTrans() === false) {
+    exit(1);
+}
+if (!$DB->DeferCustomerBalanceUpdates()) {
+    $DB->RollbackTrans();
+    exit(1);
+}
 
 if (!empty($documents)) {
     foreach ($documents as &$document) {
@@ -2724,5 +2730,9 @@ $DB->Execute("DELETE FROM voip_rule_states");
 if ($test) {
     $DB->RollbackTrans();
 } else {
+    if (!$DB->RefreshDeferredCustomerBalances()) {
+        $DB->RollbackTrans();
+        exit(1);
+    }
     $DB->CommitTrans();
 }

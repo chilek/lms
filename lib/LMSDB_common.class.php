@@ -25,7 +25,7 @@
  */
 
 // here should be always the newest version of database!
-define('DBVERSION', '2026112500');
+define('DBVERSION', '2026120101');
 
 /**
  *
@@ -414,6 +414,16 @@ abstract class LMSDB_common implements LMSDBInterface
     public function RollbackTrans()
     {
         return $this->_driver_rollbacktrans();
+    }
+
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        return true;
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        return true;
     }
 
     /**

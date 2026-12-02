@@ -4094,6 +4094,13 @@ DECLARE
     affected_customer integer;
     calculated_balance numeric;
 BEGIN
+    IF current_setting('lms.customer_balance_updates', true) IN ('deferred', 'dirty') THEN
+        IF current_setting('lms.customer_balance_updates', true) = 'deferred'
+            AND cardinality(array_remove(affected_customers, NULL)) > 0 THEN
+            PERFORM set_config('lms.customer_balance_updates', 'dirty', true);
+        END IF;
+        RETURN;
+    END IF;
     affected_customers := ARRAY(
         SELECT DISTINCT customerid
         FROM unnest(affected_customers) AS affected(customerid)
@@ -4192,6 +4199,12 @@ DECLARE
     affected_documents integer[];
     affected_document integer;
 BEGIN
+    IF current_setting('lms.customer_balance_updates', true) IN ('deferred', 'dirty') THEN
+        IF TG_OP = 'DELETE' THEN
+            RETURN OLD;
+        END IF;
+        RETURN NEW;
+    END IF;
     IF TG_OP = 'UPDATE' THEN
         IF OLD.value IS NOT DISTINCT FROM NEW.value
             AND OLD.currencyvalue IS NOT DISTINCT FROM NEW.currencyvalue
@@ -4244,6 +4257,12 @@ DECLARE
     affected_registers integer[];
     affected_document integer;
 BEGIN
+    IF current_setting('lms.customer_balance_updates', true) IN ('deferred', 'dirty') THEN
+        IF TG_OP = 'DELETE' THEN
+            RETURN OLD;
+        END IF;
+        RETURN NEW;
+    END IF;
     IF TG_OP = 'UPDATE' THEN
         IF OLD.docid IS NOT DISTINCT FROM NEW.docid
             AND OLD.itemid IS NOT DISTINCT FROM NEW.itemid
@@ -5014,6 +5033,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026112500');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120101');
 
 COMMIT;
