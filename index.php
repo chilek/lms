@@ -360,7 +360,6 @@ if ($AUTH->islogged) {
             $qs_fields = array_flip(explode(',', $qs_fields));
         }
         $SMARTY->assign('qs_fields', $qs_fields);
-
     }
 
     // Load plugin files and register hook callbacks
