@@ -133,7 +133,7 @@ if (!empty($ids)) {
             continue;
         }
 
-        if ($cash['docid'] && isset($_GET['documents'])) {
+        if ($cash['docid']) {
             $refdocs = array_merge($refdocs, $LMS->getDocumentReferences($cash['docid']));
         }
 
