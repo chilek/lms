@@ -1293,8 +1293,8 @@ function initMultiChecks(selector) {
 			}
 		}
 
-		function initCheck(checkbox) {
-			var checkbox = $(checkbox)[0];
+		function initCheck(elem) {
+			var checkbox = $(elem)[0];
 			var row = $(checkbox).closest('tr,.lms-ui-tab-table-row');
 
 			if (row.is('[data-multi-check-init]')) {
