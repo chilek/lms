@@ -3,7 +3,8 @@
         "allow-plugins": {
             "composer/installers": true,
             "oomphinc/composer-installers-extender": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
         },
         "audit": {
             "ignore": [
@@ -145,6 +146,7 @@
         "ext-zlib": "*",
         "ext-session": "*",
         "ext-simplexml": "*",
+        "wikimedia/composer-merge-plugin": "^2.1",
         "phine/observer": "^2",
         "phine/exception": "^1",
         "phpmailer/phpmailer": "^6",
@@ -201,6 +203,20 @@
     },
     "autoload-dev": {
         "psr-4": { "LMS\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "merge-plugin": {
+            "include": [
+                "plugins/*/composer.json"
+            ],
+            "recurse": false,
+            "replace": false,
+            "ignore-duplicates": false,
+            "merge-dev": true,
+            "merge-extra": false,
+            "merge-replace": false,
+            "merge-scripts": false
+        }
     },
     "scripts": {
         "pre-autoload-dump": [ "@repairHTML2PDF", "@repairTCPDF", "@repairEZPDF" ],
