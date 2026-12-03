@@ -4,7 +4,8 @@
             "composer/installers": true,
             "oomphinc/composer-installers-extender": true,
             "php-http/discovery": true,
-            "wikimedia/composer-merge-plugin": true
+            "wikimedia/composer-merge-plugin": false,
+            "lms/composer-plugin": true
         },
         "audit": {
             "ignore": [
@@ -121,6 +122,31 @@
                     }
                 }
             }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "lms/composer-plugin",
+                "version": "1.2.0",
+                "type": "composer-plugin",
+                "dist": {
+                    "url": "https://chilan.com/lms-plus/lms-composer-plugin-1.2.0.zip",
+                    "type": "zip"
+                },
+                "require": {
+                    "php": ">=8.1",
+                    "composer-plugin-api": "^2.0",
+                    "wikimedia/composer-merge-plugin": "^2.1"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "LMS\\Composer\\": "src/"
+                    }
+                },
+                "extra": {
+                    "class": "LMS\\Composer\\MergePlugin"
+                }
+            }
         }
     ],
     "require": {
@@ -146,7 +172,7 @@
         "ext-zlib": "*",
         "ext-session": "*",
         "ext-simplexml": "*",
-        "wikimedia/composer-merge-plugin": "^2.1",
+        "lms/composer-plugin": "^1",
         "phine/observer": "^2",
         "phine/exception": "^1",
         "phpmailer/phpmailer": "^6",
@@ -205,9 +231,12 @@
         "psr-4": { "LMS\\Tests\\": "tests/" }
     },
     "extra": {
+        "lms": {
+            "config-file": "/etc/lms/lms.ini"
+        },
         "merge-plugin": {
             "include": [
-                "plugins/*/composer.json"
+                "%plugin_dir%/*/composer.json"
             ],
             "recurse": false,
             "replace": false,
