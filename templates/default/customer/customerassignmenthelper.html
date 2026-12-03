@@ -302,6 +302,7 @@
 														{if $schema.valid || $schema.datefrom > $smarty.now}
 															<option title="{$schema.description|trunescape:512}"
 																value="{$schemaid}"
+																data-length="{$schema.length}"
 																{if $variables.schemaid == $schemaid}
 																	selected
 																{/if}

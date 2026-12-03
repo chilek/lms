@@ -5292,18 +5292,33 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
         unset($promotion);
 
-        $promotion_schemas = $this->db->GetAll('SELECT p.id AS promotionid, p.name AS promotion, s.name,
-			s.id, s.data AS sdata, s.description, s.datefrom,
-			(CASE WHEN s.datefrom < ?NOW? AND (s.dateto = 0 OR s.dateto > ?NOW?) THEN 1 ELSE 0 END) AS valid,
-			(SELECT ' . $this->db->GroupConcat('tariffid', ',') . '
-				FROM promotionassignments WHERE promotionschemaid = s.id
-			) AS tariffs
-			FROM promotions p
-			JOIN promotionschemas s ON (p.id = s.promotionid)
-			WHERE p.disabled <> 1 AND p.deleted = 0 AND s.disabled <> 1 AND s.deleted = 0
-				AND EXISTS (SELECT 1 FROM promotionassignments
-				WHERE promotionschemaid = s.id LIMIT 1)
-			ORDER BY p.name, s.name');
+        $promotion_schemas = $this->db->GetAll(
+            'SELECT
+                p.id AS promotionid,
+                p.name AS promotion,
+                s.name,
+                s.id,
+                s.data AS sdata,
+                s.description,
+                s.length,
+                s.datefrom,
+                (CASE WHEN s.datefrom < ?NOW? AND (s.dateto = 0 OR s.dateto > ?NOW?) THEN 1 ELSE 0 END) AS valid,
+                (SELECT ' . $this->db->GroupConcat('tariffid', ',') . '
+                    FROM promotionassignments WHERE promotionschemaid = s.id
+                ) AS tariffs
+            FROM promotions p
+            JOIN promotionschemas s ON p.id = s.promotionid
+            WHERE p.disabled <> 1
+                AND p.deleted = 0
+                AND s.disabled <> 1
+                AND s.deleted = 0
+                AND EXISTS (
+                    SELECT 1 FROM promotionassignments
+                    WHERE promotionschemaid = s.id
+                    LIMIT 1
+                )
+            ORDER BY p.name, s.name'
+        );
 
         if (empty($promotion_schemas)) {
             return array();
@@ -5327,6 +5342,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     'id' => $promotion_schema['id'],
                     'name' => $promotion_schema['name'],
                     'valid' => $promotion_schema['valid'],
+                    'length' => $promotion_schema['length'],
                     'datefrom' => $promotion_schema['datefrom'],
                     'dateto' => $promotion_schema['dateto'] ?? null,
                     'description' => $promotion_schema['description'],
