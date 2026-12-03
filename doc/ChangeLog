@@ -1331,6 +1331,30 @@ version 28-git (????-??-??):
     placeholders, sending one e-mail with all selected invoices attached
     (variable: phpui.invoice_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - improvement: 'sendinvoices.smtp_secure' allows to override global value of 'mail.smtp_secure' [chilan]
+  - security: sending documents requires document view right for the document type and access
+    to the document customer [interduo]
+  - security: permanent ticket removal and ticket restore require ticket delete right in queue
+    (RT_RIGHT_DELETE) [interduo]
+  - security: invoice and debit note cancel, recover, paid status change and removal require user
+    assignment to the document division and access to the document customer [interduo]
+  - security: cancelling published documents requires 'published_document_modification' privilege
+    instead of superuser privilege [interduo]
+  - security: receipt removal and multiple receipt printing require cash registry rights [interduo]
+  - security: adding, editing, removing and state change of voip number pools require
+    'voip_number_pool_management' privilege [interduo]
+  - security: phone call recording download, node and voip account batch operations and customer
+    assignment edit/removal are restricted to customers accessible to user [interduo]
+  - bugfix: invoices with corrections can't be removed from customer balance until their
+    corrections are removed (cash records can still be removed) [interduo]
+  - bugfix: customer and node group move moves only members visible to user (hidden customers
+    and their nodes stay in source group), nodes without owner are moved too [interduo]
+  - bugfix: 'helpdesk_advanced_operation' privilege is checked by its real name [interduo]
+  - bugfix: marking a credit note as paid accounts the per-line gross difference [interduo]
+  - bugfix: VoIP number pool usage counts numbers with a leading C [interduo]
+  - bugfix: deleting a balance entry removes the documents it references [interduo]
+  - bugfix: map device and node comments are escaped before they are placed in a script [interduo]
+  - bugfix: an invalid navigation anchor is discarded [interduo]
+  - bugfix: VoIP number pool changes require the management privilege in the list as well [interduo]
 
 version 27.0 (2021-08-20):
 
