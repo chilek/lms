@@ -55,7 +55,7 @@ class xajaxResponse
     private $sCharacterEncoding;
     
     /*
-        Boolean: bOutputEntities
+        Bool: bOutputEntities
 
         Convert special characters to the HTML equivellent.  See also
         <xajax->bOutputEntities> and <xajax->configure>.
@@ -168,7 +168,7 @@ class xajaxResponse
 
         Parameters:
 
-        bOption - (boolean):  Convert special characters
+        bOption - (bool):  Convert special characters
 
         Returns:
 
@@ -176,7 +176,7 @@ class xajaxResponse
     */
     public function setOutputEntities($bOutputEntities)
     {
-        $this->bOutputEntities = (boolean)$bOutputEntities;
+        $this->bOutputEntities = (bool)$bOutputEntities;
         return $this;
     }
     
@@ -1554,7 +1554,7 @@ class xajaxResponse
         Parameters:
 
         mCommands - (object):  <xajaxResponse> object.
-        bBefore - (boolean):  Add the new commands to the beginning
+        bBefore - (bool):  Add the new commands to the beginning
             of the list.
 
     */

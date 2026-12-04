@@ -67,7 +67,7 @@ class xajaxControl
     protected $sTag;
     
     /*
-        Boolean: sEndTag
+        Bool: sEndTag
 
         'required' - (default) Indicates the control must have a full end tag
         'optional' - The control may have an abbr. begin tag or a full end tag
@@ -542,7 +542,7 @@ class xajaxControlContainer extends xajaxControl
     protected $aChildren;
 
     /*
-        Boolean: sChildClass
+        Bool: sChildClass
 
         Will contain '%inline' if all children are class = '%inline', '%block' if all children are '%block' or
         '%flow' if both '%inline' and '%block' elements are detected.

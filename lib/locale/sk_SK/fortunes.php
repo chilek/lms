@@ -99,5 +99,5 @@ $fortunes[] = "Pravdepodobnosť, že novo inštalovaný software nebude fungova�
 $fortunes[] = "Buzerácie, čo sa sem píšu sú priamo úmerné s tým, kolko debilov túto stránku navštevuje.";
 $fortunes[] = "Pekný deň Vám praje pavel3.";
 
-mt_srand((double) microtime()* 100000000);
+mt_srand((float) microtime()* 100000000);
 $layout['fortune'] = $fortunes[mt_rand(0, count($fortunes)-1)];

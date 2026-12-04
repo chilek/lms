@@ -44,17 +44,17 @@ class xajaxScriptPlugin extends xajaxRequestPlugin
     private $sRequestURI;
     
     /*
-        Boolean: bDeferScriptGeneration
+        Bool: bDeferScriptGeneration
     */
     private $bDeferScriptGeneration;
     
     /*
-        Boolean: bValidateHash
+        Bool: bValidateHash
     */
     private $bValidateHash;
     
     /*
-        Boolean: bWorking
+        Bool: bWorking
     */
     private $bWorking;
 
@@ -99,9 +99,9 @@ class xajaxScriptPlugin extends xajaxRequestPlugin
         setting for the following configuration options:
 
         - <requestURI> (string): The requestURI of the current script file.
-        - <deferScriptGeneration> (boolean): A flag that indicates whether
+        - <deferScriptGeneration> (bool): A flag that indicates whether
             script deferral is in effect or not.
-        - <deferScriptValidateHash> (boolean): A flag that indicates whether
+        - <deferScriptValidateHash> (bool): A flag that indicates whether
             or not the script hash should be validated.
     */
     public function configure($sName, $mValue)

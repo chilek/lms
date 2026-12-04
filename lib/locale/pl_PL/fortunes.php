@@ -142,5 +142,5 @@ maila 5 godzin. Przy okazji mam nocleg w Poznaniu\" dlugosc rozmowy 68 minut
 Pozdrawiam,
 Tomasz T. Ciaszczyk";
 
-mt_srand((double) microtime()* 100000000);
+mt_srand((float) microtime()* 100000000);
 $layout['fortune'] = $fortunes[mt_rand(0, count($fortunes)-1)];
