@@ -197,13 +197,15 @@ $issuedate = $options['issue-date'] ?? null;
 $customerid = null;
 if (isset($options['customerid'])) {
     $ids = is_string($options['customerid']) ? explode(',', $options['customerid']) : [''];
-    $customerid = array_map('intval', Utils::filterIntegers($ids));
+    $filteredIds = Utils::filterIntegers($ids);
+    $customerid = [];
     foreach ($ids as $key => $id) {
-        $number = $customerid[$key] ?? 0;
+        $number = (int) ($filteredIds[$key] ?? 0);
         if ($number < 1 || $number > 2147483647 || (string) $number !== ltrim($id, '0')) {
             echo '--customerid requires positive integer IDs separated by commas.' . PHP_EOL;
             exit(1);
         }
+        $customerid[] = $number;
     }
 }
 $voip_cdr_only = isset($options['voip-cdr-only']);
