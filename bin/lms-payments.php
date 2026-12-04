@@ -41,6 +41,7 @@ $script_parameters = array(
     'customer-status:' => null,
     'tariff-tags:' => null,
     'voip-cdr-only' => null,
+    'skip-voip-costs' => null,
     'fixed-costs-only' => null,
     'skip-fixed-costs' => null,
 );
@@ -71,6 +72,8 @@ $script_help = <<<EOF
                                 assigned specified tariff tags;
     --voip-cdr-only
                                 take only VoIP billing record settlements into account;
+    --skip-voip-costs
+                                omit VoIP call charges without skipping subscriptions;
     --fixed-costs-only
                                 book only scheduled fixed costs, without customer filters;
     --skip-fixed-costs
@@ -83,6 +86,11 @@ require_once LIB_DIR . '/LMSPayments/BillingDatabase.php';
 
 $fixedCostsOnly = isset($options['fixed-costs-only']);
 $skipFixedCosts = isset($options['skip-fixed-costs']);
+$skipVoipCosts = isset($options['skip-voip-costs']);
+if ($skipVoipCosts && isset($options['voip-cdr-only'])) {
+    echo 'Cannot combine --skip-voip-costs with --voip-cdr-only.' . PHP_EOL;
+    exit(1);
+}
 if ($fixedCostsOnly && $skipFixedCosts) {
     echo 'Cannot combine --fixed-costs-only with --skip-fixed-costs.' . PHP_EOL;
     exit(1);
@@ -691,9 +699,9 @@ if ($voip_cdr_only) {
 
 $billing_invoice_description = ConfigHelper::getConfig($config_section . '.billing_invoice_description', 'Phone calls between %backward_periods (for %phones)');
 $billing_invoice_separate_fractions = ConfigHelper::checkConfig($config_section . '.billing_invoice_separate_fractions');
-$empty_billings = ConfigHelper::checkConfig('voip.empty_billings');
+$empty_billings = !$skipVoipCosts && ConfigHelper::checkConfig('voip.empty_billings');
 
-$query = "SELECT
+$query = $skipVoipCosts ? null : "SELECT
 			a.id, a.tariffid, a.customerid,
 			a.recipient_address_id,
 			ca3.ten AS recipient_ten,
@@ -854,7 +862,7 @@ $query = "SELECT
     ." ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
         a.paytype, c.paytype, d.inv_paytype, a.numberplanid, a.separatedocument, a.separateitem, currency, netflag, voipcost.value DESC, a.id";
 
-$billings = $billingDb->readRows(
+$billings = $query !== null ? $billingDb->readRows(
     $query,
     array(
         CTYPES_PRIVATE,
@@ -867,7 +875,7 @@ $billings = $billingDb->readRows(
         DISPOSABLE, $today, DAILY, WEEKLY, $weekday, MONTHLY, $doms, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday,
         $currtime,
     )
-);
+) : [];
 
 $assigns = array();
 
@@ -2780,10 +2788,10 @@ if ($fullBilling && $delete_old_assignments_after_days) {
     );
 }
 
-// clear voip tariff rule states
-if ($fullBilling) {
+// Keep VoIP tariff rule states when call settlements are skipped.
+if (!$skipVoipCosts && $fullBilling) {
     $billingDb->executeUpdate('DELETE FROM voip_rule_states');
-} elseif ($canResolveCleanupScope) {
+} elseif (!$skipVoipCosts && $canResolveCleanupScope) {
     $conditions = [];
     $params = [];
     if ($customerid !== null) {
