@@ -90,6 +90,7 @@ if ($http_mode) {
     }
 
     $option = null;
+    $seen_single_value_options = [];
     $args = array();
     foreach (array_slice($argv, 1) as $arg) {
         $new_args = explode('=', $arg);
@@ -144,6 +145,17 @@ if ($http_mode) {
         }
 
         $option = $long_option ? $option : $short_to_longs[$option];
+
+        // A script can require an unambiguous value before repeated options are normalized.
+        if (in_array($option, $script_single_value_options ?? [], true)) {
+            $value = $options[$option] ?? null;
+            if (isset($seen_single_value_options[$option]) || !is_string($value)
+                || trim($value) === '' || $value[0] === '-' || $value !== ($args[$arg_idx + 1] ?? null)) {
+                echo "Fatal error: option '$option_presentation' requires exactly one non-empty value!" . PHP_EOL;
+                exit(1);
+            }
+            $seen_single_value_options[$option] = true;
+        }
 
         if (!empty($params_required[$option]) && $arg_idx == count($args) - 1) {
             die('Fatal error: option \'' . $option_presentation . '\' requires parameter!' . PHP_EOL);

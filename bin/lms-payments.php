@@ -52,8 +52,8 @@ $script_help = <<<EOF
                                 override system date for generated cash record issue date;
     --sale-date=YYYY/MM/DD|fake-date
                                 override system date for generated cash record sale date;
-    --customerid=<id>
-                                limit assignments to specified customer;
+    --customerid=<id[,id,...]>
+                                limit assignments to the specified customers;
     --division=<shortname>
                                 limit assignments to customers which belong to specified
                                 division;
@@ -69,6 +69,7 @@ $script_help = <<<EOF
                                 take only VoIP billing record settlements into account;
 EOF;
 
+$script_single_value_options = ['customerid', 'division'];
 require_once('script-options.php');
 
 $SYSLOG = SYSLOG::getInstance();
@@ -81,8 +82,13 @@ $LMS = new LMS($DB, $AUTH, $SYSLOG);
 $plugin_manager = LMSPluginManager::getInstance();
 $LMS->setPluginManager($plugin_manager);
 
-$divisionid = isset($options['division']) ? $LMS->getDivisionIdByShortName($options['division']) : null;
-if (!empty($divisionid)) {
+$divisionid = null;
+if (isset($options['division'])) {
+    $divisionid = is_string($options['division']) ? $LMS->getDivisionIdByShortName($options['division']) : null;
+    if (empty($divisionid)) {
+        echo 'Unknown --division short name.' . PHP_EOL;
+        exit(1);
+    }
     ConfigHelper::setFilter($divisionid);
 }
 
@@ -183,19 +189,17 @@ if (isset($options['force-date'])) {
     $fakedate = null;
 }
 $issuedate = $options['issue-date'] ?? null;
+$customerid = null;
 if (isset($options['customerid'])) {
-    if (preg_match('/^[0-9]+(,[0-9]+)*$/', $options['customerid'])) {
-        $customerid = array_map(
-            function ($customerid) {
-                return intval($customerid);
-            },
-            explode(',', $options['customerid'])
-        );
-    } else {
-        $customerid = null;
+    $ids = is_string($options['customerid']) ? explode(',', $options['customerid']) : [''];
+    $customerid = array_map('intval', Utils::filterIntegers($ids));
+    foreach ($ids as $key => $id) {
+        $number = $customerid[$key] ?? 0;
+        if ($number < 1 || $number > 2147483647 || (string) $number !== ltrim($id, '0')) {
+            echo '--customerid requires positive integer IDs separated by commas.' . PHP_EOL;
+            exit(1);
+        }
     }
-} else {
-    $customerid = null;
 }
 $voip_cdr_only = isset($options['voip-cdr-only']);
 
