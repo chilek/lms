@@ -1331,6 +1331,8 @@ version 28-git (????-??-??):
     placeholders, sending one e-mail with all selected invoices attached
     (variable: phpui.invoice_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - improvement: 'sendinvoices.smtp_secure' allows to override global value of 'mail.smtp_secure' [chilan]
+  - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
+    resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
 
 version 27.0 (2021-08-20):
