@@ -1332,8 +1332,6 @@ version 28-git (????-??-??):
     (variable: phpui.invoice_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - improvement: 'sendinvoices.smtp_secure' allows to override global value of 'mail.smtp_secure' [chilan]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
-  - improvement: removed the customer name filter from the invoice list [interduo]
-  - improvement: invoice list shows only credit notes via a checkbox instead of a search category [interduo]
 
 version 27.0 (2021-08-20):
 
