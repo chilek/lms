@@ -1594,6 +1594,7 @@ if (!empty($billing_document_template)) {
 }
 
 $invoices_with_billings = array();
+$billedVoipAssignments = [];
 
 foreach ($assigns as $assign) {
     $cid = $assign['customerid'];
@@ -2476,6 +2477,11 @@ foreach ($assigns as $assign) {
             }
         }
 
+        if ($assign['tarifftype'] == SERVICE_PHONE && $assign['liabilityid'] !== 'set'
+            && (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom'])) {
+            $billedVoipAssignments[$assign['id']] = $assign['id'];
+        }
+
         if (!$quiet && (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom'])) {
             if ($assign['invoice']) {
                 echo 'CID:' . $cid . "\tDOCNUMBER:" . $fullnumber . "\tDOCID:" . $invoices[$cid] . "\tVAL:" . $grossvalue . ' ' . $currency. "\tDESC:" . $desc . PHP_EOL;
@@ -2808,26 +2814,52 @@ if ($fullBilling && $delete_old_assignments_after_days) {
     );
 }
 
-// Keep VoIP tariff rule states when call settlements are skipped.
-if (!$skipVoipCosts && $fullBilling) {
-    $billingDb->executeUpdate('DELETE FROM voip_rule_states');
-} elseif (!$skipVoipCosts && $canResolveCleanupScope) {
-    $conditions = [];
-    $params = [];
-    if ($customerid !== null) {
-        $conditions[] = 'c.id IN ?';
-        $params[] = $customerid;
-    }
-    if ($divisionid !== null) {
-        $conditions[] = 'c.divisionid = ?';
-        $params[] = (int) $divisionid;
-    }
-    $billingDb->executeUpdate(
-        'DELETE FROM voip_rule_states WHERE voip_account_id IN (
-            SELECT v.id FROM voipaccounts v JOIN customers c ON c.id = v.ownerid
-            WHERE ' . implode(' AND ', $conditions) . ')',
-        $params
+// Renew only packages whose subscriptions were billed today in a complete run.
+if (!$test && !$skipVoipCosts && $fullBilling && $billedVoipAssignments && $issuetime !== false
+    && $today === strtotime('today') && $today === strtotime('today', $issuetime)) {
+    // The CDR import holds a foreign-key lock on the account until its usage is committed.
+    $accounts = $billingDb->readRows(
+        'SELECT v.id FROM voipaccounts v
+        WHERE EXISTS (
+            SELECT 1 FROM voip_numbers vn
+            JOIN voip_number_assignments vna ON vna.number_id = vn.id
+            WHERE vn.voip_account_id = v.id AND vna.assignment_id IN ?
+        )
+        ORDER BY v.id FOR UPDATE',
+        [$billedVoipAssignments]
     );
+
+    if ($accounts) {
+        $accountIds = array_column($accounts, 'id');
+        // A locking read sees imports committed before the account locks, also on InnoDB.
+        $usedAccounts = $billingDb->readRows(
+            'SELECT callervoipaccountid FROM voip_cdr
+            WHERE callervoipaccountid IN ? AND direction = ? AND billedtime > 0
+                AND call_start_time >= ?
+            FOR UPDATE',
+            [$accountIds, BILLING_RECORD_DIRECTION_OUTGOING, $today]
+        );
+        $unusedAccountIds = array_diff($accountIds, array_column($usedAccounts ?? [], 'callervoipaccountid'));
+        if ($unusedAccountIds) {
+            $billingDb->executeUpdate(
+                'DELETE FROM voip_rule_states WHERE voip_account_id IN ?
+                    AND EXISTS (
+                        SELECT 1 FROM voip_numbers vn
+                        JOIN voip_number_assignments vna ON vna.number_id = vn.id
+                        JOIN assignments a ON a.id = vna.assignment_id
+                        JOIN tariffs t ON t.id = a.tariffid
+                        JOIN voip_rules vr ON vr.rule_group_id = t.voip_tariff_rule_id
+                        WHERE vna.assignment_id IN ?
+                            AND vn.voip_account_id = voip_rule_states.voip_account_id
+                            AND vr.id = voip_rule_states.rule_id
+                    )',
+                [$unusedAccountIds, $billedVoipAssignments]
+            );
+        }
+        if (count($unusedAccountIds) !== count($accountIds)) {
+            echo 'VoIP package renewal skipped for accounts with calls in the new period.' . PHP_EOL;
+        }
+    }
 }
 
 $billingDb->finish($test);
