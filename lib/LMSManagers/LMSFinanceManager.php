@@ -2144,7 +2144,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     public function GetInvoiceList(array $params)
     {
         extract($params);
-        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer') as $var) {
+        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
             }
@@ -2221,10 +2221,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 case 'address':
                     $where = ' AND UPPER(d.address) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
                     break;
-                case 'value':
-                    $having = ' HAVING -SUM(cash.value) = '.str_replace(',', '.', f_round($search)).' ';
-                    $join_cash = true;
-                    break;
             }
         }
 
@@ -2234,6 +2230,25 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         if (!empty($customer)) {
             $where .= ' AND d.customerid = ' . intval($customer);
+        }
+
+        $invoiceValueSql = '(CASE WHEN d.type = ' . DOC_INVOICE_PRO . '
+            THEN COALESCE((SELECT SUM(vc.grossvalue) FROM vinvoicecontents vc WHERE vc.docid = d.id), 0)
+            ELSE COALESCE((SELECT -SUM(ca.value) FROM invoicecontents icv
+                LEFT JOIN cash ca ON ca.docid = icv.docid AND ca.itemid = icv.itemid
+                WHERE icv.docid = d.id), 0)
+        END)';
+        $valuefrom = ($valuefrom !== null && $valuefrom !== '') ? f_round(str_replace(',', '.', $valuefrom)) : null;
+        $valueto = ($valueto !== null && $valueto !== '') ? f_round(str_replace(',', '.', $valueto)) : null;
+        if ($valuefrom !== null && $valueto !== null && (float) $valuefrom == (float) $valueto) {
+            $where .= ' AND ' . $invoiceValueSql . ' = ' . $valuefrom;
+        } else {
+            if ($valuefrom !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' >= ' . $valuefrom;
+            }
+            if ($valueto !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' <= ' . $valueto;
+            }
         }
 
         if (!empty($group)) {

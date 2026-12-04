@@ -2,6 +2,7 @@ $Id$
 
 version 28-git (????-??-??):
 
+  - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
   - security: client IP is taken from X-Forwarded-For only when REMOTE_ADDR is listed in new
     'phpui.trusted_proxies' (set it for reverse proxy!) [interduo]
   - improvement: 'phpui.call_phone_url' support in ticket view form [chilan]
