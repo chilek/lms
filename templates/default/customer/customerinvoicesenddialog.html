@@ -58,6 +58,13 @@
 				<strong>{trans("Additional e-mail:")}</strong><br>
 				<input type="email" name="invoicesend[extraemail]">
 			</li>
+			<li id="invoice-send-common-text" style="display: none;">
+				<label>
+					<input type="hidden" name="invoicesend[commontext]" value="0">
+					<input type="checkbox" name="invoicesend[commontext]" value="1" id="invoice-send-common-text-checkbox">
+					{trans("Use this subject and body for all selected invoices")}
+				</label>
+			</li>
 			<li>
 				<strong>{trans("Subject:")}</strong><br>
 				<input type="text" name="invoicesend[subject]" required>
@@ -145,14 +152,24 @@
 				$('#invoice-send-form [name="invoicesend[customerid]"]').val(result.customerid || '');
 				renderInvoiceSendContacts(result.contacts);
 			}
-			$('#invoice-send-form [name="invoicesend[subject]"]').val(result.subject);
+			var invoiceSendSubject = $('#invoice-send-form [name="invoicesend[subject]"]');
 			var invoiceSendBody = $('#invoice-send-form [name="invoicesend[body]"]');
+			var invoiceSendCommonText = $('#invoice-send-common-text');
+			var invoiceSendCommonTextCheckbox = $('#invoice-send-common-text-checkbox');
+			var invoiceSendMixedTemplates = !!result.mixedTemplates;
+
 			invoiceSendBody.trigger('lms:visual_editor_change_required', {
 				ifShow: false
 			});
+			invoiceSendSubject.val(result.subject);
 			invoiceSendBody.val(result.body);
+			invoiceSendBody.data('invoiceSendFormat', result.format);
+			invoiceSendCommonText.toggle(invoiceSendMixedTemplates);
+			invoiceSendCommonTextCheckbox.prop('checked', !invoiceSendMixedTemplates);
+			invoiceSendSubject.prop('disabled', invoiceSendMixedTemplates).prop('required', !invoiceSendMixedTemplates);
+			invoiceSendBody.prop('disabled', invoiceSendMixedTemplates);
 			invoiceSendDialog.open();
-			if (result.format == 'html') {
+			if (!invoiceSendMixedTemplates && result.format == 'html') {
 				invoiceSendBody.trigger('lms:visual_editor_change_required', {
 					ifShow: true
 				});
@@ -176,6 +193,23 @@
 
 		$('#invoice-send-cancel-button').click(function() {
 			invoiceSendDialog.close();
+		});
+
+		$('#invoice-send-common-text-checkbox').change(function() {
+			var useCommonText = $(this).prop('checked');
+			var invoiceSendSubject = $('#invoice-send-form [name="invoicesend[subject]"]');
+			var invoiceSendBody = $('#invoice-send-form [name="invoicesend[body]"]');
+
+			invoiceSendSubject.prop('disabled', !useCommonText).prop('required', useCommonText);
+			invoiceSendBody.prop('disabled', !useCommonText);
+			invoiceSendBody.trigger('lms:visual_editor_change_required', {
+				ifShow: false
+			});
+			if (useCommonText && invoiceSendBody.data('invoiceSendFormat') == 'html') {
+				invoiceSendBody.trigger('lms:visual_editor_change_required', {
+					ifShow: true
+				});
+			}
 		});
 
 		$('#invoice-send-form').submit(function() {
