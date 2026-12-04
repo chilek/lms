@@ -73,6 +73,10 @@ before_install:
       sudo apt-get update -y
       sudo apt-get install -y postgresql-client-17
     fi
+  - |
+    if [[ "$TRAVIS_PHP_VERSION" == "8.3" ]]; then
+      export COMPOSER_MAX_PARALLEL_HTTP=1
+    fi
 
 install:
   - composer install ${COMPOSER_EXTRA_PARAMS}
