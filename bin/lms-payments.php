@@ -1250,7 +1250,15 @@ if (!empty($currencyvalues) && !$quiet) {
 }
 $currencyvalues[Localisation::getCurrentCurrency()] = 1.0;
 
-$documents = $DB->GetAll(
+$defaultCustomerStatuses = Utils::determineAllowedCustomerStatus('');
+$canResolveCleanupScope = !$voip_cdr_only && empty($customergroups) && empty($tariff_tags)
+    && !isset($options['customer-status'])
+    && !array_diff($allowed_customer_status, $defaultCustomerStatuses)
+    && !array_diff($defaultCustomerStatuses, $allowed_customer_status);
+$fullBilling = $canResolveCleanupScope && $customerid === null && $divisionid === null;
+
+// General corrections have no reliable scope for group, tariff or CDR-only runs.
+$documents = $canResolveCleanupScope ? $DB->GetAll(
     'SELECT d.id, d.currency FROM documents d
     JOIN customers c ON c.id = d.customerid
     WHERE ' . (empty($customerid) ? '1 = 1' : 'd.customerid IN (' . implode(', ', $customerid) . ')')
@@ -1272,9 +1280,9 @@ $documents = $DB->GetAll(
         $currencydayend,
         Localisation::getCurrentCurrency(),
     )
-);
+) : [];
 
-$cashes = $DB->GetAll(
+$cashes = $canResolveCleanupScope ? $DB->GetAll(
     'SELECT cash.id, cash.currency FROM cash
     LEFT JOIN customers c ON c.id = cash.customerid
     WHERE ' . (empty($customerid) ? '1 = 1' : 'cash.customerid IN (' . implode(', ', $customerid) . ')')
@@ -1285,12 +1293,12 @@ $cashes = $DB->GetAll(
         $currencydaystart,
         $currencydayend,
     )
-);
+) : [];
 
 setlocale(LC_NUMERIC, 'C');
 
 // solid payments
-$payments = $DB->GetAll(
+$payments = $fullBilling ? $DB->GetAll(
     "SELECT * FROM payments WHERE value <> 0
 			AND (period = ? OR (period = ? AND at = ?)
 				OR (period = ? AND at = ?)
@@ -1298,7 +1306,7 @@ $payments = $DB->GetAll(
 				OR (period = ? AND at = ?)
 				OR (period = ? AND at = ?))",
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
-);
+) : [];
 
 if ($DB->BeginTrans() === false) {
     exit(1);
@@ -1385,7 +1393,7 @@ if (!empty($payments)) {
 }
 
 // invoice auto-closes
-if ($check_invoices) {
+if ($canResolveCleanupScope && $check_invoices) {
     $DB->Execute(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
@@ -2678,13 +2686,13 @@ foreach ($assigns as $assign) {
             }
 
             // remove settlement flag
-            $DB->Execute("UPDATE assignments SET settlement = 0 WHERE id = ?", array($assign['assignmentid']));
+            $DB->Execute("UPDATE assignments SET settlement = 0 WHERE id = ?", [$assign['assignmentid']]);
         }
     }
 }
 
 // invoice auto-closes
-if ($check_invoices) {
+if ($canResolveCleanupScope && $check_invoices) {
     $DB->Execute(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
@@ -2703,33 +2711,47 @@ if ($check_invoices) {
     );
 }
 
-if ($delete_old_assignments_after_days) {
-    // delete old assignments
+// Deleting a liability can also delete assignments outside a selected customer or division.
+if ($fullBilling && $delete_old_assignments_after_days) {
+    $cutoff = $today - $delete_old_assignments_after_days * 86400;
+
     $DB->Execute(
-        "DELETE FROM liabilities WHERE id IN (
-			SELECT a.liabilityid FROM assignments a
-			JOIN customers c ON c.id = a.customerid
-            WHERE " . (empty($customerid) ? '1 = 1' : 'a.customerid IN (' . implode(', ', $customerid) . ')')
-                . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-                . " AND ((a.dateto <> 0 AND a.dateto < $today - ? * 86400
-                    OR (a.period = ? AND a.at < $today - ? * 86400))
-                AND a.liabilityid IS NOT NULL)
-		)",
-        array($delete_old_assignments_after_days, DISPOSABLE, $delete_old_assignments_after_days)
+        'DELETE FROM liabilities WHERE id IN (
+            SELECT a.liabilityid FROM assignments a
+            WHERE (a.dateto <> 0 AND a.dateto < ? OR (a.period = ? AND a.at < ?))
+                AND a.liabilityid IS NOT NULL
+        )',
+        [$cutoff, DISPOSABLE, $cutoff]
     );
     $DB->Execute(
-        "DELETE FROM assignments
-		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')')
-            . ($divisionid ? ' AND EXISTS (SELECT c.id FROM customers c WHERE c.divisionid = ' . $divisionid . ' AND c.id = customerid)' : '')
-            . " AND (tariffid IS NOT NULL OR liabilityid IS NOT NULL)
-            AND ((dateto <> 0 AND dateto < $today - ? * 86400)
-			OR (period = ? AND at < $today - ? * 86400))",
-        array($delete_old_assignments_after_days, DISPOSABLE, $delete_old_assignments_after_days)
+        'DELETE FROM assignments
+        WHERE (tariffid IS NOT NULL OR liabilityid IS NOT NULL)
+            AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))',
+        [$cutoff, DISPOSABLE, $cutoff]
     );
 }
 
 // clear voip tariff rule states
-$DB->Execute("DELETE FROM voip_rule_states");
+if ($fullBilling) {
+    $DB->Execute('DELETE FROM voip_rule_states');
+} elseif ($canResolveCleanupScope) {
+    $conditions = [];
+    $params = [];
+    if ($customerid !== null) {
+        $conditions[] = 'c.id IN ?';
+        $params[] = $customerid;
+    }
+    if ($divisionid !== null) {
+        $conditions[] = 'c.divisionid = ?';
+        $params[] = (int) $divisionid;
+    }
+    $DB->Execute(
+        'DELETE FROM voip_rule_states WHERE voip_account_id IN (
+            SELECT v.id FROM voipaccounts v JOIN customers c ON c.id = v.ownerid
+            WHERE ' . implode(' AND ', $conditions) . ')',
+        $params
+    );
+}
 
 if ($test) {
     $DB->RollbackTrans();
