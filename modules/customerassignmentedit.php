@@ -25,8 +25,10 @@
  */
 
 // get customer name and check privileges using customerview
-$aids = $_POST['customerassignments'] ?? array($_GET['id']);
-$aids = Utils::filterIntegers($aids);
+$suspend = ($_GET['action'] ?? '') === 'suspend';
+$aids = $suspend && isset($_POST['customerassignments'])
+    ? (array) $_POST['customerassignments'] : array($_GET['id'] ?? null);
+$aids = array_unique(Utils::filterIntegers($aids));
 if (empty($aids)) {
     $SESSION->redirect_to_history_entry();
 }
@@ -56,7 +58,7 @@ if (count($aids) == 1) {
     }
 }
 
-if (isset($_GET['action']) && $_GET['action'] == 'suspend') {
+if ($suspend) {
     foreach ($aids as $aid) {
         $LMS->toggleAssignmentSuspension($aid);
     }
@@ -353,7 +355,7 @@ if (isset($_POST['assignment'])) {
                 $args = array(
                     'value' => str_replace(',', '.', $a['value']),
                     'flags' => (isset($a['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                        + (isset($a['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                        + (isset($a['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                     'taxcategory' => $a['taxcategory'],
                     'currency' => $a['currency'],
                     'name' => $a['name'],
@@ -380,7 +382,7 @@ if (isset($_POST['assignment'])) {
                 'name' => $a['name'],
                 'value' => $a['value'],
                 'flags' => (isset($a['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                    + (isset($a['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                    + (isset($a['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                 'taxcategory' => $a['taxcategory'],
                 'currency' => $a['currency'],
                 SYSLOG::RES_TAX => intval($a['taxid']),
@@ -540,7 +542,7 @@ if (isset($_POST['assignment'])) {
             TARIFF_FLAG_SPLIT_PAYMENT,
             LIABILITY_FLAG_SPLIT_PAYMENT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             $_GET['id']
         )
     );

@@ -2540,6 +2540,11 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
 
     public function getCustomerConsents($id)
     {
+        $id = intval($id);
+        if (empty($id)) {
+            return [];
+        }
+
         $result = $this->db->GetAllByKey('SELECT cdate, type FROM customerconsents WHERE customerid = ?', 'type', array($id));
         if (empty($result)) {
             return array();

@@ -23,4 +23,4 @@ rm -f temp.txt
 rm -f oui.txt
 rm -f out.txt
 
-git commit -a -m "devel/improvement: bumped ethercodes.txt"
+git commit -m "devel/improvement: bumped ethercodes.txt" ../lib/ethercodes.txt

@@ -308,6 +308,26 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         return $this->GetCol('SELECT relname AS name FROM pg_class WHERE relkind = \'r\' and relname !~ \'^pg_\' and relname !~ \'^sql_\'');
     }
 
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        return $this->Execute("SELECT set_config('lms.customer_balance_updates', 'deferred', true)") !== false;
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        $state = $this->GetOne("SELECT current_setting('lms.customer_balance_updates', true)");
+        if ($state !== 'dirty') {
+            return $state === 'deferred';
+        }
+
+        // Do not wait for a competing writer while holding billing's own write locks.
+        if ($this->Execute('LOCK TABLE cash, receiptcontents, cashregs IN SHARE MODE NOWAIT') === false) {
+            return false;
+        }
+
+        return $this->Execute('SELECT customerbalances_refresh()') !== false;
+    }
+
     /**
      * Begins transaction.
      *

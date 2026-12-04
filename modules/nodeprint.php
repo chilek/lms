@@ -100,6 +100,7 @@ switch ($type) {
                 ($direction=='desc') ? $direction = 'desc' : $direction = 'asc';
 
                 switch ($order) {
+                    default:
                     case 'name':
                         $sqlord = ' ORDER BY n.name';
                         break;

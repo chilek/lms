@@ -580,7 +580,8 @@ if ($voip_cdr_only) {
         WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
             . $customer_status_condition
             . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-            . " AND a.commited = 1
+            . " AND d.status = 0
+            AND a.commited = 1
             AND ((a.period = ? AND at = ?)
                 OR ((a.period = ?
                 OR (a.period = ? AND at = ?)
@@ -601,9 +602,9 @@ if ($voip_cdr_only) {
             TARIFF_FLAG_SPLIT_PAYMENT,
             LIABILITY_FLAG_SPLIT_PAYMENT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             DISPOSABLE, $today, DAILY, WEEKLY, $weekday, MONTHLY, $doms, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday,
             $currtime, $currtime
         )
@@ -753,7 +754,8 @@ $query = "SELECT
 	    WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
            . $customer_status_condition
            . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-           . " AND t.type = ? AND
+           . " AND d.status = 0
+          AND t.type = ? AND
 	      a.commited = 1 AND
 		  ((a.period = ? AND at = ?) OR
 		  ((a.period = ? OR
@@ -1294,7 +1296,13 @@ $payments = $DB->GetAll(
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
 );
 
-$DB->BeginTrans();
+if ($DB->BeginTrans() === false) {
+    exit(1);
+}
+if (!$DB->DeferCustomerBalanceUpdates()) {
+    $DB->RollbackTrans();
+    exit(1);
+}
 
 if (!empty($documents)) {
     foreach ($documents as &$document) {
@@ -2722,5 +2730,9 @@ $DB->Execute("DELETE FROM voip_rule_states");
 if ($test) {
     $DB->RollbackTrans();
 } else {
+    if (!$DB->RefreshDeferredCustomerBalances()) {
+        $DB->RollbackTrans();
+        exit(1);
+    }
     $DB->CommitTrans();
 }

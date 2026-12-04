@@ -393,6 +393,7 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
         ($direction == 'desc') ? $direction = 'desc' : $direction = 'asc';
 
         switch ($order) {
+            default:
             case 'name':
                 $sqlord = ' ORDER BY n.name';
                 break;

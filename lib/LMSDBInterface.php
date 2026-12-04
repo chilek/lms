@@ -82,6 +82,12 @@ interface LMSDBInterface
 
     public function RollbackTrans();
 
+    /** Defer balance updates until commit in the current transaction, if supported. */
+    public function DeferCustomerBalanceUpdates(): bool;
+
+    /** Refresh deferred balances before committing the transaction. */
+    public function RefreshDeferredCustomerBalances(): bool;
+
     public function LockTables($table, $locktype = null);
 
     public function UnLockTables();

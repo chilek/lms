@@ -1334,6 +1334,9 @@ version 28-git (????-??-??):
     (variable: rt.category_privileges, default: true; false makes queue rights decide about access to tickets,
     ticket owner and verifier get access too when rt.additional_user_permission_checks is enabled, explicit zero
     queue rights still deny access, helpdesk search and quick search are still filtered by user categories) [interduo]
+  - improvement: 'sendinvoices.smtp_secure' allows to override global value of 'mail.smtp_secure' [chilan]
+  - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
+    resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
 
 version 27.0 (2021-08-20):
 

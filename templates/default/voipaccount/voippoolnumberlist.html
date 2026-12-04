@@ -34,7 +34,9 @@
             <TH>{trans("Used")}</TH>
             <TH>{trans("Free")}</TH>
             <TH data-orderable="false">
-                {button id="pool-add-dialog-show-btn" icon="add" label="Add"}
+                {if ConfigHelper::checkPrivilege('voip_number_pool_management')}
+                    {button id="pool-add-dialog-show-btn" icon="add" label="Add"}
+                {/if}
             </TH>
         </TR>
     </THEAD>
@@ -52,9 +54,11 @@
             <TD>{$pool.phones_used}</TD>
             <TD>{$pool.phones_unused}</TD>
             <TD CLASS="nobr">
-                {if $pool.disabled == 1}{$bulb_off}{else}{$bulb_on}{/if}
-                {$edit_ico}
-                {$delete_ico}
+                {if ConfigHelper::checkPrivilege('voip_number_pool_management')}
+                    {if $pool.disabled == 1}{$bulb_off}{else}{$bulb_on}{/if}
+                    {$edit_ico}
+                    {$delete_ico}
+                {/if}
             </TD>
         </TR>
         {/foreach}

@@ -373,6 +373,8 @@ function GetCustomerConsents($template, $customerid, $JSResponse, $consents = nu
 {
     global $documents_dirs, $LMS, $SMARTY, $CCONSENTS;
 
+    $customerid = intval($customerid);
+
     $result = '';
 
     $engine = array();
@@ -410,7 +412,7 @@ function GetCustomerConsents($template, $customerid, $JSResponse, $consents = nu
     }
 
     $document['default-consents'] = array_filter(
-        $defaultCustomerConsents ?? $LMS->getCustomerConsents($customerid),
+        $defaultCustomerConsents ?? (empty($customerid) ? [] : $LMS->getCustomerConsents($customerid)),
         function ($consent) use ($supported_customer_consents) {
             return isset($supported_customer_consents[$consent]);
         },

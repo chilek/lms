@@ -285,6 +285,7 @@ $_LANG['No documents to JPK export!'] = 'Brak dokumentów do eksportu JPK!';
 $_LANG['No document attachments meet document view filter settings!'] = 'Brak załączników dokumentów spełniających ustawienia filtra podglądu dokumentów!';
 
 $_LANG['Customer has not any assigned email contacts with "documents" flag!'] = 'Klient nie posiada przypisanych żadnych adresów poczty elektronicznej z ustawioną flagą "dokumenty"!';
+$_LANG['A customer has scheduled membership in the destination group.'] = 'Klient ma zaplanowane członkostwo w grupie docelowej.';
 
 $_LANG['show average speed'] = 'pokaż prędkość średnią';
 $_LANG['show maximum speed'] = 'pokaż prędkość maksymalną';
@@ -1297,6 +1298,8 @@ $_LANG['Ethernet'] = 'Ethernet';
 $_LANG['File upload has finished prematurely: $a'] = 'Plik został wysłany częściowo: $a';
 $_LANG['File is too large: $a'] = 'Plik jest za duży: $a';
 $_LANG['No temporary directory for file: $a'] = 'Brak katalogu tymczasowego dla pliku: $a';
+$_LANG['Unable to create temporary upload directory!'] = 'Nie można utworzyć katalogu tymczasowego dla przesyłanych plików!';
+$_LANG['Invalid temporary upload directory!'] = 'Nieprawidłowy katalog tymczasowy dla przesyłanych plików!';
 $_LANG['Unable to write file: $a'] = 'Niemożność zapisu pliku: $a';
 $_LANG['File upload has finished unexpectedly: $a'] = 'Nieoczekiwane zakończenie przesyłania pliku: $a';
 $_LANG['File name for saving document printout. WARNING: Setting attachment_name with default content_type will (in case of MSIE) print document, and prompt for save on disk. Default: empty.'] = 'Nazwa pliku dla zapisu dokumentu. UWAGA: Ustawienie attachment_name tak samo jak domyślnie content_type spowoduje (w przypadku MSIE) wydruk dokumentu i zapytanie o zapis na dysk. Domyślnie: pusta.';
