@@ -90,7 +90,7 @@ before_install:
 install:
   - |
     if [[ "$TRAVIS_PHP_VERSION" == "8.3" ]]; then
-      php -d disable_functions=curl_multi_exec "$(command -v composer)" install ${COMPOSER_EXTRA_PARAMS}
+      php -d disable_functions=curl_multi_exec "$(phpenv which composer)" install ${COMPOSER_EXTRA_PARAMS}
     else
       composer install ${COMPOSER_EXTRA_PARAMS}
     fi
