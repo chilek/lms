@@ -3,7 +3,7 @@
 /*
  * LMS version 1.11-git
  *
- *  (C) Copyright 2001-2022 LMS Developers
+ *  (C) Copyright 2001-2026 LMS Developers
  *
  *  Please, see the doc/AUTHORS for more information about authors!
  *
@@ -84,6 +84,9 @@ $SESSION->save('ilcu', $cid);
 
 if (!isset($c)) {
     $c="month";
+}
+if ($c === 'name' || $c === 'value') {
+    $c = '';
 }
 $SESSION->save('ilc', $c);
 
@@ -172,6 +175,43 @@ if (isset($_POST['search'])) {
 }
 $SESSION->save('ilre', $re);
 
+if (isset($_POST['search'])) {
+    $cnotes = isset($_POST['cnotes']);
+} else {
+    $SESSION->restore('ilcnotes', $cnotes);
+    if ($c === 'cnotes') {
+        $cnotes = true;
+        $c = '';
+        $SESSION->save('ilc', $c);
+    }
+}
+if (!isset($cnotes)) {
+    $cnotes = false;
+}
+$SESSION->save('ilcnotes', $cnotes);
+
+if (isset($_POST['search'])) {
+    $valuefrom = str_replace(',', '.', trim($_POST['valuefrom'] ?? ''));
+    $valueto = str_replace(',', '.', trim($_POST['valueto'] ?? ''));
+    if ($valuefrom !== '' && !is_numeric($valuefrom)) {
+        $valuefrom = '';
+    }
+    if ($valueto !== '' && !is_numeric($valueto)) {
+        $valueto = '';
+    }
+} else {
+    $SESSION->restore('ilvfrom', $valuefrom);
+    $SESSION->restore('ilvto', $valueto);
+}
+if (!isset($valuefrom)) {
+    $valuefrom = '';
+}
+if (!isset($valueto)) {
+    $valueto = '';
+}
+$SESSION->save('ilvfrom', $valuefrom);
+$SESSION->save('ilvto', $valueto);
+
 if ($c == 'cdate' && $s && preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $s)) {
     [$year, $month, $day] = explode('/', $s);
     $s = mktime(0, 0, 0, $month, $day, $year);
@@ -186,7 +226,8 @@ if ($c == 'cdate' && $s && preg_match('/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/', $s)) {
 $total = intval($LMS->GetInvoiceList(array('search' => $s, 'cat' => $c, 'group' => $g, 'exclude'=> $ge,
     'numberplan' => $np, 'division' => $div, 'hideclosed' => $h, 'order' => $o, 'proforma' => $proforma,
     'splitpayment' => $sp, 'withreceipt' => $wr, 'telecomservice' => $ts, 'relatedentity' => $re,
-    'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => true, 'customer' => $cid)));
+    'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => true, 'customer' => $cid,
+    'valuefrom' => $valuefrom, 'valueto' => $valueto, 'cnotes' => $cnotes)));
 
 $limit = intval(ConfigHelper::getConfig('phpui.invoicelist_pagelimit', 100));
 if (isset($_GET['page'])) {
@@ -207,7 +248,8 @@ $SESSION->save('ilpage', $page);
 $invoicelist = $LMS->GetInvoiceList(array('search' => $s, 'cat' => $c, 'group' => $g, 'exclude'=> $ge,
     'numberplan' => $np, 'division' => $div, 'hideclosed' => $h, 'order' => $o, 'limit' => $limit, 'offset' => $offset,
     'proforma' => $proforma, 'splitpayment' => $sp, 'withreceipt' => $wr, 'telecomservice' => $ts, 'relatedentity' => $re,
-    'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => false, 'customer' => $cid));
+    'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => false, 'customer' => $cid,
+    'valuefrom' => $valuefrom, 'valueto' => $valueto, 'cnotes' => $cnotes));
 
 $pagination = LMSPaginationFactory::getPagination($page, $total, $limit, ConfigHelper::checkConfig('phpui.short_pagescroller'));
 
@@ -225,6 +267,9 @@ $SESSION->restore('ilwr', $listdata['withreceipt']);
 $SESSION->restore('ilts', $listdata['telecomservice']);
 $SESSION->restore('ilre', $listdata['relatedentity']);
 $SESSION->restore('ilcu', $listdata['customer']);
+$SESSION->restore('ilvfrom', $listdata['valuefrom']);
+$SESSION->restore('ilvto', $listdata['valueto']);
+$SESSION->restore('ilcnotes', $listdata['cnotes']);
 
 $listdata['total'] = $total;
 $listdata['order'] = $invoicelist['order'];

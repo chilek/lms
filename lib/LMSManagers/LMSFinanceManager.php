@@ -2144,7 +2144,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     public function GetInvoiceList(array $params)
     {
         extract($params);
-        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer') as $var) {
+        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto', 'cnotes') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
             }
@@ -2215,15 +2215,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 case 'ten':
                     $where = ' AND d.ten = ' . $this->db->Escape($search);
                     break;
-                case 'name':
-                    $where = ' AND UPPER(d.name) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
-                    break;
                 case 'address':
                     $where = ' AND UPPER(d.address) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
-                    break;
-                case 'value':
-                    $having = ' HAVING -SUM(cash.value) = '.str_replace(',', '.', f_round($search)).' ';
-                    $join_cash = true;
                     break;
             }
         }
@@ -2234,6 +2227,25 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         if (!empty($customer)) {
             $where .= ' AND d.customerid = ' . intval($customer);
+        }
+
+        $invoiceValueSql = '(CASE WHEN d.type = ' . DOC_INVOICE_PRO . '
+            THEN COALESCE((SELECT SUM(vc.grossvalue) FROM vinvoicecontents vc WHERE vc.docid = d.id), 0)
+            ELSE COALESCE((SELECT -SUM(ca.value) FROM invoicecontents icv
+                LEFT JOIN cash ca ON ca.docid = icv.docid AND ca.itemid = icv.itemid
+                WHERE icv.docid = d.id), 0)
+        END)';
+        $valuefrom = ($valuefrom !== null && $valuefrom !== '') ? f_round(str_replace(',', '.', $valuefrom)) : null;
+        $valueto = ($valueto !== null && $valueto !== '') ? f_round(str_replace(',', '.', $valueto)) : null;
+        if ($valuefrom !== null && $valueto !== null && (float) $valuefrom == (float) $valueto) {
+            $where .= ' AND ' . $invoiceValueSql . ' = ' . $valuefrom;
+        } else {
+            if ($valuefrom !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' >= ' . $valuefrom;
+            }
+            if ($valueto !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' <= ' . $valueto;
+            }
         }
 
         if (!empty($group)) {
@@ -2313,7 +2325,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     : '') . '
                 WHERE e.customerid IS NULL AND '
                 . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                    : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                    : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
                 . $where
                 . (!empty($group) ?
                     ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
@@ -2398,7 +2410,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 JOIN documents d ON d.id = ic.docid
                 WHERE d.type = ' . DOC_INVOICE_PRO
                     . (empty($where2) ? '' : $where2) . '
-            ) a ON a.docid = d.id'
+            ) a ON a.docid = d.id AND a.itemid = ic.itemid'
             . (empty($userid) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userid)
             . ' LEFT JOIN cash ON cash.docid = d.id AND cash.itemid = ic.itemid
 			LEFT JOIN documents d2 ON d2.reference = d.id
@@ -2424,7 +2436,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				) e ON (e.customerid = d.customerid)
 			WHERE e.customerid IS NULL AND '
             . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
             . $where
             . (!empty($group) ?
                 ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
