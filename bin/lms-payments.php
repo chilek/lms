@@ -1408,7 +1408,7 @@ if ($canResolveCleanupScope && $check_invoices) {
 			JOIN customers c ON c.id = cash.customerid
 			WHERE cash.time <= ?NOW?"
                 . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-                . ($customergroups ? str_replace('%customerid_alias%', 'cash.customerid', $customergroups) : '') . "
+                . "
 			GROUP BY cash.customerid
 			HAVING SUM(cash.value * cash.currencyvalue) >= 0
 		) AND type IN (?, ?, ?)
@@ -2703,7 +2703,7 @@ if ($canResolveCleanupScope && $check_invoices) {
 			JOIN customers c ON c.id = cash.customerid
 			WHERE cash.time <= ?NOW?"
                 . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-                . ($customergroups ? str_replace('%customerid_alias%', 'cash.customerid', $customergroups) : '') . "
+                . "
 			GROUP BY cash.customerid
 			HAVING SUM(cash.value * cash.currencyvalue) >= 0
 		) AND type IN (?, ?, ?)
