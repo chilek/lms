@@ -1255,6 +1255,11 @@ if (!empty($currencyvalues) && !$quiet) {
 }
 $currencyvalues[Localisation::getCurrentCurrency()] = 1.0;
 
+// With no assignments, billing has no changes to commit.
+if (empty($assigns)) {
+    exit(0);
+}
+
 $defaultCustomerStatuses = Utils::determineAllowedCustomerStatus('');
 $canResolveCleanupScope = !$voip_cdr_only && empty($customergroups) && empty($tariff_tags)
     && !isset($options['customer-status'])
@@ -1409,11 +1414,6 @@ if ($canResolveCleanupScope && $check_invoices) {
 			AND closed = 0",
         array(DOC_INVOICE, DOC_CNOTE, DOC_DNOTE)
     );
-}
-
-if (empty($assigns)) {
-    $billingDb->finish($test);
-    exit(0);
 }
 
 $document_dirs = array(DOC_DIR);
