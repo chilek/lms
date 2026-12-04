@@ -40,13 +40,13 @@ class Estimate
         while ($rules && $customer['balance']) {
             $rule = $provider->getBestRule($rules);
             $id   = $rule['ruleid'];
+            $units = $customer['rules'][$id]['units'] ?? $rule['units'];
 
-            if (isset($customer['rules'][$id]['units']) && $customer['rules'][$id]['units'] == 0) {
+            if ($units <= 0) {
                 unset($rules[$rule['ruleid']]);
                 continue;
             }
 
-            $units = $customer['rules'][$id]['units'] ?? $rule['units'];
             $price = ($units * $rule['price'] * $rule['unit_size']) / 60;
 
             if ($price >= $customer['balance']) {
@@ -87,13 +87,13 @@ class Estimate
         while ($rules && $time) {
             $rule = $provider->getBestRule($rules);
             $id   = $rule['ruleid'];
+            $units = $customer['rules'][$id]['units'] ?? $rule['units'];
 
-            if (isset($customer['rules'][$id]['units']) && $customer['rules'][$id]['units'] == 0) {
+            if ($units <= 0) {
                 unset($rules[$rule['ruleid']]);
                 continue;
             }
 
-            $units     = $customer['rules'][$id]['units'] ?? $rule['units'];
             $rule_time = $units * $rule['unit_size'];
             $t         = ($rule_time >= $time) ? $time : $rule_time;
 

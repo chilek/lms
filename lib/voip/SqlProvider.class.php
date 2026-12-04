@@ -180,20 +180,14 @@ class SqlProvider extends VoipDataProvider
     public function getCustomerRuleStates($vid, $groupid)
     {
         $DB = LMSDB::getInstance();
-        $s = $DB->GetAll(
-            'SELECT
-                            vrs.rule_id, vrs.units_left
-                          FROM
-                            voipaccounts va
-                            LEFT JOIN voip_rule_states vrs on va.id = vrs.voip_account_id
-                            LEFT JOIN voip_rules vr on vrs.rule_id = vr.id
-                          WHERE
-                            va.id            = ? AND
-                            vr.rule_group_id = ?',
+        return $DB->GetAllByKey(
+            'SELECT vrs.rule_id, vrs.units_left AS units
+            FROM voip_rule_states vrs
+            JOIN voip_rules vr ON vr.id = vrs.rule_id
+            WHERE vrs.voip_account_id = ? AND vr.prefix_group_id = ?',
+            'rule_id',
             array($vid, $groupid)
-        );
-
-        return $s;
+        ) ?? [];
     }
 
     /*!
