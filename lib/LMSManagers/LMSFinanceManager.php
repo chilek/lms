@@ -2410,7 +2410,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 JOIN documents d ON d.id = ic.docid
                 WHERE d.type = ' . DOC_INVOICE_PRO
                     . (empty($where2) ? '' : $where2) . '
-            ) a ON a.docid = d.id'
+            ) a ON a.docid = d.id AND a.itemid = ic.itemid'
             . (empty($userid) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userid)
             . ' LEFT JOIN cash ON cash.docid = d.id AND cash.itemid = ic.itemid
 			LEFT JOIN documents d2 ON d2.reference = d.id
