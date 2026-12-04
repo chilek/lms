@@ -74,6 +74,7 @@ $script_help = <<<EOF
                                 take only VoIP billing record settlements into account;
     --skip-voip-costs
                                 omit VoIP call charges without skipping subscriptions;
+                                keep VoIP assignments for later settlement;
     --fixed-costs-only
                                 book only scheduled fixed costs, without customer filters;
     --skip-fixed-costs
@@ -2771,20 +2772,39 @@ if ($canResolveCleanupScope && $check_invoices) {
 // Deleting a liability can also delete assignments outside a selected customer or division.
 if ($fullBilling && $delete_old_assignments_after_days) {
     $cutoff = $today - $delete_old_assignments_after_days * 86400;
+    $retentionParams = [$cutoff, DISPOSABLE, $cutoff];
+    $keepVoipLiabilities = '';
+    $keepVoipAssignments = '';
+
+    if ($skipVoipCosts) {
+        // The later CDR run still needs the number-to-assignment link.
+        $voipAssignment = '(EXISTS (SELECT 1 FROM tariffs t
+                WHERE t.id = assignments.tariffid AND t.type = ?)
+            OR EXISTS (SELECT 1 FROM voip_number_assignments vna
+                WHERE vna.assignment_id = assignments.id))';
+
+        // A shared liability can cascade to a VoIP assignment even if a different assignment expired.
+        $keepVoipLiabilities = ' AND NOT EXISTS (
+            SELECT 1 FROM assignments
+            WHERE assignments.liabilityid = liabilities.id AND ' . $voipAssignment . '
+        )';
+        $keepVoipAssignments = ' AND NOT ' . $voipAssignment;
+        $retentionParams[] = SERVICE_PHONE;
+    }
 
     $billingDb->executeUpdate(
         'DELETE FROM liabilities WHERE id IN (
             SELECT a.liabilityid FROM assignments a
             WHERE (a.dateto <> 0 AND a.dateto < ? OR (a.period = ? AND a.at < ?))
                 AND a.liabilityid IS NOT NULL
-        )',
-        [$cutoff, DISPOSABLE, $cutoff]
+        )' . $keepVoipLiabilities,
+        $retentionParams
     );
     $billingDb->executeUpdate(
         'DELETE FROM assignments
         WHERE (tariffid IS NOT NULL OR liabilityid IS NOT NULL)
-            AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))',
-        [$cutoff, DISPOSABLE, $cutoff]
+            AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))' . $keepVoipAssignments,
+        $retentionParams
     );
 }
 
