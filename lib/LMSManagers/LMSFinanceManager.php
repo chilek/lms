@@ -2215,9 +2215,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 case 'ten':
                     $where = ' AND d.ten = ' . $this->db->Escape($search);
                     break;
-                case 'name':
-                    $where = ' AND UPPER(d.name) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
-                    break;
                 case 'address':
                     $where = ' AND UPPER(d.address) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
                     break;

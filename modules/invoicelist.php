@@ -85,7 +85,7 @@ $SESSION->save('ilcu', $cid);
 if (!isset($c)) {
     $c="month";
 }
-if ($c === 'value') {
+if ($c === 'name' || $c === 'value') {
     $c = '';
 }
 $SESSION->save('ilc', $c);
