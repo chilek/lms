@@ -1,0 +1,79 @@
+{extends file="layout.html"}
+{block name=title}LMS: {$layout.pagetitle|escape}{/block}
+{block name=module_content}
+<h1>{$layout.pagetitle|escape}</h1>
+{if !$valid}
+    <p>{trans("Enter a valid date range (yyyy/mm/dd).")}</p>
+{elseif $detail}
+    <p><a href="{$reportUrl|escape}">{trans("User ticket statistics")}</a></p>
+    <h2>{$detailTitle|escape}</h2>
+    <table class="lmsbox lms-ui-datatable">
+        <thead><tr><th>ID</th><th>{trans("Subject")}</th><th>{trans("Queue")}</th></tr></thead>
+        <tbody>
+        {foreach $details as $id => $ticket}
+            <tr class="highlight"><td><a href="?m=rtticketview&amp;id={$id}">#{$id}</a></td>
+                <td><a href="?m=rtticketview&amp;id={$id}">{$ticket.subject|escape}</a></td><td>{$ticket.queue|escape}</td></tr>
+        {foreachelse}
+            <tr><td colspan="3">{trans("No tickets.")}</td></tr>
+        {/foreach}
+        </tbody>
+    </table>
+{else}
+    <h2>{trans("Queue summary")}</h2>
+    <table class="lmsbox">
+        <thead><tr>{foreach $queueMetrics as $label}<th class="text-right">{$label|escape}</th>{/foreach}</tr></thead>
+        <tbody><tr>{foreach $queueMetrics as $key => $label}
+            <td class="text-right"><a href="{$reportUrl|escape}&amp;scope=queues&amp;metric={$key}">{$queueTotals[$key]|default:0}</a></td>
+        {/foreach}</tr></tbody>
+    </table>
+    <h2>{trans("User ticket statistics")}</h2>
+    <table class="lmsbox" id="user-results">
+        <thead><tr><th>{trans("User")} / {trans("Queue")}</th>
+            {foreach $metrics as $label}<th class="text-right">{$label|escape}</th>{/foreach}
+        </tr></thead>
+        {foreach $userGroups as $gid => $group}
+            <tbody><tr>
+                <th scope="row" class="text-left">{icon name="usergroup"} {if !$gid}{$group.name|escape} ({trans("Total")|lower}){else}{$group.name|escape} — {trans("Total")}{/if}</th>
+                {foreach $metrics as $key => $label}
+                    <td class="text-right"><strong><a href="{$reportUrl|escape}&amp;scope=group&amp;group={$gid}&amp;metric={$key}">{$group.total[$key]|default:0}</a></strong></td>
+                {/foreach}
+            </tr></tbody>
+            {foreach $group.members as $uid}
+            {$row = $users[$uid]}
+            <tbody><tr class="highlight">
+                <td><button type="button" class="lms-ui-button" aria-expanded="false" aria-controls="queues-{$gid}-{$uid}">
+                    <i class="fa fa-chevron-right" aria-hidden="true"></i><span class="lms-ui-label">{$row.name|escape}</span>
+                </button></td>
+                {foreach $metrics as $key => $label}
+                    <td class="text-right">
+                        <a href="{$reportUrl|escape}&amp;user={$uid}&amp;metric={$key}">{$row.total[$key]|default:0}</a>
+                    </td>
+                {/foreach}
+            </tr></tbody>
+            <tbody id="queues-{$gid}-{$uid}" hidden>
+                {foreach $row.queues as $qid => $counts}
+                    <tr><td>{icon name="queue"} {$queues[$qid]|escape}</td>
+                        {foreach $metrics as $key => $label}
+                            <td class="text-right">
+                                <a href="{$reportUrl|escape}&amp;detailqueue={$qid}&amp;user={$uid}&amp;metric={$key}">{$counts[$key]|default:0}</a>
+                            </td>
+                        {/foreach}
+                    </tr>
+                {/foreach}
+            </tbody>
+            {/foreach}
+        {foreachelse}
+            <tbody><tr><td colspan="8">{trans("No tickets.")}</td></tr></tbody>
+        {/foreach}
+    </table>
+    <script>
+        $('#user-results button[aria-controls]').on('click', function () {
+            var group = document.getElementById(this.getAttribute('aria-controls'));
+            group.hidden = !group.hidden;
+            this.setAttribute('aria-expanded', String(!group.hidden));
+            $(this).find('i').toggleClass('fa-chevron-right', group.hidden).toggleClass('fa-chevron-down', !group.hidden);
+        });
+    </script>
+    <p>{trans("Only closures use the selected period. Other counts show current active tickets. User status and deadline counts include either assignment role.")}</p>
+{/if}
+{/block}

@@ -684,6 +684,124 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         return $result;
     }
 
+    // Historical system notes contain translated descriptions, including queue names.
+    private function getUserReportNotePatterns()
+    {
+        $language = Localisation::getCurrentUiLanguage();
+        $patterns = ['close' => [], 'move' => []];
+        $languages = array_merge(['en_US', $language], array_map('basename', glob(LIB_DIR . '/locale/*_*', GLOB_ONLYDIR)));
+        try {
+            foreach (array_unique($languages) as $locale) {
+                Localisation::setUiLanguage($locale);
+                $close = trans('Ticket\'s state has been changed from $a to $b.', '__FROM__', trans('resolved'));
+                $move = trans('Ticket has been moved from queue $a to queue $b.', '__FROM__', '__TO__');
+                $patterns['close'][] = '~^' . str_replace('__FROM__', '[^\r\n]+', preg_quote($close, '~')) . '$~m';
+                $patterns['move'][] = '~^' . strtr(preg_quote($move, '~'), [
+                    '__FROM__' => '(?<source>[^\r\n]+)', '__TO__' => '__DESTINATION__',
+                ]) . '$~m';
+            }
+        } finally {
+            Localisation::setUiLanguage($language);
+        }
+        return array_map('array_unique', $patterns);
+    }
+
+    public function collectUserTicketStatistics(array $queues, $start, $end, callable $record, bool $includeUncategorized = false)
+    {
+        if (!$queues) {
+            return;
+        }
+        $queueids = Utils::filterIntegers(array_keys($queues));
+        // The caller supplies readable queues. Summaries can count uncategorized
+        // tickets without exposing their details when category privileges apply.
+        $visible = 't.deleted = 0 AND t.queueid IN ' . $this->db->Escape($queueids);
+        $categoryArgs = [];
+        if (ConfigHelper::checkConfig('rt.category_privileges', true)) {
+            $allowEmpty = $includeUncategorized
+                || ConfigHelper::checkConfig('rt.allow_empty_categories', ConfigHelper::checkConfig('phpui.helpdesk_allow_empty_categories'));
+            $visible .= ' AND (EXISTS (SELECT 1 FROM rtticketcategories tc JOIN rtcategoryusers cu ON cu.categoryid = tc.categoryid
+                WHERE tc.ticketid = t.id AND cu.userid = ?)'
+                . ($allowEmpty ? ' OR NOT EXISTS (SELECT 1 FROM rtticketcategories tc WHERE tc.ticketid = t.id)' : '') . ')';
+            $categoryArgs[] = Auth::GetCurrentUser();
+        }
+        $now = time();
+        $active = $this->db->GetAll('SELECT t.id, t.subject, t.queueid, t.owner, t.verifierid, t.state, t.priority, t.deadline,
+            CASE WHEN t.state = ? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.ticketid = t.id AND e.closed = 0
+                AND COALESCE(NULLIF(e.enddate, 0), e.date) + e.endtime >= ?) THEN 1 ELSE 0 END AS unscheduled
+            FROM rttickets t WHERE ' . $visible . ' AND t.state NOT IN (?, ?)',
+            [RT_EXPIRED, $now, ...$categoryArgs, RT_RESOLVED, RT_DEAD]);
+        foreach ($active ?: [] as $ticket) {
+            $record($ticket['owner'], $ticket['queueid'], 'owner', $ticket);
+            $record($ticket['verifierid'], $ticket['queueid'], 'verifier', $ticket);
+            $states = [
+                'new' => $ticket['state'] == RT_NEW,
+                'open' => $ticket['state'] == RT_OPEN,
+                'expired' => $ticket['state'] == RT_EXPIRED,
+                'overdue' => $ticket['deadline'] > 0 && $ticket['deadline'] < $now,
+            ];
+            $assignees = array_unique(array_filter([$ticket['owner'], $ticket['verifierid']]));
+            foreach ($assignees as $user) {
+                foreach (array_keys(array_filter($states)) as $metric) {
+                    $record($user, $ticket['queueid'], $metric, $ticket);
+                }
+            }
+            $queueMetrics = ['new' => $states['new'], 'open' => $states['open'],
+                'urgent' => $ticket['priority'] == RT_PRIORITY_URGENT, 'unscheduled' => $ticket['unscheduled']];
+            foreach (array_keys(array_filter($queueMetrics)) as $metric) {
+                $record('queues', $ticket['queueid'], $metric, $ticket);
+            }
+        }
+
+        $history = $this->db->GetAll('SELECT t.id, t.subject, t.queueid, m.userid, m.type, m.body, m.createtime
+            FROM rttickets t JOIN rtmessages m ON m.ticketid = t.id
+            WHERE ' . $visible . ' AND m.deleted = 0 AND m.createtime >= ?
+                AND ((m.type & ?) <> 0 OR (m.createtime < ? AND (m.type & ?) <> 0))
+                AND EXISTS (SELECT 1 FROM rtmessages s WHERE s.ticketid = t.id AND s.deleted = 0
+                    AND s.createtime >= ? AND s.createtime < ? AND (s.type & ?) <> 0)
+            ORDER BY t.id, m.createtime DESC, m.id DESC',
+            [...$categoryArgs, $start, RTMESSAGE_QUEUE_CHANGE, $end, RTMESSAGE_STATE_CHANGE, $start, $end, RTMESSAGE_STATE_CHANGE]);
+        if (!$history) {
+            return;
+        }
+        $patterns = $this->getUserReportNotePatterns();
+        $allNames = $this->db->GetAllByKey('SELECT id, name FROM rtqueues', 'id');
+        $queueIds = array_column($allNames, 'id', 'name');
+        $previousId = null;
+        foreach ($history as $event) {
+            if ($previousId !== $event['id']) {
+                $previousId = $event['id'];
+                $queue = $event['queueid'];
+                $closed = false;
+            }
+            if ($closed) {
+                continue;
+            }
+            $body = str_replace("\r\n", "\n", $event['body']);
+            if ($event['createtime'] < $end && ($event['type'] & RTMESSAGE_STATE_CHANGE)) {
+                foreach ($patterns['close'] as $pattern) {
+                    if (preg_match($pattern, $body)) {
+                        $record($event['userid'], $queue, 'closed', $event);
+                        $closed = true;
+                        break;
+                    }
+                }
+            }
+            // A combined move/close applies to the destination. Rewind only
+            // after processing a possible closure at this point in history.
+            if (!$closed && ($event['type'] & RTMESSAGE_QUEUE_CHANGE)) {
+                $destination = $allNames[$queue]['name'] ?? null;
+                $queue = null;
+                foreach ($patterns['move'] as $pattern) {
+                    $pattern = str_replace('__DESTINATION__', isset($destination) ? preg_quote($destination, '~') : '[^\r\n]+', $pattern);
+                    if (preg_match($pattern, $body, $match)) {
+                        $queue = $queueIds[$match['source']] ?? null;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     public function GetUserRightsRT($user, $queue, $ticket = null)
     {
         if (!$queue && $ticket) {

@@ -4,6 +4,41 @@
 <!--// $Id$ //-->
 <h1>{$layout.pagetitle}</h1>
 
+<form method="get" id="user-statistics" target="_blank">
+	<input type="hidden" name="m" value="rtprint">
+	<input type="hidden" name="type" value="users">
+	<table class="lmsbox">
+		<colgroup><col style="width: 1%;"><col style="width: 1%;"><col style="width: 98%;"></colgroup>
+		<thead><tr><td>{icon name="user"}</td><td colspan="2"><strong>{trans("User ticket statistics")}</strong></td></tr></thead>
+		<tbody>
+			<tr>
+				<td>{icon name="timetable"}</td><td class="nobr"><strong>{trans("Period")}</strong></td>
+				<td>
+					{date_period_preset from='#user-from' to='#user-to' periods="previous-year,previous-month,current-year,current-month"}
+					<label>{trans("From")}
+						<input type="text" id="user-from" name="datefrom" size="10" value="{date('Y/m/01')}"
+							placeholder="{trans("yyyy/mm/dd")}" class="lms-ui-date" required>
+					</label>
+					<label>{trans("To")}
+						<input type="text" id="user-to" name="dateto" size="10" value="{date('Y/m/d')}"
+							placeholder="{trans("yyyy/mm/dd")}" class="lms-ui-date" required>
+					</label>
+				</td>
+			</tr>
+			<tr>
+				<td>{icon name="queue"}</td><td><label for="user-queues"><strong>{trans("Queue")}</strong></label></td>
+				<td>
+					<select id="user-queues" name="queue[]" multiple class="lms-ui-multiselect lms-ui-multiselect-filter"
+						data-default-value="{trans("— all queues —")}">
+						{foreach $userQueues as $id => $name}<option value="{$id}">{$name|escape}</option>{/foreach}
+					</select>
+				</td>
+			</tr>
+			<tr><td colspan="3" class="lms-ui-box-buttons">{button type="submit" icon="search" label="Show"}</td></tr>
+		</tbody>
+	</table>
+</form>
+
 <form method="post" name="ticketlist" id="ticketlist" action="?m=rtprint&type=ticketlist" target="_blank">
 	<input type="submit" class="hiddenbtn">
 </form>
