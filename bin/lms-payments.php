@@ -41,6 +41,8 @@ $script_parameters = array(
     'customer-status:' => null,
     'tariff-tags:' => null,
     'voip-cdr-only' => null,
+    'fixed-costs-only' => null,
+    'skip-fixed-costs' => null,
 );
 
 $script_help = <<<EOF
@@ -69,11 +71,27 @@ $script_help = <<<EOF
                                 assigned specified tariff tags;
     --voip-cdr-only
                                 take only VoIP billing record settlements into account;
+    --fixed-costs-only
+                                book only scheduled fixed costs, without customer filters;
+    --skip-fixed-costs
+                                omit fixed costs from regular billing;
 EOF;
 
 $script_single_value_options = ['customerid', 'division'];
 require_once('script-options.php');
 require_once LIB_DIR . '/LMSPayments/BillingDatabase.php';
+
+$fixedCostsOnly = isset($options['fixed-costs-only']);
+$skipFixedCosts = isset($options['skip-fixed-costs']);
+if ($fixedCostsOnly && $skipFixedCosts) {
+    echo 'Cannot combine --fixed-costs-only with --skip-fixed-costs.' . PHP_EOL;
+    exit(1);
+}
+if ($fixedCostsOnly && array_intersect(['customerid', 'division', 'customergroups', 'customer-status',
+        'tariff-tags', 'voip-cdr-only'], array_keys($options))) {
+    echo '--fixed-costs-only cannot be combined with customer, division, tariff or VoIP filters.' . PHP_EOL;
+    exit(1);
+}
 
 $billingDb = new BillingDatabase($DB);
 
@@ -239,6 +257,55 @@ if ($month > 6) {
     $halfyear = $dom + ($month - 7) * 100;
 } else {
     $halfyear = $dom + ($month - 1) * 100;
+}
+
+$fixedCostPeriods = [DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday];
+
+function getFixedCosts(BillingDatabase $billingDb, array $periods): array
+{
+    return $billingDb->readRows(
+        'SELECT * FROM payments WHERE value <> 0
+            AND (period = ? OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?))',
+        $periods
+    ) ?? [];
+}
+
+function postFixedCosts(BillingDatabase $billingDb, array $payments, int|false $issuetime, bool $quiet): void
+{
+    foreach ($payments as $payment) {
+        $billingDb->executeUpdate(
+            'INSERT INTO cash (time, type, value, customerid, comment) VALUES (?, ?, ?, ?, ?)',
+            [$issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor']]
+        );
+        if (!$quiet) {
+            echo 'CID:-' . "\tVAL:" . $payment['value'] . "\tDESC:" . $payment['name'] . '/' . $payment['creditor'] . PHP_EOL;
+        }
+    }
+}
+
+if ($fixedCostsOnly) {
+    if ($currtime === false || $issuetime === false) {
+        echo 'Invalid billing or issue date.' . PHP_EOL;
+        exit(1);
+    }
+
+    $test = isset($options['test']);
+    if ($test) {
+        echo "WARNING! You are using test mode." . PHP_EOL;
+    }
+
+    $payments = getFixedCosts($billingDb, $fixedCostPeriods);
+    if ($payments) {
+        setlocale(LC_NUMERIC, 'C');
+        $billingDb->begin();
+        postFixedCosts($billingDb, $payments, $issuetime, $quiet);
+        $billingDb->finish($test);
+    }
+    exit(0);
 }
 
 $date_format = ConfigHelper::getConfig($config_section . '.date_format', '%Y/%m/%d');
@@ -1309,16 +1376,7 @@ $cashes = $canResolveCleanupScope ? $billingDb->readRows(
 
 setlocale(LC_NUMERIC, 'C');
 
-// solid payments
-$payments = $fullBilling ? $billingDb->readRows(
-    "SELECT * FROM payments WHERE value <> 0
-			AND (period = ? OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?))",
-    array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
-) : [];
+$payments = $fullBilling && !$skipFixedCosts ? getFixedCosts($billingDb, $fixedCostPeriods) : [];
 
 $billingDb->begin();
 
@@ -1385,18 +1443,7 @@ if (!empty($cashes)) {
     unset($cash);
 }
 
-if (!empty($payments)) {
-    foreach ($payments as $payment) {
-        $billingDb->executeUpdate(
-            "INSERT INTO cash (time, type, value, customerid, comment)
-			VALUES (?, ?, ?, ?, ?)",
-            array($issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor'])
-        );
-        if (!$quiet) {
-            echo 'CID:-' . "\tVAL:" . $payment['value'] . "\tDESC:" . $payment['name'] . '/' . $payment['creditor'] . PHP_EOL;
-        }
-    }
-}
+postFixedCosts($billingDb, $payments, $issuetime, $quiet);
 
 // invoice auto-closes
 if ($canResolveCleanupScope && $check_invoices) {
