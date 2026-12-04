@@ -176,6 +176,21 @@ if (isset($_POST['search'])) {
 $SESSION->save('ilre', $re);
 
 if (isset($_POST['search'])) {
+    $cnotes = isset($_POST['cnotes']);
+} else {
+    $SESSION->restore('ilcnotes', $cnotes);
+    if ($c === 'cnotes') {
+        $cnotes = true;
+        $c = '';
+        $SESSION->save('ilc', $c);
+    }
+}
+if (!isset($cnotes)) {
+    $cnotes = false;
+}
+$SESSION->save('ilcnotes', $cnotes);
+
+if (isset($_POST['search'])) {
     $valuefrom = str_replace(',', '.', trim($_POST['valuefrom'] ?? ''));
     $valueto = str_replace(',', '.', trim($_POST['valueto'] ?? ''));
     if ($valuefrom !== '' && !is_numeric($valuefrom)) {
@@ -212,7 +227,7 @@ $total = intval($LMS->GetInvoiceList(array('search' => $s, 'cat' => $c, 'group' 
     'numberplan' => $np, 'division' => $div, 'hideclosed' => $h, 'order' => $o, 'proforma' => $proforma,
     'splitpayment' => $sp, 'withreceipt' => $wr, 'telecomservice' => $ts, 'relatedentity' => $re,
     'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => true, 'customer' => $cid,
-    'valuefrom' => $valuefrom, 'valueto' => $valueto)));
+    'valuefrom' => $valuefrom, 'valueto' => $valueto, 'cnotes' => $cnotes)));
 
 $limit = intval(ConfigHelper::getConfig('phpui.invoicelist_pagelimit', 100));
 if (isset($_GET['page'])) {
@@ -234,7 +249,7 @@ $invoicelist = $LMS->GetInvoiceList(array('search' => $s, 'cat' => $c, 'group' =
     'numberplan' => $np, 'division' => $div, 'hideclosed' => $h, 'order' => $o, 'limit' => $limit, 'offset' => $offset,
     'proforma' => $proforma, 'splitpayment' => $sp, 'withreceipt' => $wr, 'telecomservice' => $ts, 'relatedentity' => $re,
     'sendtoemail' => $stm, 'ksefstatus' => $ksefStatus, 'count' => false, 'customer' => $cid,
-    'valuefrom' => $valuefrom, 'valueto' => $valueto));
+    'valuefrom' => $valuefrom, 'valueto' => $valueto, 'cnotes' => $cnotes));
 
 $pagination = LMSPaginationFactory::getPagination($page, $total, $limit, ConfigHelper::checkConfig('phpui.short_pagescroller'));
 
@@ -254,6 +269,7 @@ $SESSION->restore('ilre', $listdata['relatedentity']);
 $SESSION->restore('ilcu', $listdata['customer']);
 $SESSION->restore('ilvfrom', $listdata['valuefrom']);
 $SESSION->restore('ilvto', $listdata['valueto']);
+$SESSION->restore('ilcnotes', $listdata['cnotes']);
 
 $listdata['total'] = $total;
 $listdata['order'] = $invoicelist['order'];

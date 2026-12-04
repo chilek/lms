@@ -128,7 +128,6 @@
 						<option value="number"{if $listdata.cat == "number"} selected{/if}>{trans("number")}</option>
 						<option value="ten"{if $listdata.cat == "ten"} selected{/if}>{trans("TEN")}</option>
 						<option value="address"{if $listdata.cat == "address"} selected{/if}>{trans("address")}</option>
-						<option value="cnotes"{if $listdata.cat == "cnotes"} selected{/if}>{trans("show only credit notes")}</option>
 					</select>&nbsp;
 					<label>
 						{trans("Value from")}
@@ -197,6 +196,12 @@
 						<input type="checkbox" name="hideclosed"{if $listdata.hideclosed} checked{/if}>
 						{trans("hide accounted<!plural>")}
 					</label>
+					{if !$proforma}
+					<label>
+						<input type="checkbox" name="cnotes"{if $listdata.cnotes} checked{/if}>
+						{trans("show only credit notes")}
+					</label>
+					{/if}
 					<label {tip text="translates into JPK MPP flag"}>
 						<input type="checkbox" name="splitpayment"{if $listdata.splitpayment} checked{/if}>
 						{trans("split payment")}

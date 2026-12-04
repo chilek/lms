@@ -2144,7 +2144,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     public function GetInvoiceList(array $params)
     {
         extract($params);
-        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto') as $var) {
+        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto', 'cnotes') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
             }
@@ -2325,7 +2325,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     : '') . '
                 WHERE e.customerid IS NULL AND '
                 . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                    : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                    : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
                 . $where
                 . (!empty($group) ?
                     ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
@@ -2436,7 +2436,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				) e ON (e.customerid = d.customerid)
 			WHERE e.customerid IS NULL AND '
             . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
             . $where
             . (!empty($group) ?
                 ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (

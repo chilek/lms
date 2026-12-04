@@ -2,6 +2,7 @@ $Id$
 
 version 28-git (????-??-??):
 
+  - improvement: invoice list shows only credit notes via a checkbox instead of a search category [interduo]
   - improvement: removed the customer name filter from the invoice list [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
   - security: client IP is taken from X-Forwarded-For only when REMOTE_ADDR is listed in new
