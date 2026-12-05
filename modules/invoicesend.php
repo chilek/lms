@@ -29,6 +29,24 @@ use \Lms\KSeF\KSeF;
 $layout['pagetitle'] = trans('Invoice send');
 
 if (isset($_POST['marks'])) {
+    $proformaIds = [];
+    if (isset($_GET['marks']) && $_GET['marks'] == 'cash' && !ConfigHelper::checkConfig('phpui.proforma_invoice_generates_commitment')) {
+        $proformaIds = Utils::filterIntegers(array_keys((array) ($_POST['marks']['proforma'] ?? []) + (array) ($_POST['marks']['invoice'] ?? [])));
+        if (!empty($proformaIds)) {
+            $proformaIds = $DB->GetCol(
+                'SELECT id FROM documents WHERE type = ? AND id IN ?',
+                [DOC_INVOICE_PRO, $proformaIds]
+            ) ?? [];
+        }
+        unset($_POST['marks']['proforma']);
+        if (isset($_POST['marks']['invoice'])) {
+            $_POST['marks']['invoice'] = array_diff_key((array) $_POST['marks']['invoice'], array_flip($proformaIds));
+            if (empty($_POST['marks']['invoice'])) {
+                unset($_POST['marks']['invoice']);
+            }
+        }
+    }
+
     if (!empty($_POST['marks']['invoice']) || !empty($_POST['marks']['note'])) {
         $marks = [];
         if (!empty($_POST['marks']['invoice'])) {
@@ -48,6 +66,10 @@ if (isset($_POST['marks'])) {
     if ($_GET['marks'] == 'cash' && !empty($ids)) {
         $ids = $LMS->GetDocumentsForBalanceRecords($ids, array(DOC_INVOICE, DOC_CNOTE, DOC_INVOICE_PRO, DOC_DNOTE));
     }
+
+    if (!empty($proformaIds)) {
+        $ids = array_unique(array_merge($ids ?? [], $proformaIds));
+    }
 } elseif (isset($_GET['id']) && intval($_GET['id'])) {
     $ids = array(intval($_GET['id']));
 } else {
@@ -61,7 +83,7 @@ if ($invoiceSendPreview) {
 
     $invoiceSendCustomerId = intval($_POST['customerid'] ?? $_GET['customerid'] ?? 0);
 
-    if (empty($ids) || empty($invoiceSendCustomerId)) {
+    if (empty($ids)) {
         die(json_encode(array(
             'error' => trans("Fatal error: No invoices nor debit notes were selected!"),
         )));
@@ -101,8 +123,8 @@ if ($invoiceSendPreview) {
                     OR c.type = ? AND (COALESCE(kc.allconsumers, 0) = ? AND NOT EXISTS (SELECT 1 FROM customerconsents cc WHERE cc.customerid = d.customerid AND cc.type = ?) OR kd.status IS NOT NULL)
                     OR c.type = ? AND kd.status IS NOT NULL
                 ) OR d.type IN ?
-            ) AND d.id IN (" . implode(',', $ids) . ")
-            AND d.customerid = ?
+            ) AND d.id IN (" . implode(',', $ids) . ")"
+            . ($invoiceSendCustomerId ? " AND d.customerid = " . $invoiceSendCustomerId : "") . "
         ORDER BY d.cdate, d.id",
         [
             [
@@ -121,7 +143,6 @@ if ($invoiceSendPreview) {
                 DOC_DNOTE,
                 DOC_INVOICE_PRO,
             ],
-            $invoiceSendCustomerId,
         ]
     );
 
@@ -131,64 +152,101 @@ if ($invoiceSendPreview) {
         )));
     }
 
-    $doc = $docs[count($docs) - 1];
+    $customerIds = array_unique(array_map('intval', array_column($docs, 'customerid')));
+    $mixedCustomers = count($customerIds) > 1;
+    if (!$mixedCustomers) {
+        $invoiceSendCustomerId = reset($customerIds);
+    }
+
+    $invoiceSendContacts = [];
+    if (!$mixedCustomers && $invoiceSendCustomerId) {
+        foreach ($LMS->GetCustomerContacts($invoiceSendCustomerId, CONTACT_EMAIL) as $contact) {
+            $contactDisabled = ($contact['type'] & CONTACT_DISABLED) == CONTACT_DISABLED;
+            $contactInvoices = ($contact['type'] & CONTACT_INVOICES) == CONTACT_INVOICES;
+            $invoiceSendContacts[] = [
+                'contact' => $contact['contact'],
+                'fullname' => $contact['fullname'],
+                'disabled' => $contactDisabled,
+                'checked' => $contactInvoices && !$contactDisabled,
+            ];
+        }
+    }
+
+    $doc = reset($docs);
+    $mixedTemplates = false;
+    $subject = $body = $mail_format = null;
+
+    foreach ($docs as $docItem) {
+        ConfigHelper::setFilter($docItem['divisionid']);
+        $itemSubject = ConfigHelper::getConfig('sendinvoices.mail_subject', 'Invoice No. %invoice');
+        $itemBody = ConfigHelper::getConfig('sendinvoices.mail_body', ConfigHelper::getConfig('mail.sendinvoice_mail_body'));
+        if (!empty($itemBody) && $itemBody[0] == DIRECTORY_SEPARATOR && is_readable($itemBody)) {
+            $itemBody = file_get_contents($itemBody);
+        }
+        $itemFormat = ConfigHelper::getConfig('sendinvoices.mail_format', 'text');
+        if (!isset($subject)) {
+            $doc = $docItem;
+            $subject = $itemSubject;
+            $body = $itemBody;
+            $mail_format = $itemFormat;
+        } elseif ($itemSubject !== $subject || $itemBody !== $body || $itemFormat !== $mail_format) {
+            $mixedTemplates = true;
+            break;
+        }
+    }
 
     ConfigHelper::setFilter($doc['divisionid']);
 
-    $mail_subject = ConfigHelper::getConfig('sendinvoices.mail_subject', 'Invoice No. %invoice');
-    $mail_body = ConfigHelper::getConfig('sendinvoices.mail_body', ConfigHelper::getConfig('mail.sendinvoice_mail_body'));
-    $mail_format = ConfigHelper::getConfig('sendinvoices.mail_format', 'text');
-    $aggregate_documents = ConfigHelper::checkConfig('sendinvoices.aggregate_documents');
-    $financial_history_reverse_order = ConfigHelper::checkConfig(
-        'sendinvoices.financial_history_reverse_order',
-        ConfigHelper::checkConfig(
-            'finances.history_reverse_order',
-            true
-        )
-    );
-    $financial_history_item_description_format = ConfigHelper::getConfig(
-        'sendinvoices.financial_history_item_description_format',
-        ConfigHelper::getConfig(
-            'finances.history_item_description_format',
-            '%comment'
-        )
-    );
+    if (count($docs) == 1) {
+        $aggregate_documents = ConfigHelper::checkConfig('sendinvoices.aggregate_documents');
+        $financial_history_reverse_order = ConfigHelper::checkConfig(
+            'sendinvoices.financial_history_reverse_order',
+            ConfigHelper::checkConfig(
+                'finances.history_reverse_order',
+                true
+            )
+        );
+        $financial_history_item_description_format = ConfigHelper::getConfig(
+            'sendinvoices.financial_history_item_description_format',
+            ConfigHelper::getConfig(
+                'finances.history_item_description_format',
+                '%comment'
+            )
+        );
 
-    if (!empty($mail_body) && $mail_body[0] == DIRECTORY_SEPARATOR && is_readable($mail_body)) {
-        $mail_body = file_get_contents($mail_body);
+        if ($doc['doctype'] == DOC_DNOTE) {
+            $document = $LMS->GetNoteContent($doc['id']);
+        } else {
+            $document = $LMS->GetInvoiceContent($doc['id']);
+        }
+        if (empty($document) && !empty($doc['archived'])) {
+            $tradeDocument = $LMS->GetTradeDocument($doc);
+            $document = $tradeDocument['document'] ?? null;
+        }
+        if (empty($document)) {
+            die(json_encode([
+                'error' => trans("Fatal error: No invoices nor debit notes were selected!"),
+            ]));
+        }
+
+        $mailPlaceholders = $LMS->substituteInvoiceMailPlaceholders(
+            $subject,
+            $body,
+            $doc,
+            $document,
+            [
+                'currtime' => time(),
+                'mail_format' => $mail_format,
+                'aggregate_documents' => $aggregate_documents,
+                'financial_history_reverse_order' => $financial_history_reverse_order,
+                'financial_history_item_description_format' => $financial_history_item_description_format,
+            ]
+        );
+
+        $subject = $mailPlaceholders['subject'];
+        $body = $mailPlaceholders['body'];
     }
 
-    if ($doc['doctype'] == DOC_DNOTE) {
-        $document = $LMS->GetNoteContent($doc['id']);
-    } else {
-        $document = $LMS->GetInvoiceContent($doc['id']);
-    }
-    if (empty($document) && !empty($doc['archived'])) {
-        $tradeDocument = $LMS->GetTradeDocument($doc);
-        $document = $tradeDocument['document'] ?? null;
-    }
-    if (empty($document)) {
-        die(json_encode(array(
-            'error' => trans("Fatal error: No invoices nor debit notes were selected!"),
-        )));
-    }
-
-    $mailPlaceholders = $LMS->substituteInvoiceMailPlaceholders(
-        $mail_subject,
-        $mail_body,
-        $doc,
-        $document,
-        array(
-            'currtime' => time(),
-            'mail_format' => $mail_format,
-            'aggregate_documents' => $aggregate_documents,
-            'financial_history_reverse_order' => $financial_history_reverse_order,
-            'financial_history_item_description_format' => $financial_history_item_description_format,
-        )
-    );
-
-    $subject = $mailPlaceholders['subject'];
-    $body = $mailPlaceholders['body'];
     if (isset($mail_format) && $mail_format == 'html') {
         $body = str_replace('<eol>', '<br>', $body);
     } else {
@@ -198,6 +256,11 @@ if ($invoiceSendPreview) {
     die(json_encode(array(
         'subject' => $subject,
         'body' => $body,
+        'format' => $mail_format,
+        'mixedCustomers' => $mixedCustomers,
+        'customerid' => $mixedCustomers ? 0 : $invoiceSendCustomerId,
+        'contacts' => $invoiceSendContacts,
+        'mixedTemplates' => $mixedTemplates,
     )));
 }
 
@@ -208,34 +271,40 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
 
     echo '<H1>' . $layout['pagetitle'] . '</H1>';
 
+    $invoiceSendCommonText = false;
     if (isset($_POST['invoicesend']) && is_array($_POST['invoicesend'])) {
         $invoiceSend = $_POST['invoicesend'];
         $invoiceSendCustomerId = intval($invoiceSend['customerid'] ?? 0);
 
-        $invoiceSendEmails = empty($invoiceSend['recipients']) ? array() : (array) $invoiceSend['recipients'];
-        if (!empty($invoiceSend['extraemail'])) {
-            $extraEmail = is_string($invoiceSend['extraemail']) ? trim($invoiceSend['extraemail']) : '';
-            if (check_email($extraEmail)) {
-                $invoiceSendEmails[] = $extraEmail;
-            } else {
-                $invoiceSendInvalidExtraEmail = true;
+        if (!empty($invoiceSendCustomerId)) {
+            $invoiceSendEmails = empty($invoiceSend['recipients']) ? [] : (array) $invoiceSend['recipients'];
+            if (!empty($invoiceSend['extraemail'])) {
+                $extraEmail = is_string($invoiceSend['extraemail']) ? trim($invoiceSend['extraemail']) : '';
+                if (check_email($extraEmail)) {
+                    $invoiceSendEmails[] = $extraEmail;
+                } else {
+                    $invoiceSendInvalidExtraEmail = true;
+                }
             }
-        }
-        $invoiceSendRecipients = array();
-        foreach ($invoiceSendEmails as $email) {
-            $email = is_string($email) ? trim($email) : '';
-            if (check_email($email)) {
-                $invoiceSendRecipients[$email] = $email;
+            $invoiceSendRecipients = [];
+            foreach ($invoiceSendEmails as $email) {
+                $email = is_string($email) ? trim($email) : '';
+                if (check_email($email)) {
+                    $invoiceSendRecipients[$email] = $email;
+                }
             }
         }
 
-        if (isset($invoiceSend['subject']) && is_string($invoiceSend['subject']) && strlen(trim($invoiceSend['subject']))) {
-            $invoiceSendSubject = trim($invoiceSend['subject']);
-        }
-        if (isset($invoiceSend['body']) && is_string($invoiceSend['body'])) {
-            $invoiceSendBody = str_replace("\r\n", "\n", $invoiceSend['body']);
-            if (strlen($invoiceSendBody) && $invoiceSendBody[0] == DIRECTORY_SEPARATOR && is_readable($invoiceSendBody)) {
-                unset($invoiceSendBody);
+        $invoiceSendCommonText = isset($invoiceSend['commontext']) && ConfigHelper::checkValue($invoiceSend['commontext']);
+        if ($invoiceSendCommonText) {
+            if (isset($invoiceSend['subject']) && is_string($invoiceSend['subject']) && strlen(trim($invoiceSend['subject']))) {
+                $invoiceSendSubject = trim($invoiceSend['subject']);
+            }
+            if (isset($invoiceSend['body']) && is_string($invoiceSend['body'])) {
+                $invoiceSendBody = str_replace("\r\n", "\n", $invoiceSend['body']);
+                if (strlen($invoiceSendBody) && $invoiceSendBody[0] == DIRECTORY_SEPARATOR && is_readable($invoiceSendBody)) {
+                    unset($invoiceSendBody);
+                }
             }
         }
     }
@@ -332,7 +401,7 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
 
             $currtime = time();
 
-            $combine_documents = isset($invoiceSendRecipients);
+            $combine_documents = false;
             $skip_mail_substitution = $combine_documents && isset($invoiceSendSubject) && isset($invoiceSendBody);
 
             $divisiondocs = array();
@@ -389,6 +458,9 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
                     $mail_body = $invoiceSendBody;
                 }
                 $mail_format = ConfigHelper::getConfig('sendinvoices.mail_format', 'text');
+                if ($invoiceSendCommonText && isset($invoiceSend['wysiwyg']['body'])) {
+                    $mail_format = ConfigHelper::checkValue($invoiceSend['wysiwyg']['body']) ? 'html' : 'text';
+                }
                 $invoice_filename = ConfigHelper::getConfig('sendinvoices.invoice_filename', 'invoice_%docid');
                 $dnote_filename = ConfigHelper::getConfig('sendinvoices.debitnote_filename', 'dnote_%docid');
                 $notify_email = ConfigHelper::getConfig('sendinvoices.notify_email', '', true);

@@ -2,6 +2,9 @@ $Id$
 
 version 28-git (????-??-??):
 
+  - bugfix: invoice send dialog on customer card no longer applies placeholders or division
+    template of the last selected invoice to the whole batch; each invoice uses its own template
+    unless the operator chooses a common subject and body [interduo]
   - security: client IP is taken from X-Forwarded-For only when REMOTE_ADDR is listed in new
     'phpui.trusted_proxies' (set it for reverse proxy!) [interduo]
   - improvement: 'phpui.call_phone_url' support in ticket view form [chilan]
@@ -1338,6 +1341,14 @@ version 28-git (????-??-??):
   - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
     resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
+  - enhancement: document send dialog with recipient picker and editable subject/body with substituted
+    placeholders, each selected document is sent in a separate e-mail to the chosen recipients;
+    if selected documents use different mail templates, per-type templates are kept unless
+    the operator chooses a common subject and body
+    (variable: phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
+  - enhancement: visual editor toggle for message body in customer invoice and document send dialogs [interduo]
+  - enhancement: invoice and document send dialogs are also available on invoice list and document list;
+    for a single customer the recipient picker is shown, for multiple customers default addresses are used [interduo]
 
 version 27.0 (2021-08-20):
 
