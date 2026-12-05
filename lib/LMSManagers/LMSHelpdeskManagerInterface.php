@@ -37,6 +37,8 @@ interface LMSHelpdeskManagerInterface
 
     public function GetUserRightsRT($user, $queue, $ticket = null);
 
+    public function collectUserTicketStatistics(array $queues, $start, $end, callable $record, bool $includeUncategorized = false);
+
     public function GetQueueList(array $params);
 
     public function GetQueueNames();
