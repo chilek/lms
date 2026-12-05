@@ -184,6 +184,7 @@ switch ($type) {
             'dateto' => is_string($to) ? $to : '', 'valid' => $valid, 'users' => $users,
             'metrics' => $metrics, 'details' => $details, 'detail' => $detail, 'reportUrl' => $reportUrl,
             'queueMetrics' => $queueMetrics, 'queueTotals' => $queueTotals, 'userGroups' => $userGroups,
+            'canViewTicket' => $detail && $access->checkRights('rtticketview', $rights),
             'detailTitle' => !$detail ? '' : ($queueDetail ? $queueMetrics[$metric]
                 : ($groupDetail ? ($userGroups[$groupId]['name'] ?? '') : ($userNames[$user] ?? '#' . $user))
                     . ' — ' . $metrics[$metric]),

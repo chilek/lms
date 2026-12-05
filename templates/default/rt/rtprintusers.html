@@ -11,8 +11,16 @@
         <thead><tr><th>ID</th><th>{trans("Subject")}</th><th>{trans("Queue")}</th></tr></thead>
         <tbody>
         {foreach $details as $id => $ticket}
-            <tr class="highlight"><td><a href="?m=rtticketview&amp;id={$id}">#{$id}</a></td>
-                <td><a href="?m=rtticketview&amp;id={$id}">{$ticket.subject|escape}</a></td><td>{$ticket.queue|escape}</td></tr>
+            <tr class="highlight">
+                {if $canViewTicket}
+                    <td><a href="?m=rtticketview&amp;id={$id}">#{$id}</a></td>
+                    <td><a href="?m=rtticketview&amp;id={$id}">{$ticket.subject|escape}</a></td>
+                {else}
+                    <td>#{$id}</td>
+                    <td>{$ticket.subject|escape}</td>
+                {/if}
+                <td>{$ticket.queue|escape}</td>
+            </tr>
         {foreachelse}
             <tr><td colspan="3">{trans("No tickets.")}</td></tr>
         {/foreach}
