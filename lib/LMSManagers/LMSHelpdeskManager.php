@@ -725,11 +725,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             $categoryArgs[] = Auth::GetCurrentUser();
         }
         $now = time();
-        $active = $this->db->GetAll('SELECT t.id, t.subject, t.queueid, t.owner, t.verifierid, t.state, t.priority, t.deadline,
+        $active = $this->db->GetAll(
+            'SELECT t.id, t.subject, t.queueid, t.owner, t.verifierid, t.state, t.priority, t.deadline,
             CASE WHEN t.state = ? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.ticketid = t.id AND e.closed = 0
                 AND COALESCE(NULLIF(e.enddate, 0), e.date) + e.endtime >= ?) THEN 1 ELSE 0 END AS unscheduled
             FROM rttickets t WHERE ' . $visible . ' AND t.state NOT IN (?, ?)',
-            [RT_EXPIRED, $now, ...$categoryArgs, RT_RESOLVED, RT_DEAD]);
+            [RT_EXPIRED, $now, ...$categoryArgs, RT_RESOLVED, RT_DEAD]
+        );
         foreach ($active ?: [] as $ticket) {
             $record($ticket['owner'], $ticket['queueid'], 'owner', $ticket);
             $record($ticket['verifierid'], $ticket['queueid'], 'verifier', $ticket);
@@ -752,14 +754,16 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             }
         }
 
-        $history = $this->db->GetAll('SELECT t.id, t.subject, t.queueid, m.userid, m.type, m.body, m.createtime
+        $history = $this->db->GetAll(
+            'SELECT t.id, t.subject, t.queueid, m.userid, m.type, m.body, m.createtime
             FROM rttickets t JOIN rtmessages m ON m.ticketid = t.id
             WHERE ' . $visible . ' AND m.deleted = 0 AND m.createtime >= ?
                 AND ((m.type & ?) <> 0 OR (m.createtime < ? AND (m.type & ?) <> 0))
                 AND EXISTS (SELECT 1 FROM rtmessages s WHERE s.ticketid = t.id AND s.deleted = 0
                     AND s.createtime >= ? AND s.createtime < ? AND (s.type & ?) <> 0)
             ORDER BY t.id, m.createtime DESC, m.id DESC',
-            [...$categoryArgs, $start, RTMESSAGE_QUEUE_CHANGE, $end, RTMESSAGE_STATE_CHANGE, $start, $end, RTMESSAGE_STATE_CHANGE]);
+            [...$categoryArgs, $start, RTMESSAGE_QUEUE_CHANGE, $end, RTMESSAGE_STATE_CHANGE, $start, $end, RTMESSAGE_STATE_CHANGE]
+        );
         if (!$history) {
             return;
         }

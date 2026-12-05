@@ -97,9 +97,26 @@ switch ($type) {
             }
             $groupTickets = [];
             $userNames = array_column($LMS->GetUserNames(['withDeleted' => true]) ?: [], 'name', 'id');
-            $record = function ($userid, $qid, $role, $ticket) use (
-                &$users, &$details, &$queueTotals, &$groupTickets, $memberships, $userNames, $queues, $detailQueue,
-                $user, $metric, $detail, $queueDetail, $groupDetail, $groupId
+            $record = function (
+                $userid,
+                $qid,
+                $role,
+                $ticket
+            ) use (
+                &$users,
+                &$details,
+                &$queueTotals,
+                &$groupTickets,
+                $memberships,
+                $userNames,
+                $queues,
+                $detailQueue,
+                $user,
+                $metric,
+                $detail,
+                $queueDetail,
+                $groupDetail,
+                $groupId
             ) {
                 if (!$userid || !isset($queues[$qid]) || ($detailQueue && $detailQueue != $qid)) {
                     return;
@@ -129,7 +146,11 @@ switch ($type) {
                 $row['queues'][$qid][$role] = ($row['queues'][$qid][$role] ?? 0) + 1;
             };
             $LMS->collectUserTicketStatistics(
-                $userQueues, $start, strtotime('+1 day', $end), $record, !$detail
+                $userQueues,
+                $start,
+                strtotime('+1 day', $end),
+                $record,
+                !$detail
             );
             uasort($users, function ($a, $b) {
                 return strnatcasecmp($a['name'], $b['name']);
