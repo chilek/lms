@@ -310,7 +310,7 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
 
     public function DeferCustomerBalanceUpdates(): bool
     {
-        return $this->Execute("SELECT set_config('lms.customer_balance_updates', 'deferred', true)") !== false;
+        return $this->Execute('SELECT customerbalances_defer_updates()') !== false;
     }
 
     public function RefreshDeferredCustomerBalances(): bool
@@ -318,11 +318,6 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         $state = $this->GetOne("SELECT current_setting('lms.customer_balance_updates', true)");
         if ($state !== 'dirty') {
             return $state === 'deferred';
-        }
-
-        // Do not wait for a competing writer while holding billing's own write locks.
-        if ($this->Execute('LOCK TABLE cash, receiptcontents, cashregs IN SHARE MODE NOWAIT') === false) {
-            return false;
         }
 
         return $this->Execute('SELECT customerbalances_refresh()') !== false;
