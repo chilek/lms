@@ -6,6 +6,8 @@
  */
 class VoipDbBuffer
 {
+    private const PHONE_NUMBER_PATTERN = '\+?[0-9]+';
+    private const CALLER_PATTERN = '(?:' . self::PHONE_NUMBER_PATTERN . '|(?i:anonymous|unavailable)[^"\r\n]*)';
 
     /*!
      * \brief Container for cdr records.
@@ -39,21 +41,23 @@ class VoipDbBuffer
         $this->provider = $p;
         $this->estimate = new Estimate($p);
 
-        $this->pattern = '/^' . ConfigHelper::getConfig('voip.cdr_billing_record_format', '"(?<caller>(?:\+?[0-9]*|unavailable.*|anonymous.*))",' .
-                         '"(.*)",' .
-                         '"(?<callee>[0-9]*)",' .
-                         '"(?<call_type>(?:incoming.*|outgoing.*))",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
+        // Quoted CSV fields may contain doubled quotes, but must not consume adjacent columns.
+        $quotedField = '(?:[^"\r\n]|"")*+';
+        $this->pattern = '/\A' . ConfigHelper::getConfig('voip.cdr_billing_record_format', '"(?<caller>' . self::CALLER_PATTERN . ')",' .
+                         '"' . $quotedField . '",' .
+                         '"(?<callee>' . self::PHONE_NUMBER_PATTERN . ')",' .
+                         '"(?<call_type>(?:incoming|outgoing)' . $quotedField . ')",' .
+                         '"' . $quotedField . '",' .
+                         '"' . $quotedField . '",' .
+                         '"' . $quotedField . '",' .
+                         '"' . $quotedField . '",' .
+                         '"' . $quotedField . '",' .
                          '"(?<call_start>(?<call_start_year>[0-9]{4})-(?<call_start_month>[0-9]{2})-(?<call_start_day>[0-9]{2}) (?<call_start_hour>[0-9]{2}):(?<call_start_min>[0-9]{2}):(?<call_start_sec>[0-9]{2}))",' .
                          '(?:"(?<call_answer>(?<call_answer_year>[0-9]{4})-(?<call_answer_month>[0-9]{2})-(?<call_answer_day>[0-9]{2}) (?<call_answer_hour>[0-9]{2}):(?<call_answer_min>[0-9]{2}):(?<call_answer_sec>[0-9]{2}))")?,' .
                          '"(?<call_end>(?<call_end_year>[0-9]{4})-(?<call_end_month>[0-9]{2})-(?<call_end_day>[0-9]{2}) (?<call_end_hour>[0-9]{2}):(?<call_end_min>[0-9]{2}):(?<call_end_sec>[0-9]{2}))",(?<totaltime>[0-9]*),(?<billedtime>[0-9]*),' .
-                         '"(?<call_status>.*)",' .
-                         '"(.*)",' .
-                         '"(?<uniqueid>.*)".*') . '$/';
+                         '"(?<call_status>' . $quotedField . ')",' .
+                         '"' . $quotedField . '",' .
+                         '"(?<uniqueid>' . $quotedField . ')"(?:,[^\r\n]*)?') . '(?:\r?\n)?\z/';
     }
 
     /*!
