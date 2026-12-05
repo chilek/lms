@@ -24,11 +24,17 @@
  *  $Id$
  */
 
-if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation') && !ConfigHelper::checkPrivilege('reports')) {
+if (!ConfigHelper::checkPrivileges('helpdesk_advanced_operation', 'reports')) {
     access_denied();
 }
 
 $type = $_GET['type'] ?? '';
+// The report privileges grant access to user statistics, not to legacy reports.
+$canPrintLegacyReports = $type !== 'users'
+    && $access->checkRights('rtprint', array_diff($rights, ['helpdesk_advanced_operation', 'reports']), $global_allow);
+if ($type !== '' && $type !== 'users' && !$canPrintLegacyReports) {
+    access_denied();
+}
 
 if ($type === 'users' || $type === '') {
     $queueList = $LMS->GetQueueList(['stats' => false]) ?: [];
@@ -479,16 +485,17 @@ switch ($type) {
         break;
 
     default:
-        $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());
-
         $layout['pagetitle'] = trans('Reports');
 
-        if (!ConfigHelper::checkConfig('phpui.big_networks')) {
-            $SMARTY->assign('customers', $LMS->GetCustomerNames());
+        if ($canPrintLegacyReports) {
+            if (!ConfigHelper::checkConfig('phpui.big_networks')) {
+                $SMARTY->assign('customers', $LMS->GetCustomerNames());
+            }
+            $SMARTY->assign('queues', $queueList ?? $LMS->GetQueueList(['stats' => false]));
+            $SMARTY->assign('categories', $LMS->GetUserCategories(Auth::GetCurrentUser()));
         }
-        $SMARTY->assign('queues', $queueList ?? $LMS->GetQueueList(['stats' => false]));
         $SMARTY->assign('userQueues', $userQueues ?? []);
-        $SMARTY->assign('categories', $categories);
+        $SMARTY->assign('canPrintLegacyReports', $canPrintLegacyReports);
         $SMARTY->display('rt/rtprintindex.html');
         break;
 }

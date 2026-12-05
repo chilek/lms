@@ -39,6 +39,7 @@
 	</table>
 </form>
 
+{if $canPrintLegacyReports}
 <form method="post" name="ticketlist" id="ticketlist" action="?m=rtprint&type=ticketlist" target="_blank">
 	<input type="submit" class="hiddenbtn">
 </form>
@@ -375,4 +376,5 @@
 		</tr>
 	</tbody>
 </table>
+{/if}
 {/block}
