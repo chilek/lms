@@ -6,6 +6,8 @@
  */
 class VoipDbBuffer
 {
+    private const PHONE_NUMBER_PATTERN = '\+?[0-9]+';
+    private const CALLER_PATTERN = '(?:' . self::PHONE_NUMBER_PATTERN . '|anonymous|unavailable)';
 
     /*!
      * \brief Container for cdr records.
@@ -39,21 +41,23 @@ class VoipDbBuffer
         $this->provider = $p;
         $this->estimate = new Estimate($p);
 
-        $this->pattern = '/^' . ConfigHelper::getConfig('voip.cdr_billing_record_format', '"(?<caller>(?:\+?[0-9]*|unavailable.*|anonymous.*))",' .
-                         '"(.*)",' .
-                         '"(?<callee>[0-9]*)",' .
-                         '"(?<call_type>(?:incoming.*|outgoing.*))",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
-                         '"(.*)",' .
+        // Quoted CSV fields may contain doubled quotes, but must not consume adjacent columns.
+        $quoted_field = '(?:[^"\r\n]|"")*+';
+        $this->pattern = '/\A' . ConfigHelper::getConfig('voip.cdr_billing_record_format', '"(?<caller>' . self::CALLER_PATTERN . ')",' .
+                         '"' . $quoted_field . '",' .
+                         '"(?<callee>' . self::PHONE_NUMBER_PATTERN . ')",' .
+                         '"(?<call_type>(?:incoming|outgoing)' . $quoted_field . ')",' .
+                         '"' . $quoted_field . '",' .
+                         '"' . $quoted_field . '",' .
+                         '"' . $quoted_field . '",' .
+                         '"' . $quoted_field . '",' .
+                         '"' . $quoted_field . '",' .
                          '"(?<call_start>(?<call_start_year>[0-9]{4})-(?<call_start_month>[0-9]{2})-(?<call_start_day>[0-9]{2}) (?<call_start_hour>[0-9]{2}):(?<call_start_min>[0-9]{2}):(?<call_start_sec>[0-9]{2}))",' .
                          '(?:"(?<call_answer>(?<call_answer_year>[0-9]{4})-(?<call_answer_month>[0-9]{2})-(?<call_answer_day>[0-9]{2}) (?<call_answer_hour>[0-9]{2}):(?<call_answer_min>[0-9]{2}):(?<call_answer_sec>[0-9]{2}))")?,' .
                          '"(?<call_end>(?<call_end_year>[0-9]{4})-(?<call_end_month>[0-9]{2})-(?<call_end_day>[0-9]{2}) (?<call_end_hour>[0-9]{2}):(?<call_end_min>[0-9]{2}):(?<call_end_sec>[0-9]{2}))",(?<totaltime>[0-9]*),(?<billedtime>[0-9]*),' .
-                         '"(?<call_status>.*)",' .
-                         '"(.*)",' .
-                         '"(?<uniqueid>.*)".*') . '$/';
+                         '"(?<call_status>' . $quoted_field . ')",' .
+                         '"' . $quoted_field . '",' .
+                         '"(?<uniqueid>' . $quoted_field . ')"(?:,[^\r\n]*)?') . '(?:\r?\n)?\z/';
     }
 
     /*!
@@ -65,47 +69,89 @@ class VoipDbBuffer
      */
     public function appendCdr($c)
     {
-        if (is_array($c)) {
-            $cdr = $c;
-        } else if (is_string($c)) {
-            $cdr = $this->parseRecord($c);
+        $cdr = is_string($c) ? $this->parseRecord($c) : $c;
+        if (!is_array($cdr)) {
+            return 'CDR record has incorrect format.';
         }
 
-        $cdr['call_type']   = $this->parseCallType($cdr['call_type']);
-        $cdr['call_status'] = $this->parseCallStatus($cdr['call_status']);
+        $cdr['call_type']   = $this->parseCallType($cdr['call_type'] ?? '');
+        $cdr['call_status'] = $this->parseCallStatus($cdr['call_status'] ?? '');
 
-        switch ($cdr['call_type']) {
-            case BILLING_RECORD_DIRECTION_INCOMING: //no payments for incoming call
-                $cdr['price'] = 0;
-                break;
+        // Validate before normalizing numbers or looking up customers and tariffs.
+        if (($error = $this->validRecord($cdr)) !== true) {
+            return $error;
+        }
 
-            case BILLING_RECORD_DIRECTION_OUTGOING:
-                if (isset($cdr['billedtime']) && $cdr['billedtime'] > 0) {
-                    $info  = $this->estimate->getCallCost($cdr['caller'], $cdr['callee'], $cdr['billedtime']);
+        // Match the dialplan: remove only the international '+' marker, keeping all digits.
+        $cdr['caller'] = ltrim((string) $cdr['caller'], '+');
+        $cdr['callee'] = ltrim((string) $cdr['callee'], '+');
 
-                    if ($info['used_rules']) {
-                        foreach ($info['used_rules'] as $r) {
-                            if (isset($this->used_rules[$cdr['caller']][$r['ruleid']])) {
-                                $this->used_rules[$cdr['caller']][$r['rule_id']]['used_units'] += $r['used_units'];
-                            } else {
-                                $this->used_rules[$cdr['caller']][$r['rule_id']] = $r;
-                            }
-                        }
-                    }
+        $this->cdr_container[] = $cdr;
+        return true;
+    }
 
-                    $cdr['price'] = $info['price'];
+    private function rateCdr(array $cdr): array
+    {
+        $cdr['price'] = 0;
+        if ($cdr['call_type'] === BILLING_RECORD_DIRECTION_OUTGOING && $cdr['billedtime'] > 0) {
+            $info = $this->estimate->getCallCost($cdr['caller'], $cdr['callee'], $cdr['billedtime'], $this->used_rules);
+            $cdr['price'] = $info['price'];
+            foreach ($info['used_rules'] as $rule) {
+                $account_id = $rule['voip_acc_id'];
+                $rule_id = $rule['rule_id'];
+                if (isset($this->used_rules[$account_id][$rule_id])) {
+                    $this->used_rules[$account_id][$rule_id]['used_units'] += $rule['used_units'];
                 } else {
-                    $cdr['price'] = 0;
+                    $this->used_rules[$account_id][$rule_id] = $rule;
                 }
-                break;
+            }
         }
 
-        if (($e = $this->validRecord($cdr)) === true) {
-            $this->cdr_container[] = $cdr;
-            return true;
+        return $cdr;
+    }
+
+    private function sameCall(array $left, array $right): bool
+    {
+        return ltrim($left['caller'], '+') === $right['caller']
+            && ltrim($left['callee'], '+') === $right['callee']
+            && $left['call_start'] == $right['call_start']
+            && $left['totaltime'] == $right['totaltime']
+            && $left['billedtime'] == $right['billedtime']
+            && $left['call_status'] == $right['call_status'];
+    }
+
+    private function pendingRecords(LMSDBInterface $db): array|false
+    {
+        $seen = [];
+        $pending = [];
+        foreach ($this->cdr_container as $index => $cdr) {
+            $direction = $cdr['call_type'];
+            $id = $cdr['uniqueid'];
+            if (isset($seen[$direction][$id])) {
+                $existing = $seen[$direction][$id];
+            } else {
+                if ($db->Execute(
+                    'SELECT caller, callee, call_start_time AS call_start, totaltime, billedtime, status AS call_status
+                    FROM voip_cdr WHERE direction = ? AND uniqueid = ?',
+                    [$direction, $id]
+                ) === false) {
+                    return false;
+                }
+
+                $existing = $db->GetRow();
+                $seen[$direction][$id] = $existing ?: $cdr;
+                if (!$existing) {
+                    $pending[] = $cdr;
+                    continue;
+                }
+            }
+
+            if (!$this->sameCall($existing, $cdr)) {
+                throw new UnexpectedValueException('Conflicting CDR data for record ' . ($index + 1) . '.');
+            }
         }
 
-          return $e;
+        return $pending;
     }
 
     /*!
@@ -124,16 +170,88 @@ class VoipDbBuffer
         }
     }
 
-    /*!
-     * \brief Method insert appended informations to data base.
+    /**
+     * Saves the batch and returns the number of skipped duplicates, or false on a database error.
      */
-    public function insert()
+    public function insert(): int|false
+    {
+        if (!$this->cdr_container) {
+            return 0;
+        }
+
+        $db = LMSDB::getInstance();
+        // Another writer may insert the same CDR without taking the import lock.
+        for ($attempt = 0; $attempt < 2; ++$attempt) {
+            if ($db->BeginTrans() === false) {
+                return false;
+            }
+
+            $locked = false;
+            $committed = false;
+            try {
+                // Serialize importers from duplicate detection through rating and commit.
+                $lock = $db->LockByHandle(LOCK_VOIP_CDR_IMPORT);
+                $locked = $db->GetDbType() === LMSDB::POSTGRESQL
+                    ? $lock !== false
+                    : (int) $lock === 1;
+                if (!$locked) {
+                    return false;
+                }
+
+                $records = $this->pendingRecords($db);
+                if ($records === false) {
+                    return false;
+                }
+
+                $this->used_rules = [];
+                if ($records && !$this->saveRecords($db, $records)) {
+                    $errors = $db->GetErrors();
+                    $last_error = end($errors);
+                    if ($attempt === 0 && $this->isCdrDuplicateError($last_error['error'] ?? '')) {
+                        continue;
+                    }
+                    return false;
+                }
+
+                if ($db->CommitTrans() === false) {
+                    return false;
+                }
+                $committed = true;
+                $skipped = count($this->cdr_container) - count($records);
+                $this->cdr_container = [];
+                return $skipped;
+            } catch (mysqli_sql_exception $e) {
+                if ($attempt === 0 && $e->getCode() === 1062 && $this->isCdrDuplicateError($e->getMessage())) {
+                    continue;
+                }
+                return false;
+            } finally {
+                $this->used_rules = [];
+                if (!$committed) {
+                    $db->RollbackTrans();
+                }
+                if ($locked) {
+                    $db->UnLockByHandle(LOCK_VOIP_CDR_IMPORT);
+                }
+            }
+        }
+        return false;
+    }
+
+    private function isCdrDuplicateError(string $message): bool
+    {
+        return str_contains($message, 'voip_cdr_direction_uniqueid_ukey');
+    }
+
+    private function saveRecords(LMSDBInterface $db, array $records): bool
     {
         $P         = $this->provider;
         $insert    = array();
+        $args      = [];
         $cust_load = array();
 
-        foreach ($this->cdr_container as $c) {
+        foreach ($records as $record) {
+            $c = $this->rateCdr($record);
             $caller    = $P->getCustomerByPhone($c['caller']);
             if (empty($caller)) {
                 $caller['phone'] = $c['caller'];
@@ -145,21 +263,25 @@ class VoipDbBuffer
             $caller_gr = $P->getPrefixGroupName($caller['phone'], $caller['tariffid']);
             $callee_gr = $P->getPrefixGroupName($callee['phone'], $caller['tariffid']);
 
-            $insert[] = "('" . $c['caller']             . "'," .
-                        "'"  . $c['callee']             . "'," .
-                               $c['call_start']         . ',' .
-                               $c['totaltime']          . ',' .
-                               $c['billedtime']         . ',' .
-                               $c['price']              . ',' .
-                               $c['call_status']        . ',' .
-                               $c['call_type']          . ',' .
-                               ($caller['voipaccountid'] ?: 'NULL') . ',' .
-                               ($callee['voipaccountid'] ?: 'NULL') . ',' .
-                               ((int) $caller['flags']) . ',' .
-                               ((int) $callee['flags']) . ',' .
-                               ($caller_gr               ? "'$caller_gr'"           : 'NULL') . ',' .
-                               ($callee_gr               ? "'$callee_gr'"           : 'NULL') . ',' .
-                               $c['uniqueid']           . ')';
+            $insert[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+            array_push(
+                $args,
+                $c['caller'],
+                $c['callee'],
+                $c['call_start'],
+                $c['totaltime'],
+                $c['billedtime'],
+                $c['price'],
+                $c['call_status'],
+                $c['call_type'],
+                $caller['voipaccountid'] ?: null,
+                $callee['voipaccountid'] ?: null,
+                (int) $caller['flags'],
+                (int) $callee['flags'],
+                $caller_gr ?: null,
+                $callee_gr ?: null,
+                $c['uniqueid']
+            );
 
             if ($c['price'] > 0) {
                 if (isset($cust_load[$caller['voipaccountid']])) {
@@ -170,44 +292,41 @@ class VoipDbBuffer
             }
         }
 
-        $DB = LMSDB::getInstance();
-        $DB->BeginTrans();
-
         //insert cdr records
-        $DB->Execute('INSERT INTO voip_cdr
+        if ($db->Execute('INSERT INTO voip_cdr
                          (caller, callee, call_start_time, totaltime, billedtime,
                           price, status, direction, callervoipaccountid, calleevoipaccountid, caller_flags,
                           callee_flags, caller_prefix_group, callee_prefix_group, uniqueid)
-                      VALUES ' . implode(',', $insert));
+                      VALUES ' . implode(',', $insert), $args) === false) {
+            return false;
+        }
 
         //update customer account balance
         foreach ($cust_load as $k => $v) {
-            $DB->Execute("UPDATE voipaccounts SET balance=balance-$v WHERE id = " . $caller['voipaccountid']);
+            if ($db->Execute('UPDATE voipaccounts SET balance = balance - ? WHERE id = ?', [$v, $k]) === false) {
+                return false;
+            }
         }
 
         //update customer tariff rules
         $new_rules = array();
         foreach ($this->used_rules as $rule_list) {
             foreach ($rule_list as $r) {
-                $exists = $DB->GetOne(
-                    'SELECT 1
-                                       FROM 
-                                          voip_rule_states
-                                        WHERE
-                                             voip_account_id = ? AND
-                                             rule_id         = ?',
+                if ($db->Execute(
+                    'SELECT 1 FROM voip_rule_states WHERE voip_account_id = ? AND rule_id = ?',
                     array($r['voip_acc_id'], $r['rule_id'])
-                );
+                ) === false) {
+                    return false;
+                }
 
-                if ($exists) {
-                    $DB->Execute(
-                        'UPDATE voip_rule_states
-                                  SET units_left = units_left - ?
-                                  WHERE
-                                      voip_account_id = ? AND
-                                      rule_id         = ?',
+                if ($db->GetOne()) {
+                    if ($db->Execute(
+                        'UPDATE voip_rule_states SET units_left = units_left - ?
+                        WHERE voip_account_id = ? AND rule_id = ?',
                         array($r['used_units'], $r['voip_acc_id'], $r['rule_id'])
-                    );
+                    ) === false) {
+                        return false;
+                    }
                 } else {
                     $new_rules[] = '(' . $r['voip_acc_id'] . ','
                                        . $r['rule_id']     . ','
@@ -216,15 +335,9 @@ class VoipDbBuffer
             }
         }
 
-        if ($new_rules) {
-            $DB->Execute('INSERT INTO voip_rule_states
+        return !$new_rules || $db->Execute('INSERT INTO voip_rule_states
                               (voip_account_id, rule_id, units_left)
-                          VALUES ' . implode(',', $new_rules));
-        }
-
-        $DB->CommitTrans();
-        $this->cdr_container = array();
-        $this->used_rules    = array();
+                          VALUES ' . implode(',', $new_rules)) !== false;
     }
 
     /*!
@@ -279,11 +392,13 @@ class VoipDbBuffer
      * \brief Change text to asociative array.
      *
      * \param  string $r string to parse
-     * \return array     associative array with paremeters
+     * \return array|false associative array with parameters, or false for an invalid record
      */
     private function parseRecord($r)
     {
-        preg_match($this->pattern, $r, $matches);
+        if (preg_match($this->pattern, $r, $matches) !== 1) {
+            return false;
+        }
 
         $matches['call_start'] = mktime(
             $matches['call_start_hour'],
@@ -297,7 +412,7 @@ class VoipDbBuffer
         foreach ($matches as $k => $v) {
             if (is_numeric($k)) {
                 unset($matches[$k]);
-            } else if (!$v) {
+            } else if (!$v && $k !== 'caller' && $k !== 'callee') {
                 $matches[$k] = 0;
             }
         }
@@ -315,17 +430,21 @@ class VoipDbBuffer
     private function validRecord($r)
     {
 
-        if (empty($r['caller'])) {
+        if (!isset($r['caller']) || $r['caller'] === '') {
             return "Caller phone number isn't set.";
         }
-        if (!preg_match("/([0-9]+|anonymous|unavailable)/", $r['caller'])) {
+        if ((!is_string($r['caller']) && !is_int($r['caller']))
+            || !preg_match('/\A' . self::CALLER_PATTERN . '\z/', (string) $r['caller'])
+        ) {
             return "Caller phone number has incorrect format.";
         }
 
-        if (empty($r['callee'])) {
+        if (!isset($r['callee']) || $r['callee'] === '') {
             return "Callee phone number isn't set.";
         }
-        if (!is_numeric($r['callee'])) {
+        if ((!is_string($r['callee']) && !is_int($r['callee']))
+            || !preg_match('/\A' . self::PHONE_NUMBER_PATTERN . '\z/', (string) $r['callee'])
+        ) {
             return "Callee phone number has incorrect format.";
         }
 
@@ -355,14 +474,8 @@ class VoipDbBuffer
 
         if (empty($r['uniqueid'])) {
             return "Call unique id isn't set.";
-        } else if (!preg_match("/[0-9]*\.[0-9]*/i", $r['uniqueid'])) {
+        } else if (!preg_match("/^[0-9]*\.[0-9]*$/i", $r['uniqueid'])) {
             return "Call unique id has incorrect format.";
-        }
-
-        if (!isset($r['price'])) {
-            return "Price ist't set.";
-        } else if (!is_numeric($r['price'])) {
-            return "Price has incorrect format.";
         }
 
         return true;
