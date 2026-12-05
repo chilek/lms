@@ -230,7 +230,19 @@ switch (strtolower($options['action'])) {
             }
         }
 
-        $db_buffer->insert();
+        try {
+            $skipped = $db_buffer->insert();
+        } catch (UnexpectedValueException $e) {
+            echo $e->getMessage() . PHP_EOL;
+            exit(1);
+        }
+        if ($skipped === false) {
+            echo 'Failed to save CDR batch.' . PHP_EOL;
+            exit(1);
+        }
+        if (!$quiet && $skipped) {
+            echo 'Skipped duplicate CDR records: ', $skipped, PHP_EOL;
+        }
         break;
 
     case 'refilltariffs':
