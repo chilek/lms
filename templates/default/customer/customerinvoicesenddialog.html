@@ -40,6 +40,7 @@
 		<input type="hidden" name="invoicesend[customerid]" value="">
 		<div class="invoice-send-marks"></div>
 		<ol class="dialog-box">
+			<li id="invoice-send-warning" class="red" role="status" style="display: none;"></li>
 			<li id="invoice-send-recipients-box">
 				<strong>{trans("Recipients:")}</strong>
 				<div id="invoice-send-recipients">
@@ -142,6 +143,7 @@
 			$.each(marks, function() {
 				$('<input>', { type: 'hidden', name: this.name, value: this.value }).appendTo(markFields);
 			});
+			form.find('#invoice-send-warning').text(result.warning || '').toggle(!!result.warning);
 			form.find('[name="invoicesend[extraemail]"]').val('');
 			invoiceSendMixedCustomers = !!result.mixedCustomers;
 			if (invoiceSendMixedCustomers) {

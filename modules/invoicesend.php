@@ -78,6 +78,36 @@ if (isset($_POST['marks'])) {
 
 $invoiceSendPreview = isset($_GET['action']) && $_GET['action'] == 'preview' && (isset($_GET['api']) || isset($_GET['ajax']));
 
+$filterInvoicesForKsef = static function (array $docs): array {
+    $offlineSupportByDivision = [];
+    $skipped = [];
+    foreach ($docs as $index => $doc) {
+        if (empty($doc['ksefhash']) || $doc['ksefstatus'] == 200) {
+            continue;
+        }
+
+        $divisionId = $doc['divisionid'];
+        if (!isset($offlineSupportByDivision[$divisionId])) {
+            ConfigHelper::setFilter($divisionId);
+            $offlineSupportByDivision[$divisionId] = ConfigHelper::checkConfig('ksef.offline_support');
+        }
+        if ($offlineSupportByDivision[$divisionId] && empty($doc['ksefstatus'])) {
+            continue;
+        }
+
+        $skipped[$doc['id']] = docnumber([
+            'number' => $doc['number'],
+            'template' => $doc['template'],
+            'cdate' => $doc['cdate'] + date('Z'),
+            'customerid' => $doc['customerid'],
+        ]);
+        unset($docs[$index]);
+    }
+
+    $warning = $skipped ? trans('Invoices skipped because of their KSeF status: $a', implode(', ', $skipped)) : '';
+    return [$docs, $warning];
+};
+
 if ($invoiceSendPreview) {
     header('Content-Type: application/json');
 
@@ -152,6 +182,11 @@ if ($invoiceSendPreview) {
         die(json_encode(array(
             'error' => trans("Fatal error: No invoices nor debit notes were selected!"),
         )));
+    }
+
+    [$docs, $ksefWarning] = $filterInvoicesForKsef($docs);
+    if (!$docs) {
+        die(json_encode(['error' => $ksefWarning]));
     }
 
     $customerIds = array_unique(array_map('intval', array_column($docs, 'customerid')));
@@ -265,6 +300,7 @@ if ($invoiceSendPreview) {
         'contacts' => $invoiceSendContacts,
         'mixedTemplates' => $mixedTemplates,
         'singleInvoice' => $singleInvoice,
+        'warning' => $ksefWarning,
     )));
 }
 
@@ -275,6 +311,7 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
 
     echo '<H1>' . $layout['pagetitle'] . '</H1>';
 
+    $invoiceSendHasEligibleDocs = false;
     $invoiceSendCommonText = false;
     if (isset($_POST['invoicesend']) && is_array($_POST['invoicesend'])) {
         $invoiceSend = $_POST['invoicesend'];
@@ -387,6 +424,14 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
             ]
         );
 
+        [$docs, $ksefWarning] = $filterInvoicesForKsef($docs ?: []);
+        if ($ksefWarning !== '') {
+            echo '<span class="red">' . htmlspecialchars($ksefWarning) . '</span><br>';
+        }
+        if (!$docs) {
+            echo '<span class="red">' . trans('No selected invoices are available for sending.') . '</span><br>';
+        }
+
         if (!empty($docs) && isset($invoiceSendRecipients)) {
             foreach ($docs as &$doc) {
                 $doc['email'] = implode(',', $invoiceSendRecipients);
@@ -395,6 +440,7 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
         }
 
         if (!empty($docs)) {
+            $invoiceSendHasEligibleDocs = true;
             $which = isset($_GET['which']) ? intval($_GET['which']) : 0;
             if ($which & DOC_ENTITY_DUPLICATE) {
                 $duplicate_date = isset($_GET['duplicate-date']) ? intval($_GET['duplicate-date']) : 0;
@@ -431,14 +477,6 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
 
             foreach ($divisiondocs as $divisionid => $docs) {
                 ConfigHelper::setFilter($divisionid);
-
-                $ksefOfflineSupport = ConfigHelper::checkConfig('ksef.offline_support');
-                $docs = array_filter(
-                    $docs,
-                    function ($doc) use ($ksefOfflineSupport) {
-                        return empty($doc['ksefhash']) || $doc['ksefstatus'] == 200 || $ksefOfflineSupport && empty($doc['ksefstatus']);
-                    }
-                );
 
                 $smtp_options = array(
                     'host' => ConfigHelper::getConfig('sendinvoices.smtp_host'),
@@ -546,7 +584,8 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
     }
 
     echo '<script type="text/javascript">';
-    echo "history.replaceState({}, '', location.href.replace(/&(is_sure|sent)=1/gi, '') + '&sent=1');";
+    echo "history.replaceState({}, '', location.href.replace(/&(is_sure=1|sent=[01])/gi, '') + '&sent="
+        . ($invoiceSendHasEligibleDocs ? '1' : '0') . "');";
     echo '</script>';
 }
 
