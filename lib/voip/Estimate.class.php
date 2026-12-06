@@ -36,8 +36,9 @@ class Estimate
         $customer['rules'] = $provider->getCustomerRuleStates($customer['voipaccountid'], $group['id']);
 
         $time = 0;
+        $balance = max(0, $customer['balance']);
 
-        while ($rules && $customer['balance']) {
+        while ($rules) {
             $rule = $provider->getBestRule($rules);
             $id   = $rule['ruleid'];
             $units = $customer['rules'][$id]['units'] ?? $rule['units'];
@@ -47,19 +48,26 @@ class Estimate
                 continue;
             }
 
-            $price = ($units * $rule['price'] * $rule['unit_size']) / 60;
-
-            if ($price >= $customer['balance']) {
-                return $time + $this->calcTime($customer['balance'], $rule['unit_size'], $rule['price']);
-            } else {
-                $time += $this->calcTime($price, $rule['unit_size'], $rule['price']);
-                $customer['balance'] -= $price;
+            $unitSize = $rule['unit_size'];
+            if ($unitSize == 0) {
+                throw new Exception('Unit size must be higher than 0.');
             }
 
+            // A free package still has a finite number of seconds.
+            $ruleTime = $units * $unitSize;
+            $price = $ruleTime * $rule['price'] / 60;
+
+            if ($price > $balance) {
+                return $time + $this->calcTime($balance, $unitSize, $rule['price']);
+            }
+
+            $time += $ruleTime;
+            $balance -= $price;
             unset($rules[$rule['ruleid']]);
         }
 
-        return $time + $this->calcTime($customer['balance'], $group['unit_size'], $group['price']);
+        $regularTime = $this->calcTime($balance, $group['unit_size'], $group['price']);
+        return $regularTime === PHP_INT_MAX ? $regularTime : $time + $regularTime;
     }
 
     /*!
