@@ -89,6 +89,7 @@
 
 	var invoiceSendDialog;
 	var invoiceSendMixedCustomers = false;
+	var invoiceSendPreview;
 	var invoiceSendDialogPreviewUrl = {json_encode($invoiceSendDialogPreviewUrl)};
 	var invoiceSendDialogMarksSelector = {json_encode($invoiceSendDialogMarksSelector)};
 	var invoiceSendDialogWhichSelector = {json_encode($invoiceSendDialogWhichSelector)};
@@ -164,6 +165,12 @@
 			invoiceSendSubject.val(result.subject);
 			invoiceSendBody.val(result.body);
 			invoiceSendBody.data('invoiceSendFormat', result.format);
+			invoiceSendPreview = result.singleInvoice ? {
+				subject: invoiceSendSubject.val(),
+				body: invoiceSendBody.val(),
+				html: result.format == 'html',
+				bodyEdited: false
+			} : null;
 			invoiceSendCommonText.toggle(invoiceSendMixedTemplates);
 			invoiceSendCommonTextCheckbox.prop('checked', !invoiceSendMixedTemplates);
 			invoiceSendSubject.prop('disabled', invoiceSendMixedTemplates).prop('required', !invoiceSendMixedTemplates);
@@ -212,9 +219,32 @@
 			}
 		});
 
-		$('#invoice-send-form').submit(function() {
+		var invoiceSendForm = $('#invoice-send-form');
+		var invoiceSendBody = invoiceSendForm.find('[name="invoicesend[body]"]');
+		var invoiceSendWysiwyg = '[name="invoicesend[wysiwyg][body]"]';
+
+		invoiceSendBody.on('input', function() {
+			if (invoiceSendPreview) {
+				invoiceSendPreview.bodyEdited = true;
+			}
+		});
+		invoiceSendForm[0].addEventListener('click', function(event) {
+			// Capture visual edits before the shared mode toggle removes the editor.
+			if (invoiceSendPreview && $(event.target).is(invoiceSendWysiwyg + ':checkbox')
+				&& typeof tinymce !== 'undefined') {
+				var editor = tinymce.get(invoiceSendBody.attr('id'));
+				if (editor && editor.isDirty()) {
+					invoiceSendPreview.bodyEdited = true;
+				}
+			}
+		}, true);
+
+		invoiceSendForm.submit(function() {
 			var form = $(this);
 
+			// Save may normalize untouched HTML and also resets TinyMCE's dirty flag.
+			var editor = typeof tinymce === 'undefined' ? null : tinymce.get(invoiceSendBody.attr('id'));
+			var visualBodyEdited = editor && editor.isDirty();
 			if (typeof tinymce !== 'undefined') {
 				tinymce.triggerSave();
 			}
@@ -225,6 +255,20 @@
 				$('#invoice-send-apply-button').prop('disabled', false);
 				alertDialog($t('Unable to send message. No recipients selected!'), this);
 				return false;
+			}
+
+			if (invoiceSendPreview) {
+				var subject = form.find('[name="invoicesend[subject]"]');
+				var format = form.find(invoiceSendWysiwyg);
+				var html = format.filter(':checkbox').prop('checked') === true;
+				var bodyEdited = html && editor
+					? visualBodyEdited || invoiceSendPreview.bodyEdited
+					: invoiceSendBody.val() !== invoiceSendPreview.body;
+				var bodyUnchanged = html === invoiceSendPreview.html && !bodyEdited;
+				// Let the server render unchanged fields against current invoice data.
+				subject.prop('disabled', subject.val() === invoiceSendPreview.subject);
+				invoiceSendBody.prop('disabled', bodyUnchanged);
+				format.prop('disabled', bodyUnchanged);
 			}
 
 			var add = "";
@@ -242,6 +286,10 @@
 			form.attr('action', '?m=invoicesend&marks=' + invoiceSendDialogMarksParam + add);
 
 			setTimeout(function() {
+				if (invoiceSendPreview) {
+					form.find('[name="invoicesend[subject]"], [name="invoicesend[body]"], ' + invoiceSendWysiwyg)
+						.prop('disabled', false);
+				}
 				invoiceSendDialog.close();
 				$('#invoice-send-apply-button').prop('disabled', false);
 			}, 0);

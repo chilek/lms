@@ -199,7 +199,8 @@ if ($invoiceSendPreview) {
 
     ConfigHelper::setFilter($doc['divisionid']);
 
-    if (count($docs) == 1) {
+    $singleInvoice = count($docs) == 1;
+    if ($singleInvoice) {
         $aggregate_documents = ConfigHelper::checkConfig('sendinvoices.aggregate_documents');
         $financial_history_reverse_order = ConfigHelper::checkConfig(
             'sendinvoices.financial_history_reverse_order',
@@ -263,6 +264,7 @@ if ($invoiceSendPreview) {
         'customerid' => $mixedCustomers ? 0 : $invoiceSendCustomerId,
         'contacts' => $invoiceSendContacts,
         'mixedTemplates' => $mixedTemplates,
+        'singleInvoice' => $singleInvoice,
     )));
 }
 
