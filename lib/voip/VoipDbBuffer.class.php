@@ -484,7 +484,7 @@ class VoipDbBuffer
 
         if (empty($r['uniqueid'])) {
             return "Call unique id isn't set.";
-        } else if (!preg_match("/^[0-9]*\.[0-9]*$/i", $r['uniqueid'])) {
+        } else if (!preg_match('/\A[0-9]+\.[0-9]+\z/', $r['uniqueid'])) {
             return "Call unique id has incorrect format.";
         }
 
