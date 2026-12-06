@@ -82,11 +82,8 @@ class VoipDbBuffer
             return $error;
         }
 
-        // Match the dialplan: remove only the international '+' marker, keeping all digits.
-        $cdr['caller'] = ltrim((string) $cdr['caller'], '+');
-        if (preg_match('/\A(anonymous|unavailable)/i', $cdr['caller'], $match)) {
-            $cdr['caller'] = strtolower($match[1]);
-        }
+        // Match the dialplan: remove only the international '+' marker from numbers.
+        $cdr['caller'] = self::normalizeCaller((string) $cdr['caller']);
         $cdr['callee'] = ltrim((string) $cdr['callee'], '+');
 
         $this->cdr_container[] = $cdr;
@@ -113,9 +110,19 @@ class VoipDbBuffer
         return $cdr;
     }
 
+    private static function normalizeCaller(string $caller): string
+    {
+        $caller = ltrim($caller, '+');
+        if (preg_match('/\A(anonymous|unavailable)/i', $caller, $match)) {
+            return strtolower($match[1]);
+        }
+
+        return $caller;
+    }
+
     private function sameCall(array $left, array $right): bool
     {
-        return ltrim($left['caller'], '+') === $right['caller']
+        return self::normalizeCaller($left['caller']) === $right['caller']
             && ltrim($left['callee'], '+') === $right['callee']
             && $left['call_start'] == $right['call_start']
             && $left['totaltime'] == $right['totaltime']
