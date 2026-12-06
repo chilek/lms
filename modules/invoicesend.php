@@ -110,7 +110,7 @@ if ($invoiceSendPreview) {
             kbs.environment AS ksefenvironment,
             d.div_ten AS kseften
         FROM documents d
-        JOIN customerview c ON c.id = d.customerid
+        JOIN customers c ON c.id = d.customerid
         LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.status IN ?
         LEFT JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
         LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
@@ -123,7 +123,8 @@ if ($invoiceSendPreview) {
                     OR c.type = ? AND (COALESCE(kc.allconsumers, 0) = ? AND NOT EXISTS (SELECT 1 FROM customerconsents cc WHERE cc.customerid = d.customerid AND cc.type = ?) OR kd.status IS NOT NULL)
                     OR c.type = ? AND kd.status IS NOT NULL
                 ) OR d.type IN ?
-            ) AND d.id IN ?"
+            ) AND d.id IN ?
+            AND EXISTS (SELECT 1 FROM customerview cv WHERE cv.id = d.customerid)"
             . ($invoiceSendCustomerId ? " AND d.customerid = " . $invoiceSendCustomerId : "") . "
         ORDER BY d.cdate, d.id",
         [
@@ -339,7 +340,7 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
                 kbs.environment AS ksefenvironment,
                 d.div_ten AS kseften
             FROM documents d
-            JOIN customerview c ON c.id = d.customerid
+            JOIN customers c ON c.id = d.customerid
             LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.status IN ?
             LEFT JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
             LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
@@ -358,7 +359,8 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
                         OR c.type = ? AND (COALESCE(kc.allconsumers, 0) = ? AND NOT EXISTS (SELECT 1 FROM customerconsents cc WHERE cc.customerid = d.customerid AND cc.type = ?) OR kd.status IS NOT NULL)
                         OR c.type = ? AND kd.status IS NOT NULL
                     ) OR d.type IN ?
-                ) AND d.id IN ?"
+                ) AND d.id IN ?
+                AND EXISTS (SELECT 1 FROM customerview cv WHERE cv.id = d.customerid)"
             . (isset($invoiceSendRecipients) ? ' AND d.customerid = ' . $invoiceSendCustomerId : '') . "
             ORDER BY d.number",
             [
