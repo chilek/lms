@@ -224,9 +224,14 @@ switch (strtolower($options['action'])) {
                 $cdr['call_type']   = $options['direction'];
                 $cdr['uniqueid']    = $options['uniqueid'];
 
-                $db_buffer->appendCdr($cdr);
+                $error = $db_buffer->appendCdr($cdr);
+                if ($error !== true) {
+                    echo $error . PHP_EOL;
+                    exit(1);
+                }
             } catch (Exception $e) {
-                echo $e->getMessage();
+                echo $e->getMessage() . PHP_EOL;
+                exit(1);
             }
         }
 
