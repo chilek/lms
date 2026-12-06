@@ -2,6 +2,20 @@ $Id$
 
 version 28-git (????-??-??):
 
+  - enhancement: userpanel: optional customer address check at login against allowed countries,
+    whitelist and blacklist (variable: userpanel.restrict_login_check, default: false) configurable
+    in userpanel settings; uses the client address resolved behind trusted proxies and the last
+    valid country networks and ASN data refreshed by bin/lms-restrict-ebok.php --fetch or --update,
+    works without nftables (also for a userpanel address shared with other sites); login is denied
+    when the data is missing or invalid [interduo]
+  - enhancement: bin/lms-restrict-ebok.php: allow only selected country IP addresses
+    (RIPE) to reach a dedicated userpanel address (userpanel.restrict_ip) using nftables;
+    for an address shared with other sites filter in the reverse proxy or in the application;
+    optional whitelist/blacklist (blacklist accepts AS numbers too and is checked before operator
+    ASN prefixes and countries, private addresses are never blocked); dropped packets can be rate-limited
+    logged to the kernel log; data and rules are replaced only after full validation,
+    a failed update keeps previous ones and exits with error; state is kept in
+    directories.userpanel_dir/restrict-ebok (default: SYS_DIR/userpanel/restrict-ebok) [interduo]
   - security: client IP is taken from X-Forwarded-For only when REMOTE_ADDR is listed in new
     'phpui.trusted_proxies' (set it for reverse proxy!) [interduo]
   - improvement: 'phpui.call_phone_url' support in ticket view form [chilan]
@@ -1338,14 +1352,6 @@ version 28-git (????-??-??):
   - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
     resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
-  - enhancement: bin/lms-restrict-ebok.php: allow only selected country IP addresses
-    (RIPE) to reach a dedicated userpanel address (userpanel.restrict_ip) using nftables;
-    for an address shared with other sites filter in the reverse proxy or in the application;
-    optional whitelist/blacklist (blacklist accepts AS numbers too and is checked before operator
-    ASN prefixes and countries, private addresses are never blocked); dropped packets can be rate-limited
-    logged to the kernel log; data and rules are replaced only after full validation,
-    a failed update keeps previous ones and exits with error; state is kept in
-    directories.userpanel_dir/restrict-ebok (default: SYS_DIR/userpanel/restrict-ebok) [interduo]
 
 version 27.0 (2021-08-20):
 

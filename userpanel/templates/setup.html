@@ -362,6 +362,51 @@
                     {tip text="SSL Enforcing. Setting this option to 1 will effect with that LMS will enforce SSL connection with redirect to \'https://\'.$_SERVER[HTTP_HOST].$_SERVER[REQUEST_URI] at every request without SSL. Default: 0 (off)."}>
             </td>
         </tr>
+        <tr>
+            <td class="nobr">
+                <label for="restrict_login_check">
+                    {trans("Login network restriction:")}
+                </label>
+            </td>
+            <td>
+                <input type="checkbox" name="restrict_login_check" id="restrict_login_check" value="1"
+                    {if $restrict_login_check} checked{/if} form="general-settings-form"
+                    {tip text="Check customer address at login against allowed countries, whitelist and blacklist (data refreshed by bin/lms-restrict-ebok.php --fetch or --update)"}>
+            </td>
+        </tr>
+        <tr>
+            <td class="nobr">
+                <label for="restrict_countries">
+                    {trans("Allowed countries:")}
+                </label>
+            </td>
+            <td>
+                <input type="text" size="50" name="restrict_countries" id="restrict_countries"
+                    form="general-settings-form" value="{$restrict_countries}" {tip text="Comma-separated ISO country codes, e.g. PL"}>
+            </td>
+        </tr>
+        <tr>
+            <td class="nobr">
+                <label for="restrict_whitelist">
+                    {trans("Allowed addresses:")}
+                </label>
+            </td>
+            <td>
+                <input type="text" size="50" name="restrict_whitelist" id="restrict_whitelist"
+                    form="general-settings-form" value="{$restrict_whitelist}" {tip text="Comma-separated addresses or networks which are always allowed"}>
+            </td>
+        </tr>
+        <tr>
+            <td class="nobr">
+                <label for="restrict_blacklist">
+                    {trans("Denied addresses:")}
+                </label>
+            </td>
+            <td>
+                <input type="text" size="50" name="restrict_blacklist" id="restrict_blacklist"
+                    form="general-settings-form" value="{$restrict_blacklist}" {tip text="Comma-separated addresses, networks or AS numbers (e.g. AS1234) which are always denied"}>
+            </td>
+        </tr>
 
         <tr>
             <td class="nobr">

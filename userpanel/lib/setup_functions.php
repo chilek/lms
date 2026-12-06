@@ -38,6 +38,20 @@ function userpanel_style_change()
     }
 }
 
+function userpanel_restrict_list($value, $allowAsn = false)
+{
+    $items = [];
+    foreach (preg_split('/[\s,]+/', $value, -1, PREG_SPLIT_NO_EMPTY) as $item) {
+        if ($allowAsn && preg_match('/^AS[0-9]+$/i', $item)) {
+            $item = strtoupper($item);
+        } elseif (!check_ip($item) && !check_ipv6($item) && !check_cidr($item)) {
+            continue;
+        }
+        $items[$item] = $item;
+    }
+    return implode(',', $items);
+}
+
 function module_setup()
 {
     global $SMARTY, $DB, $USERPANEL, $USERPANEL_AUTH_TYPES, $USERPANEL_REMINDER_TYPES, $layout, $LMS, $CSTATUSES;
@@ -100,6 +114,10 @@ function module_setup()
     $SMARTY->assign('sms_credential_reminders', ConfigHelper::checkConfig('userpanel.sms_credential_reminders'));
     $SMARTY->assign('mail_credential_reminders', ConfigHelper::checkConfig('userpanel.mail_credential_reminders'));
     $SMARTY->assign('pin_validation', ConfigHelper::checkConfig('userpanel.pin_validation'));
+    $SMARTY->assign('restrict_login_check', ConfigHelper::checkConfig('userpanel.restrict_login_check'));
+    $SMARTY->assign('restrict_countries', ConfigHelper::getConfig('userpanel.restrict_countries', 'PL'));
+    $SMARTY->assign('restrict_whitelist', ConfigHelper::getConfig('userpanel.restrict_whitelist', '', true));
+    $SMARTY->assign('restrict_blacklist', ConfigHelper::getConfig('userpanel.restrict_blacklist', '', true));
     $enabled_modules = ConfigHelper::getConfig('userpanel.enabled_modules', null, true);
     if (is_null($enabled_modules)) {
         $enabled_modules = array();
@@ -366,6 +384,21 @@ function module_submit_setup()
                     isset($_POST[$var]) ? 'true' : 'false'
                 )
             );
+        }
+    }
+
+    $countries = preg_grep('/^[A-Z]{2}$/', preg_split('/[\s,]+/', strtoupper($_POST['restrict_countries'] ?? ''), -1, PREG_SPLIT_NO_EMPTY));
+    $restrictVars = [
+        'restrict_login_check' => isset($_POST['restrict_login_check']) ? 'true' : 'false',
+        'restrict_countries' => empty($countries) ? 'PL' : implode(',', array_unique($countries)),
+        'restrict_whitelist' => userpanel_restrict_list($_POST['restrict_whitelist'] ?? ''),
+        'restrict_blacklist' => userpanel_restrict_list($_POST['restrict_blacklist'] ?? '', true),
+    ];
+    foreach ($restrictVars as $var => $value) {
+        if ($DB->GetOne('SELECT 1 FROM uiconfig WHERE section = ? AND var = ?', ['userpanel', $var])) {
+            $DB->Execute('UPDATE uiconfig SET value = ? WHERE section = ? AND var = ?', [$value, 'userpanel', $var]);
+        } else {
+            $DB->Execute('INSERT INTO uiconfig (section, var, value) VALUES (?, ?, ?)', ['userpanel', $var, $value]);
         }
     }
 

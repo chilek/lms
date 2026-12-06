@@ -157,3 +157,13 @@ $_LANG['Information'] = 'Informacja';
 
 $_LANG['SMS sending service is not configured!'] = 'Usługa wysyłki SMS-ów nie jest skonfigurowana!';
 $_LANG['You dont\'t have any phone numbers assigned to your account!'] = 'Nie masz przypisanych żadnych numerów telefonów do swojego konta!';
+
+$_LANG['Logging in to the customer panel is not possible from your network. Please contact customer service.'] = 'Logowanie do panelu klienta z Twojej sieci nie jest możliwe. Skontaktuj się z biurem obsługi klienta.';
+$_LANG['Login network restriction:'] = 'Ograniczenie sieci logowania:';
+$_LANG['Check customer address at login against allowed countries, whitelist and blacklist (data refreshed by bin/lms-restrict-ebok.php --fetch or --update)'] = 'Sprawdzaj adres klienta przy logowaniu według dozwolonych krajów, listy dozwolonych i zabronionych adresów (dane odświeża bin/lms-restrict-ebok.php --fetch lub --update)';
+$_LANG['Allowed countries:'] = 'Dozwolone kraje:';
+$_LANG['Comma-separated ISO country codes, e.g. PL'] = 'Kody krajów ISO oddzielone przecinkami, np. PL';
+$_LANG['Allowed addresses:'] = 'Dozwolone adresy:';
+$_LANG['Comma-separated addresses or networks which are always allowed'] = 'Adresy lub sieci oddzielone przecinkami, które są zawsze dozwolone';
+$_LANG['Denied addresses:'] = 'Zabronione adresy:';
+$_LANG['Comma-separated addresses, networks or AS numbers (e.g. AS1234) which are always denied'] = 'Adresy, sieci lub numery AS (np. AS1234) oddzielone przecinkami, które są zawsze zabronione';

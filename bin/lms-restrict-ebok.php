@@ -30,6 +30,7 @@ $script_parameters = [
     'update' => null,
     'disable' => null,
     'status' => null,
+    'fetch' => null,
     'divisionid:' => null,
     'whitelist:' => null,
     'blacklist:' => null,
@@ -43,7 +44,11 @@ $script_help = <<<EOF
                                 (restored after a reboot) and the script exits with error;
     --disable                   remove the nftables table and the enabled marker;
     --status                    show current state;
-    --divisionid=<id1,id2,...>  limit userpanel hosts to specified divisions (--init);
+    --fetch                     only refresh country networks and ASN prefixes
+                                (data for userpanel.restrict_login_check, nft not needed);
+    --divisionid=<id1,id2,...>  limit userpanel hosts to specified divisions; used only
+                                when neither userpanel.restrict_ip nor userpanel.restrict_asn
+                                is set and the userpanel address is taken from divisions;
     --whitelist=<ip/cidr,...>   extra allowed addresses or networks
                                 (overrides userpanel.restrict_whitelist);
     --blacklist=<ip/cidr,...>   denied addresses, networks or AS numbers, e.g. AS1234
@@ -51,8 +56,9 @@ $script_help = <<<EOF
 
     Configuration (uiconfig, section userpanel):
       restrict_ip               dedicated userpanel IPv4/IPv6 addresses the rules apply to
-                                (required); for an address shared with other sites filter
-                                in the reverse proxy or in the application instead;
+                                (required by --init and --update); for an address shared
+                                with other sites filter in the reverse proxy or in the
+                                application instead;
       restrict_countries        comma-separated ISO country codes (default: PL);
       restrict_ports            TCP destination ports (default: 80,443);
       restrict_udp_ports        UDP destination ports (default: 443);
@@ -62,6 +68,11 @@ $script_help = <<<EOF
                                 public restrict_ip addresses);
       restrict_log              log dropped packets to the kernel log,
                                 rate-limited to 5/min (default: false);
+      restrict_login_check      check customer address also at userpanel login,
+                                using data refreshed by --fetch or --update
+                                (default: false); use it for a shared address;
+                                behind a reverse proxy set phpui.trusted_proxies;
+                                login is denied when the data is missing or invalid;
 
     State and data directory: directories.userpanel_dir/restrict-ebok
                                 (default: SYS_DIR/userpanel/restrict-ebok);
@@ -71,11 +82,14 @@ $script_help = <<<EOF
     Example cron:
       0 5 * * * /usr/bin/php /path/to/lms/bin/lms-restrict-ebok.php --update
       @reboot   /usr/bin/php /path/to/lms/bin/lms-restrict-ebok.php --update
+
+    Example cron for userpanel.restrict_login_check without nftables:
+      0 5 * * * /usr/bin/php /path/to/lms/bin/lms-restrict-ebok.php --fetch
 EOF;
 
 $requestedActions = [];
 foreach (array_slice($argv, 1) as $arg) {
-    if (preg_match('/^--(init|update|disable|status)$/', $arg, $match)) {
+    if (preg_match('/^--(init|update|disable|status|fetch)$/', $arg, $match)) {
         $requestedActions[$match[1]] = true;
     }
 }
@@ -101,7 +115,7 @@ $SYSLOG = SYSLOG::getInstance();
 $AUTH = null;
 $LMS = new LMS($DB, $AUTH, $SYSLOG);
 
-$actions = array_values(array_intersect(['init', 'update', 'disable', 'status'], array_keys($options)));
+$actions = array_values(array_intersect(['init', 'update', 'disable', 'status', 'fetch'], array_keys($options)));
 if (count($actions) != 1) {
     echo $script_name . PHP_EOL
         . SCRIPT_COPYRIGHT_INFO . PHP_EOL
@@ -137,7 +151,9 @@ openlog('lms-restrict-ebok', LOG_PID, LOG_DAEMON);
 
 putenv('PATH=' . (getenv('PATH') ?: '/usr/local/bin:/usr/bin:/bin') . ':/usr/local/sbin:/usr/sbin:/sbin');
 umask(022);
-requireNftables();
+if ($action == 'init' || $action == 'update') {
+    requireNftables();
+}
 
 function fail($message)
 {
@@ -534,8 +550,8 @@ function applyNftables($settings)
     foreach ($families as $version => $family) {
         syslog(
             LOG_NOTICE,
-            ($settings['strict'] ? 'enabled' : 'updated') . ' for ' . implode(', ', $settings['panel']['hosts'])
-            . (empty($destIps[$version]) ? '' : ' (' . implode(', ', $destIps[$version]) . ')')
+            ($settings['strict'] ? 'enabled' : 'updated')
+            . (empty($destIps[$version]) ? '' : ' for ' . implode(', ', $destIps[$version]))
             . ': ' . count($settings['ripeNets'][$version]) . ' IPv' . $version . ' country entries (' . implode(',', $settings['countries']) . ')'
         );
     }
@@ -557,9 +573,9 @@ function stateFile($stateDir)
     return $stateDir . DIRECTORY_SEPARATOR . 'enabled';
 }
 
-function ripeCacheFile($stateDir)
+function countryNetsFile($stateDir)
 {
-    return $stateDir . DIRECTORY_SEPARATOR . 'ripe-delegated';
+    return $stateDir . DIRECTORY_SEPARATOR . 'country-nets.json';
 }
 
 function rulesetFile($stateDir)
@@ -734,7 +750,18 @@ function ripeDataError($data, $nets, $countries)
     return null;
 }
 
-function loadRipeNets($ripeUrl, $countries, $cacheFile)
+function countryNetsJson($nets, $countries)
+{
+    sort($countries);
+    $ranges = [];
+    foreach ($nets[4] as $range) {
+        [$start, $end] = explode('-', $range);
+        $ranges[] = [ip2long($start), ip2long($end)];
+    }
+    return json_encode(['countries' => $countries, 4 => $ranges, 6 => $nets[6]]);
+}
+
+function loadRipeNets($ripeUrl, $countries, $file)
 {
     $timeout = ini_set('default_socket_timeout', '30');
     $data = @file_get_contents($ripeUrl);
@@ -750,7 +777,7 @@ function loadRipeNets($ripeUrl, $countries, $cacheFile)
     if ($error !== null) {
         updateFailed($error);
     }
-    stageFile($cacheFile, $data);
+    stageFile($file, countryNetsJson($nets, $countries));
 
     return $nets;
 }
@@ -866,7 +893,7 @@ function loadAsnPrefixes($asns, $stateDir, $label)
     ];
 }
 
-function applyRestrictions($lms, $divisionIds, $stateDir, $whitelist, $blacklist, $strict)
+function applyRestrictions($lms, $divisionIds, $stateDir, $whitelist, $blacklist, $strict, $applyFirewall = true)
 {
     global $ripeUrl, $privateNets;
 
@@ -887,20 +914,20 @@ function applyRestrictions($lms, $divisionIds, $stateDir, $whitelist, $blacklist
     $logDropped = ConfigHelper::checkConfig('userpanel.restrict_log', false);
 
     ensureDirectory($stateDir);
-    $panel = getPanelIps($lms, $divisionIds, $strict);
-    $ripeNets = loadRipeNets($ripeUrl, $countries, ripeCacheFile($stateDir));
+    $ripeNets = loadRipeNets($ripeUrl, $countries, countryNetsFile($stateDir));
 
     $asns = parseAsns(ConfigHelper::getConfig('userpanel.restrict_asn', '', true));
     if (empty($asns)) {
-        $asns = detectAsns($destIps, $privateNets);
+        $asns = detectAsns(empty($destIps[4]) && empty($destIps[6]) ? getPanelIps($lms, $divisionIds, $strict)['ips'] : $destIps, $privateNets);
         if ($asns === null) {
             updateFailed('cannot detect operator ASN, set userpanel.restrict_asn');
         }
         if (empty($asns)) {
-            syslog(LOG_WARNING, 'no operator ASN detected from userpanel.restrict_ip addresses');
+            syslog(LOG_WARNING, 'no operator ASN detected from userpanel addresses');
         }
     }
     $asnNets = loadAsnPrefixes($asns, $stateDir, 'operator');
+    stageFile($stateDir . DIRECTORY_SEPARATOR . 'operator-asns.json', json_encode($asns));
 
     if (!empty($blacklist['asns'])) {
         $denyAsnNets = loadAsnPrefixes($blacklist['asns'], $stateDir, 'blacklisted');
@@ -908,9 +935,14 @@ function applyRestrictions($lms, $divisionIds, $stateDir, $whitelist, $blacklist
         $blacklist[6] = array_merge($blacklist[6], $denyAsnNets[6]);
     }
 
+    if (!$applyFirewall) {
+        commitStagedFiles();
+        syslog(LOG_NOTICE, 'fetched country networks and ASN prefixes');
+        return;
+    }
+
     applyNftables([
         'stateDir' => $stateDir,
-        'panel' => $panel,
         'destIps' => $destIps,
         'ripeNets' => $ripeNets,
         'asnNets' => $asnNets,
@@ -1006,6 +1038,14 @@ if ($action == 'disable') {
         unlink(rulesetFile($stateDir));
     }
     syslog(LOG_NOTICE, 'disabled');
+    exit(0);
+}
+
+if ($action == 'fetch') {
+    if ($divisionIds === null && $state !== null && array_key_exists('divisionIds', $state)) {
+        $divisionIds = $state['divisionIds'];
+    }
+    applyRestrictions($LMS, $divisionIds, $stateDir, $whitelist, $blacklist, false, false);
     exit(0);
 }
 

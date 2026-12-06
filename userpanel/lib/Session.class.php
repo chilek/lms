@@ -54,6 +54,7 @@ class Session
     private $authcoderequired = '';
     private $authcode = null;
     private $phoneNumbers = array();
+    private $restrictDataError = null;
 
     public function __construct(&$DB, $timeout = 600)
     {
@@ -441,7 +442,10 @@ class Session
                 $this->atime = time();
 
                 $authdata = null;
-                if (isset($loginform) && ConfigHelper::getConfig('userpanel.google_recaptcha_sitekey')) {
+                if (!$this->isLoginAllowedFromIp()) {
+                    $this->error = trans('Logging in to the customer panel is not possible from your network. Please contact customer service.');
+                    $this->logLogin('Login denied: not allowed network for login: ' . $this->login);
+                } elseif (isset($loginform) && ConfigHelper::getConfig('userpanel.google_recaptcha_sitekey')) {
                     if ($this->passwd && $this->ValidateRecaptchaResponse()) {
                         $authdata = $this->VerifyPassword();
                     }
@@ -1303,6 +1307,198 @@ class Session
                 $authinfo['id'],
             )
         );
+    }
+
+    private static function isNet($net)
+    {
+        return strpos($net, '/') === false ? check_ip($net) || check_ipv6($net) : check_cidr($net);
+    }
+
+    private static function ipInNets($ip, $nets)
+    {
+        $ipBin = inet_pton($ip);
+        foreach ($nets as $net) {
+            if (!self::isNet($net)) {
+                continue;
+            }
+            $parts = explode('/', $net, 2);
+            $netBin = inet_pton($parts[0]);
+            if (strlen($netBin) != strlen($ipBin)) {
+                continue;
+            }
+            $bits = isset($parts[1]) ? intval($parts[1]) : strlen($ipBin) * 8;
+            $bytes = intdiv($bits, 8);
+            $remain = $bits % 8;
+            if (substr($ipBin, 0, $bytes) !== substr($netBin, 0, $bytes)) {
+                continue;
+            }
+            if ($remain && ((ord($ipBin[$bytes]) ^ ord($netBin[$bytes])) & (0xFF << (8 - $remain)) & 0xFF)) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private static function splitRestrictList($value)
+    {
+        $nets = [];
+        $asns = [];
+        foreach (preg_split('/[\s,]+/', $value, -1, PREG_SPLIT_NO_EMPTY) as $item) {
+            if (preg_match('/^AS([0-9]+)$/i', $item, $match)) {
+                $asns[] = intval($match[1]);
+            } elseif (self::isNet($item)) {
+                $nets[] = $item;
+            }
+        }
+        return [$nets, $asns];
+    }
+
+    private function asnPrefixes($asns, $dataDir)
+    {
+        $prefixes = [];
+        foreach ($asns as $asn) {
+            $file = $dataDir . DIRECTORY_SEPARATOR . 'asn-AS' . intval($asn) . '-prefixes.json';
+            $json = is_readable($file) ? json_decode(file_get_contents($file), true) : null;
+            if (empty($json['data']['prefixes']) || !is_array($json['data']['prefixes'])) {
+                $this->restrictDataError = 'no valid data in ' . $file;
+                continue;
+            }
+            foreach ($json['data']['prefixes'] as $entry) {
+                if (!empty($entry['prefix'])) {
+                    $prefixes[] = $entry['prefix'];
+                }
+            }
+        }
+        return $prefixes;
+    }
+
+    private function ipInCountries($ip, $countries, $countryFile)
+    {
+        $nets = is_readable($countryFile) ? json_decode(file_get_contents($countryFile), true) : null;
+        if (!is_array($nets) || ($nets['countries'] ?? null) !== $countries || (empty($nets[4]) && empty($nets[6]))) {
+            $this->restrictDataError = 'no valid data in ' . $countryFile;
+            return null;
+        }
+        if (!check_ip($ip)) {
+            return self::ipInNets($ip, $nets[6] ?? []);
+        }
+        $ipLong = ip2long($ip);
+        foreach ($nets[4] ?? [] as [$start, $end]) {
+            if ($ipLong >= $start && $ipLong <= $end) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function isLoginAllowedFromIp()
+    {
+        if (!ConfigHelper::checkConfig('userpanel.restrict_login_check')) {
+            return true;
+        }
+        $ip = Utils::getClientIp();
+        if (!check_ip($ip) && !check_ipv6($ip)) {
+            return false;
+        }
+
+        $countries = [];
+        foreach (preg_split('/[\s,]+/', strtoupper(ConfigHelper::getConfig('userpanel.restrict_countries', 'PL')), -1, PREG_SPLIT_NO_EMPTY) as $country) {
+            if (preg_match('/^[A-Z]{2}$/', $country)) {
+                $countries[$country] = $country;
+            }
+        }
+        $countries = array_values($countries);
+        sort($countries);
+        $whitelist = ConfigHelper::getConfig('userpanel.restrict_whitelist', '', true);
+        $blacklist = ConfigHelper::getConfig('userpanel.restrict_blacklist', '', true);
+        $operatorAsns = ConfigHelper::getConfig('userpanel.restrict_asn', '', true);
+        $dataDir = (defined('USERPANEL_DIR') ? USERPANEL_DIR : ConfigHelper::getConfig('directories.userpanel_dir', SYS_DIR . DIRECTORY_SEPARATOR . 'userpanel')) . DIRECTORY_SEPARATOR . 'restrict-ebok';
+        $countryFile = $dataDir . DIRECTORY_SEPARATOR . 'country-nets.json';
+        $operatorFile = $dataDir . DIRECTORY_SEPARATOR . 'operator-asns.json';
+
+        $cacheDir = (defined('CACHE_DIR') ? CACHE_DIR : sys_get_temp_dir()) . DIRECTORY_SEPARATOR . 'restrict-ebok-login';
+        $cacheFile = $cacheDir . DIRECTORY_SEPARATOR . sha1($ip);
+        $cacheKey = sha1(implode('|', [
+            $ip,
+            implode(',', $countries),
+            $whitelist,
+            $blacklist,
+            $operatorAsns,
+            @filemtime($countryFile),
+            @filemtime($operatorFile),
+            implode(',', array_map('filemtime', (array) glob($dataDir . DIRECTORY_SEPARATOR . 'asn-AS*-prefixes.json'))),
+        ]));
+        if (is_readable($cacheFile)) {
+            $cached = json_decode(file_get_contents($cacheFile), true);
+            if (is_array($cached) && isset($cached['key'], $cached['time'], $cached['allowed'])
+                && $cached['key'] === $cacheKey && time() - $cached['time'] < 3600) {
+                return $cached['allowed'];
+            }
+        }
+
+        $allowed = $this->checkLoginIp($ip, $countries, $whitelist, $blacklist, $operatorAsns, $dataDir, $countryFile, $operatorFile);
+        $cacheWritable = (is_dir($cacheDir) || @mkdir($cacheDir, 0755, true)) && is_writable($cacheDir);
+
+        if (isset($this->restrictDataError)) {
+            $errorFile = $cacheDir . DIRECTORY_SEPARATOR . 'data-error';
+            if (!$cacheWritable || time() - (int) @filemtime($errorFile) >= 3600) {
+                writesyslog('Customer login address check: ' . $this->restrictDataError . ', run bin/lms-restrict-ebok.php --fetch', LOG_ERR);
+                if ($cacheWritable) {
+                    @touch($errorFile);
+                }
+            }
+            return false;
+        }
+
+        if ($cacheWritable) {
+            @file_put_contents($cacheFile, json_encode([
+                'key' => $cacheKey,
+                'time' => time(),
+                'allowed' => $allowed,
+            ]));
+        }
+
+        return $allowed;
+    }
+
+    private function checkLoginIp($ip, $countries, $whitelist, $blacklist, $operatorAsns, $dataDir, $countryFile, $operatorFile)
+    {
+        $privateNets = [
+            '10.0.0.0/8',
+            '172.16.0.0/12',
+            '192.168.0.0/16',
+            '100.64.0.0/10',
+            '127.0.0.0/8',
+            '169.254.0.0/16',
+            '::1/128',
+            'fc00::/7',
+            'fe80::/10',
+        ];
+        if (self::ipInNets($ip, $privateNets)) {
+            return true;
+        }
+
+        [$denyNets, $denyAsns] = self::splitRestrictList($blacklist);
+        if (self::ipInNets($ip, $denyNets) || self::ipInNets($ip, $this->asnPrefixes($denyAsns, $dataDir))) {
+            return false;
+        }
+
+        [$allowNets] = self::splitRestrictList($whitelist);
+        if (self::ipInNets($ip, $allowNets)) {
+            return true;
+        }
+
+        preg_match_all('/[0-9]+/', $operatorAsns, $matches);
+        $asns = Utils::filterIntegers($matches[0]);
+        if (empty($asns) && is_readable($operatorFile)) {
+            $asns = json_decode(file_get_contents($operatorFile), true);
+        }
+        if (is_array($asns) && self::ipInNets($ip, $this->asnPrefixes($asns, $dataDir))) {
+            return true;
+        }
+
+        return $this->ipInCountries($ip, $countries, $countryFile) === true;
     }
 
     public function VerifyPassword()
