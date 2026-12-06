@@ -7,7 +7,7 @@
 class VoipDbBuffer
 {
     private const PHONE_NUMBER_PATTERN = '\+?[0-9]+';
-    private const CALLER_PATTERN = '(?:' . self::PHONE_NUMBER_PATTERN . '|(?i:anonymous|unavailable)[^"\r\n]*)';
+    private const CALLER_PATTERN = '(?:' . self::PHONE_NUMBER_PATTERN . '|C[0-9]+|(?i:anonymous|unavailable)[^"\r\n]*)';
 
     /*!
      * \brief Container for cdr records.
