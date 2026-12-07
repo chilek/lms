@@ -156,10 +156,10 @@ class Utils
         return $random;
     }
 
-    public static function isAllowedIP(string $ip, string $allowedList): bool
+    public static function isAllowedIP(string $ip, string $allowedList, bool $default = true): bool
     {
         if (empty($allowedList)) {
-            return true;
+            return $default;
         }
 
         $ip = @inet_pton($ip);

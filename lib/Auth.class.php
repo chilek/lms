@@ -344,10 +344,6 @@ class Auth
 
     public function VerifyHost(string $hosts = ''): bool
     {
-        if (!$hosts) {
-            return true;
-        }
-
         if (Utils::isAllowedIP($this->ip, $hosts)) {
             return true;
         } else {
@@ -358,7 +354,7 @@ class Auth
 
     public function verifyTrustedHost(string $hosts = ''): bool
     {
-        return Utils::isAllowedIP($this->ip, $hosts);
+        return Utils::isAllowedIP($this->ip, $hosts, false);
     }
 
     private function VerifyDivision($userid)
