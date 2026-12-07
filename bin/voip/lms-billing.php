@@ -224,13 +224,30 @@ switch (strtolower($options['action'])) {
                 $cdr['call_type']   = $options['direction'];
                 $cdr['uniqueid']    = $options['uniqueid'];
 
-                $db_buffer->appendCdr($cdr);
+                $error = $db_buffer->appendCdr($cdr);
+                if ($error !== true) {
+                    echo $error . PHP_EOL;
+                    exit(1);
+                }
             } catch (Exception $e) {
-                echo $e->getMessage();
+                echo $e->getMessage() . PHP_EOL;
+                exit(1);
             }
         }
 
-        $db_buffer->insert();
+        try {
+            $skipped = $db_buffer->insert();
+        } catch (UnexpectedValueException $e) {
+            echo $e->getMessage() . PHP_EOL;
+            exit(1);
+        }
+        if ($skipped === false) {
+            echo 'Failed to save CDR batch.' . PHP_EOL;
+            exit(1);
+        }
+        if (!$quiet && $skipped) {
+            echo 'Skipped duplicate CDR records: ', $skipped, PHP_EOL;
+        }
         break;
 
     case 'refilltariffs':
