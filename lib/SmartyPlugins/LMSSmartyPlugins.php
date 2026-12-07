@@ -418,7 +418,7 @@ class LMSSmartyPlugins
         } elseif (isset($tmpl['files'])) {
             $error_variable = 'files';
         }
-        if (isset($error_variable)) {
+        if (isset($error_variable) && !empty($tmpl[$error_variable])) {
             $error_tip_params = array(
                 'text' => $tmpl[$error_variable],
                 'trigger' => $id . '_button'
