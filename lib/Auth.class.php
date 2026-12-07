@@ -97,12 +97,14 @@ class Auth
         $this->_revision = '';
 
         $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        $trusted_proxies = ConfigHelper::getConfig('phpui.trusted_proxies', '');
-        if ($trusted_proxies !== '' && Utils::isAllowedIP($ip, $trusted_proxies) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
-                if (filter_var($hop, FILTER_VALIDATE_IP) && !Utils::isAllowedIP($hop, $trusted_proxies)) {
-                    $ip = $hop;
-                    break;
+        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            $trustedProxies = ConfigHelper::getConfig('phpui.trusted_proxies');
+            if (!empty($trustedProxies) && Utils::isAllowedIP($ip, $trustedProxies)) {
+                foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
+                    if (filter_var($hop, FILTER_VALIDATE_IP) && !Utils::isAllowedIP($hop, $trustedProxies)) {
+                        $ip = $hop;
+                        break;
+                    }
                 }
             }
         }
