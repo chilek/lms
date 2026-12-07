@@ -342,45 +342,13 @@ class Auth
         }
     }
 
-    private function verifyAddressList($addresslist = '')
-    {
-        $addresslist = preg_split("/([\s]+|[\s]*,[\s]*)/", $addresslist, -1, PREG_SPLIT_NO_EMPTY);
-        $isin = false;
-
-        foreach ($addresslist as $value) {
-            $net = '';
-            $mask = '';
-
-            if (strpos($value, '/') === false) {
-                $net = $value;
-            } else {
-                [$net, $mask] = explode('/', $value);
-            }
-
-            $net = trim($net);
-            $mask = trim($mask);
-
-            if ($mask == '') {
-                $mask = '255.255.255.255';
-            } elseif (is_numeric($mask)) {
-                $mask = prefix2mask($mask);
-            }
-
-            if (isipinstrict($this->ip, $net, $mask)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public function VerifyHost($hosts = '')
+    public function VerifyHost(string $hosts = ''): bool
     {
         if (!$hosts) {
             return true;
         }
 
-        if ($this->verifyAddressList($hosts)) {
+        if (Utils::isAllowedIP($this->ip, $hosts)) {
             return true;
         } else {
             $this->error = trans('Access denied!');
@@ -388,17 +356,9 @@ class Auth
         }
     }
 
-    public function verifyTrustedHost($hosts = '')
+    public function verifyTrustedHost(string $hosts = ''): bool
     {
-        if (!$hosts) {
-            return false;
-        }
-
-        if ($this->verifyAddressList($hosts)) {
-            return true;
-        } else {
-            return false;
-        }
+        return Utils::isAllowedIP($this->ip, $hosts);
     }
 
     private function VerifyDivision($userid)

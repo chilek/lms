@@ -156,42 +156,80 @@ class Utils
         return $random;
     }
 
-    public static function isAllowedIP($ip, $allow_from)
+    public static function isAllowedIP(string $ip, string $allowedList): bool
     {
-        if (empty($allow_from)) {
+        if (empty($allowedList)) {
             return true;
         }
 
-        $allowedlist = explode(',', $allow_from);
+        $ip = @inet_pton($ip);
 
-        foreach ($allowedlist as $value) {
-            $mask = '';
+        if ($ip === false) {
+            return false;
+        }
 
-            if (strpos($value, '/') === false) {
-                $net = $value;
-            } else {
-                [$net, $mask] = explode('/', $value);
+        if (strlen($ip) === 16
+            && substr($ip, 0, 12) === str_repeat("\x00", 10) . "\xff\xff"
+        ) {
+            $ip = substr($ip, 12);
+        }
+
+        $length = strlen($ip);
+        $bits = $length * 8;
+
+        $allowedList = preg_split(
+            '/[\s,]+/',
+            $allowedList,
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        );
+
+        foreach ($allowedList as $value) {
+            $parts = explode('/', $value, 2);
+
+            $net = @inet_pton($parts[0]);
+
+            if ($net === false || strlen($net) !== $length) {
+                continue;
             }
 
-            $net = trim($net);
-            $mask = trim($mask);
+            $mask = $parts[1] ?? '';
 
-            if ($mask == '') {
-                $mask = '255.255.255.255';
-            } elseif (is_numeric($mask)) {
-                if ($mask == '0') {
-                    return true;
+            if ($mask === '') {
+                $mask = str_repeat("\xff", $length);
+            } elseif (ctype_digit($mask)) {
+                $prefix = (int) $mask;
+
+                if ($prefix > $bits) {
+                    continue;
                 }
-                $mask = prefix2mask($mask);
+
+                $bytes = intdiv($prefix, 8);
+                $remaining = $prefix % 8;
+
+                $mask = str_repeat("\xff", $bytes);
+
+                if ($remaining) {
+                    $mask .= chr((0xff << (8 - $remaining)) & 0xff);
+                }
+
+                $mask = str_pad($mask, $length, "\x00");
+            } else {
+                $mask = @inet_pton($mask);
+
+                if ($mask === false || strlen($mask) !== $length) {
+                    continue;
+                }
             }
 
-            if (isipinstrict($ip, $net, $mask)) {
+            if (($ip & $mask) === ($net & $mask)) {
                 return true;
             }
         }
 
         return false;
     }
+
 
     public static function docEntityCount($entities)
     {
