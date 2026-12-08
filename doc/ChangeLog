@@ -1338,7 +1338,8 @@ version 28-git (????-??-??):
   - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
     resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
-  - bugfix/security: fixed checking if current given ip address belongs to specified prefix list
+  - bugfix/security: (CVE-2026-147450) fixed sql injection in 'flags' argument handling in tarifflist module [chilan]
+  - bugfix/security: (CVE-2026-147451) fixed checking if current given ip address belongs to specified prefix list
     (both IPv4 and IPv6 protocols are supported) [chilan]
 
 version 27.0 (2021-08-20):
