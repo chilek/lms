@@ -156,7 +156,7 @@ class Utils
         return $random;
     }
 
-    public static function isAllowedIP(string $ip, string $allowedList, bool $default = true): bool
+    public static function isAllowedIP(string $ip, ?string $allowedList, bool $default = true): bool
     {
         if (empty($allowedList)) {
             return $default;

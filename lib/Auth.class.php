@@ -354,7 +354,7 @@ class Auth
         }
     }
 
-    public function verifyTrustedHost(string $hosts = ''): bool
+    public function verifyTrustedHost(?string $hosts = ''): bool
     {
         return Utils::isAllowedIP($this->ip, $hosts, false);
     }
