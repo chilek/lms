@@ -67,6 +67,10 @@
 				<div style="color: blue; display: none;" class="text-center bold toast toast-body"></div>
 				<br />
 			{/if}
+			<div style="color: red; display: none;" class="text-center bold sms-wait-info">
+				{trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
+				<br />&nbsp;
+			</div>
 			<form id="login" method="post" action="{$target|escape}">
 			{$auth_type=ConfigHelper::getConfig('userpanel.auth_type', $smarty.const.USERPANEL_AUTH_TYPE_ID_PIN)}
 			<table id="logindata" style="height: 100%; width: 100%;">
@@ -270,6 +274,22 @@
 		$("#reminddata").find(".form-control:visible").first().focus();
 	}
 
+	function smsWaitCountdown(wait, button) {
+		var info = $(".sms-wait-info");
+		info.find(".sms-wait").text(wait);
+		info.show();
+		button.prop('disabled', true);
+		var timer = setInterval(function() {
+			wait--;
+			info.find(".sms-wait").text(wait);
+			if (wait <= 0) {
+				clearInterval(timer);
+				info.hide();
+				button.prop('disabled', false);
+			}
+		}, 1000);
+	}
+
 	$(function() {
 		$("#authcode-to-login-form-button").click(function() {
 			$('[name="loginform[backtologinform]"]').prop('disabled', false);
@@ -293,9 +313,23 @@
 						$(".toast-body").text(data.info);
 						$(".toast").show();
 					}
+					if (data.hasOwnProperty("wait")) {
+						$(".phone-number-ui-control").show().find('.form-control').prop('disabled', false);
+						smsWaitCountdown(data.wait, $("#phone-number-submit"));
+					}
 				}
 			});
 		});
+
+		{if $sms_wait}
+			{if empty($authcode_required)}
+				switch_form('remind');
+				show_email_phone('phone');
+				smsWaitCountdown({$sms_wait}, $('[name="remindform[submit]"]'));
+			{else}
+				smsWaitCountdown({$sms_wait}, $("#phone-number-submit"));
+			{/if}
+		{/if}
 
 	});
 

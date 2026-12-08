@@ -76,7 +76,20 @@
 						documentid: parseInt($('#authcode-dialog .documentid').val())
 					},
 					success: function(result) {
-						if (result.errors.length) {
+						if (result.wait) {
+							var wait = result.wait;
+							$('#authcode-status').removeClass('authcode-alert').addClass('authcode-error')
+								.html('{trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}')
+								.show().find('.sms-wait').text(wait);
+							var timer = setInterval(function() {
+								wait--;
+								$('#authcode-status .sms-wait').text(wait);
+								if (wait <= 0) {
+									clearInterval(timer);
+									$('#authcode-status').hide();
+								}
+							}, 1000);
+						} else if (result.errors.length) {
 							$('#authcode-status').removeClass('authcode-alert').addClass('authcode-error')
 								.html(result.errors.join('<br>')).show();
 						} else {

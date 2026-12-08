@@ -54,6 +54,7 @@ class Session
     private $authcoderequired = '';
     private $authcode = null;
     private $phoneNumbers = array();
+    private $smsWait = 0;
 
     public function __construct(&$DB, $timeout = 600)
     {
@@ -168,8 +169,6 @@ class Session
             $customers = $this->db->GetAll(
                 'SELECT
                     c.id,
-                    c.pin,
-                    c.pinlastchange,
                     e.extid,
                     d.userpanel_url
                 FROM customers c
@@ -186,7 +185,9 @@ class Session
             );
 
             if (empty($customers)) {
-                $this->error = trans('Credential reminder couldn\'t be sent!');
+                if ($remindform['type'] != 2 || !$this->isCredentialReminderSmsRefused(null)) {
+                    $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+                }
                 return;
             }
 
@@ -213,83 +214,47 @@ class Session
                 $customer = reset($customers);
             }
 
-            if ($remindform['type'] == 1) {
-                $subject = ConfigHelper::getConfig('userpanel.reminder_mail_subject');
-                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body');
-            } else {
-                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body');
+            $pinResetUrl = $this->getPinResetBaseUrl($customer['userpanel_url']);
+            if ($pinResetUrl === null) {
+                writesyslog('Credential reminder has not been sent: configure an HTTPS userpanel URL', LOG_ERR);
+                $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+                return;
             }
 
-            //if (preg_match('/^\$[0-9a-z]+\$/', $customer['pin']) || $this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-            $securePin = preg_match('/^\$[0-9a-z]+\$/', $customer['pin']);
-            if ($securePin || $this->unsecure_pin_validity) {
-                $pin_min_size = intval(ConfigHelper::getConfig(
-                    'customers.pin_min_length',
-                    ConfigHelper::getConfig(
-                        'phpui.pin_min_size',
-                        4
-                    )
-                ));
+            if ($remindform['type'] == 2 && $this->isCredentialReminderSmsRefused($customer['id'])) {
+                return;
+            }
 
-                //if ($this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-                if ($this->unsecure_pin_validity) {
-                    $pin_min_size = intval(ConfigHelper::getConfig('customers.unsecure_pin_min_length', $pin_min_size));
-                }
+            if ($remindform['type'] == 1) {
+                $subject = ConfigHelper::getConfig('userpanel.reminder_mail_subject');
+                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body', "ID: %id\n%link");
+            } else {
+                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link');
+            }
 
-                if (!$pin_min_size) {
-                    $pin_min_size = 4;
-                }
+            $pinResetToken = $this->createPinResetToken($customer['id']);
+            if ($pinResetToken === null) {
+                $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+                return;
+            }
 
-                $pin_max_size = intval(ConfigHelper::getConfig(
-                    'customers.pin_max_length',
-                    ConfigHelper::getConfig(
-                        'phpui.pin_max_size',
-                        6
-                    )
-                ));
-
-                //if ($this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-                if ($this->unsecure_pin_validity) {
-                    $pin_max_size = intval(ConfigHelper::getConfig('customers.unsecure_pin_max_length', $pin_max_size));
-                }
-
-                if (!$pin_max_size) {
-                    $pin_max_size = 6;
-                }
-
-                if ($pin_min_size > $pin_max_size) {
-                    $pin_max_size = $pin_min_size;
-                }
-
-                $customer['pin'] = generate_random_string(
-                    random_int($pin_min_size, $pin_max_size),
-                    //$this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity
-                    $this->unsecure_pin_validity
-                        ? $this->unsecure_pin_allowed_characters
-                        : $this->pin_allowed_characters
-                );
-
-                $this->db->Execute(
-                    'UPDATE customers
-                    SET pin = ?, pinlastchange = ?NOW?
-                    WHERE id = ?',
-                    array(
-                        $customer['pin'],
-                        $customer['id'],
-                    )
-                );
+            $pinResetLink = $pinResetUrl . (str_contains($pinResetUrl, '?') ? '&' : '?') . 'pinreset=' . $pinResetToken;
+            if (strpos($body, '%link') === false && strpos($body, '%pin') === false) {
+                $body .= ($remindform['type'] == 1 ? "\n" : ' ') . '%link';
             }
 
             $body = str_replace(
                 array(
                     '%id',
                     '%pin',
+                    '%link',
                     '%extid',
                     '%login',
                 ),
                 array(
                     $customer['id'],
-                    $customer['pin'],
+                    $pinResetLink,
+                    $pinResetLink,
                     $customer['extid'],
                     $customer['id'],
                 ),
@@ -308,7 +273,7 @@ class Session
 
                 $LMS->SendSMS($phone, $body, null, $sms_options ?? null);
             }
-            $this->error = trans('Credential reminder has been sent!');
+            $this->error = trans('If the provided data is correct, credential reminder has been sent.');
             return;
         }
 
@@ -339,49 +304,53 @@ class Session
 
                     $this->islogged = false;
 
-                    $this->restore('session_authcode_dt', $session_authcode_dt);
-
                     $authinfo = $this->GetCustomerAuthInfo($this->id);
 
                     switch ($this->authcoderequired) {
                         case 'sms':
-                            if (time() - $session_authcode_dt < 180) {
-                                $this->error = trans('Your one-time password has already been sent via SMS to your phone number within the last 3 minutes.');
-                            } else {
-                                $phones = explode(',', $authinfo['phones']);
+                            $phones = explode(',', $authinfo['phones']);
 
-                                $maskedPhoneNumber = $loginform['phone-number'];
+                            $maskedPhoneNumber = $loginform['phone-number'];
 
-                                $phone = null;
-                                foreach ($phones as $phoneNumber) {
-                                    if ($maskedPhoneNumber == Utils::maskPhoneNumber($phoneNumber)) {
-                                        $phone = $phoneNumber;
-                                        break;
-                                    }
+                            $phone = null;
+                            foreach ($phones as $phoneNumber) {
+                                if ($maskedPhoneNumber == Utils::maskPhoneNumber($phoneNumber)) {
+                                    $phone = $phoneNumber;
+                                    break;
                                 }
+                            }
 
-                                if (isset($phone)) {
-                                    $authcode = random_int(100000, 999999);
-                                    $this->save('session_authcode_attempts', 0);
-                                    $this->save('session_authcode', $authcode);
-                                    $this->save('session_authcode_dt', time());
-
-                                    $sms_options = $LMS->getCustomerSMSOptions();
-
-                                    $LMS->SendSMS(
-                                        $phone,
-                                        trans('Your one-time password is: $a', $authcode),
-                                        null,
-                                        $sms_options ?? null
-                                    );
-
+                            if (isset($phone)) {
+                                $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
+                                if (!$smsLimit['allowed']) {
                                     $this->close();
 
                                     header('Content-Type: application/json');
-                                    die(json_encode(array(
-                                        'info' => trans('Your one-time password has been sent via SMS to your phone number $a.', $maskedPhoneNumber),
-                                    )));
+                                    die(json_encode([
+                                        'wait' => $smsLimit['wait'],
+                                    ]));
                                 }
+
+                                $authcode = random_int(100000, 999999);
+                                $this->save('session_authcode_attempts', 0);
+                                $this->save('session_authcode', $authcode);
+                                $this->save('session_authcode_dt', time());
+
+                                $sms_options = $LMS->getCustomerSMSOptions();
+
+                                $LMS->SendSMS(
+                                    $phone,
+                                    trans('Your one-time password is: $a', $authcode),
+                                    null,
+                                    $sms_options ?? null
+                                );
+
+                                $this->close();
+
+                                header('Content-Type: application/json');
+                                die(json_encode(array(
+                                    'info' => trans('Your one-time password has been sent via SMS to your phone number $a.', $maskedPhoneNumber),
+                                )));
                             }
                             break;
                         case 'email':
@@ -489,8 +458,6 @@ class Session
                                 if ($this->authcoderequired) {
                                     $this->islogged = false;
 
-                                    $this->restore('session_authcode_dt', $session_authcode_dt);
-
                                     $authinfo = $this->GetCustomerAuthInfo($this->id);
 
                                     switch ($this->authcoderequired) {
@@ -502,11 +469,12 @@ class Session
                                                 if (empty($authinfo['phones'])) {
                                                     $this->error = trans('You dont\'t have any phone numbers assigned to your account!');
                                                 } else {
-                                                    if (time() - $session_authcode_dt < 180) {
-                                                        $this->error = trans('Your one-time password has already been sent via SMS to your phone number within the last 3 minutes.');
-                                                    } else {
-                                                        $phones = explode(',', $authinfo['phones']);
-                                                        if (count($phones) == 1) {
+                                                    $phones = explode(',', $authinfo['phones']);
+                                                    if (count($phones) == 1) {
+                                                        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
+                                                        if (!$smsLimit['allowed']) {
+                                                            $this->smsWait = $smsLimit['wait'];
+                                                        } else {
                                                             $authcode = random_int(100000, 999999);
                                                             $this->save('session_authcode_attempts', 0);
                                                             $this->save('session_authcode', $authcode);
@@ -523,13 +491,13 @@ class Session
                                                             );
 
                                                             $this->info = trans('Your one-time password has been sent via SMS to your phone number $a.', Utils::maskPhoneNumber($phone));
-                                                        } else {
-                                                            foreach ($phones as &$phone) {
-                                                                $phone = Utils::maskPhoneNumber($phone);
-                                                            }
-                                                            unset($phone);
-                                                            $this->phoneNumbers = $phones;
                                                         }
+                                                    } else {
+                                                        foreach ($phones as &$phone) {
+                                                            $phone = Utils::maskPhoneNumber($phone);
+                                                        }
+                                                        unset($phone);
+                                                        $this->phoneNumbers = $phones;
                                                     }
                                                 }
                                             }
@@ -1341,6 +1309,365 @@ class Session
         } else {
             return null;
         }
+    }
+
+    private function getSmsLimitWait($where, array $params, $limit, $window, $now)
+    {
+        $dt = $this->db->GetOne(
+            'SELECT dt FROM up_sms_attempts
+            WHERE ' . $where . ' AND dt > ' . ($now - $window) . '
+            ORDER BY dt DESC
+            LIMIT 1 OFFSET ' . ($limit - 1),
+            $params
+        );
+
+        return empty($dt) ? 0 : $dt + $window - $now;
+    }
+
+    public function checkSmsLimits($type, $customerId = null, int $quantity = 1)
+    {
+        $unavailable = ['allowed' => false, 'wait' => 60, 'ipWait' => 0];
+        $db = $this->db;
+        if ($quantity < 1 || $db->BeginTrans() === false) {
+            return $unavailable;
+        }
+
+        $locked = false;
+        $committed = false;
+        try {
+            // Reserve quota before handing any message to the SMS provider.
+            $lock = $db->LockByHandle(LOCK_USERPANEL_SMS);
+            $locked = $db->GetDbType() === LMSDB::POSTGRESQL ? $lock !== false : (int) $lock === 1;
+            if (!$locked) {
+                return $unavailable;
+            }
+
+            $errorCount = count($db->GetErrors());
+            $result = $this->reserveSmsQuota($type, $customerId, $quantity);
+            if ($result === null || count($db->GetErrors()) !== $errorCount || $db->CommitTrans() === false) {
+                return $unavailable;
+            }
+            $committed = true;
+            return $result;
+        } catch (mysqli_sql_exception $e) {
+            return $unavailable;
+        } finally {
+            if (!$committed) {
+                $db->RollbackTrans();
+            }
+            if ($locked) {
+                $db->UnLockByHandle(LOCK_USERPANEL_SMS);
+            }
+        }
+    }
+
+    private function reserveSmsQuota($type, $customerId, int $quantity)
+    {
+        $now = time();
+        $window = intval(ConfigHelper::getConfig('userpanel.sms_limit_window', 3600));
+        $customerLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_customer', 5));
+        $ipLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_ip', 10));
+        $dailyLimit = intval(ConfigHelper::getConfig('userpanel.sms_daily_limit', 0));
+        $minInterval = intval(ConfigHelper::getConfig('userpanel.sms_min_interval', 60));
+
+        $ip = $this->ip;
+        if (strpos($ip, ':') !== false && ($binaryIp = inet_pton($ip)) !== false) {
+            $ip = inet_ntop(substr($binaryIp, 0, 8) . str_repeat("\0", 8)) . '/64';
+        }
+
+        $ipWait = $customerWait = $intervalWait = $dailyWait = 0;
+
+        if ($window > 0 && $ipLimit > 0) {
+            $ipWait = ($quantity > $ipLimit
+                ? $window
+                : $this->getSmsLimitWait('ip = ?', [$ip], $ipLimit - $quantity + 1, $window, $now));
+        }
+
+        if (!empty($customerId)) {
+            $customerId = intval($customerId);
+            if ($window > 0 && $customerLimit > 0) {
+                $customerWait = ($quantity > $customerLimit
+                    ? $window
+                    : $this->getSmsLimitWait('customerid = ?', [$customerId], $customerLimit - $quantity + 1, $window, $now));
+            }
+            if ($minInterval > 0) {
+                $intervalWait = $this->getSmsLimitWait('customerid = ' . $customerId . ' AND type = ?', [$type], 1, $minInterval, $now);
+            }
+            if ($dailyLimit > 0) {
+                $dailyWait = ($quantity > $dailyLimit
+                    ? 86400
+                    : $this->getSmsLimitWait('customerid IS NOT NULL', [], $dailyLimit - $quantity + 1, 86400, $now));
+            }
+        }
+
+        $wait = max($ipWait, $customerWait, $intervalWait, $dailyWait);
+
+        if ($wait > 0) {
+            if ($dailyWait > 0) {
+                writesyslog('Userpanel daily SMS limit (' . $dailyLimit . ') exceeded', LOG_WARNING);
+            }
+            writesyslog(
+                'Userpanel SMS sending refused (type: ' . $type . ', customer ID: ' . (empty($customerId) ? '-' : $customerId)
+                    . ', IP: ' . $this->ip . ', wait: ' . $wait . ' s)',
+                LOG_WARNING
+            );
+
+            return [
+                'allowed' => false,
+                'wait' => $wait,
+                'ipWait' => $ipWait,
+            ];
+        }
+
+        $args = [$type, $customerId ?: null, $ip, $now];
+        if ($this->db->Execute(
+            'INSERT INTO up_sms_attempts (type, customerid, ip, dt) VALUES '
+                . implode(', ', array_fill(0, $quantity, '(?, ?, ?, ?)')),
+            array_merge(...array_fill(0, $quantity, $args))
+        ) !== $quantity || $this->db->Execute(
+            'DELETE FROM up_sms_attempts WHERE dt < ?',
+            [$now - max($window, $minInterval, 86400)]
+        ) === false) {
+            return null;
+        }
+
+        return [
+            'allowed' => true,
+            'wait' => 0,
+            'ipWait' => 0,
+        ];
+    }
+
+    private function isCredentialReminderSmsRefused($customerId)
+    {
+        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId);
+        if ($smsLimit['allowed']) {
+            return false;
+        }
+
+        if ($smsLimit['ipWait'] > 0) {
+            $this->smsWait = $smsLimit['ipWait'];
+        } else {
+            $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+        }
+
+        return true;
+    }
+
+    private function getPinResetBaseUrl($divisionUrl): ?string
+    {
+        $url = trim((string) ($divisionUrl ?: ConfigHelper::getConfig('userpanel.url', '', true)));
+        $parts = parse_url($url);
+        // Never send a bearer recovery token over plaintext or infer the URL from a request header.
+        if (filter_var($url, FILTER_VALIDATE_URL) === false
+            || strcasecmp($parts['scheme'] ?? '', 'https') !== 0
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
+            return null;
+        }
+        return $url;
+    }
+
+    private function createPinResetToken($customerId)
+    {
+        $db = $this->db;
+        if ($db->BeginTrans() === false) {
+            return null;
+        }
+
+        $committed = false;
+        try {
+            // Serialize issuance and redemption for the same customer.
+            if (!$this->lockPinResetCustomer($customerId)
+                || $db->Execute(
+                    'DELETE FROM up_pin_tokens WHERE customerid = ? AND expires <= ?NOW?',
+                    [$customerId]
+                ) === false) {
+                return null;
+            }
+
+            // Do not invalidate an existing link just because another was requested.
+            $active = $db->GetOne(
+                'SELECT COUNT(*) FROM up_pin_tokens WHERE customerid = ? AND expires > ?NOW?',
+                [$customerId]
+            );
+            if (!is_numeric($active) || (int) $active >= 5) {
+                return null;
+            }
+
+            $ttl = intval(ConfigHelper::getConfig('userpanel.pin_reset_link_validity', 1800));
+            if ($ttl < 1) {
+                return null;
+            }
+
+            $token = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
+            if ($db->Execute(
+                'INSERT INTO up_pin_tokens (customerid, token, expires) VALUES (?, ?, ?NOW? + ?)',
+                [$customerId, hash('sha256', $token), $ttl]
+            ) !== 1 || $db->CommitTrans() === false) {
+                return null;
+            }
+            $committed = true;
+            return $token;
+        } catch (mysqli_sql_exception $e) {
+            return null;
+        } finally {
+            if (!$committed) {
+                $db->RollbackTrans();
+            }
+        }
+    }
+
+    private function lockPinResetCustomer($customerId)
+    {
+        return $this->db->GetRow(
+            'SELECT id, divisionid FROM customers WHERE id = ? AND deleted = 0 FOR UPDATE',
+            [$customerId]
+        );
+    }
+
+    public static function getPinRestrictionDescription()
+    {
+        return ConfigHelper::getConfig(
+            'customers.pin_restriction_description',
+            ConfigHelper::getConfig('phpui.pin_restriction_description')
+        );
+    }
+
+    public static function validateNewPin($pin, $confirmation): ?string
+    {
+        if (!is_string($pin) || $pin === '' || !is_string($confirmation) || $confirmation === '') {
+            return trans('PINs cannot be empty!');
+        }
+        if ($pin !== $confirmation) {
+            return trans('Entered PINs do not match!');
+        }
+
+        $minLength = intval(ConfigHelper::getConfig('customers.pin_min_length', ConfigHelper::getConfig('phpui.pin_min_size', 4)));
+        $maxLength = intval(ConfigHelper::getConfig('customers.pin_max_length', ConfigHelper::getConfig('phpui.pin_max_size', 6)));
+        $characters = ConfigHelper::getConfig(
+            'customers.pin_allowed_characters',
+            ConfigHelper::getConfig('phpui.pin_allowed_characters', '0123456789')
+        );
+        if (!validate_random_string($pin, $minLength, $maxLength, $characters)) {
+            return trans(
+                'PIN should have at least $a, maximum $b characters and contain only \'$c\' characters!',
+                $minLength,
+                $maxLength,
+                $characters
+            );
+        }
+
+        return null;
+    }
+
+    public function resetPin($token, $pinData)
+    {
+        $result = [
+            'customerid' => null,
+            'error' => null,
+            'done' => false,
+            'pin_tip' => null,
+        ];
+
+        if (!is_string($token) || !preg_match('/^[0-9a-zA-Z_-]{16}$/', $token)) {
+            return $result;
+        }
+
+        $customer = $this->db->GetRow(
+            'SELECT t.customerid, c.divisionid
+            FROM up_pin_tokens t
+            JOIN customers c ON c.id = t.customerid
+            WHERE t.token = ? AND t.expires > ?NOW? AND c.deleted = 0',
+            [hash('sha256', $token)]
+        );
+        if (empty($customer['customerid'])) {
+            return $result;
+        }
+
+        $result['customerid'] = $customer['customerid'];
+        if (is_array($pinData)) {
+            return $this->applyPinReset($customer['customerid'], $token, $pinData, $result);
+        }
+
+        ConfigHelper::setFilter($customer['divisionid']);
+        try {
+            $result['pin_tip'] = self::getPinRestrictionDescription();
+            return $result;
+        } finally {
+            ConfigHelper::setFilter();
+        }
+    }
+
+    private function applyPinReset($customerId, string $token, array $pinData, array $result): array
+    {
+        global $LMS;
+
+        $db = $this->db;
+        $error = trans('PIN could not be changed. Please try again.');
+        if ($db->BeginTrans() === false) {
+            $result['error'] = $error;
+            return $result;
+        }
+
+        $committed = false;
+        $divisionPolicy = false;
+        try {
+            $customer = $this->lockPinResetCustomer($customerId);
+            if (!$customer) {
+                $result['customerid'] = null;
+                return $result;
+            }
+
+            // Apply the same division policy as for a signed-in customer.
+            $divisionPolicy = true;
+            ConfigHelper::setFilter($customer['divisionid']);
+            $result['pin_tip'] = self::getPinRestrictionDescription();
+            $result['error'] = self::validateNewPin($pinData['pin'] ?? null, $pinData['pin2'] ?? null);
+            if ($result['error'] !== null) {
+                return $result;
+            }
+
+            $claimed = $db->Execute(
+                'DELETE FROM up_pin_tokens WHERE customerid = ? AND token = ? AND expires > ?NOW?',
+                [$customerId, hash('sha256', $token)]
+            );
+            if ($claimed === 0) {
+                $result['customerid'] = null;
+                return $result;
+            }
+
+            // The token claim, PIN update and revocation commit together.
+            if ($claimed !== 1 || $LMS->UpdateCustomerPIN($customerId, $pinData['pin'], false) === false
+                || $db->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$customerId]) === false
+                || $db->Execute('DELETE FROM up_sessions WHERE customerid = ?', [$customerId]) === false
+                || $db->CommitTrans() === false) {
+                $result['error'] = $error;
+                return $result;
+            }
+
+            $committed = true;
+        } catch (mysqli_sql_exception $e) {
+            $result['error'] = $error;
+            return $result;
+        } finally {
+            if (!$committed) {
+                $db->RollbackTrans();
+            }
+            if ($divisionPolicy) {
+                ConfigHelper::setFilter();
+            }
+        }
+
+        writesyslog('PIN has been reset with reminder link by customer ID: ' . $customerId, LOG_INFO);
+
+        $result['done'] = true;
+
+        return $result;
+    }
+
+    public function getSmsWait()
+    {
+        return $this->smsWait;
     }
 
     public function authCodeRequired()
