@@ -25,6 +25,8 @@
  *  $Id$
  */
 
+use Lms\Payments\BillingDatabase;
+
 $script_parameters = array(
     'test' => 't',
     'section:' => 's:',
@@ -71,6 +73,9 @@ EOF;
 
 $scriptSingleValueOptions = ['customerid', 'division'];
 require_once('script-options.php');
+require_once LIB_DIR . '/LMSPayments/BillingDatabase.php';
+
+$billingDb = new BillingDatabase($DB);
 
 $SYSLOG = SYSLOG::getInstance();
 
@@ -84,7 +89,7 @@ $LMS->setPluginManager($plugin_manager);
 
 $divisionid = null;
 if (isset($options['division'])) {
-    $divisionid = is_string($options['division']) ? $LMS->getDivisionIdByShortName($options['division']) : null;
+    $divisionid = is_string($options['division']) ? $billingDb->checkedOperation(fn () => $LMS->getDivisionIdByShortName($options['division'])) : null;
     if (empty($divisionid)) {
         echo 'Unknown --division short name.' . PHP_EOL;
         exit(1);
@@ -374,7 +379,7 @@ $query = "SELECT n.id, n.period, doctype,
     WHERE doctype IN ?
         AND n.datefrom <= ?
         AND (n.dateto = 0 OR n.dateto >= ?)";
-$results = $DB->GetAll(
+$results = $billingDb->readRows(
     $query,
     array(
         array(
@@ -601,7 +606,7 @@ if ($voip_cdr_only) {
         . " ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
             a.paytype, c.paytype, d.inv_paytype, a.numberplanid, t.numberplanid, a.separatedocument, a.separateitem, currency, netflag, price DESC, a.id";
 
-    $services = $DB->GetAll(
+    $services = $billingDb->readRows(
         $query,
         array(
             CTYPES_PRIVATE,
@@ -782,7 +787,7 @@ $query = "SELECT
     ." ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
         a.paytype, c.paytype, d.inv_paytype, a.numberplanid, a.separatedocument, a.separateitem, currency, netflag, voipcost.value DESC, a.id";
 
-$billings = $DB->GetAll(
+$billings = $billingDb->readRows(
     $query,
     array(
         CTYPES_PRIVATE,
@@ -846,7 +851,7 @@ unset($services);
 if (!empty($assigns)) {
     // get dominating link technology per customer assignments when customer
     // node are directly connected to operator network device
-    $assignment_linktechnologies = $DB->GetAllByKey("SELECT a.id, b.technology, MAX(b.technologycount) AS technologycount
+    $assignment_linktechnologies = $billingDb->readRowsByKey("SELECT a.id, b.technology, MAX(b.technologycount) AS technologycount
 		FROM assignments a
 		JOIN (
 			SELECT a.id, n.linktechnology AS technology, COUNT(n.linktechnology) AS technologycount
@@ -867,7 +872,7 @@ if (!empty($assigns)) {
     // node or customer network devices nodes are connected to operator through customer subnetwork
     // ************
     // get assignments which match to nodes or network device nodes in customer subnetworks
-    $node_assignments = $DB->GetAllByKey("SELECT " . $DB->GroupConcat('na.assignmentid', ',', true) . " AS assignments,
+    $node_assignments = $billingDb->readRowsByKey("SELECT " . $DB->GroupConcat('na.assignmentid', ',', true) . " AS assignments,
 			na.nodeid
 		FROM nodeassignments na
 		JOIN nodes n ON n.id = na.nodeid
@@ -896,7 +901,7 @@ if (!empty($assigns)) {
 
     if (!empty($node_assignments)) {
         // search for links between operator network devices and customer network devices
-        $uni_links = $DB->GetAllByKey(
+        $uni_links = $billingDb->readRowsByKey(
             "SELECT nl.id AS netlinkid, nl.technology AS technology,
 					c.id AS customerid,
 					(CASE WHEN ndsrc.ownerid IS NULL THEN nl.src ELSE nl.dst END) AS operator_netdevid,
@@ -961,7 +966,7 @@ if (!empty($assigns)) {
 
             $processed_netlinks = array();
 
-            $customer_netlinks = $DB->GetAllByKey(
+            $customer_netlinks = $billingDb->readRowsByKey(
                 "SELECT " . $DB->Concat('nl.src', "'_'", 'nl.dst') . " AS netlink,
                     nl.src,
                     nl.dst
@@ -973,7 +978,7 @@ if (!empty($assigns)) {
                 'netlink'
             );
 
-            $customer_nodes = $DB->GetAllByKey(
+            $customer_nodes = $billingDb->readRowsByKey(
                 "SELECT " . $DB->GroupConcat('n.id') . " AS nodeids,
 						" . $DB->Concat('CASE WHEN n.ownerid IS NULL THEN nd.ownerid ELSE n.ownerid END', "'_'", 'n.netdev') . " AS customerid_netdev
 					FROM nodes n
@@ -1097,14 +1102,14 @@ if (!empty($assigns)) {
     $rewards = array();
     foreach ($reward_to_check as $cid) {
         $period_start = $period_starts[$reward_period_to_check[$cid]];
-        $balance = $LMS->GetCustomerBalance($cid, $period_start, $reward_penalty_deadline_grace_days);
+        $balance = $billingDb->checkedOperation(fn () => $LMS->GetCustomerBalance($cid, $period_start, $reward_penalty_deadline_grace_days));
         if (!isset($balance)) {
             $balance = 0;
         } elseif ($reward_penalty_period_start_check && !$reward_penalty_last_deadline_check_only && $balance < 0) {
             $rewards[$cid] = false;
             continue;
         }
-        $history = $DB->GetAll(
+        $history = $billingDb->readRows(
             'SELECT
                 (CASE WHEN d.id IS NULL OR c.value > 0 THEN c.time ELSE c.time + (d.paytime + ?) * 86400 END) AS deadline,
                 d.id AS docid,
@@ -1129,7 +1134,7 @@ if (!empty($assigns)) {
         );
         $rewards[$cid] = true;
         if (empty($history)) {
-            $balance = $LMS->GetCustomerBalance($cid, $period_end, $reward_penalty_deadline_grace_days);
+            $balance = $billingDb->checkedOperation(fn () => $LMS->GetCustomerBalance($cid, $period_end, $reward_penalty_deadline_grace_days));
             if ($balance < 0) {
                 $rewards[$cid] = false;
             }
@@ -1200,7 +1205,7 @@ $currencydayend = strtotime('yesterday', $dayend);
 
 $currencyvalues = array();
 if ($prefer_netto) {
-    $taxeslist = $LMS->GetTaxes();
+    $taxeslist = $billingDb->checkedOperation(fn () => $LMS->GetTaxes());
 }
 
 if (!empty($assigns)) {
@@ -1209,7 +1214,7 @@ if (!empty($assigns)) {
     // if assignment based on tariff with price variants get price by quantity
     foreach ($assigns as &$assign) {
         if (!empty($assign['tariffid'])) {
-            $priceVariant = $LMS->getTariffPriceVariantByQuantityThreshold($assign['tariffid'], $assign['count']);
+            $priceVariant = $billingDb->checkedOperation(fn () => $LMS->getTariffPriceVariantByQuantityThreshold($assign['tariffid'], $assign['count']));
             if (!empty($priceVariant)) {
                 $suspension = empty($assign['suspended']) && empty($assign['allsuspended']) ? 1 : ($suspension_percentage / 100);
                 if (!empty($assign['netflag'])) {
@@ -1234,7 +1239,7 @@ if (!empty($assigns)) {
         }
         if ($currency != Localisation::getCurrentCurrency()) {
             if (!isset($currencyvalues[$currency])) {
-                $currencyvalues[$currency] = $LMS->getCurrencyValue($currency, $currencycurrtime);
+                $currencyvalues[$currency] = $billingDb->checkedOperation(fn () => $LMS->getCurrencyValue($currency, $currencycurrtime));
                 if (!isset($currencyvalues[$currency])) {
                     die('Fatal error: couldn\'t get quote for ' . $currency . ' currency!' . PHP_EOL);
                 }
@@ -1252,6 +1257,11 @@ if (!empty($currencyvalues) && !$quiet) {
 }
 $currencyvalues[Localisation::getCurrentCurrency()] = 1.0;
 
+// With no assignments, billing has no changes to commit.
+if (empty($assigns)) {
+    exit(0);
+}
+
 $defaultCustomerStatuses = Utils::determineAllowedCustomerStatus('');
 $canResolveCleanupScope = !$voip_cdr_only && empty($customergroups) && empty($tariff_tags)
     && !isset($options['customer-status'])
@@ -1260,7 +1270,7 @@ $canResolveCleanupScope = !$voip_cdr_only && empty($customergroups) && empty($ta
 $fullBilling = $canResolveCleanupScope && $customerid === null && $divisionid === null;
 
 // General corrections have no reliable scope for group, tariff or CDR-only runs.
-$documents = $canResolveCleanupScope ? $DB->GetAll(
+$documents = $canResolveCleanupScope ? $billingDb->readRows(
     'SELECT d.id, d.currency FROM documents d
     JOIN customers c ON c.id = d.customerid
     WHERE ' . (empty($customerid) ? '1 = 1' : 'd.customerid IN (' . implode(', ', $customerid) . ')')
@@ -1284,7 +1294,7 @@ $documents = $canResolveCleanupScope ? $DB->GetAll(
     )
 ) : [];
 
-$cashes = $canResolveCleanupScope ? $DB->GetAll(
+$cashes = $canResolveCleanupScope ? $billingDb->readRows(
     'SELECT cash.id, cash.currency FROM cash
     LEFT JOIN customers c ON c.id = cash.customerid
     WHERE ' . (empty($customerid) ? '1 = 1' : 'cash.customerid IN (' . implode(', ', $customerid) . ')')
@@ -1300,7 +1310,7 @@ $cashes = $canResolveCleanupScope ? $DB->GetAll(
 setlocale(LC_NUMERIC, 'C');
 
 // solid payments
-$payments = $fullBilling ? $DB->GetAll(
+$payments = $fullBilling ? $billingDb->readRows(
     "SELECT * FROM payments WHERE value <> 0
 			AND (period = ? OR (period = ? AND at = ?)
 				OR (period = ? AND at = ?)
@@ -1310,13 +1320,7 @@ $payments = $fullBilling ? $DB->GetAll(
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
 ) : [];
 
-if ($DB->BeginTrans() === false) {
-    exit(1);
-}
-if (!$DB->DeferCustomerBalanceUpdates()) {
-    $DB->RollbackTrans();
-    exit(1);
-}
+$billingDb->begin();
 
 if (!empty($documents)) {
     foreach ($documents as &$document) {
@@ -1325,13 +1329,13 @@ if (!empty($documents)) {
             continue;
         }
         if (!isset($currencyvalues[$currency])) {
-            $currencyvalues[$currency] = $LMS->getCurrencyValue($currency, $currencydaystart);
+            $currencyvalues[$currency] = $billingDb->checkedOperation(fn () => $LMS->getCurrencyValue($currency, $currencydaystart));
             if (!isset($currencyvalues[$currency])) {
                 echo 'Unable to determine currency value for document ID ' . $document['id'] . ' and currency ' . $currency . '.' . PHP_EOL;
                 continue;
             }
         }
-        $DB->Execute(
+        $billingDb->executeUpdate(
             'UPDATE documents
             SET currencyvalue = ?
             WHERE id = ?',
@@ -1340,7 +1344,7 @@ if (!empty($documents)) {
                 $document['id'],
             )
         );
-        $DB->Execute(
+        $billingDb->executeUpdate(
             'UPDATE cash
             SET currencyvalue = ?
             WHERE docid = ?',
@@ -1361,13 +1365,13 @@ if (!empty($cashes)) {
             continue;
         }
         if (!isset($currencyvalues[$currency])) {
-            $currencyvalues[$currency] = $LMS->getCurrencyValue($currency, $currencydaystart);
+            $currencyvalues[$currency] = $billingDb->checkedOperation(fn () => $LMS->getCurrencyValue($currency, $currencydaystart));
             if (!isset($currencyvalues[$currency])) {
                 echo 'Unable to determine currency value for cash ID ' . $cash['id'] . ' and currency ' . $currency . '.' . PHP_EOL;
                 continue;
             }
         }
-        $DB->Execute(
+        $billingDb->executeUpdate(
             'UPDATE cash
             SET currencyvalue = ?
             WHERE id = ?',
@@ -1383,7 +1387,7 @@ if (!empty($cashes)) {
 
 if (!empty($payments)) {
     foreach ($payments as $payment) {
-        $DB->Execute(
+        $billingDb->executeUpdate(
             "INSERT INTO cash (time, type, value, customerid, comment)
 			VALUES (?, ?, ?, ?, ?)",
             array($issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor'])
@@ -1396,7 +1400,7 @@ if (!empty($payments)) {
 
 // invoice auto-closes
 if ($canResolveCleanupScope && $check_invoices) {
-    $DB->Execute(
+    $billingDb->executeUpdate(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
 			SELECT cash.customerid
@@ -1412,10 +1416,6 @@ if ($canResolveCleanupScope && $check_invoices) {
 			AND closed = 0",
         array(DOC_INVOICE, DOC_CNOTE, DOC_DNOTE)
     );
-}
-
-if (empty($assigns)) {
-    die;
 }
 
 $document_dirs = array(DOC_DIR);
@@ -1478,7 +1478,7 @@ if (!empty($billing_document_template)) {
     $billing_periods = array(
         0 => YEARLY,
     );
-    $results = $DB->GetAll(
+    $results = $billingDb->readRows(
         "SELECT n.id, n.period, COALESCE(a.divisionid, 0) AS divid, isdefault
         FROM numberplans n
         LEFT JOIN numberplanassignments a ON (a.planid = n.id)
@@ -1865,7 +1865,7 @@ foreach ($assigns as $assign) {
                 || $separatedocuments[$cid] != $assign['separatedocument']
                 || !isset($currencies[$cid]) || $currencies[$cid] != $currency || $netflags[$cid] != $netflag) {
                 if (!array_key_exists($plan, $numbertemplates)) {
-                    $numbertemplates[$plan] = $DB->GetOne("SELECT template FROM numberplans WHERE id = ?", array($plan));
+                    $numbertemplates[$plan] = $billingDb->readValue("SELECT template FROM numberplans WHERE id = ?", [$plan]);
                 }
                 $customernumber = !empty($numbertemplates[$plan]) && preg_match('/%[0-9]*C/', $numbertemplates[$plan]);
                 if (($customernumber && !isset($customernumbers[$assign['invoice']][$plan][$cid]))
@@ -1877,7 +1877,7 @@ foreach ($assigns as $assign) {
                     if ($customernumber) {
                         $query .= ' AND customerid = ' . $cid;
                     }
-                    $maxnumber = (($number = $DB->GetOne(
+                    $maxnumber = (($number = $billingDb->readValue(
                         $query,
                         array($period['start'], $period['end'], $assign['invoice'])
                     )) != 0 ? $number : 0);
@@ -1898,12 +1898,12 @@ foreach ($assigns as $assign) {
 
                 $itemid = 0;
 
-                $customer = $DB->GetRow("SELECT lastname, name, address, street, city, zip, postoffice, ssn, ten,
+                $customer = $billingDb->readRow("SELECT lastname, name, address, street, city, zip, postoffice, ssn, ten,
                             countryid, divisionid, paytime, documentmemo, flags, type
 						FROM customeraddressview WHERE id = ?", array($cid));
 
                 if (!isset($divisions[$assign['divisionid']])) {
-                    $divisions[$assign['divisionid']] = $LMS->GetDivision($assign['divisionid']);
+                    $divisions[$assign['divisionid']] = $billingDb->checkedOperation(fn () => $LMS->GetDivision($assign['divisionid']));
                 }
                 $division = $divisions[$assign['divisionid']];
 
@@ -1915,25 +1915,25 @@ foreach ($assigns as $assign) {
                 ));
 
                 if ($assign['recipient_address_id']) {
-                    $addr = $DB->GetRow('SELECT * FROM addresses WHERE id = ?', array($assign['recipient_address_id']));
+                    $addr = $billingDb->readRow('SELECT * FROM addresses WHERE id = ?', [$assign['recipient_address_id']]);
                     unset($addr['id']);
 
                     $copy_address_query = "INSERT INTO addresses (" . implode(",", array_keys($addr)) . ") VALUES (" . implode(",", array_fill(0, count($addr), '?'))  . ")";
-                    $DB->Execute($copy_address_query, $addr);
+                    $billingDb->executeUpdate($copy_address_query, $addr);
 
-                    $recipient_address_id = $DB->GetLastInsertID('addresses');
+                    $recipient_address_id = $billingDb->lastInsertId('addresses');
                 } else {
                     $recipient_address_id = null;
                 }
 
                 if ($assign['recipient_address_id2']) {
-                    $addr = $DB->GetRow('SELECT * FROM addresses WHERE id = ?', array($assign['recipient_address_id2']));
+                    $addr = $billingDb->readRow('SELECT * FROM addresses WHERE id = ?', [$assign['recipient_address_id2']]);
                     unset($addr['id']);
 
                     $copy_address_query = "INSERT INTO addresses (" . implode(",", array_keys($addr)) . ") VALUES (" . implode(",", array_fill(0, count($addr), '?'))  . ")";
-                    $DB->Execute($copy_address_query, $addr);
+                    $billingDb->executeUpdate($copy_address_query, $addr);
 
-                    $recipient_address_id2 = $DB->GetLastInsertID('addresses');
+                    $recipient_address_id2 = $billingDb->lastInsertId('addresses');
                 } else {
                     $recipient_address_id2 = null;
                 }
@@ -1943,7 +1943,7 @@ foreach ($assigns as $assign) {
                     && $assign['customertype'] == CTYPES_PRIVATE && $issuetime < mktime(0, 0, 0, 7, 1, 2021)
                     && $exported_telecom_service;
 
-                $DB->Execute(
+                $billingDb->executeUpdate(
                     "INSERT INTO documents (number, numberplanid, type, countryid, divisionid,
 					customerid, name, address, zip, city, ten, ssn, cdate, sdate, paytime, paytype,
 					div_name, div_shortname, div_address, div_city, div_zip, div_countryid, div_ten, div_regon,
@@ -1991,7 +1991,7 @@ foreach ($assigns as $assign) {
                         $recipient_address_id2,
                         $assign['recipient_ten2'],
                         $assign['recipient_type2'],
-                        empty($assign['post_address_id']) ? null : $LMS->CopyAddress($assign['post_address_id']),
+                        empty($assign['post_address_id']) ? null : $billingDb->checkedOperation(fn () => $LMS->CopyAddress($assign['post_address_id'])),
                         $currency,
                         $currencyvalues[$currency],
                         empty($customer['documentmemo']) ? null : $customer['documentmemo'],
@@ -2001,7 +2001,7 @@ foreach ($assigns as $assign) {
                     )
                 );
 
-                $invoices[$cid] = $DB->GetLastInsertID("documents");
+                $invoices[$cid] = $billingDb->lastInsertId("documents");
                 if (!empty($telecom_service)) {
                     $telecom_services[$invoices[$cid]] = $telecom_service;
                 }
@@ -2018,7 +2018,7 @@ foreach ($assigns as $assign) {
             }
 
             if ($splitpayment) {
-                $DB->Execute(
+                $billingDb->executeUpdate(
                     "UPDATE documents SET flags = flags | ? WHERE id = ?",
                     array(
                         DOC_FLAG_SPLIT_PAYMENT,
@@ -2032,7 +2032,7 @@ foreach ($assigns as $assign) {
                     $tmp_item = null;
                 } else {
                     if (empty($assign['tariffid'])) {
-                        $tmp_item = $DB->GetRow(
+                        $tmp_item = $billingDb->readRow(
                             "SELECT itemid, count FROM invoicecontents
                             WHERE tariffid IS NULL AND value=? AND docid=? AND description=? AND pdiscount=? AND vdiscount=?",
                             array(
@@ -2044,7 +2044,7 @@ foreach ($assigns as $assign) {
                             )
                         );
                     } else {
-                        $tmp_item = $DB->GetRow(
+                        $tmp_item = $billingDb->readRow(
                             "SELECT itemid, count FROM invoicecontents
                             WHERE tariffid=? AND value=? AND docid=? AND description=? AND pdiscount=? AND vdiscount=?",
                             array(
@@ -2061,20 +2061,20 @@ foreach ($assigns as $assign) {
 
                 if (!empty($tmp_item)) {
                     if ($assign['invoice'] == DOC_DNOTE) {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "UPDATE debitnotecontents SET value = value + ?
                             WHERE docid = ? AND itemid = ?",
                             array($grossvalue, $invoices[$cid], $tmp_item['itemid'])
                         );
                     } else {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "UPDATE invoicecontents SET count = count + ?
                             WHERE docid = ? AND itemid = ?",
                             array($assign['count'], $invoices[$cid], $tmp_item['itemid'])
                         );
                     }
                     if ($assign['invoice'] == DOC_INVOICE || $proforma_generates_commitment) {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "UPDATE cash
                             SET value = ?
                             WHERE docid = ? AND itemid = ?",
@@ -2091,13 +2091,13 @@ foreach ($assigns as $assign) {
                     $itemid++;
 
                     if ($assign['invoice'] == DOC_DNOTE) {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "INSERT INTO debitnotecontents (docid, value, description, itemid)
                             VALUES (?, ?, ?, ?)",
                             array($invoices[$cid], $grossvalue, $desc, $itemid)
                         );
                     } else {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "INSERT INTO invoicecontents (docid, value, taxid, taxcategory, prodid,
                             content, count, description, tariffid, itemid, pdiscount, vdiscount, period)
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -2119,7 +2119,7 @@ foreach ($assigns as $assign) {
                         );
 
                         if ($telecom_service && !isset($telecom_services[$invoices[$cid]])) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "UPDATE documents SET flags = ? WHERE id = ?",
                                 array(DOC_FLAG_TELECOM_SERVICE, $invoices[$cid])
                             );
@@ -2127,7 +2127,7 @@ foreach ($assigns as $assign) {
                         }
                     }
                     if ($assign['invoice'] == DOC_INVOICE || $assign['invoice'] == DOC_DNOTE || $proforma_generates_commitment) {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "INSERT INTO cash (time, value, currency, currencyvalue, taxid, customerid, comment, docid, itemid, linktechnology, servicetype)
                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                             array(
@@ -2146,7 +2146,7 @@ foreach ($assigns as $assign) {
                         );
 
                         if ($auto_payments && ($PAYTYPES[$inv_paytype]['features'] & INVOICE_FEATURE_AUTO_PAYMENT)) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO cash (type, time, value, currency, currencyvalue, taxid, customerid, comment, docid, itemid, linktechnology, servicetype)
                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 array(
@@ -2170,7 +2170,7 @@ foreach ($assigns as $assign) {
                     if (!empty($billing_document_template) && !empty($assign['billingconsent']) && !isset($invoices_with_billings[$invoices[$cid]])) {
                         $billing_plan = $billing_plans[$divid] ?? 0;
                         if (!isset($numbertemplates[$billing_plan])) {
-                            $numbertemplates[$billing_plan] = $DB->GetOne("SELECT template FROM numberplans WHERE id = ?", array($billing_plan));
+                            $numbertemplates[$billing_plan] = $billingDb->readValue("SELECT template FROM numberplans WHERE id = ?", [$billing_plan]);
                         }
                         $customernumber = !empty($numbertemplates[$billing_plan]) && preg_match('/%[0-9]*C/', $numbertemplates[$billing_plan]);
                         if (($customernumber && !isset($customernumbers[DOC_BILLING][$billing_plan][$cid]))
@@ -2182,7 +2182,7 @@ foreach ($assigns as $assign) {
                             if ($customernumber) {
                                 $query .= ' AND customerid = ' . $cid;
                             }
-                            $maxnumber = (($number = $DB->GetOne(
+                            $maxnumber = (($number = $billingDb->readValue(
                                 $query,
                                 array($period['start'], $period['end'], DOC_BILLING)
                             )) != 0 ? $number : 0);
@@ -2255,7 +2255,7 @@ foreach ($assigns as $assign) {
 
                             $engine = $billing_document_template;
 
-                            $customerinfo = $LMS->GetCustomer($cid);
+                            $customerinfo = $billingDb->checkedOperation(fn () => $LMS->GetCustomer($cid));
 
                             $SMARTY->assign(array(
                                 'customer' => $customerinfo,
@@ -2317,7 +2317,7 @@ foreach ($assigns as $assign) {
                                 die('Fatal error: Problem during billing document generation!' . PHP_EOL);
                             }
 
-                            $error = $LMS->AddDocumentFileAttachments($files);
+                            $error = $billingDb->checkedOperation(fn () => $LMS->AddDocumentFileAttachments($files));
 
                             if (!empty($file) && file_exists($file)) {
                                 @unlink($file);
@@ -2327,7 +2327,7 @@ foreach ($assigns as $assign) {
                         }
 
                         if ($test || isset($output) && $output !== false) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO documents (number, numberplanid, type, countryid, divisionid,
                                     customerid, name, address, zip, city, ten, ssn, cdate,
                                     div_name, div_shortname, div_address, div_city, div_zip, div_countryid, div_ten, div_regon,
@@ -2373,9 +2373,9 @@ foreach ($assigns as $assign) {
                                     DOC_CLOSED,
                                 )
                             );
-                            $billing_docid = $DB->GetLastInsertID('documents');
+                            $billing_docid = $billingDb->lastInsertId('documents');
 
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO documentcontents
                                 (docid, title, fromdate, todate)
                                 VALUES (?, ?, ?, ?)",
@@ -2388,7 +2388,7 @@ foreach ($assigns as $assign) {
                             );
 
                             if (isset($output) && $output !== false && empty($error)) {
-                                $LMS->AddDocumentAttachments($billing_docid, $files);
+                                $billingDb->checkedOperation(fn () => $LMS->AddDocumentAttachments($billing_docid, $files));
                             }
 
                             $invoices_with_billings[$invoices[$cid]] = $billing_docid;
@@ -2402,7 +2402,7 @@ foreach ($assigns as $assign) {
             }
         } else {
             if (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom']) {
-                $DB->Execute(
+                $billingDb->executeUpdate(
                     "INSERT INTO cash (time, value, currency, currencyvalue, taxid, customerid, comment, linktechnology, servicetype)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     array(
@@ -2559,7 +2559,7 @@ foreach ($assigns as $assign) {
                         $tmp_item = null;
                     } else {
                         if (empty($assign['tariffid'])) {
-                            $tmp_item = $DB->GetRow(
+                            $tmp_item = $billingDb->readRow(
                                 "SELECT itemid, count FROM invoicecontents
                                 WHERE tariffid IS NULL AND value = ? AND docid = ? AND description = ?",
                                 array(
@@ -2569,7 +2569,7 @@ foreach ($assigns as $assign) {
                                 )
                             );
                         } else {
-                            $tmp_item = $DB->GetRow(
+                            $tmp_item = $billingDb->readRow(
                                 "SELECT itemid, count FROM invoicecontents
                                 WHERE tariffid = ? AND value = ? AND docid = ? AND description = ?",
                                 array(
@@ -2583,13 +2583,13 @@ foreach ($assigns as $assign) {
                     }
 
                     if (!empty($tmp_item)) {
-                        $DB->Execute(
+                        $billingDb->executeUpdate(
                             "UPDATE invoicecontents SET count = count + ?
 							WHERE docid = ? AND itemid = ?",
                             array($assign['count'], $invoices[$cid], $tmp_item['itemid'])
                         );
                         if ($assign['invoice'] == DOC_INVOICE || $proforma_generates_commitment) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "UPDATE cash SET value = ?
                                 WHERE docid = ? AND itemid = ?",
                                 array(
@@ -2605,13 +2605,13 @@ foreach ($assigns as $assign) {
                         $itemid++;
 
                         if ($assign['invoice'] == DOC_DNOTE) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO debitnotecontents (docid, value, description, itemid)
 								VALUES (?, ?, ?, ?)",
                                 array($invoices[$cid], $partial_grossvalue, $desc, $itemid)
                             );
                         } else {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO invoicecontents (docid, value, taxid, taxcategory, prodid,
 								content, count, description, tariffid, itemid, pdiscount, vdiscount, period)
 								VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -2633,7 +2633,7 @@ foreach ($assigns as $assign) {
                             );
 
                             if ($telecom_service && !isset($telecom_services[$invoices[$cid]])) {
-                                $DB->Execute(
+                                $billingDb->executeUpdate(
                                     "UPDATE documents SET flags = ? WHERE id = ?",
                                     array(DOC_FLAG_TELECOM_SERVICE, $invoices[$cid])
                                 );
@@ -2641,7 +2641,7 @@ foreach ($assigns as $assign) {
                             }
                         }
                         if ($assign['invoice'] == DOC_INVOICE || $assign['invoice'] == DOC_DNOTE || $proforma_generates_commitment) {
-                            $DB->Execute(
+                            $billingDb->executeUpdate(
                                 "INSERT INTO cash (time, value, currency, currencyvalue, taxid, customerid, comment, docid, itemid, linktechnology, servicetype)
 								VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                 array(
@@ -2661,7 +2661,7 @@ foreach ($assigns as $assign) {
                         }
                     }
                 } else {
-                    $DB->Execute(
+                    $billingDb->executeUpdate(
                         "INSERT INTO cash (time, value, currency, currencyvalue, taxid, customerid, comment, linktechnology, servicetype)
 						VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         array(
@@ -2688,14 +2688,14 @@ foreach ($assigns as $assign) {
             }
 
             // remove settlement flag
-            $DB->Execute("UPDATE assignments SET settlement = 0 WHERE id = ?", [$assign['assignmentid']]);
+            $billingDb->executeUpdate("UPDATE assignments SET settlement = 0 WHERE id = ?", [$assign['assignmentid']]);
         }
     }
 }
 
 // invoice auto-closes
 if ($canResolveCleanupScope && $check_invoices) {
-    $DB->Execute(
+    $billingDb->executeUpdate(
         "UPDATE documents SET closed = 1
 		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
 			SELECT cash.customerid
@@ -2717,7 +2717,7 @@ if ($canResolveCleanupScope && $check_invoices) {
 if ($fullBilling && $delete_old_assignments_after_days) {
     $cutoff = $today - $delete_old_assignments_after_days * 86400;
 
-    $DB->Execute(
+    $billingDb->executeUpdate(
         'DELETE FROM liabilities WHERE id IN (
             SELECT a.liabilityid FROM assignments a
             WHERE (a.dateto <> 0 AND a.dateto < ? OR (a.period = ? AND a.at < ?))
@@ -2725,7 +2725,7 @@ if ($fullBilling && $delete_old_assignments_after_days) {
         )',
         [$cutoff, DISPOSABLE, $cutoff]
     );
-    $DB->Execute(
+    $billingDb->executeUpdate(
         'DELETE FROM assignments
         WHERE (tariffid IS NOT NULL OR liabilityid IS NOT NULL)
             AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))',
@@ -2735,7 +2735,7 @@ if ($fullBilling && $delete_old_assignments_after_days) {
 
 // clear voip tariff rule states
 if ($fullBilling) {
-    $DB->Execute('DELETE FROM voip_rule_states');
+    $billingDb->executeUpdate('DELETE FROM voip_rule_states');
 } elseif ($canResolveCleanupScope) {
     $conditions = [];
     $params = [];
@@ -2747,7 +2747,7 @@ if ($fullBilling) {
         $conditions[] = 'c.divisionid = ?';
         $params[] = (int) $divisionid;
     }
-    $DB->Execute(
+    $billingDb->executeUpdate(
         'DELETE FROM voip_rule_states WHERE voip_account_id IN (
             SELECT v.id FROM voipaccounts v JOIN customers c ON c.id = v.ownerid
             WHERE ' . implode(' AND ', $conditions) . ')',
@@ -2755,12 +2755,4 @@ if ($fullBilling) {
     );
 }
 
-if ($test) {
-    $DB->RollbackTrans();
-} else {
-    if (!$DB->RefreshDeferredCustomerBalances()) {
-        $DB->RollbackTrans();
-        exit(1);
-    }
-    $DB->CommitTrans();
-}
+$billingDb->finish($test);
