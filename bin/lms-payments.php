@@ -26,6 +26,7 @@
  */
 
 use Lms\Payments\BillingDatabase;
+use Lms\Payments\CostTypeFilter;
 
 $script_parameters = array(
     'test' => 't',
@@ -40,7 +41,9 @@ $script_parameters = array(
     'customergroups:' => 'g:',
     'customer-status:' => null,
     'tariff-tags:' => null,
-    'voip-cdr-only' => null,
+    'only-cost-types:' => null,
+    'skip-cost-types:' => null,
+    'only-check-invoices' => null,
 );
 
 $script_help = <<<EOF
@@ -67,13 +70,41 @@ $script_help = <<<EOF
     --tariff-tags=<tariff-tag1,tariff-tag-2,...>
                                 create financial charges using only tariffs which have
                                 assigned specified tariff tags;
-    --voip-cdr-only
-                                take only VoIP billing record settlements into account;
+    --only-cost-types=<type[,type,...]>
+                                process only the specified cost types;
+    --skip-cost-types=<type[,type,...]>
+                                omit the specified cost types;
+                                types: assignments (subscriptions and liabilities),
+                                voip-cdr (call charges), fixed (scheduled company costs);
+                                without filters all types are enabled;
+                                including and skipping the same type is invalid;
+                                skipping voip-cdr preserves VoIP assignments for later settlement;
+                                fixed-only runs do not accept customer or tariff filters;
+    --only-check-invoices
+                                only close paid invoices, debit notes and credit notes
+                                (as 'payments.check_invoices'); no charges, fixed costs,
+                                VoIP settlements or currency corrections are made;
+                                can be combined with --test, --customerid and --division;
 EOF;
 
-$scriptSingleValueOptions = ['customerid', 'division'];
+$scriptSingleValueOptions = ['customerid', 'division', 'only-cost-types', 'skip-cost-types'];
 require_once('script-options.php');
 require_once LIB_DIR . '/LMSPayments/BillingDatabase.php';
+require_once LIB_DIR . '/LMSPayments/CostTypeFilter.php';
+
+try {
+    $costTypes = CostTypeFilter::fromOptions($options);
+} catch (InvalidArgumentException $exception) {
+    echo $exception->getMessage() . PHP_EOL;
+    exit(1);
+}
+
+if (isset($options['only-check-invoices'])
+    && (isset($options['only-cost-types']) || isset($options['skip-cost-types']))
+) {
+    echo '--only-check-invoices cannot be combined with --only-cost-types or --skip-cost-types.' . PHP_EOL;
+    exit(1);
+}
 
 $billingDb = new BillingDatabase($DB);
 
@@ -208,7 +239,6 @@ if (isset($options['customerid'])) {
         $customerid[] = $number;
     }
 }
-$voip_cdr_only = isset($options['voip-cdr-only']);
 
 if (empty($fakedate)) {
     $currtime = time();
@@ -239,6 +269,101 @@ if ($month > 6) {
     $halfyear = $dom + ($month - 7) * 100;
 } else {
     $halfyear = $dom + ($month - 1) * 100;
+}
+
+$fixedCostPeriods = [DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday];
+
+function getFixedCosts(BillingDatabase $billingDb, array $periods): array
+{
+    return $billingDb->readRows(
+        'SELECT * FROM payments WHERE value <> 0
+            AND (period = ? OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?)
+                OR (period = ? AND at = ?))',
+        $periods
+    ) ?? [];
+}
+
+function postFixedCosts(BillingDatabase $billingDb, array $payments, int|false $issuetime, bool $quiet): void
+{
+    foreach ($payments as $payment) {
+        $billingDb->executeUpdate(
+            'INSERT INTO cash (time, type, value, customerid, comment) VALUES (?, ?, ?, ?, ?)',
+            [$issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor']]
+        );
+        if (!$quiet) {
+            echo 'CID:-' . "\tVAL:" . $payment['value'] . "\tDESC:" . $payment['name'] . '/' . $payment['creditor'] . PHP_EOL;
+        }
+    }
+}
+
+// Closes open invoices, debit notes and credit notes of customers whose balance is not negative.
+function closePaidInvoices(BillingDatabase $billingDb, ?array $customerid, $divisionid): void
+{
+    $billingDb->executeUpdate(
+        "UPDATE documents SET closed = 1
+		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
+			SELECT cash.customerid
+			FROM cash
+			JOIN customers c ON c.id = cash.customerid
+			WHERE cash.time <= ?NOW?"
+                . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
+                . "
+			GROUP BY cash.customerid
+			HAVING SUM(cash.value * cash.currencyvalue) >= 0
+		) AND type IN (?, ?, ?)
+			AND cdate <= ?NOW?
+			AND closed = 0",
+        array(DOC_INVOICE, DOC_CNOTE, DOC_DNOTE)
+    );
+}
+
+function postStandaloneFixedCosts(BillingDatabase $billingDb, array $payments, int $issuetime, bool $quiet, bool $test): void
+{
+    if (!$payments) {
+        return;
+    }
+
+    setlocale(LC_NUMERIC, 'C');
+    $billingDb->begin();
+    postFixedCosts($billingDb, $payments, $issuetime, $quiet);
+    $billingDb->finish($test);
+}
+
+// Only close paid invoices: one transaction without the billing lock and balance rebuild.
+if (isset($options['only-check-invoices'])) {
+    $test = isset($options['test']);
+    if ($test && !$quiet) {
+        echo "WARNING! You are using test mode." . PHP_EOL;
+    }
+
+    if ($DB->BeginTrans() === false) {
+        echo 'Unable to start billing transaction.' . PHP_EOL;
+        exit(1);
+    }
+    closePaidInvoices($billingDb, $customerid, $divisionid);
+    if (($test ? $DB->RollbackTrans() : $DB->CommitTrans()) === false) {
+        echo 'Unable to finish billing transaction.' . PHP_EOL;
+        exit(1);
+    }
+    exit(0);
+}
+
+if ($costTypes->fixedCostsOnly()) {
+    if ($currtime === false || $issuetime === false) {
+        echo 'Invalid billing or issue date.' . PHP_EOL;
+        exit(1);
+    }
+
+    $test = isset($options['test']);
+    if ($test) {
+        echo "WARNING! You are using test mode." . PHP_EOL;
+    }
+
+    postStandaloneFixedCosts($billingDb, getFixedCosts($billingDb, $fixedCostPeriods), $issuetime, $quiet, $test);
+    exit(0);
 }
 
 $date_format = ConfigHelper::getConfig($config_section . '.date_format', '%Y/%m/%d');
@@ -476,7 +601,7 @@ if ($last_dom) {
     $doms[] = 0;
 }
 
-if ($voip_cdr_only) {
+if (!$costTypes->includes(CostTypeFilter::ASSIGNMENTS)) {
     $services = array();
 } else {
     // let's go, fetch *ALL* assignments in given day
@@ -624,9 +749,10 @@ if ($voip_cdr_only) {
 
 $billing_invoice_description = ConfigHelper::getConfig($config_section . '.billing_invoice_description', 'Phone calls between %backward_periods (for %phones)');
 $billing_invoice_separate_fractions = ConfigHelper::checkConfig($config_section . '.billing_invoice_separate_fractions');
-$empty_billings = ConfigHelper::checkConfig('voip.empty_billings');
+$includeVoipCdr = $costTypes->includes(CostTypeFilter::VOIP_CDR);
+$empty_billings = $includeVoipCdr && ConfigHelper::checkConfig('voip.empty_billings');
 
-$query = "SELECT
+$query = !$includeVoipCdr ? null : "SELECT
 			a.id, a.tariffid, a.customerid,
 			a.recipient_address_id,
 			ca3.ten AS recipient_ten,
@@ -787,7 +913,7 @@ $query = "SELECT
     ." ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
         a.paytype, c.paytype, d.inv_paytype, a.numberplanid, a.separatedocument, a.separateitem, currency, netflag, voipcost.value DESC, a.id";
 
-$billings = $billingDb->readRows(
+$billings = $query !== null ? $billingDb->readRows(
     $query,
     array(
         CTYPES_PRIVATE,
@@ -800,7 +926,7 @@ $billings = $billingDb->readRows(
         DISPOSABLE, $today, DAILY, WEEKLY, $weekday, MONTHLY, $doms, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday,
         $currtime,
     )
-);
+) : [];
 
 $assigns = array();
 
@@ -1257,14 +1383,20 @@ if (!empty($currencyvalues) && !$quiet) {
 }
 $currencyvalues[Localisation::getCurrentCurrency()] = 1.0;
 
-// With no assignments, billing has no changes to commit.
-if (empty($assigns)) {
-    exit(0);
+$unfilteredCustomers = empty($customergroups) && empty($tariff_tags)
+    && !isset($options['customer-status']);
+// The configured customer statuses apply to customer charges, not global fixed costs.
+$payments = $costTypes->includesFixedCosts($unfilteredCustomers && $customerid === null && $divisionid === null)
+    ? getFixedCosts($billingDb, $fixedCostPeriods) : [];
+
+// Fixed costs can be due even when there are no customer assignments.
+if (empty($assigns) && $payments && ($currtime === false || $issuetime === false)) {
+    echo 'Invalid billing or issue date.' . PHP_EOL;
+    exit(1);
 }
 
 $defaultCustomerStatuses = Utils::determineAllowedCustomerStatus('');
-$canResolveCleanupScope = !$voip_cdr_only && empty($customergroups) && empty($tariff_tags)
-    && !isset($options['customer-status'])
+$canResolveCleanupScope = $costTypes->allowsAssignmentMaintenance() && $unfilteredCustomers
     && !array_diff($allowed_customer_status, $defaultCustomerStatuses)
     && !array_diff($defaultCustomerStatuses, $allowed_customer_status);
 $fullBilling = $canResolveCleanupScope && $customerid === null && $divisionid === null;
@@ -1308,17 +1440,6 @@ $cashes = $canResolveCleanupScope ? $billingDb->readRows(
 ) : [];
 
 setlocale(LC_NUMERIC, 'C');
-
-// solid payments
-$payments = $fullBilling ? $billingDb->readRows(
-    "SELECT * FROM payments WHERE value <> 0
-			AND (period = ? OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?)
-				OR (period = ? AND at = ?))",
-    array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
-) : [];
 
 $billingDb->begin();
 
@@ -1385,37 +1506,18 @@ if (!empty($cashes)) {
     unset($cash);
 }
 
-if (!empty($payments)) {
-    foreach ($payments as $payment) {
-        $billingDb->executeUpdate(
-            "INSERT INTO cash (time, type, value, customerid, comment)
-			VALUES (?, ?, ?, ?, ?)",
-            array($issuetime, 1, $payment['value'] * -1, null, $payment['name'] . '/' . $payment['creditor'])
-        );
-        if (!$quiet) {
-            echo 'CID:-' . "\tVAL:" . $payment['value'] . "\tDESC:" . $payment['name'] . '/' . $payment['creditor'] . PHP_EOL;
-        }
-    }
-}
+postFixedCosts($billingDb, $payments, $issuetime, $quiet);
 
 // invoice auto-closes
 if ($canResolveCleanupScope && $check_invoices) {
-    $billingDb->executeUpdate(
-        "UPDATE documents SET closed = 1
-		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
-			SELECT cash.customerid
-			FROM cash
-			JOIN customers c ON c.id = cash.customerid
-			WHERE cash.time <= ?NOW?"
-                . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-                . "
-			GROUP BY cash.customerid
-			HAVING SUM(cash.value * cash.currencyvalue) >= 0
-		) AND type IN (?, ?, ?)
-			AND cdate <= ?NOW?
-			AND closed = 0",
-        array(DOC_INVOICE, DOC_CNOTE, DOC_DNOTE)
-    );
+    closePaidInvoices($billingDb, $customerid, $divisionid);
+}
+
+// Without assignments there is nothing to charge; corrections, fixed costs and
+// invoice auto-closes above are still completed.
+if (empty($assigns)) {
+    $billingDb->finish($test);
+    exit(0);
 }
 
 $document_dirs = array(DOC_DIR);
@@ -1538,6 +1640,7 @@ if (!empty($billing_document_template)) {
 }
 
 $invoices_with_billings = array();
+$billedVoipAssignments = [];
 
 foreach ($assigns as $assign) {
     $cid = $assign['customerid'];
@@ -2420,6 +2523,11 @@ foreach ($assigns as $assign) {
             }
         }
 
+        if ($assign['tarifftype'] == SERVICE_PHONE && $assign['liabilityid'] !== 'set'
+            && (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom'])) {
+            $billedVoipAssignments[$assign['id']] = $assign['id'];
+        }
+
         if (!$quiet && (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom'])) {
             if ($assign['invoice']) {
                 echo 'CID:' . $cid . "\tDOCNUMBER:" . $fullnumber . "\tDOCID:" . $invoices[$cid] . "\tVAL:" . $grossvalue . ' ' . $currency. "\tDESC:" . $desc . PHP_EOL;
@@ -2695,64 +2803,191 @@ foreach ($assigns as $assign) {
 
 // invoice auto-closes
 if ($canResolveCleanupScope && $check_invoices) {
-    $billingDb->executeUpdate(
-        "UPDATE documents SET closed = 1
-		WHERE " . (empty($customerid) ? '1 = 1' : 'customerid IN (' . implode(', ', $customerid) . ')') . " AND customerid IN (
-			SELECT cash.customerid
-			FROM cash
-			JOIN customers c ON c.id = cash.customerid
-			WHERE cash.time <= ?NOW?"
-                . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-                . "
-			GROUP BY cash.customerid
-			HAVING SUM(cash.value * cash.currencyvalue) >= 0
-		) AND type IN (?, ?, ?)
-			AND cdate <= ?NOW?
-			AND closed = 0",
-        array(DOC_INVOICE, DOC_CNOTE, DOC_DNOTE)
-    );
+    closePaidInvoices($billingDb, $customerid, $divisionid);
 }
 
 // Deleting a liability can also delete assignments outside a selected customer or division.
 if ($fullBilling && $delete_old_assignments_after_days) {
     $cutoff = $today - $delete_old_assignments_after_days * 86400;
+    $retentionParams = [$cutoff, DISPOSABLE, $cutoff];
+    $keepVoipLiabilities = '';
+    $keepVoipAssignments = '';
+
+    if ($costTypes->preservesVoipAssignments()) {
+        // The later CDR run still needs the number-to-assignment link.
+        $voipAssignment = '(EXISTS (SELECT 1 FROM tariffs t
+                WHERE t.id = assignments.tariffid AND t.type = ?)
+            OR EXISTS (SELECT 1 FROM voip_number_assignments vna
+                WHERE vna.assignment_id = assignments.id))';
+
+        // A shared liability can cascade to a VoIP assignment even if a different assignment expired.
+        $keepVoipLiabilities = ' AND NOT EXISTS (
+            SELECT 1 FROM assignments
+            WHERE assignments.liabilityid = liabilities.id AND ' . $voipAssignment . '
+        )';
+        $keepVoipAssignments = ' AND NOT ' . $voipAssignment;
+        $retentionParams[] = SERVICE_PHONE;
+    }
 
     $billingDb->executeUpdate(
         'DELETE FROM liabilities WHERE id IN (
             SELECT a.liabilityid FROM assignments a
             WHERE (a.dateto <> 0 AND a.dateto < ? OR (a.period = ? AND a.at < ?))
                 AND a.liabilityid IS NOT NULL
-        )',
-        [$cutoff, DISPOSABLE, $cutoff]
+        )' . $keepVoipLiabilities,
+        $retentionParams
     );
     $billingDb->executeUpdate(
         'DELETE FROM assignments
         WHERE (tariffid IS NOT NULL OR liabilityid IS NOT NULL)
-            AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))',
-        [$cutoff, DISPOSABLE, $cutoff]
+            AND (dateto <> 0 AND dateto < ? OR (period = ? AND at < ?))' . $keepVoipAssignments,
+        $retentionParams
     );
 }
 
-// clear voip tariff rule states
-if ($fullBilling) {
-    $billingDb->executeUpdate('DELETE FROM voip_rule_states');
-} elseif ($canResolveCleanupScope) {
-    $conditions = [];
-    $params = [];
-    if ($customerid !== null) {
-        $conditions[] = 'c.id IN ?';
-        $params[] = $customerid;
-    }
-    if ($divisionid !== null) {
-        $conditions[] = 'c.divisionid = ?';
-        $params[] = (int) $divisionid;
-    }
-    $billingDb->executeUpdate(
-        'DELETE FROM voip_rule_states WHERE voip_account_id IN (
-            SELECT v.id FROM voipaccounts v JOIN customers c ON c.id = v.ownerid
-            WHERE ' . implode(' AND ', $conditions) . ')',
-        $params
-    );
+// Renew packages with subscriptions billed today, including when call charges are billed separately.
+$renewVoip = !$test && $fullBilling && $billedVoipAssignments && $issuetime !== false
+    && $today === strtotime('today') && $today === strtotime('today', $issuetime);
+$voipImportLocked = false;
+if ($renewVoip && !defined('LOCK_VOIP_CDR_IMPORT')) {
+    // The CDR importer and estimator must agree with renewal on how to account for usage.
+    $message = 'Skipping VoIP package renewal: the shared CDR import changes are required.';
+    echo $message . PHP_EOL;
+    writesyslog($message, LOG_WARNING);
+    $renewVoip = false;
 }
 
-$billingDb->finish($test);
+try {
+    if ($renewVoip) {
+        $billingDb->checkedOperation(function () use ($DB) {
+            $locked = $DB->LockByHandle(LOCK_VOIP_CDR_IMPORT);
+            $failed = $DB->GetDbType() === LMSDB::POSTGRESQL ? $locked === false : (int) $locked !== 1;
+            if ($failed) {
+                throw new RuntimeException('Unable to lock the CDR importer for VoIP package renewal.');
+            }
+        });
+        $voipImportLocked = true;
+
+        $accounts = $billingDb->readRows(
+            'SELECT v.id FROM voipaccounts v
+            WHERE EXISTS (
+                SELECT 1 FROM voip_numbers vn
+                JOIN voip_number_assignments vna ON vna.number_id = vn.id
+                WHERE vn.voip_account_id = v.id AND vna.assignment_id IN ?
+            )
+            ORDER BY v.id FOR UPDATE',
+            [$billedVoipAssignments]
+        );
+
+        if ($accounts) {
+            $accountIds = array_column($accounts, 'id');
+            $resetStates = static function (array $ids) use ($billingDb, $billedVoipAssignments) {
+                $billingDb->executeUpdate(
+                    'DELETE FROM voip_rule_states WHERE voip_account_id IN ?
+                        AND EXISTS (
+                            SELECT 1 FROM voip_numbers vn
+                            JOIN voip_number_assignments vna ON vna.number_id = vn.id
+                            JOIN assignments a ON a.id = vna.assignment_id
+                            JOIN tariffs t ON t.id = a.tariffid
+                            JOIN voip_rules vr ON vr.rule_group_id = t.voip_tariff_rule_id
+                            WHERE vna.assignment_id IN ?
+                                AND vn.voip_account_id = voip_rule_states.voip_account_id
+                                AND vr.id = voip_rule_states.rule_id
+                        )',
+                    [$ids, $billedVoipAssignments]
+                );
+            };
+            $calls = $billingDb->readRows(
+                'SELECT callervoipaccountid, caller, callee, billedtime FROM voip_cdr
+                WHERE callervoipaccountid IN ? AND direction = ? AND billedtime > 0
+                    AND call_start_time >= ?
+                ORDER BY call_start_time, id
+                FOR UPDATE',
+                [$accountIds, BILLING_RECORD_DIRECTION_OUTGOING, $today]
+            );
+            $callsByAccount = [];
+            foreach ($calls ?? [] as $call) {
+                $callsByAccount[$call['callervoipaccountid']][] = $call;
+            }
+            $withoutCalls = array_values(array_diff($accountIds, array_keys($callsByAccount)));
+            if ($withoutCalls) {
+                $resetStates($withoutCalls);
+            }
+
+            $provider = SqlProvider::getInstance();
+            $estimate = new Estimate($provider);
+            $canReplayCall = static function (array $call, int $accountId) use ($provider): bool {
+                $customer = $provider->getCustomerByPhone($call['caller']);
+                if ((int) ($customer['voipaccountid'] ?? 0) !== $accountId) {
+                    return false;
+                }
+                $prefix = $provider->getLongestPrefix($call['callee'], $customer['tariffid']);
+                $group = $provider->getGroupByPrefix($prefix, $customer['tariffid']);
+                return ($group['unit_size'] ?? 0) > 0;
+            };
+            foreach ($callsByAccount as $accountId => $accountCalls) {
+                $message = "Skipping VoIP package renewal for account {$accountId}: cannot replay a historical call.";
+                foreach ($accountCalls as $call) {
+                    if (!$billingDb->checkedOperation(fn () => $canReplayCall($call, $accountId))) {
+                        writesyslog($message, LOG_WARNING);
+                        continue 2;
+                    }
+                }
+
+                $billingDb->executeUpdate('SAVEPOINT voip_package_renewal');
+                $resetStates([$accountId]);
+                $ruleUsage = [];
+                $validReplay = true;
+                foreach ($accountCalls as $call) {
+                    $callCost = $billingDb->checkedOperation(
+                        fn () => $canReplayCall($call, $accountId)
+                            ? $estimate->getCallCost($call['caller'], $call['callee'], $call['billedtime'], $ruleUsage)
+                            : null
+                    );
+                    if ($callCost === null) {
+                        $validReplay = false;
+                        break;
+                    }
+                    foreach ($callCost['used_rules'] as $rule) {
+                        if ((int) $rule['voip_acc_id'] !== $accountId) {
+                            $validReplay = false;
+                            break 2;
+                        }
+                        $ruleId = $rule['rule_id'];
+                        if (isset($ruleUsage[$accountId][$ruleId])) {
+                            $ruleUsage[$accountId][$ruleId]['used_units'] += $rule['used_units'];
+                        } else {
+                            $ruleUsage[$accountId][$ruleId] = $rule;
+                        }
+                    }
+                }
+                if (!$validReplay) {
+                    // Without reliable historical attribution, keep this account's existing units.
+                    $billingDb->executeUpdate('ROLLBACK TO SAVEPOINT voip_package_renewal');
+                    writesyslog($message, LOG_WARNING);
+                } elseif ($ruleUsage) {
+                    $ruleStates = $billingDb->readRows(
+                        'SELECT rule_id FROM voip_rule_states WHERE voip_account_id = ?',
+                        [$accountId]
+                    ) ?? [];
+                    $existingStates = array_fill_keys(array_column($ruleStates, 'rule_id'), true);
+                    foreach ($ruleUsage[$accountId] as $ruleId => $rule) {
+                        if (!isset($existingStates[$ruleId])) {
+                            $billingDb->executeUpdate(
+                                'INSERT INTO voip_rule_states (voip_account_id, rule_id, units_left) VALUES (?, ?, ?)',
+                                [$accountId, $ruleId, max(0, $rule['rule_units'] - $rule['used_units'])]
+                            );
+                        }
+                    }
+                }
+                $billingDb->executeUpdate('RELEASE SAVEPOINT voip_package_renewal');
+            }
+        }
+    }
+
+    $billingDb->finish($test);
+} finally {
+    if ($voipImportLocked) {
+        $DB->UnLockByHandle(LOCK_VOIP_CDR_IMPORT);
+    }
+}

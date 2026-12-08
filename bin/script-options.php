@@ -141,7 +141,8 @@ if ($http_mode) {
 
         if ($long_option && !array_key_exists($option, $long_to_shorts)
             || !$long_option && !isset($short_to_longs[$option])) {
-            die('Fatal error: unsupported option \'' . $option_presentation . '\'!' . PHP_EOL);
+            fwrite(STDERR, 'Fatal error: unsupported option \'' . $option_presentation . '\'!' . PHP_EOL);
+            exit(1);
         }
 
         $option = $long_option ? $option : $short_to_longs[$option];
