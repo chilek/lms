@@ -111,7 +111,7 @@ class ULMS extends LMS
         }
     }
 
-    public function UpdateCustomerPIN($id, $pin)
+    public function UpdateCustomerPIN($id, $pin, bool $updateSession = true)
     {
         $unsecure_pin_validity = intval(ConfigHelper::getConfig(
             'customers.unsecure_pin_validity',
@@ -135,7 +135,13 @@ class ULMS extends LMS
             )
         );
 
-        $_SESSION['session_passwd'] = $pin;
+        if ($res !== false) {
+            if ($updateSession) {
+                $_SESSION['session_passwd'] = $pin;
+            }
+
+            $this->DB->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$id]);
+        }
 
         return $res;
     }

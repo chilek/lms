@@ -82,7 +82,7 @@ final class xajax
     private $aSettings = array();
 
     /*
-        Boolean: bErrorHandler
+        Bool: bErrorHandler
 
         This is a configuration setting that the main xajax object tracks.  It is used
         to enable an error handler function which will trap php errors and return them
@@ -100,7 +100,7 @@ final class xajax
     private $aProcessingEvents;
 
     /*
-        Boolean: bExitAllowed
+        Bool: bExitAllowed
 
         A configuration option that is tracked by the main <xajax>object.  Setting this
         to true allows <xajax> to exit immediatly after processing a xajax request.  If
@@ -111,7 +111,7 @@ final class xajax
     private $bExitAllowed;
     
     /*
-        Boolean: bCleanBuffer
+        Bool: bCleanBuffer
 
         A configuration option that is tracked by the main <xajax> object.  Setting this
         to true allows <xajax> to clear out any pending output buffers so that the
@@ -395,9 +395,9 @@ final class xajax
         Options include:
             javascript URI - (string): The path to the folder that contains the
                 xajax javascript files.
-            errorHandler - (boolean): true to enable the xajax error handler, see
+            errorHandler - (bool): true to enable the xajax error handler, see
                 <xajax->bErrorHandler>
-            exitAllowed - (boolean): true to allow xajax to exit after processing
+            exitAllowed - (bool): true to allow xajax to exit after processing
                 a request.  See <xajax->bExitAllowed> for more information.
     */
     public function configure($sName, $mValue)
@@ -468,7 +468,7 @@ final class xajax
 
         Return:
 
-        boolean - True if this is a xajax request, false otherwise.
+        bool - True if this is a xajax request, false otherwise.
     */
     public function canProcessRequest()
     {
@@ -748,7 +748,7 @@ final class xajax
 
         sJsFullFilename - (string):  The relative path and name of the file
             to be compressed.
-        bAlways - (boolean):  Compress the file, even if it already exists.
+        bAlways - (bool):  Compress the file, even if it already exists.
     */
     public function autoCompressJavascript($sJsFullFilename = null, $bAlways = false)
     {

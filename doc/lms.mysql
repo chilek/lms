@@ -35,6 +35,8 @@ DROP VIEW IF EXISTS vnodealltariffs;
 DROP VIEW IF EXISTS customerconsentview;
 DROP VIEW IF EXISTS vcustomerassignments;
 
+DROP TABLE IF EXISTS up_pin_tokens;
+DROP TABLE IF EXISTS up_sms_attempts;
 DROP TABLE IF EXISTS up_sessions;
 DROP TABLE IF EXISTS up_info_changes;
 DROP TABLE IF EXISTS up_help;
@@ -219,7 +221,7 @@ CREATE TABLE users (
   position varchar(255) NOT NULL DEFAULT '',
   rights text           NOT NULL DEFAULT '',
   hosts varchar(255)    NOT NULL DEFAULT '',
-  trustedhosts varchar(255) DEFAULT NULL,
+  trustedhosts varchar(256) DEFAULT NULL,
   passwd varchar(255)   NOT NULL DEFAULT '',
   netpasswd varchar(255)   DEFAULT NULL,
   passwdforcechange smallint NOT NULL DEFAULT 0,
@@ -3557,6 +3559,40 @@ CREATE TABLE up_sessions (
 
 # --------------------------------------------------------
 #
+# Structure of table up_sms_attempts
+#
+CREATE TABLE up_sms_attempts (
+	id int(11) NOT NULL auto_increment,
+	type smallint NOT NULL,
+	customerid int(11) DEFAULT NULL,
+	ip varchar(50) NOT NULL,
+	dt int(16) NOT NULL,
+	PRIMARY KEY (id),
+	INDEX up_sms_attempts_customerid_idx (customerid),
+	INDEX up_sms_attempts_ip_idx (ip),
+	INDEX up_sms_attempts_dt_idx (dt),
+	CONSTRAINT up_sms_attempts_customerid_fkey
+		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
+# Structure of table up_pin_tokens
+#
+CREATE TABLE up_pin_tokens (
+	id int(11) NOT NULL auto_increment,
+	customerid int(11) NOT NULL,
+	token varchar(64) NOT NULL,
+	expires int(16) NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE KEY up_pin_tokens_token_ukey (token),
+	INDEX up_pin_tokens_customerid_idx (customerid),
+	CONSTRAINT up_pin_tokens_customerid_fkey
+		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
 # Functions and Views
 #
 CREATE VIEW vcustomerassignments AS
@@ -4829,4 +4865,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120101');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');

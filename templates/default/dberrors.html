@@ -7,10 +7,10 @@
 	<p>
 		{foreach $layout.dberrors as $dberror}
 			{if $layout.dbdebug}
-				<span class="bold">({math equation="x*1000" x=$dberror.time format="%.4f"} ms):</span> {$dberror.query}<BR>
+				<span class="bold">({math equation="x*1000" x=$dberror.time format="%.4f"} ms):</span> {$dberror.query|escape}<BR>
 			{else}
-				<span class="bold">{trans("Query:")}</span> {$dberror.query}<BR>
-				<span class="bold">{trans("Error:")}</span> {$dberror.error}<BR>
+				<span class="bold">{trans("Query:")}</span> {$dberror.query|escape}<BR>
+				<span class="bold">{trans("Error:")}</span> {$dberror.error|escape}<BR>
 			{/if}
 		{/foreach}
 	</p>

@@ -122,7 +122,7 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
             .($type ? ' AND t.type = '.intval($type) : '')
             . ($netflag == 1 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' > 0' : '')
             . ($netflag == 2 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' = 0' : '')
-            . (empty($flags) ? '' : ' AND t.flags & ' . $flags . ' > 0')
+            . (empty($flags) ? '' : ' AND t.flags & ' . intval($flags) . ' > 0')
             . ($tax ? ' AND taxes.id = '.intval($tax) : '')
             .($access ? ' AND t.authtype & ' . intval($access) . ' > 0' : '')
             .($promotionid ? ' AND t.id IN (SELECT pa.tariffid

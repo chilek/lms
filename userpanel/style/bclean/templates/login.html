@@ -141,6 +141,9 @@
                             </div>
                         </div>
                     {/if}
+                    <div class="alert alert-warning text-center sms-wait-info" role="alert" style="display: none;">
+                        {trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
+                    </div>
                     {if empty($authcode_required)}
                         {$auth_type=ConfigHelper::getConfig('userpanel.auth_type', $smarty.const.USERPANEL_AUTH_TYPE_ID_PIN)}
                         <form id="login" class="form-signin" method="post" action="{$target|escape}">
@@ -277,6 +280,22 @@
                 }
             }
 
+            function smsWaitCountdown(wait, button) {
+                var info = $(".sms-wait-info");
+                info.find(".sms-wait").text(wait);
+                info.show();
+                button.addClass('disabled').prop('disabled', true);
+                var timer = setInterval(function() {
+                    wait--;
+                    info.find(".sms-wait").text(wait);
+                    if (wait <= 0) {
+                        clearInterval(timer);
+                        info.hide();
+                        button.removeClass('disabled').prop('disabled', false);
+                    }
+                }, 1000);
+            }
+
             $(function() {
                 $("#authcode-to-login-form-button").click(function() {
                     $('[name="loginform[backtologinform]"]').prop('disabled', false);
@@ -300,9 +319,25 @@
                                 $(".toast-body").text(data.info);
                                 $(".toast").show().toast('show');
                             }
+                            if (data.hasOwnProperty("wait")) {
+                                $(".phone-number-ui-control").show().prop('disabled', false);
+                                smsWaitCountdown(data.wait, $("#phone-number-submit"));
+                            }
                         }
                     });
                 });
+
+                {if $sms_wait}
+                    {if empty($authcode_required)}
+                        switch_form('remind');
+                        if (document.getElementById('remindPhone')) {
+                            show_email_phone('phone');
+                        }
+                        smsWaitCountdown({$sms_wait}, $('[name="remindform[submit]"]'));
+                    {else}
+                        smsWaitCountdown({$sms_wait}, $("#phone-number-submit"));
+                    {/if}
+                {/if}
             });
 
             (function() {

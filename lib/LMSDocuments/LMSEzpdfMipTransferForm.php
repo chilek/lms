@@ -53,7 +53,8 @@ class LMSEzpdfMipTransferForm extends LMSDocument
         $this->backend->addtext(550 * $scale + $x, 497 * $scale + $y, 30 * $scale, number_format($this->data['total'], 2, ',', ''));
         $this->backend->addtext(15 * $scale + $x, 375 * $scale + $y, 30 * $scale, $this->data['customername']);
         $this->backend->addtext(15 * $scale + $x, 315 * $scale + $y, 30 * $scale, $this->data['address'] . '; ' . $this->data['zip'] . ' ' . $this->data['city']);
-        $this->backend->addtext(15 * $scale + $x, 250 * $scale + $y, 30 * $scale, trans('Payment for invoice No. $a', $this->data['t_number']));
+        $payment_title = $this->getKsefPaymentTitle() ?? trans('Payment for invoice No. $a', $this->data['t_number']);
+        $this->backend->text_autosize(15 * $scale + $x, 250 * $scale + $y, 30 * $scale, $payment_title, 950 * $scale);
     }
 
     protected function simple_fill_mip($x, $y, $scale)
@@ -88,11 +89,8 @@ class LMSEzpdfMipTransferForm extends LMSDocument
         $this->backend->addtext(15 * $scale + $x, 275 * $scale + $y, $font_size * $scale, $this->data['address']);
         $this->backend->addtext(15 * $scale + $x, 240 * $scale + $y, 30 * $scale, $this->data['zip'] . ' ' . $this->data['city']);
 
-        $font_size = 30;
-        while ($this->backend->getTextWidth($font_size * $scale, trans('Invoice No. $a', $this->data['t_number'])) > 135) {
-            $font_size -= 1;
-        }
-        $this->backend->addtext(15 * $scale + $x, 385 * $scale + $y, $font_size * $scale, trans('Invoice No. $a', $this->data['t_number']));
+        $payment_title = $this->getKsefPaymentTitle() ?? trans('Invoice No. $a', $this->data['t_number']);
+        $this->backend->text_autosize(15 * $scale + $x, 385 * $scale + $y, 30 * $scale, $payment_title, 135);
     }
 
     protected function address_box($x, $y, $scale)

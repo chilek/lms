@@ -34,6 +34,10 @@ global $LMS, $SESSION;
  */
 function is_date($date)
 {
+    if (!preg_match('#^[0-9]{4}/[0-9]{2}/[0-9]{2}$#', $date)) {
+        return false;
+    }
+
     [$year, $month, $day] = explode('/', $date);
     return checkdate((int)$month, (int)$day, (int)$year);
 }
@@ -191,8 +195,8 @@ function module_main()
 
         if (isset($_GET['date_from']) && is_date($_GET['date_from'])) {
             $params['frangefrom'] = $_GET['date_from'];
-        } else if (!isset($_GET['date_from'])) {
-            $params['frangefrom'] = date("Y/m/01");
+        } else {
+            $params['frangefrom'] = date('Y/m/01');
         }
 
         if (isset($_GET['date_to']) && is_date($_GET['date_to'])) {

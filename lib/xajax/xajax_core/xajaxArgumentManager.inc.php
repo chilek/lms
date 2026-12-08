@@ -48,7 +48,7 @@ final class xajaxArgumentManager
     private $aArgs;
     
     /*
-        Boolean: bDecodeUTF8Input
+        Bool: bDecodeUTF8Input
 
         A configuration option used to indicate whether input data should be
         UTF8 decoded automatically.
@@ -291,7 +291,7 @@ final class xajaxArgumentManager
 
         The <xajaxArgumentManager> tracks the following configuration settings:
 
-            <decodeUTF8Input> - (boolean): See <xajaxArgumentManager->bDecodeUTF8Input>
+            <decodeUTF8Input> - (bool): See <xajaxArgumentManager->bDecodeUTF8Input>
             <characterEncoding> - (string): See <xajaxArgumentManager->sCharacterEncoding>
     */
     public function configure($sName, $mValue)

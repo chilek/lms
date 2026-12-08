@@ -72,11 +72,17 @@ function module_main()
         )) {
             if (isset($_GET['smsauth'])) {
                 $errors = $info = array();
+                $wait = 0;
                 if ($sms_active) {
                     header('Content-Type: application/json');
 
                     if (isset($_GET['send'])) {
-                        if (!$SESSION->is_set('smsauthcode') || time() - $SESSION->get('smsauthcode_timestamp') > 60) {
+                        $smsLimit = $SESSION->checkSmsLimits(
+                            USERPANEL_SMS_TYPE_DOCUMENT_APPROVAL,
+                            $SESSION->id,
+                            count($sms_recipients)
+                        );
+                        if ($smsLimit['allowed']) {
                             $sms_authcode = strval(random_int(10000000, 99999999));
                             $SESSION->save('smsauthcode', $sms_authcode);
                             $SESSION->save('smsauth_documentid', $documentid);
@@ -135,7 +141,8 @@ function module_main()
                                 }
                             }
                         } else {
-                            $errors[] = trans('Your previous authorization code is still valid. Please wait a minute until it expires.');
+                            $wait = $smsLimit['wait'];
+                            $errors[] = trans('SMS sending limit has been reached. Try again in $a seconds.', $wait);
                         }
                     } elseif (isset($_GET['check'])) {
                         if ($SESSION->is_set('smsauthcode') && time() - $SESSION->get('smsauthcode_timestamp') < 5 * 60) {
@@ -162,7 +169,7 @@ function module_main()
                     }
                 }
                 $SESSION->close();
-                die(json_encode(compact('errors', 'info')));
+                die(json_encode(compact('errors', 'info', 'wait')));
             } elseif ($scan_active) {
                 $files = array();
                 $error = null;

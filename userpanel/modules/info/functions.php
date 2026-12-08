@@ -480,44 +480,16 @@ function module_updatepin()
         $error['oldpin'] = trans('Incorrect current PIN!');
     }
 
-    if (!is_string($userdata['pin'] ?? null) || $userdata['pin'] === ''
-        || !is_string($userdata['pin2'] ?? null) || $userdata['pin2'] === '') {
-        $error['pin'] = $error['pin2'] = trans('PINs cannot be empty!');
-    } elseif ($userdata['pin'] !== $userdata['pin2']) {
-        $error['pin'] = $error['pin2'] = trans('Entered PINs do not match!');
-    } elseif (Session::matchesPIN($userinfo['pin'], $userdata['pin'])) {
-        $error['pin'] = $error['pin2'] = trans('New PIN should be different than old PIN!');
-    } else {
-        $pin_min_size = intval(ConfigHelper::getConfig(
-            'customers.pin_min_length',
-            ConfigHelper::getConfig(
-                'phpui.pin_min_size',
-                4
-            )
-        ));
-        $pin_max_size = intval(ConfigHelper::getConfig(
-            'customers.pin_max_length',
-            ConfigHelper::getConfig(
-                'phpui.pin_max_size',
-                6
-            )
-        ));
-        $pin_allowed_characters = ConfigHelper::getConfig(
-            'customers.pin_allowed_characters',
-            ConfigHelper::getConfig(
-                'phpui.pin_allowed_characters',
-                '0123456789'
-            )
-        );
-        if (!validate_random_string($userdata['pin'], $pin_min_size, $pin_max_size, $pin_allowed_characters)) {
-            $split_pin_allowed_characters = str_split($pin_allowed_characters, 30);
-            $error['pin'] = $error['pin2'] = trans(
-                'PIN should have at least $a, maximum $b characters and contain only \'$c\' characters!',
-                $pin_min_size,
-                $pin_max_size,
-                implode('<br>', $split_pin_allowed_characters)
-            );
-        }
+    $pinError = Session::validateNewPin($userdata['pin'] ?? null, $userdata['pin2'] ?? null);
+    if ($pinError === null && Session::matchesPIN($userinfo['pin'], $userdata['pin'])) {
+        $pinError = trans('New PIN should be different than old PIN!');
+    }
+    if ($pinError !== null) {
+        $error['pin'] = $error['pin2'] = $pinError;
+    }
+
+    if (!isset($error) && $LMS->UpdateCustomerPIN($SESSION->id, $userdata['pin']) === false) {
+        $error['pin'] = $error['pin2'] = trans('PIN could not be changed. Please try again.');
     }
 
     if (isset($error)) {
@@ -531,8 +503,6 @@ function module_updatepin()
 
         $SMARTY->display('module:updatepin.html');
     } else {
-        $LMS->UpdateCustomerPIN($SESSION->id, $userdata['pin']);
-
         $SESSION->remove('passwd_change_required');
 
         $SESSION->redirect('?m=info');

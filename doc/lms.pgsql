@@ -19,7 +19,7 @@ CREATE TABLE users (
 	position varchar(255) 	DEFAULT '' NOT NULL,
 	rights text 	DEFAULT '' NOT NULL,
 	hosts varchar(255) 	DEFAULT '' NOT NULL,
-	trustedhosts varchar(255) DEFAULT NULL,
+	trustedhosts varchar(256) DEFAULT NULL,
 	passwd varchar(255) 	DEFAULT '' NOT NULL,
 	netpasswd varchar(255) DEFAULT NULL,
 	passwdforcechange smallint NOT NULL DEFAULT 0,
@@ -3473,6 +3473,42 @@ CREATE TABLE up_sessions (
 );
 
 /* ---------------------------------------------------
+ Structure of table "up_sms_attempts"
+------------------------------------------------------*/
+DROP SEQUENCE IF EXISTS up_sms_attempts_id_seq;
+CREATE SEQUENCE up_sms_attempts_id_seq;
+DROP TABLE IF EXISTS up_sms_attempts CASCADE;
+CREATE TABLE up_sms_attempts (
+	id integer DEFAULT nextval('up_sms_attempts_id_seq'::text) NOT NULL,
+	type smallint NOT NULL,
+	customerid integer DEFAULT NULL
+		CONSTRAINT up_sms_attempts_customerid_fkey REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE,
+	ip varchar(50) NOT NULL,
+	dt bigint NOT NULL,
+	PRIMARY KEY (id)
+);
+CREATE INDEX up_sms_attempts_customerid_idx ON up_sms_attempts (customerid);
+CREATE INDEX up_sms_attempts_ip_idx ON up_sms_attempts (ip);
+CREATE INDEX up_sms_attempts_dt_idx ON up_sms_attempts (dt);
+
+/* ---------------------------------------------------
+ Structure of table "up_pin_tokens"
+------------------------------------------------------*/
+DROP SEQUENCE IF EXISTS up_pin_tokens_id_seq;
+CREATE SEQUENCE up_pin_tokens_id_seq;
+DROP TABLE IF EXISTS up_pin_tokens CASCADE;
+CREATE TABLE up_pin_tokens (
+	id integer DEFAULT nextval('up_pin_tokens_id_seq'::text) NOT NULL,
+	customerid integer NOT NULL
+		CONSTRAINT up_pin_tokens_customerid_fkey REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE,
+	token varchar(64) NOT NULL,
+	expires bigint NOT NULL,
+	PRIMARY KEY (id),
+	CONSTRAINT up_pin_tokens_token_ukey UNIQUE (token)
+);
+CREATE INDEX up_pin_tokens_customerid_idx ON up_pin_tokens (customerid);
+
+/* ---------------------------------------------------
  Functions and Views
 ------------------------------------------------------*/
 CREATE OR REPLACE FUNCTION lms_current_user() RETURNS integer AS '
@@ -5033,6 +5069,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120101');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');
 
 COMMIT;

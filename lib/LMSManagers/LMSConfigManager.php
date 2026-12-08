@@ -1301,7 +1301,7 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
         while (!feof($file)) {
             $line = fgets($file);
             if ($line != "\n" && $line != "") {
-                while (strrpos($line, ");\n") === false) {
+                while (strrpos($line, ");\n") === false && !feof($file)) {
                     $line .= fgets($file);
                 }
                 $fields = array();
