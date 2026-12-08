@@ -1340,6 +1340,13 @@ version 28-git (????-??-??):
   - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
   - bugfix/security: fixed checking if current given ip address belongs to specified prefix list
     (both IPv4 and IPv6 protocols are supported) [chilan]
+  - security: userpanel SMS sending (credential reminders, one-time login passwords and document approval codes)
+    is rate limited in database per customer, per IP address (IPv6 per /64 prefix) and globally per day instead
+    of PHP session, refused sending is logged to syslog and customer sees a countdown, credential reminder
+    response does not reveal if customer exists
+    (variables: userpanel.sms_limit_window, default: 3600; userpanel.sms_limit_per_customer, default: 5;
+    userpanel.sms_limit_per_ip, default: 10; userpanel.sms_min_interval, default: 60;
+    userpanel.sms_daily_limit, default: 0 - no limit; 0 disables given limit) [interduo]
 
 version 27.0 (2021-08-20):
 

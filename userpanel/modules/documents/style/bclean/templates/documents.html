@@ -259,7 +259,22 @@
 					documentid: parseInt($('#authcode-dialog .documentid').val())
 				},
 				success: function(result) {
-					if (result.errors.length) {
+					if (result.wait) {
+						var wait = result.wait;
+						$('#authcode-dialog .alert').removeClass('alert-primary').addClass('alert-danger')
+							.html('{trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}')
+							.show().find('.sms-wait').text(wait);
+						$('[data-target="#authcode-dialog"]').prop('disabled', true);
+						var timer = setInterval(function() {
+							wait--;
+							$('#authcode-dialog .alert .sms-wait').text(wait);
+							if (wait <= 0) {
+								clearInterval(timer);
+								$('#authcode-dialog .alert .sms-wait').closest('.alert').html('').hide();
+								$('[data-target="#authcode-dialog"]').prop('disabled', false);
+							}
+						}, 1000);
+					} else if (result.errors.length) {
 						$('#authcode-dialog .alert').removeClass('alert-primary').addClass('alert-danger')
 							.html(result.errors.join('<br>')).show();
 					} else {

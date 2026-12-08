@@ -90,7 +90,7 @@ $_LANG['Remind credentials'] = 'Przypomnienie danych do logowania';
 $_LANG['Remind'] = 'Przypomnij';
 $_LANG['Login form'] = 'Formularz logowania';
 $_LANG['SSN or TEN'] = 'PESEL lub NIP';
-$_LANG['Credential reminder has been sent!'] = 'Dane do logowania zostały wysłane!';
+$_LANG['If the provided data is correct, credential reminder has been sent.'] = 'Jeśli podane dane są poprawne, przypomnienie danych do logowania zostało wysłane.';
 $_LANG['credential reminder'] = 'przypomnienie danych do logowania';
 $_LANG['Reminder mail sender:'] = 'Nadawca listu z danymi do logowania:';
 $_LANG['Enter reminder mail sender'] = 'Wprowadź nadawcę listu z danymi do logowania';
@@ -100,7 +100,6 @@ $_LANG['Reminder mail body:'] = 'Treść listu z danymi do logowania:';
 $_LANG['Enter reminder mail body'] = 'Wprowadź treść listu z danymi do logowania';
 $_LANG['Reminder sms body:'] = 'Treść SMS-a z danymi do logowania:';
 $_LANG['Enter reminder sms body'] = 'Wprowadź treść SMS-a z danymi do logowania';
-$_LANG['Credential reminder couldn\'t be sent!'] = 'Przypomnienie danych do logowania nie mogło zostać wysłane!';
 
 $_LANG['Reminder type'] = 'Dodatkowe dane używane w przypomnieniu danych do logowania';
 $_LANG['Authentication type:'] = 'Rodzaj uwierzytelniania:';
@@ -151,7 +150,7 @@ $_LANG['Incorrect one-time password!'] = 'Niepoprawne hasło jednorazowe!';
 $_LANG['Your one-time password has been sent via SMS to your phone number $a.'] = 'Hasło jednorazowe zostało wysłane SMS-em na Twój numer telefonu $a.';
 $_LANG['Select phone number to which one-time password will be sent.'] = 'Wybierz Twój numer telefonu, na który zostanie wysłane hasło jednorazowe.';
 $_LANG['Send one-time password'] = 'Wyślij hasło jednorazowe';
-$_LANG['Your one-time password has already been sent via SMS to your phone number within the last 3 minutes.'] = 'Hasło jednorazowe zostało już wysłane SMS-em na Twój numer telefonu w ciągu ostatnich 3 minut!';
+$_LANG['SMS sending limit has been reached. Try again in $a seconds.'] = 'Osiągnięto limit wysyłki SMS. Spróbuj ponownie za $a s.';
 $_LANG['Warning'] = 'Ostrzeżenie';
 $_LANG['Information'] = 'Informacja';
 
