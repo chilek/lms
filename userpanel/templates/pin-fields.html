@@ -1,0 +1,32 @@
+{foreach ['pin', 'pin2'] as $pin_field}
+    {if $pin_field == 'pin'}
+        {$pin_label = trans("New PIN")}
+        {$pin_placeholder = trans("Enter new PIN")}
+    {else}
+        {$pin_label = trans("New PIN confirm")}
+        {$pin_placeholder = trans("Enter new PIN (again)")}
+    {/if}
+    {if $pin_layout == 'bootstrap'}
+        <div class="form-group">
+    {else}
+        <tr><td class="nobr">
+    {/if}
+        <label for="{$pin_field}">{$pin_label}:</label>
+    {if $pin_layout != 'bootstrap'}
+        </td><td>
+    {/if}
+        <input id="{$pin_field}" type="password"
+               name="{$pin_group|escape}[{$pin_field}]" placeholder="{$pin_placeholder|escape}"
+               autocomplete="new-password" required
+               {if $pin_layout == 'bootstrap'}class="form-control"{else}size="{$pin_size|default:50|escape}"{/if}
+               {if $pin_field_tips|default:false}
+                   {userpaneltip text=($pin_tip|default:$pin_placeholder) trigger=$pin_field bold=false}
+               {elseif $pin_tip|default:''}
+                   title="{$pin_tip|escape}"
+               {/if}>
+    {if $pin_layout == 'bootstrap'}
+        </div>
+    {else}
+        </td></tr>
+    {/if}
+{/foreach}

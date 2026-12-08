@@ -35,6 +35,7 @@ DROP VIEW IF EXISTS vnodealltariffs;
 DROP VIEW IF EXISTS customerconsentview;
 DROP VIEW IF EXISTS vcustomerassignments;
 
+DROP TABLE IF EXISTS up_pin_tokens;
 DROP TABLE IF EXISTS up_sms_attempts;
 DROP TABLE IF EXISTS up_sessions;
 DROP TABLE IF EXISTS up_info_changes;
@@ -3576,6 +3577,22 @@ CREATE TABLE up_sms_attempts (
 
 # --------------------------------------------------------
 #
+# Structure of table up_pin_tokens
+#
+CREATE TABLE up_pin_tokens (
+	id int(11) NOT NULL auto_increment,
+	customerid int(11) NOT NULL,
+	token varchar(64) NOT NULL,
+	expires int(16) NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE KEY up_pin_tokens_token_ukey (token),
+	INDEX up_pin_tokens_customerid_idx (customerid),
+	CONSTRAINT up_pin_tokens_customerid_fkey
+		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
 # Functions and Views
 #
 CREATE VIEW vcustomerassignments AS
@@ -4848,4 +4865,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120800');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');

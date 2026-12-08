@@ -19,8 +19,6 @@
 
 {/box}
 
-{$pin_tip = ConfigHelper::getConfig('customers.pin_restriction_description', ConfigHelper::getConfig('phpui.pin_restriction_description'))}
-
 <div class="modal fade" id="updatepinbox" tabindex="-1" role="dialog" aria-labelledby="updatepinbox" aria-hidden="true">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
@@ -36,7 +34,7 @@
 				<div class="alert alert-danger">{$error.oldpin}</div>
 				{/if}
 				{if $error.pin}
-				<div class="alert alert-danger">{$error.pin}</div>
+				<div class="alert alert-danger">{$error.pin|escape}</div>
 				{/if}
 				<form name="userpin" method="post" action="?m=info&f=updatepin">
 					<input type="hidden" name="csrf_token" value="{$csrf_token}">
@@ -44,14 +42,7 @@
 						<label for="oldpin"><strong>{trans("Current PIN")}:</strong></label>
 						<input id="oldpin" type="password" class="form-control" name="userdata[oldpin]" placeholder="{trans("Enter current PIN")}">
 					</div>
-					<div class="form-group">
-						<label for="pin"><strong>{trans("New PIN")}:</strong></label>
-						<input id="pin" type="password" class="form-control" name="userdata[pin]" placeholder="{trans("Enter new PIN")}"{if $pin_tip} title="{$pin_tip}"{/if}>
-					</div>
-					<div class="form-group">
-						<label for="pin2"><strong>{trans("New PIN confirm")}:</strong></label>
-						<input id="pin2" type="password" class="form-control" name="userdata[pin2]" placeholder="{trans("Enter new PIN (again)")}"{if $pin_tip} title="{$pin_tip}"{/if}>
-					</div>
+					{include file="pin-fields.html" pin_layout="bootstrap" pin_group="userdata" pin_tip=Session::getPinRestrictionDescription()}
 				</form>
 			</div>
 			<div class="modal-footer">

@@ -1347,6 +1347,11 @@ version 28-git (????-??-??):
     (variables: userpanel.sms_limit_window, default: 3600; userpanel.sms_limit_per_customer, default: 5;
     userpanel.sms_limit_per_ip, default: 10; userpanel.sms_min_interval, default: 60;
     userpanel.sms_daily_limit, default: 0 - no limit; 0 disables given limit) [interduo]
+  - security: userpanel credential reminder sends a single-use PIN reset link instead of PIN, PIN is no longer
+    regenerated on reminder request and old PIN works until customer sets a new one on the linked page;
+    %link placeholder in userpanel.reminder_mail_body and userpanel.reminder_sms_body ('%pin' is replaced
+    with the link too), link base is the HTTPS division userpanel URL or userpanel.url. PIN changes revoke open
+    reset links. (variables: userpanel.url, default: empty; userpanel.pin_reset_link_validity, default: 1800) [interduo]
 
 version 27.0 (2021-08-20):
 

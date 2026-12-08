@@ -169,8 +169,6 @@ class Session
             $customers = $this->db->GetAll(
                 'SELECT
                     c.id,
-                    c.pin,
-                    c.pinlastchange,
                     e.extid,
                     d.userpanel_url
                 FROM customers c
@@ -216,87 +214,47 @@ class Session
                 $customer = reset($customers);
             }
 
+            $pinResetUrl = $this->getPinResetBaseUrl($customer['userpanel_url']);
+            if ($pinResetUrl === null) {
+                writesyslog('Credential reminder has not been sent: configure an HTTPS userpanel URL', LOG_ERR);
+                $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+                return;
+            }
+
             if ($remindform['type'] == 2 && $this->isCredentialReminderSmsRefused($customer['id'])) {
                 return;
             }
 
             if ($remindform['type'] == 1) {
                 $subject = ConfigHelper::getConfig('userpanel.reminder_mail_subject');
-                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body');
+                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body', "ID: %id\n%link");
             } else {
-                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body');
+                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link');
             }
 
-            //if (preg_match('/^\$[0-9a-z]+\$/', $customer['pin']) || $this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-            $securePin = preg_match('/^\$[0-9a-z]+\$/', $customer['pin']);
-            if ($securePin || $this->unsecure_pin_validity) {
-                $pin_min_size = intval(ConfigHelper::getConfig(
-                    'customers.pin_min_length',
-                    ConfigHelper::getConfig(
-                        'phpui.pin_min_size',
-                        4
-                    )
-                ));
+            $pinResetToken = $this->createPinResetToken($customer['id']);
+            if ($pinResetToken === null) {
+                $this->error = trans('If the provided data is correct, credential reminder has been sent.');
+                return;
+            }
 
-                //if ($this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-                if ($this->unsecure_pin_validity) {
-                    $pin_min_size = intval(ConfigHelper::getConfig('customers.unsecure_pin_min_length', $pin_min_size));
-                }
-
-                if (!$pin_min_size) {
-                    $pin_min_size = 4;
-                }
-
-                $pin_max_size = intval(ConfigHelper::getConfig(
-                    'customers.pin_max_length',
-                    ConfigHelper::getConfig(
-                        'phpui.pin_max_size',
-                        6
-                    )
-                ));
-
-                //if ($this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity) {
-                if ($this->unsecure_pin_validity) {
-                    $pin_max_size = intval(ConfigHelper::getConfig('customers.unsecure_pin_max_length', $pin_max_size));
-                }
-
-                if (!$pin_max_size) {
-                    $pin_max_size = 6;
-                }
-
-                if ($pin_min_size > $pin_max_size) {
-                    $pin_max_size = $pin_min_size;
-                }
-
-                $customer['pin'] = generate_random_string(
-                    random_int($pin_min_size, $pin_max_size),
-                    //$this->unsecure_pin_validity && time() - $customer['pinlastchange'] > $this->unsecure_pin_validity
-                    $this->unsecure_pin_validity
-                        ? $this->unsecure_pin_allowed_characters
-                        : $this->pin_allowed_characters
-                );
-
-                $this->db->Execute(
-                    'UPDATE customers
-                    SET pin = ?, pinlastchange = ?NOW?
-                    WHERE id = ?',
-                    array(
-                        $customer['pin'],
-                        $customer['id'],
-                    )
-                );
+            $pinResetLink = $pinResetUrl . (str_contains($pinResetUrl, '?') ? '&' : '?') . 'pinreset=' . $pinResetToken;
+            if (strpos($body, '%link') === false && strpos($body, '%pin') === false) {
+                $body .= ($remindform['type'] == 1 ? "\n" : ' ') . '%link';
             }
 
             $body = str_replace(
                 array(
                     '%id',
                     '%pin',
+                    '%link',
                     '%extid',
                     '%login',
                 ),
                 array(
                     $customer['id'],
-                    $customer['pin'],
+                    $pinResetLink,
+                    $pinResetLink,
                     $customer['extid'],
                     $customer['id'],
                 ),
@@ -1494,6 +1452,217 @@ class Session
         }
 
         return true;
+    }
+
+    private function getPinResetBaseUrl($divisionUrl): ?string
+    {
+        $url = trim((string) ($divisionUrl ?: ConfigHelper::getConfig('userpanel.url', '', true)));
+        $parts = parse_url($url);
+        // Never send a bearer recovery token over plaintext or infer the URL from a request header.
+        if (filter_var($url, FILTER_VALIDATE_URL) === false
+            || strcasecmp($parts['scheme'] ?? '', 'https') !== 0
+            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
+            return null;
+        }
+        return $url;
+    }
+
+    private function createPinResetToken($customerId)
+    {
+        $db = $this->db;
+        if ($db->BeginTrans() === false) {
+            return null;
+        }
+
+        $committed = false;
+        try {
+            // Serialize issuance and redemption for the same customer.
+            if (!$this->lockPinResetCustomer($customerId)
+                || $db->Execute(
+                    'DELETE FROM up_pin_tokens WHERE customerid = ? AND expires <= ?NOW?',
+                    [$customerId]
+                ) === false) {
+                return null;
+            }
+
+            // Do not invalidate an existing link just because another was requested.
+            $active = $db->GetOne(
+                'SELECT COUNT(*) FROM up_pin_tokens WHERE customerid = ? AND expires > ?NOW?',
+                [$customerId]
+            );
+            if (!is_numeric($active) || (int) $active >= 5) {
+                return null;
+            }
+
+            $ttl = intval(ConfigHelper::getConfig('userpanel.pin_reset_link_validity', 1800));
+            if ($ttl < 1) {
+                return null;
+            }
+
+            $token = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
+            if ($db->Execute(
+                'INSERT INTO up_pin_tokens (customerid, token, expires) VALUES (?, ?, ?NOW? + ?)',
+                [$customerId, hash('sha256', $token), $ttl]
+            ) !== 1 || $db->CommitTrans() === false) {
+                return null;
+            }
+            $committed = true;
+            return $token;
+        } catch (mysqli_sql_exception $e) {
+            return null;
+        } finally {
+            if (!$committed) {
+                $db->RollbackTrans();
+            }
+        }
+    }
+
+    private function lockPinResetCustomer($customerId)
+    {
+        return $this->db->GetRow(
+            'SELECT id, divisionid FROM customers WHERE id = ? AND deleted = 0 FOR UPDATE',
+            [$customerId]
+        );
+    }
+
+    public static function getPinRestrictionDescription()
+    {
+        return ConfigHelper::getConfig(
+            'customers.pin_restriction_description',
+            ConfigHelper::getConfig('phpui.pin_restriction_description')
+        );
+    }
+
+    public static function validateNewPin($pin, $confirmation): ?string
+    {
+        if (!is_string($pin) || $pin === '' || !is_string($confirmation) || $confirmation === '') {
+            return trans('PINs cannot be empty!');
+        }
+        if ($pin !== $confirmation) {
+            return trans('Entered PINs do not match!');
+        }
+
+        $minLength = intval(ConfigHelper::getConfig('customers.pin_min_length', ConfigHelper::getConfig('phpui.pin_min_size', 4)));
+        $maxLength = intval(ConfigHelper::getConfig('customers.pin_max_length', ConfigHelper::getConfig('phpui.pin_max_size', 6)));
+        $characters = ConfigHelper::getConfig(
+            'customers.pin_allowed_characters',
+            ConfigHelper::getConfig('phpui.pin_allowed_characters', '0123456789')
+        );
+        if (!validate_random_string($pin, $minLength, $maxLength, $characters)) {
+            return trans(
+                'PIN should have at least $a, maximum $b characters and contain only \'$c\' characters!',
+                $minLength,
+                $maxLength,
+                $characters
+            );
+        }
+
+        return null;
+    }
+
+    public function resetPin($token, $pinData)
+    {
+        $result = [
+            'customerid' => null,
+            'error' => null,
+            'done' => false,
+            'pin_tip' => null,
+        ];
+
+        if (!is_string($token) || !preg_match('/^[0-9a-zA-Z_-]{16}$/', $token)) {
+            return $result;
+        }
+
+        $customer = $this->db->GetRow(
+            'SELECT t.customerid, c.divisionid
+            FROM up_pin_tokens t
+            JOIN customers c ON c.id = t.customerid
+            WHERE t.token = ? AND t.expires > ?NOW? AND c.deleted = 0',
+            [hash('sha256', $token)]
+        );
+        if (empty($customer['customerid'])) {
+            return $result;
+        }
+
+        $result['customerid'] = $customer['customerid'];
+        if (is_array($pinData)) {
+            return $this->applyPinReset($customer['customerid'], $token, $pinData, $result);
+        }
+
+        ConfigHelper::setFilter($customer['divisionid']);
+        try {
+            $result['pin_tip'] = self::getPinRestrictionDescription();
+            return $result;
+        } finally {
+            ConfigHelper::setFilter();
+        }
+    }
+
+    private function applyPinReset($customerId, string $token, array $pinData, array $result): array
+    {
+        global $LMS;
+
+        $db = $this->db;
+        $error = trans('PIN could not be changed. Please try again.');
+        if ($db->BeginTrans() === false) {
+            $result['error'] = $error;
+            return $result;
+        }
+
+        $committed = false;
+        $divisionPolicy = false;
+        try {
+            $customer = $this->lockPinResetCustomer($customerId);
+            if (!$customer) {
+                $result['customerid'] = null;
+                return $result;
+            }
+
+            // Apply the same division policy as for a signed-in customer.
+            $divisionPolicy = true;
+            ConfigHelper::setFilter($customer['divisionid']);
+            $result['pin_tip'] = self::getPinRestrictionDescription();
+            $result['error'] = self::validateNewPin($pinData['pin'] ?? null, $pinData['pin2'] ?? null);
+            if ($result['error'] !== null) {
+                return $result;
+            }
+
+            $claimed = $db->Execute(
+                'DELETE FROM up_pin_tokens WHERE customerid = ? AND token = ? AND expires > ?NOW?',
+                [$customerId, hash('sha256', $token)]
+            );
+            if ($claimed === 0) {
+                $result['customerid'] = null;
+                return $result;
+            }
+
+            // The token claim, PIN update and revocation commit together.
+            if ($claimed !== 1 || $LMS->UpdateCustomerPIN($customerId, $pinData['pin'], false) === false
+                || $db->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$customerId]) === false
+                || $db->Execute('DELETE FROM up_sessions WHERE customerid = ?', [$customerId]) === false
+                || $db->CommitTrans() === false) {
+                $result['error'] = $error;
+                return $result;
+            }
+
+            $committed = true;
+        } catch (mysqli_sql_exception $e) {
+            $result['error'] = $error;
+            return $result;
+        } finally {
+            if (!$committed) {
+                $db->RollbackTrans();
+            }
+            if ($divisionPolicy) {
+                ConfigHelper::setFilter();
+            }
+        }
+
+        writesyslog('PIN has been reset with reminder link by customer ID: ' . $customerId, LOG_INFO);
+
+        $result['done'] = true;
+
+        return $result;
     }
 
     public function getSmsWait()

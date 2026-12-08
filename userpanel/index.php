@@ -333,6 +333,11 @@ if ($SESSION->islogged) {
     if (!$SESSION->is_set('lastmodule') || $SESSION->get('lastmodule') != $module) {
         $SESSION->save('lastmodule', $module);
     }
+} elseif (isset($_GET['pinreset'])) {
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: no-referrer');
+    $SMARTY->assign('pinreset', $SESSION->resetPin($_GET['pinreset'], $_POST['pinreset'] ?? null));
+    $SMARTY->display('pinreset.html');
 } else {
     $SMARTY->assign('error', $SESSION->error);
     $SMARTY->assign('info', $SESSION->info);
