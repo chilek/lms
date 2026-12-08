@@ -1145,12 +1145,10 @@ class LMSTcpdfInvoice extends LMSInvoice
         }
         $account = reset($accounts);
 
-        if ($this->data['doctype'] != DOC_DNOTE && ConfigHelper::checkConfig('invoices.customer_balance_in_form')
-            || $this->data['doctype'] == DOC_DNOTE && ConfigHelper::checkConfig('notes.customer_balance_in_form', ConfigHelper::checkConfig('invoices.customer_balance_in_form'))) {
-            $payment_value = $this->data['customerbalance'] * -1;
-        } else {
-            $payment_value = $this->data['value'];
-        }
+        $use_customer_balance = $this->data['doctype'] == DOC_DNOTE
+            ? ConfigHelper::checkConfig('notes.customer_balance_in_form', ConfigHelper::checkConfig('invoices.customer_balance_in_form'))
+            : ConfigHelper::checkConfig('invoices.customer_balance_in_form');
+        $payment_value = $use_customer_balance ? $this->data['customerbalance'] * -1 : $this->data['value'];
 
         $qr2pay_comment = ConfigHelper::getConfig(
             'notes.qr2pay_comment',
@@ -1161,6 +1159,21 @@ class LMSTcpdfInvoice extends LMSInvoice
         );
 
         $customerid = $this->data['customerid'];
+
+        $payment_title = $this->getKsefPaymentTitle($use_customer_balance);
+        if ($payment_title === null) {
+            $payment_title = str_replace(
+                '%number',
+                $docnumber,
+                preg_replace_callback(
+                    '/%(\d*)cid/',
+                    function ($m) use ($customerid) {
+                        return sprintf('%0' . $m[1] . 'd', $customerid);
+                    },
+                    $qr2pay_comment
+                )
+            );
+        }
 
         $this->backend->SetFont(null, '', 7);
         $this->backend->writeHTMLCell(160, 0, '', '', trans("&nbsp; <BR> Scan and Pay <BR> You can make a transfer simply and quickly using your phone. <BR> To make a transfer, please scan QRcode on you smartphone in your bank's application."), 0, 1, 0, true, 'R');
@@ -1174,21 +1187,7 @@ class LMSTcpdfInvoice extends LMSInvoice
             . '|'
             . mb_substr($this->data['division_shortname'], 0, 20)
             . '|'
-            . str_replace(
-                array(
-                    '%number',
-                ),
-                array(
-                    $docnumber,
-                ),
-                preg_replace_callback(
-                    '/%(\\d*)cid/',
-                    function ($m) use ($customerid) {
-                        return sprintf('%0' . $m[1] . 'd', $customerid);
-                    },
-                    $qr2pay_comment
-                )
-            )
+            . $payment_title
             . '|||';
         $style['position'] = 'R';
         $this->backend->write2DBarcode($tmp, 'QRCODE,M', $x, $y, 20, 20, $style);
@@ -1419,32 +1418,36 @@ class LMSTcpdfInvoice extends LMSInvoice
 
         $customerid = $this->data['customerid'];
 
-        $payment_title = ConfigHelper::getConfig('invoices.payment_title', null, true);
-        if (empty($payment_title)) {
-            if (ConfigHelper::checkConfig('invoices.customer_balance_in_form')) {
-                $payment_title = trans('Payment for liabilities');
+        $use_customer_balance = ConfigHelper::checkConfig('invoices.customer_balance_in_form');
+        $payment_title = $this->getKsefPaymentTitle($use_customer_balance);
+        if ($payment_title === null) {
+            $payment_title = ConfigHelper::getConfig('invoices.payment_title', null, true);
+            if (empty($payment_title)) {
+                if ($use_customer_balance) {
+                    $payment_title = trans('Payment for liabilities');
+                } else {
+                    $payment_title = trans('Payment for invoice No. $a', $payment_docnumber);
+                }
             } else {
-                $payment_title = trans('Payment for invoice No. $a', $payment_docnumber);
+                $payment_title = str_replace(
+                    array(
+                        '%number',
+                    ),
+                    array(
+                        $payment_docnumber,
+                    ),
+                    preg_replace_callback(
+                        '/%(\\d*)cid/',
+                        function ($m) use ($customerid) {
+                            return sprintf('%0' . $m[1] . 'd', $customerid);
+                        },
+                        $payment_title
+                    )
+                );
             }
-        } else {
-            $payment_title = str_replace(
-                array(
-                    '%number',
-                ),
-                array(
-                    $payment_docnumber,
-                ),
-                preg_replace_callback(
-                    '/%(\\d*)cid/',
-                    function ($m) use ($customerid) {
-                        return sprintf('%0' . $m[1] . 'd', $customerid);
-                    },
-                    $payment_title
-                )
-            );
         }
 
-        if (ConfigHelper::checkConfig('invoices.customer_balance_in_form')) {
+        if ($use_customer_balance) {
             $payment_value = ($this->data['customerbalance'] / $this->data['currencyvalue']) * -1;
             $payment_barcode = trans('Customer ID: $a', $customerid);
         } else {
