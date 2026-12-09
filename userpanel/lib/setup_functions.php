@@ -38,15 +38,137 @@ function userpanel_style_change()
     }
 }
 
+function userpanelRecoverySettings()
+{
+    return [
+        'url' => ['default' => '', 'label' => trans('Fallback HTTPS address for PIN recovery')],
+        'pin_reset_link_validity' => [
+            'default' => 600, 'max' => UserpanelPinRecoveryKeys::MAX_LINK_VALIDITY,
+            'label' => trans('PIN reset link validity without an authenticator (seconds)'),
+        ],
+        'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
+        'sms_limit_per_customer' => ['default' => 5, 'label' => trans('SMS limit per customer in the window')],
+        'sms_limit_per_ip' => ['default' => 10, 'label' => trans('SMS limit per IP address in the window')],
+        'sms_min_interval' => ['default' => 60, 'label' => trans('Minimum SMS interval per customer (seconds)')],
+        'sms_daily_limit' => ['default' => 0, 'label' => trans('Global daily SMS limit')],
+    ];
+}
+
+function userpanelGlobalRecoverySettings($db, array $settings)
+{
+    $rows = $db->GetAllByKey(
+        'SELECT id, var, value, disabled FROM uiconfig
+        WHERE section = ? AND userid IS NULL AND divisionid IS NULL',
+        'var',
+        ['userpanel']
+    ) ?: [];
+    $ini = LMSConfig::getIniConfig();
+    $section = $ini->hasSection('userpanel') ? $ini->getSection('userpanel') : null;
+
+    foreach ($settings as $key => &$setting) {
+        $row = $rows[$key] ?? null;
+        $setting['id'] = $row['id'] ?? null;
+        $setting['disabled'] = !empty($row['disabled']);
+        $value = $row !== null && !$setting['disabled'] ? $row['value']
+            : ($section && $section->hasVariable($key) ? $section->getVariable($key)->getValue() : null);
+        $setting['value'] = $value === null || ($key !== 'url' && $value === '') ? $setting['default'] : $value;
+    }
+    unset($setting);
+
+    return $settings;
+}
+
+function module_submit_recovery_setup()
+{
+    global $DB, $SESSION, $SMARTY;
+
+    $token = $SESSION->get('userpanel_recovery_setup_token');
+    if (!ConfigHelper::checkPrivilege('userpanel_management') || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+        || !is_string($token) || !is_string($_POST['recovery_setup_token'] ?? null)
+        || !hash_equals($token, $_POST['recovery_setup_token'])) {
+        access_denied();
+    }
+
+    $settings = userpanelGlobalRecoverySettings($DB, userpanelRecoverySettings());
+    $changes = [];
+    $submitted = is_array($_POST['recovery'] ?? null) ? $_POST['recovery'] : [];
+    foreach ($settings as $key => $setting) {
+        if ($setting['disabled'] || !isset($submitted[$key])) {
+            continue;
+        }
+        $input = $submitted[$key];
+        $value = is_string($input) ? trim($input) : null;
+        if ($value === (string) $setting['value']) {
+            continue;
+        }
+        if ($key === 'url') {
+            $parts = $value !== null ? parse_url($value) : false;
+            $valid = $value === '' || ($value !== null && check_url($value)
+                && strcasecmp($parts['scheme'] ?? '', 'https') === 0
+                && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['fragment']));
+        } else {
+            $valid = $value !== null && preg_match('/^[0-9]+$/D', $value)
+                && $value <= ($setting['max'] ?? 2147483647);
+        }
+        if (!$valid) {
+            $SMARTY->assign('recovery_setup_error', trans('Invalid setting: $a', $setting['label']));
+            module_setup();
+            return;
+        }
+        $value = $key === 'url' ? $value : (string) (int) $value;
+        if ($value !== (string) $setting['value']) {
+            $changes[$key] = $value;
+        }
+    }
+
+    if ($changes) {
+        $saved = false;
+        if ($DB->BeginTrans() !== false) {
+            try {
+                foreach ($changes as $key => $value) {
+                    $id = $settings[$key]['id'];
+                    $result = $id === null
+                        ? $DB->Execute('INSERT INTO uiconfig (section, var, value) VALUES (?, ?, ?)', ['userpanel', $key, $value])
+                        : $DB->Execute('UPDATE uiconfig SET value = ? WHERE id = ? AND disabled = 0'
+                            . ' AND userid IS NULL AND divisionid IS NULL', [$value, $id]);
+                    if ($result !== 1) {
+                        break;
+                    }
+                }
+                $saved = $result === 1 && $DB->CommitTrans() !== false;
+            } finally {
+                if (!$saved) {
+                    $DB->RollbackTrans();
+                }
+            }
+        }
+        if (!$saved) {
+            $SMARTY->assign('recovery_setup_error', trans('Operation failed!'));
+            module_setup();
+            return;
+        }
+        LMSConfig::getConfig(['force' => true, 'force_ui_only' => true, 'invalidate_cache' => true]);
+    }
+    $SMARTY->assign('recovery_setup_saved', true);
+    module_setup();
+}
+
 function module_setup()
 {
-    global $SMARTY, $DB, $USERPANEL, $USERPANEL_AUTH_TYPES, $USERPANEL_REMINDER_TYPES, $layout, $LMS, $CSTATUSES;
+    global $SMARTY, $DB, $USERPANEL, $USERPANEL_AUTH_TYPES, $USERPANEL_REMINDER_TYPES, $layout, $LMS, $CSTATUSES, $SESSION;
 
     if (!ConfigHelper::checkPrivilege('userpanel_management')) {
         access_denied();
     }
 
     $layout['pagetitle'] = trans('Userpanel Configuration');
+    $token = $SESSION->get('userpanel_recovery_setup_token');
+    if (!is_string($token)) {
+        $token = bin2hex(random_bytes(32));
+        $SESSION->save('userpanel_recovery_setup_token', $token);
+    }
+    $SMARTY->assign('recovery_setup_token', $token);
+    $SMARTY->assign('recovery_settings', userpanelGlobalRecoverySettings($DB, userpanelRecoverySettings()));
     $SMARTY->assign('page_header', ConfigHelper::getConfig('userpanel.page_header', ''));
     $SMARTY->assign('company_logo', ConfigHelper::getConfig('userpanel.company_logo', ''));
     $SMARTY->assign('shortcut_icon', ConfigHelper::getConfig('userpanel.shortcut_icon', ''));

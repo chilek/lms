@@ -1454,14 +1454,13 @@ class Session
         return true;
     }
 
-    private function getPinResetBaseUrl($divisionUrl): ?string
+    public function getPinResetBaseUrl($divisionUrl): ?string
     {
         $url = trim((string) ($divisionUrl ?: ConfigHelper::getConfig('userpanel.url', '', true)));
         $parts = parse_url($url);
-        // Never send a bearer recovery token over plaintext or infer the URL from a request header.
-        if (filter_var($url, FILTER_VALIDATE_URL) === false
+        if (!check_url($url)
             || strcasecmp($parts['scheme'] ?? '', 'https') !== 0
-            || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
             return null;
         }
         return $url;
