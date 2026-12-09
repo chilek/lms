@@ -710,7 +710,8 @@ const RTMESSAGE_REGULAR = 0,
     RTMESSAGE_PARENT_CHANGE = 1048576,
     RTMESSAGE_ASSIGNED_EVENT_ADD = 2097152,
     RTMESSAGE_ASSIGNED_EVENT_CHANGE = 4194304,
-    RTMESSAGE_ASSIGNED_EVENT_DELETE = 8388608;
+    RTMESSAGE_ASSIGNED_EVENT_DELETE = 8388608,
+    RTMESSAGE_PERIODICITY_CHANGE = 16777216;
 
 const NETWORK_NODE_FLAG_BSA = 1,
     NETWORK_NODE_FLAG_INTERFACE_COUNT_INCREASE_POSSIBILITY = 2,
@@ -1137,7 +1138,10 @@ const DISPOSABLE = 0,
     QUARTERLY = 4,
     YEARLY = 5,
     CONTINUOUS = 6,
-    HALFYEARLY = 7;
+    HALFYEARLY = 7,
+    EVERY_OTHER_DAY = 8,
+    EVERY_OTHER_WEEK = 9,
+    EVERY_OTHER_MONTH = 10;
 
 // Accounting periods
 $PERIODS = array(
@@ -1159,6 +1163,49 @@ $BILLING_PERIODS = array(
     HALFYEARLY => ConfigHelper::getConfig('assignments.billing_period_half_yearly', trans('half-yearly')),
     YEARLY => ConfigHelper::getConfig('assignments.billing_period_yearly', trans('yearly')),
 );
+
+$EVENT_PERIODICITY = [
+    DISPOSABLE => [
+        'label' => trans('none'),
+        'name' => 'EVENT_PERIODICITY_DISPOSABLE',
+    ],
+    DAILY => [
+        'label' => trans('Daily'),
+        'name' => 'EVENT_PERIODICITY_DAILY',
+    ],
+    EVERY_OTHER_DAY => [
+        'label' => trans('Every other day'),
+        'name' => 'EVENT_PERIODICITY_EVERY_OTHER_DAY',
+    ],
+    WEEKLY => [
+        'label' => trans('Weekly'),
+        'name' => 'EVENT_PERIODICITY_WEEKLY',
+    ],
+    EVERY_OTHER_WEEK => [
+        'label' => trans('Every other week'),
+        'name' => 'EVENT_PERIODICITY_EVERY_OTHER_WEEK',
+    ],
+    MONTHLY => [
+        'label' => trans('Monthly'),
+        'name' => 'EVENT_PERIODICITY_MONTHLY',
+    ],
+    EVERY_OTHER_MONTH => [
+        'label' => trans('Every other month'),
+        'name' => 'EVENT_PERIODICITY_EVERY_OTHER_MONTH',
+    ],
+    QUARTERLY => [
+        'label' => trans('Quarterly'),
+        'name' => 'EVENT_PERIODICITY_QUARTERLY',
+    ],
+    HALFYEARLY => [
+        'label' => trans('Half-yearly'),
+        'name' => 'EVENT_PERIODICITY_HALFYEARLY',
+    ],
+    YEARLY => [
+        'label' => trans('Yearly'),
+        'name' => 'EVENT_PERIODICITY_YEARLY',
+    ],
+];
 
 // Numbering periods
 $NUM_PERIODS = array(
@@ -2162,6 +2209,7 @@ if (isset($SMARTY)) {
             '_RT_PRIORITIES' => $RT_PRIORITIES,
             '_RT_PRIORITY_STYLES' => $RT_PRIORITY_STYLES,
             '_RT_TYPES' => $RT_TYPES,
+            '_EVENT_PERIODICITY' => $EVENT_PERIODICITY,
             '_CONFIG_TYPES' => $CONFIG_TYPES,
             '_TARIFF_FLAGS' => $TARIFF_FLAGS,
             '_SERVICETYPES' => $SERVICETYPES,

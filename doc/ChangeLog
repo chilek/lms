@@ -1341,6 +1341,7 @@ version 28-git (????-??-??):
   - bugfix/security: (CVE-2026-147450) fixed sql injection in 'flags' argument handling in tarifflist module [chilan]
   - bugfix/security: (CVE-2026-147451) fixed checking if current given ip address belongs to specified prefix list
     (both IPv4 and IPv6 protocols are supported) [chilan]
+  - enhancement: allow to set ticket as periodic and create new events by crontab script [interduo]
 
 version 27.0 (2021-08-20):
 
