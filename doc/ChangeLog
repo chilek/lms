@@ -1356,6 +1356,11 @@ version 28-git (????-??-??):
     userpanel URL or userpanel.url (HTTPS required, never taken from a request header), PIN changes revoke open
     reset links, credential reminder response does not reveal if the customer exists
     (variables: userpanel.url, default: empty; userpanel.pin_reset_link_validity, default: 1800) [interduo]
+  - enhancement: document send dialog with recipient picker and editable subject/body on customer card;
+    invoice and document send dialogs are also available on invoice and document lists and support
+    switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
+    phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
+  - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
 
 version 27.0 (2021-08-20):
 

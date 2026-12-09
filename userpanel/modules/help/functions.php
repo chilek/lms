@@ -27,6 +27,12 @@
 function get_solution($id)
 {
     global $DB;
+
+    $id = intval($id);
+    if (!$id) {
+        return null;
+    }
+
     return $DB->GetRow('SELECT title,body,reference,id FROM up_help WHERE id = ?', array($id));
 }
 

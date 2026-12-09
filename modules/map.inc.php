@@ -117,8 +117,8 @@ if ($devices) {
             $devlink['srclon'] = $devices[$devlink['src']]['lon'];
             $devlink['dstlat'] = $devices[$devlink['dst']]['lat'];
             $devlink['dstlon'] = $devices[$devlink['dst']]['lon'];
-            $devlink['typename'] = $LINKTYPES[$devlink['type']];
-            $devlink['technologyname'] = ($devlink['technology'] ? $LINKTECHNOLOGIES[$devlink['type']][$devlink['technology']] : '');
+            $devlink['typename'] = $LINKTYPES[$devlink['type']] ?? '';
+            $devlink['technologyname'] = $devlink['technology'] && !empty($LINKTECHNOLOGIES[$devlink['type']]) ? $LINKTECHNOLOGIES[$devlink['type']][$devlink['technology']] : '';
             $devlink['speedname'] = $LINKSPEEDS[$devlink['speed']];
 
             $foreignentity = array();
