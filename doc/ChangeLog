@@ -1341,6 +1341,21 @@ version 28-git (????-??-??):
   - bugfix/security: (CVE-2026-147450) fixed sql injection in 'flags' argument handling in tarifflist module [chilan]
   - bugfix/security: (CVE-2026-147451) fixed checking if current given ip address belongs to specified prefix list
     (both IPv4 and IPv6 protocols are supported) [chilan]
+  - security: userpanel SMS sending (credential reminders, one-time login passwords and document approval codes)
+    is rate limited in the database (new table up_sms_attempts) per customer, per IP address (IPv6 per /64 prefix)
+    and globally per day instead of per PHP session, the quota is reserved atomically under a database lock,
+    refused sending is logged to syslog and a countdown is shown
+    (variables: userpanel.sms_limit_window, default: 3600; userpanel.sms_limit_per_customer, default: 5;
+    userpanel.sms_limit_per_ip, default: 10; userpanel.sms_min_interval, default: 60;
+    userpanel.sms_daily_limit, default: 0 - no limit; the daily limit applies globally to the whole userpanel,
+    not per customer; 0 disables given limit) [interduo]
+  - security: userpanel credential reminder sends a single-use PIN reset link (new table up_pin_tokens, tokens
+    are stored hashed) instead of the PIN, the PIN is no longer regenerated on reminder request and the old PIN
+    works until the customer sets a new one on the linked page; %link placeholder in userpanel.reminder_mail_body
+    and userpanel.reminder_sms_body ('%pin' is replaced with the link too), link base is the HTTPS division
+    userpanel URL or userpanel.url (HTTPS required, never taken from a request header), PIN changes revoke open
+    reset links, credential reminder response does not reveal if the customer exists
+    (variables: userpanel.url, default: empty; userpanel.pin_reset_link_validity, default: 1800) [interduo]
   - enhancement: document send dialog with recipient picker and editable subject/body on customer card;
     invoice and document send dialogs are also available on invoice and document lists and support
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
