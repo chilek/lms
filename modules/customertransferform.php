@@ -26,7 +26,7 @@
 
 $cid = $_GET['id'];
 $type = $_GET['type'];
-$value = $_GET['value'];
+$value = $_GET['value'] ?? null;
 $Before = array ("%CID%", "%LongCID%");
 $After = array ($cid, sprintf('%04d', $cid));
 $payment_title = str_replace($Before, $After, ConfigHelper::getConfig('finances.pay_title', 'Abonament - ID:%CID% %LongCID%'));
