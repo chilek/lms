@@ -820,7 +820,7 @@ switch ($action) {
                 'number' => $receipt['number'],
                 'template' => $DB->GetOne('SELECT template FROM numberplans WHERE id = ?', array($receipt['numberplanid'])),
                 'cdate' => $receipt['cdate'],
-                'customerid' => $customer['id'],
+                'customerid' => $customer['id'] ?? null,
             ));
 
             $args = array(
@@ -867,7 +867,7 @@ switch ($action) {
                 'number' => $receipt['number'],
                 'template' => $template,
                 'cdate' => $receipt['cdate'],
-                'customerid' => $customer['id'],
+                'customerid' => $customer['id'] ?? null,
             ));
 
             // cash-in
@@ -883,7 +883,7 @@ switch ($action) {
                 'number' => $number,
                 'template' => $DB->GetOne('SELECT template FROM numberplans WHERE id = ?', array($numberplan)),
                 'cdate' => $receipt['cdate'],
-                'customerid' => $customer['id'],
+                'customerid' => $customer['id'] ?? null,
             ));
 
             $args = array(
