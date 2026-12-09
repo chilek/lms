@@ -34,6 +34,9 @@ $script_help = <<<EOF
 -c, --schedule-tickets   create events for tickets that have scheduling set
                          (without this option only print events which would be created);
 -d, --debug              print all possible output;
+
+For cron, use --schedule-tickets --quiet to write events without routine output.
+Set rt.schedule_planning_forward_events to configure the number of open events (default: 3).
 EOF;
 
 require_once('script-options.php');
@@ -102,18 +105,14 @@ function nextOccurrence(int $anchor, int $periodicity, int $after, int $today): 
 
 $today = strtotime('today');
 
-$ticketsToPlan = $LMS->GetQueueContents([
-    'periodicity' => -1,
-    'state' => -1,
-    'count' => false,
-    'short' => true,
-]);
-if (empty($ticketsToPlan)) {
-    exit(0);
-}
+// The CLI has no logged-in user. Select tickets without the web queue permission filters.
+$ticketIds = $DB->GetCol(
+    'SELECT id FROM rttickets WHERE deleted = 0 AND periodicity > 0 AND state <> ? ORDER BY createtime DESC',
+    [RT_RESOLVED]
+);
 
-foreach ($ticketsToPlan as $t) {
-    $ticket = $LMS->GetTicketContents($t['id']);
+foreach ($ticketIds ?: [] as $ticketId) {
+    $ticket = $LMS->GetTicketContents($ticketId);
     if (empty($ticket)) {
         continue;
     }
