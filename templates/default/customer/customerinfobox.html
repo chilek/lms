@@ -302,10 +302,10 @@
 									{/if}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type == $smarty.const.BILLING_ADDRESS}
+										{if $v.location_address_type == $smarty.const.BILLING_ADDRESS && $v.location}
 											<tr>
 												<td colspan="2">
-													{location_address address=$v.location name=$v.location_name teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="billing address"}
+													{location_address address=$v.location name=$v.location_name icon="home" teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="billing address"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -349,10 +349,10 @@
 									{/foreach}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type == $smarty.const.POSTAL_ADDRESS}
+										{if $v.location_address_type == $smarty.const.POSTAL_ADDRESS && $v.location}
 											<tr>
 												<td colspan="2">
-													{location_address address=$v.location name=$v.location_name ten=$v.location_ten teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="postal address"}
+													{location_address address=$v.location name=$v.location_name ten=$v.location_ten icon="message" teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="postal address"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -396,15 +396,17 @@
 									{/foreach}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type != $smarty.const.BILLING_ADDRESS && $v.location_address_type != $smarty.const.POSTAL_ADDRESS}
+										{if $v.location_address_type != $smarty.const.BILLING_ADDRESS && $v.location_address_type != $smarty.const.POSTAL_ADDRESS && $v.location}
 											<tr>
 												<td colspan="2">
 													{if $v.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
 														{$address_title = "default location address"}
+														{$address_icon = "default-customer-location"}
 													{else}
 														{$address_title = "location/recipient address"}
+														{$address_icon = "customer-location"}
 													{/if}
-													{location_address address=$v.location name=$v.location_name ten=$v.location_ten teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title=$address_title}
+													{location_address address=$v.location name=$v.location_name ten=$v.location_ten icon=$address_icon teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title=$address_title}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',

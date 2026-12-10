@@ -2068,4 +2068,63 @@ class LMSSmartyPlugins
 
         return date($dateFormat, $params['date'] ?? $params['value'] ?? time());
     }
+
+    public static function locationAddressFunction(array $params, $template)
+    {
+        $address = isset($params['address']) ? trim((string) $params['address']) : '';
+        $address = trim($address, " \t\n\r\0\x0B,");
+        if ($address === '') {
+            return '';
+        }
+
+        $safe = htmlspecialchars($address, ENT_QUOTES, 'UTF-8');
+
+        $prefix = '';
+        if (!empty($params['name'])) {
+            $prefix .= htmlspecialchars((string) $params['name'], ENT_QUOTES, 'UTF-8') . ', ';
+        }
+        if (!empty($params['ten'])) {
+            $prefix .= trans('TEN') . ' ' . htmlspecialchars((string) $params['ten'], ENT_QUOTES, 'UTF-8') . ', ';
+        }
+
+        $visible = $safe;
+        if (!empty($params['teryt']) && $params['teryt'] !== '0' && $params['teryt'] !== 'false') {
+            if (array_key_exists('show_numeric_identifiers', $params)) {
+                $show_numeric = !in_array($params['show_numeric_identifiers'], array(false, 0, '0', 'false', ''), true);
+            } else {
+                $show_numeric = ConfigHelper::checkConfig('teryt.show_numeric_identifiers');
+            }
+
+            if ($show_numeric) {
+                $terc = htmlspecialchars((string) ($params['terc'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $simc = htmlspecialchars((string) ($params['simc'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $ulic = htmlspecialchars((string) ($params['ulic'] ?? ''), ENT_QUOTES, 'UTF-8');
+                if (empty($params['street'])) {
+                    $comment = '<span class="nobr">TERC: ' . $terc . ',</span> <span class="nobr">SIMC: ' . $simc . '</span>';
+                } else {
+                    $comment = '<span class="nobr">TERC: ' . $terc . ',</span> <span class="nobr">SIMC: ' . $simc . ',</span> <span class="nobr">ULIC: ' . $ulic . '</span>';
+                }
+                $visible = trans('$a ($b)', $safe, $comment);
+            } else {
+                $visible = trans('$a (TERYT)', $safe);
+            }
+        }
+
+        $title = '';
+        if (!empty($params['title'])) {
+            $title = ' title="' . htmlspecialchars(trans($params['title']), ENT_QUOTES, 'UTF-8') . '"';
+        }
+
+        $icon = 'location';
+        if (!empty($params['icon']) && preg_match('/^[a-z0-9-]+$/', (string) $params['icon'])) {
+            $icon = (string) $params['icon'];
+        }
+
+        return self::iconFunction(array(
+            'name' => $icon,
+            'class' => 'lms-ui-button-clipboard',
+            'tip' => 'Copy to clipboard',
+            'data_clipboard_text' => $safe,
+        ), $template) . ' <span' . $title . '>' . $prefix . $visible . '</span>';
+    }
 }
