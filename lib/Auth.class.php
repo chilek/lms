@@ -97,12 +97,14 @@ class Auth
         $this->_revision = '';
 
         $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        $trusted_proxies = ConfigHelper::getConfig('phpui.trusted_proxies', '');
-        if ($trusted_proxies !== '' && Utils::isAllowedIP($ip, $trusted_proxies) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
-                if (filter_var($hop, FILTER_VALIDATE_IP) && !Utils::isAllowedIP($hop, $trusted_proxies)) {
-                    $ip = $hop;
-                    break;
+        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            $trustedProxies = ConfigHelper::getConfig('phpui.trusted_proxies');
+            if (!empty($trustedProxies) && Utils::isAllowedIP($ip, $trustedProxies)) {
+                foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
+                    if (filter_var($hop, FILTER_VALIDATE_IP) && !Utils::isAllowedIP($hop, $trustedProxies)) {
+                        $ip = $hop;
+                        break;
+                    }
                 }
             }
         }
@@ -342,45 +344,9 @@ class Auth
         }
     }
 
-    private function verifyAddressList($addresslist = '')
+    public function VerifyHost(string $hosts = ''): bool
     {
-        $addresslist = preg_split("/([\s]+|[\s]*,[\s]*)/", $addresslist, -1, PREG_SPLIT_NO_EMPTY);
-        $isin = false;
-
-        foreach ($addresslist as $value) {
-            $net = '';
-            $mask = '';
-
-            if (strpos($value, '/') === false) {
-                $net = $value;
-            } else {
-                [$net, $mask] = explode('/', $value);
-            }
-
-            $net = trim($net);
-            $mask = trim($mask);
-
-            if ($mask == '') {
-                $mask = '255.255.255.255';
-            } elseif (is_numeric($mask)) {
-                $mask = prefix2mask($mask);
-            }
-
-            if (isipinstrict($this->ip, $net, $mask)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public function VerifyHost($hosts = '')
-    {
-        if (!$hosts) {
-            return true;
-        }
-
-        if ($this->verifyAddressList($hosts)) {
+        if (Utils::isAllowedIP($this->ip, $hosts)) {
             return true;
         } else {
             $this->error = trans('Access denied!');
@@ -388,17 +354,9 @@ class Auth
         }
     }
 
-    public function verifyTrustedHost($hosts = '')
+    public function verifyTrustedHost(?string $hosts = ''): bool
     {
-        if (!$hosts) {
-            return false;
-        }
-
-        if ($this->verifyAddressList($hosts)) {
-            return true;
-        } else {
-            return false;
-        }
+        return Utils::isAllowedIP($this->ip, $hosts, false);
     }
 
     private function VerifyDivision($userid)
@@ -509,7 +467,7 @@ class Auth
                                     VALUES (?, ?, ?NOW?, ?, ?)',
                                     array(
                                         $this->id,
-                                        !empty($this->authcode) ?: '',
+                                        empty($this->authcode) ? '' : $this->authcode,
                                         1,
                                         empty($this->lastip) ? null : ip2long($this->lastip),
                                     )
@@ -527,7 +485,7 @@ class Auth
                                 VALUES (?, ?, ?NOW?, ?)',
                                 array(
                                     $this->id,
-                                    !empty($this->authcode) ?: '',
+                                    empty($this->authcode) ? '' : $this->authcode,
                                     empty($this->lastip) ? null : ip2long($this->lastip),
                                 )
                             );

@@ -1,0 +1,301 @@
+{if !isset($invoiceSendDialogPreviewUrl)}
+	{assign var="invoiceSendDialogPreviewUrl" value="?m=invoicesend&action=preview&api=1&marks=cash"}
+{/if}
+{if !isset($invoiceSendDialogMarksSelector)}
+	{assign var="invoiceSendDialogMarksSelector" value='[form="addbalance-form"].lms-ui-multi-check:checked'}
+{/if}
+{if !isset($invoiceSendDialogWhichSelector)}
+	{assign var="invoiceSendDialogWhichSelector" value='[form="addbalance-form"][name^="which"]:checked'}
+{/if}
+{if !isset($invoiceSendDialogMarksParam)}
+	{assign var="invoiceSendDialogMarksParam" value="cash"}
+{/if}
+
+<style>
+
+	#invoice-send-dialog {
+		display: none;
+		min-width: 40em;
+	}
+
+	#invoice-send-dialog .invoice-send-recipient {
+		display: block;
+	}
+
+	#invoice-send-dialog input[type="text"],
+	#invoice-send-dialog input[type="email"],
+	#invoice-send-dialog textarea {
+		width: 98%;
+	}
+
+	#invoice-send-dialog textarea {
+		resize: vertical;
+	}
+
+</style>
+
+<div id="invoice-send-dialog" class="lms-ui-dialog" title="{trans("Send invoices")}">
+	<form method="post" id="invoice-send-form" target="_blank"
+		data-customer-id="{$invoiceSendCustomerId|default:''}">
+		<input type="hidden" name="invoicesend[customerid]" value="">
+		<div class="invoice-send-marks"></div>
+		<ol class="dialog-box">
+			<li id="invoice-send-warning" class="red" role="status" style="display: none;"></li>
+			<li id="invoice-send-recipients-box">
+				<strong>{trans("Recipients:")}</strong>
+				<div id="invoice-send-recipients">
+				{foreach $invoiceSendContacts|default:[] as $contact}
+					{$contactDisabled = ($contact.type & $smarty.const.CONTACT_DISABLED) == $smarty.const.CONTACT_DISABLED}
+					{$contactInvoices = ($contact.type & $smarty.const.CONTACT_INVOICES) == $smarty.const.CONTACT_INVOICES}
+					<label class="invoice-send-recipient{if $contactDisabled} blend{/if}">
+						<input type="checkbox" name="invoicesend[recipients][]" value="{$contact.contact|escape}"
+							{if $contactInvoices && !$contactDisabled} checked{/if}>
+						{$contact.fullname|escape}
+					</label>
+				{/foreach}
+				</div>
+			</li>
+			<li id="invoice-send-extraemail-box">
+				<strong>{trans("Additional e-mail:")}</strong><br>
+				<input type="email" name="invoicesend[extraemail]">
+			</li>
+			<li id="invoice-send-common-text" style="display: none;">
+				<label>
+					<input type="hidden" name="invoicesend[commontext]" value="0">
+					<input type="checkbox" name="invoicesend[commontext]" value="1" id="invoice-send-common-text-checkbox">
+					{trans("Use this subject and body for all selected invoices")}
+				</label>
+			</li>
+			<li>
+				<strong>{trans("Subject:")}</strong><br>
+				<input type="text" name="invoicesend[subject]" required>
+			</li>
+			<li>
+				<strong>{trans("Body:")}</strong><br>
+				<textarea name="invoicesend[body]" class="lms-ui-wysiwyg-editor" data-wysiwyg="false" rows="12"></textarea>
+			</li>
+		</ol>
+		<div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix">
+			<div class="ui-dialog-buttonset">
+				{button type="submit" class="lms-ui-button ui-button ui-corner-all ui-widget" icon="mail"
+					id="invoice-send-apply-button" label="Send"}
+				{button class="lms-ui-button ui-button ui-corner-all ui-widget" icon="cancel"
+					id="invoice-send-cancel-button" label="Cancel"}
+			</div>
+		</div>
+	</form>
+</div>
+
+<script>
+
+	var invoiceSendDialog;
+	var invoiceSendMixedCustomers = false;
+	var invoiceSendPreview;
+	var invoiceSendDialogPreviewUrl = {json_encode($invoiceSendDialogPreviewUrl)};
+	var invoiceSendDialogMarksSelector = {json_encode($invoiceSendDialogMarksSelector)};
+	var invoiceSendDialogWhichSelector = {json_encode($invoiceSendDialogWhichSelector)};
+	var invoiceSendDialogMarksParam = {json_encode($invoiceSendDialogMarksParam)};
+
+	function renderInvoiceSendContacts(contacts) {
+		var box = $('#invoice-send-recipients').empty();
+		if (!contacts) {
+			return;
+		}
+		$.each(contacts, function() {
+			var label = $('<label>', { 'class': 'invoice-send-recipient' + (this.disabled ? ' blend' : '') });
+			$('<input>', {
+				type: 'checkbox',
+				name: 'invoicesend[recipients][]',
+				value: this.contact,
+				checked: !!this.checked
+			}).appendTo(label);
+			label.append(document.createTextNode(' ' + this.fullname));
+			box.append(label);
+		});
+	}
+
+	function openInvoiceSendDialog() {
+		var button = $('#send-invoices');
+		if (button.prop('disabled')) {
+			return;
+		}
+		button.prop('disabled', true);
+
+		var form = $('#invoice-send-form');
+		var marks = $(invoiceSendDialogMarksSelector).serializeArray();
+		var data = marks.slice();
+		var customerId = form.attr('data-customer-id');
+		if (customerId) {
+			data.push({ name: 'customerid', value: customerId });
+		}
+
+		$.ajax({
+			url: invoiceSendDialogPreviewUrl,
+			method: 'POST',
+			dataType: 'json',
+			data: data
+		}).done(function(result) {
+			if (result.error) {
+				alertDialog(result.error, button);
+				return;
+			}
+			var markFields = form.find('.invoice-send-marks').empty();
+			$.each(marks, function() {
+				$('<input>', { type: 'hidden', name: this.name, value: this.value }).appendTo(markFields);
+			});
+			form.find('#invoice-send-warning').text(result.warning || '').toggle(!!result.warning);
+			form.find('[name="invoicesend[extraemail]"]').val('');
+			invoiceSendMixedCustomers = !!result.mixedCustomers;
+			if (invoiceSendMixedCustomers) {
+				$('#invoice-send-recipients-box, #invoice-send-extraemail-box').hide();
+				$('#invoice-send-form [name="invoicesend[customerid]"]').val('');
+				renderInvoiceSendContacts([]);
+			} else {
+				$('#invoice-send-recipients-box, #invoice-send-extraemail-box').show();
+				$('#invoice-send-form [name="invoicesend[customerid]"]').val(result.customerid || '');
+				renderInvoiceSendContacts(result.contacts);
+			}
+			var invoiceSendSubject = $('#invoice-send-form [name="invoicesend[subject]"]');
+			var invoiceSendBody = $('#invoice-send-form [name="invoicesend[body]"]');
+			var invoiceSendCommonText = $('#invoice-send-common-text');
+			var invoiceSendCommonTextCheckbox = $('#invoice-send-common-text-checkbox');
+			var invoiceSendMixedTemplates = !!result.mixedTemplates;
+
+			invoiceSendBody.trigger('lms:visual_editor_change_required', {
+				ifShow: false
+			});
+			invoiceSendSubject.val(result.subject);
+			invoiceSendBody.val(result.body);
+			invoiceSendBody.data('invoiceSendFormat', result.format);
+			invoiceSendPreview = result.singleInvoice ? {
+				subject: invoiceSendSubject.val(),
+				body: invoiceSendBody.val(),
+				html: result.format == 'html',
+				bodyEdited: false
+			} : null;
+			invoiceSendCommonText.toggle(invoiceSendMixedTemplates);
+			invoiceSendCommonTextCheckbox.prop('checked', !invoiceSendMixedTemplates);
+			invoiceSendSubject.prop('disabled', invoiceSendMixedTemplates).prop('required', !invoiceSendMixedTemplates);
+			invoiceSendBody.prop('disabled', invoiceSendMixedTemplates);
+			invoiceSendDialog.open();
+			if (!invoiceSendMixedTemplates && result.format == 'html') {
+				invoiceSendBody.trigger('lms:visual_editor_change_required', {
+					ifShow: true
+				});
+			}
+		}).fail(function(jqXHR) {
+			alertDialog($t('AJAX: Invalid result - status: $a', jqXHR.status), button);
+		}).always(function() {
+			button.prop('disabled', false);
+		});
+	}
+
+	$(function() {
+		invoiceSendDialog = new LmsUiDialog('invoice-send-dialog', {
+			width: 'auto',
+			position: {
+				my: "left bottom",
+				at: "top right",
+				of: $('#send-invoices')
+			}
+		});
+
+		$('#invoice-send-cancel-button').click(function() {
+			invoiceSendDialog.close();
+		});
+
+		$('#invoice-send-common-text-checkbox').change(function() {
+			var useCommonText = $(this).prop('checked');
+			var invoiceSendSubject = $('#invoice-send-form [name="invoicesend[subject]"]');
+			var invoiceSendBody = $('#invoice-send-form [name="invoicesend[body]"]');
+
+			invoiceSendSubject.prop('disabled', !useCommonText).prop('required', useCommonText);
+			invoiceSendBody.prop('disabled', !useCommonText);
+			invoiceSendBody.trigger('lms:visual_editor_change_required', {
+				ifShow: false
+			});
+			if (useCommonText && invoiceSendBody.data('invoiceSendFormat') == 'html') {
+				invoiceSendBody.trigger('lms:visual_editor_change_required', {
+					ifShow: true
+				});
+			}
+		});
+
+		var invoiceSendForm = $('#invoice-send-form');
+		var invoiceSendBody = invoiceSendForm.find('[name="invoicesend[body]"]');
+		var invoiceSendWysiwyg = '[name="invoicesend[wysiwyg][body]"]';
+
+		invoiceSendBody.on('input', function() {
+			if (invoiceSendPreview) {
+				invoiceSendPreview.bodyEdited = true;
+			}
+		});
+		invoiceSendForm[0].addEventListener('click', function(event) {
+			// Capture visual edits before the shared mode toggle removes the editor.
+			if (invoiceSendPreview && $(event.target).is(invoiceSendWysiwyg + ':checkbox')
+				&& typeof tinymce !== 'undefined') {
+				var editor = tinymce.get(invoiceSendBody.attr('id'));
+				if (editor && editor.isDirty()) {
+					invoiceSendPreview.bodyEdited = true;
+				}
+			}
+		}, true);
+
+		invoiceSendForm.submit(function() {
+			var form = $(this);
+
+			// Save may normalize untouched HTML and also resets TinyMCE's dirty flag.
+			var editor = typeof tinymce === 'undefined' ? null : tinymce.get(invoiceSendBody.attr('id'));
+			var visualBodyEdited = editor && editor.isDirty();
+			if (typeof tinymce !== 'undefined') {
+				tinymce.triggerSave();
+			}
+
+			if (!invoiceSendMixedCustomers
+				&& !form.find('[name="invoicesend[recipients][]"]:checked').length
+				&& !form.find('[name="invoicesend[extraemail]"]').val().trim().length) {
+				$('#invoice-send-apply-button').prop('disabled', false);
+				alertDialog($t('Unable to send message. No recipients selected!'), this);
+				return false;
+			}
+
+			if (invoiceSendPreview) {
+				var subject = form.find('[name="invoicesend[subject]"]');
+				var format = form.find(invoiceSendWysiwyg);
+				var html = format.filter(':checkbox').prop('checked') === true;
+				var bodyEdited = html && editor
+					? visualBodyEdited || invoiceSendPreview.bodyEdited
+					: invoiceSendBody.val() !== invoiceSendPreview.body;
+				var bodyUnchanged = html === invoiceSendPreview.html && !bodyEdited;
+				// Let the server render unchanged fields against current invoice data.
+				subject.prop('disabled', subject.val() === invoiceSendPreview.subject);
+				invoiceSendBody.prop('disabled', bodyUnchanged);
+				format.prop('disabled', bodyUnchanged);
+			}
+
+			var add = "";
+			var which = 0;
+			$(invoiceSendDialogWhichSelector).each(function() {
+				which += parseInt($(this).val());
+			});
+			add += "&which=" + which;
+			if (which & {$smarty.const.DOC_ENTITY_DUPLICATE}) {
+				var duplicate_date = parseInt($('[name="duplicate-date"]').val());
+				if (duplicate_date > 0) {
+					add += "&duplicate-date=" + duplicate_date;
+				}
+			}
+			form.attr('action', '?m=invoicesend&marks=' + invoiceSendDialogMarksParam + add);
+
+			setTimeout(function() {
+				if (invoiceSendPreview) {
+					form.find('[name="invoicesend[subject]"], [name="invoicesend[body]"], ' + invoiceSendWysiwyg)
+						.prop('disabled', false);
+				}
+				invoiceSendDialog.close();
+				$('#invoice-send-apply-button').prop('disabled', false);
+			}, 0);
+		});
+	});
+
+</script>

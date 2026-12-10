@@ -76,9 +76,6 @@ function Traffic($from = 0, $to = 0, $owner = 0, $order = '')
         case 'nodeid':
             $order = ' ORDER BY nodeid';
             break;
-        case 'download':
-            $order = ' ORDER BY download DESC';
-            break;
         case 'upload':
             $order = ' ORDER BY upload DESC';
             break;
@@ -87,6 +84,10 @@ function Traffic($from = 0, $to = 0, $owner = 0, $order = '')
             break;
         case 'ip':
             $order = ' ORDER BY ipaddr';
+            break;
+        case 'download':
+        default:
+            $order = ' ORDER BY download DESC';
             break;
     }
 

@@ -59,7 +59,7 @@ $this->Execute("
 	ALTER TABLE cash ALTER customerid SET DEFAULT 0;
 	CREATE INDEX cash_customerid_idx ON cash(customerid);
 
-	ALTER TABLE userassignments DROP CONSTRAINT userassignments_usergroupid_key;
+	ALTER TABLE userassignments DROP CONSTRAINT IF EXISTS userassignments_usergroupid_key;
 	ALTER TABLE userassignments ADD customerid integer;
 	UPDATE userassignments SET customerid = userid;
 	ALTER TABLE userassignments DROP userid;

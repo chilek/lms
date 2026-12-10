@@ -1815,7 +1815,7 @@ $producer[] = "D-Link";
 function mkpw($nchars)
 {
     $allowed='0123456789ABCDEF';
-    mt_srand((double) microtime() * 100000000);
+    mt_srand((float) microtime() * 100000000);
     $return = '';
     while (strlen($return)<$nchars) {
         $return .= $allowed[mt_rand(0, strlen($allowed)-1)];

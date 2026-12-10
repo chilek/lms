@@ -852,7 +852,7 @@ function tariffSelectionHandler() {
 
 $('#tariff-select').change(tariffSelectionHandler);
 
-function claculatePriceFromGross() {
+function calculatePriceFromGross() {
 	let grossPriceElemVal = grossPriceElem.val();
 	grossPriceElemVal = parseFloat(grossPriceElemVal.replace(/[\,]+/, '.'));
 
@@ -874,7 +874,7 @@ function claculatePriceFromGross() {
 	}
 }
 
-function claculatePriceFromNet() {
+function calculatePriceFromNet() {
 	let netPriceElemVal = netPriceElem.val();
 	netPriceElemVal = parseFloat(netPriceElemVal.replace(/[\,]+/, '.'))
 
@@ -900,7 +900,7 @@ $('#netflag').on('change', function () {
 	if (netFlagElem.is(':checked')) {
 		grossPriceElem.prop('disabled', true);
 		netPriceElem.prop('disabled', false);
-		claculatePriceFromNet();
+		calculatePriceFromNet();
 		invoiceElem.prop('required', true);
 		if (invoiceElem.val() === assignment_settings.DOC_DNOTE) {
 			invoiceElem.val('');
@@ -909,7 +909,7 @@ $('#netflag').on('change', function () {
 	} else {
 		grossPriceElem.prop('disabled', false);
 		netPriceElem.prop('disabled', true);
-		claculatePriceFromGross();
+		calculatePriceFromGross();
 		invoiceElem.prop('required', false).removeClass('lms-ui-error');
 		invoiceElem.find('option[value="' + assignment_settings.DOC_DNOTE + '"]').prop('disabled', false);
 	}
@@ -917,19 +917,19 @@ $('#netflag').on('change', function () {
 
 $("#tax").on('change', function () {
 	if (netFlagElem.is(':checked')) {
-		claculatePriceFromNet();
+		calculatePriceFromNet();
 	} else {
-		claculatePriceFromGross();
+		calculatePriceFromGross();
 	}
 });
 
 $("#grossprice").change(function () {
-	claculatePriceFromGross();
+	calculatePriceFromGross();
 	$("#target_price").change();
 });
 
 $("#netprice").change(function () {
-	claculatePriceFromNet();
+	calculatePriceFromNet();
 	$("#target_price").change();
 });
 

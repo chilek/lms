@@ -126,12 +126,19 @@
 						<option value="month"{if $listdata.cat == "month"} selected{/if}>{trans("month (YYYY/MM)")}</option>
 						<option value="year"{if $listdata.cat == "year"} selected{/if}>{trans("year (YYYY)")}</option>
 						<option value="number"{if $listdata.cat == "number"} selected{/if}>{trans("number")}</option>
-						<option value="value"{if $listdata.cat == "value"} selected{/if}>{trans("value")}</option>
-						<option value="name"{if $listdata.cat == "name"} selected{/if}>{trans("customer name")}</option>
 						<option value="ten"{if $listdata.cat == "ten"} selected{/if}>{trans("TEN")}</option>
 						<option value="address"{if $listdata.cat == "address"} selected{/if}>{trans("address")}</option>
-						<option value="cnotes"{if $listdata.cat == "cnotes"} selected{/if}>{trans("show only credit notes")}</option>
 					</select>&nbsp;
+					<label>
+						{trans("Value from")}
+						<input type="text" name="valuefrom" value="{$listdata.valuefrom}" size="8"
+							{tip text="Enter the gross value lower bound, inclusive."}>
+					</label>
+					<label>
+						{trans("Value to")}
+						<input type="text" name="valueto" value="{$listdata.valueto}" size="8"
+							{tip text="Enter the gross value upper bound, inclusive. Equal bounds match that exact value."}>
+					</label>
 					<label>
 						{trans("Plan:")}
 						<input type="hidden" name="numberplanid" value="all">
@@ -189,6 +196,12 @@
 						<input type="checkbox" name="hideclosed"{if $listdata.hideclosed} checked{/if}>
 						{trans("hide accounted<!plural>")}
 					</label>
+					{if !$proforma}
+					<label>
+						<input type="checkbox" name="cnotes"{if $listdata.cnotes} checked{/if}>
+						{trans("show only credit notes")}
+					</label>
+					{/if}
 					<label {tip text="translates into JPK MPP flag"}>
 						<input type="checkbox" name="splitpayment"{if $listdata.splitpayment} checked{/if}>
 						{trans("split payment")}
@@ -280,7 +293,7 @@
 			{if $invoice.sendinvoices && !$invoice.cancelled && ($invoice.type == $smarty.const.DOC_INVOICE || $invoice.type == $smarty.const.DOC_CNOTE || $invoice.type == $smarty.const.DOC_INVOICE_PRO)}
 				{if empty($invoice.ksefsubmission) || $invoice.ksefstatus == 200 || $offline_support && isset($invoice.ksefstatus) && $invoice.ksefstatus == 0}
 					{textformat assign="tip" wrap=5000}
-						{if $invoice.senddate}{trans("Send invoice again")}<br><strong>{t a=$invoice.senddate|date_format:"Y-m-d H:i"}(already sent on $a){/t}</strong>{else}{trans("Send invoice")}{/if}
+						{if $invoice.senddate}{trans("Send invoice again")}<br><strong>{if empty($invoice.sentemails)}{t a=$invoice.senddate|date_format:"Y-m-d H:i"}(already sent on $a){/t}{else}{t a=$invoice.senddate|date_format:"Y-m-d H:i" b=$invoice.sentemails|escape}(already sent on $a to $b){/t}{/if}</strong>{else}{trans("Send invoice")}{/if}
 					{/textformat}
 					{button type="link" icon="{if $invoice.senddate}mailsent{else}mail{/if}" class="send-invoice" href="?m=invoicesend&id={$invoice.id}"
 						tip=$tip}
@@ -294,7 +307,7 @@
 								{button type="link" icon="clone" href="?m=invoicenew&action=init&id={$invoice.id}&clone=1"
 									tip="Clone"}
 							{/if}
-							{button type="link" icon="correction" href="?m=invoicenote&id={$invoice.id}&action=init" tip="Revise"}
+							{button type="link" icon="correction" class="revise-invoice" href="?m=invoicenote&id={$invoice.id}&action=init" tip="Revise"}
 						{/if}
 					{/if}
 					{if ($invoice.type == $smarty.const.DOC_INVOICE || $invoice.type == $smarty.const.DOC_INVOICE_PRO) && !$invoice.closed && !$invoice.referenced && !$invoice.archived}
@@ -529,6 +542,11 @@
 
 <script>
 
+	$('.revise-invoice').click(function() {
+		location.href = $(this).attr('href') + '&form_tab_id=' + lmsTabId;
+		return false;
+	});
+
 	$('.delete-invoice').click(function () {
 		var published = parseInt($(this).closest('tr').attr('data-published'));
 		var number = $(this).closest('tr').attr('data-number');
@@ -695,6 +713,11 @@
 			return;
 		}
 
+		{if isset($invoiceSendDialog)}
+			openInvoiceSendDialog();
+			return;
+		{/if}
+
 		confirmDialog($t("Are you sure, you want to send invoices to customers?"), this).done(function () {
 			var add = "";
 			var which = 0;
@@ -796,5 +819,13 @@
 	});
 
 </script>
+
+{if isset($invoiceSendDialog)}
+	{include file="customer/customerinvoicesenddialog.html"
+		invoiceSendDialogPreviewUrl="?m=invoicesend&action=preview&api=1&marks=invoice"
+		invoiceSendDialogMarksSelector='form[name="page"] input.lms-ui-multi-check:checked'
+		invoiceSendDialogWhichSelector='form[name="page"] [name^="which"]:checked'
+		invoiceSendDialogMarksParam="invoice"}
+{/if}
 
 {/block}

@@ -196,7 +196,7 @@ class xajaxFunctionPlugin extends xajaxRequestPlugin
 
         Returns:
 
-        boolean - True if the current request can be handled by this plugin;
+        bool - True if the current request can be handled by this plugin;
             false otherwise.
     */
     public function canProcessRequest()

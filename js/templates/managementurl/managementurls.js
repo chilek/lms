@@ -42,6 +42,8 @@ function toggleEditManagementUrl(id) {
 			.find('.url-info-field').hide().end()
 			.find('.url-edit-field').show();
 
+		$('#managementurltable .lms-ui-tab-table-row.header .comment .url-edit-field').show();
+
 		$('#cancel_button_' + id + ',#save_button_' + id).show();
 		$('#edit_button_' + id).hide();
 		$('#edit_button_' + id).closest('.lms-ui-tab-table-row').find('.url-edit-field').each(function() {
@@ -51,6 +53,8 @@ function toggleEditManagementUrl(id) {
 		$('#managementurltable [data-urlid="' + id + '"]')
 			.find('.url-info-field').show().end()
 			.find('.url-edit-field').hide();
+
+		$('#managementurltable .lms-ui-tab-table-row.header .comment .url-edit-field').hide();
 
 		$('#cancel_button_' + id + ',#save_button_' + id).hide();
 		$('#edit_button_' + id).show();

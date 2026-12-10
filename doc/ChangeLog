@@ -1297,6 +1297,70 @@ version 28-git (????-??-??):
   - enhacement: 'hide_data_summaries' permission block access to customer and node search result presenation
     in tabelar or csv format [chilan]
   - improvement: added persistent filter support to netranges module [chilan]
+  - enhancement: suggest similar open tickets (same customer, phone or e-mail, and a similar subject
+    or recently created) when adding a ticket; new 'rt.similar_tickets' (default: true),
+    'rt.similar_tickets_limit' (default: 8) and 'rt.similar_tickets_days' (default: 30)
+    configuration variables [interduo]
+  - improvement: 'mail.encoding' with '8bit' as default value allows to control transfer encoding used
+    in posts sent via PHPMailer library [chilan]
+  - devel: shell placeholders in radius disconnect, ping, traffic, session and customer-call
+    commands are quoted automatically; do not wrap them in extra quotes. Default
+    'phpui.radius_disconnect_command' is 'echo Framed-IP-Address=%ip% | radclient
+    %nasip%:3799 disconnect %secret%' [interduo]
+  - devel: lms-fping runs the configured command without a shell. Only redirects to
+    /dev/null or another descriptor are ignored; other shell metacharacters are rejected [interduo]
+  - security/bugfix: file name sanity checking of file uploaded via web browser especially
+    for helpdesk attachments [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - bugfix/security: local privilege escalation in daemon (daemon is deprected for several year so
+    we finally remove it) [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - security/bugfix: file name sanity checking of file uploaded as helpdesk attachments via lms-rtparser.php
+    backend script [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - security/bugfix: (CVE-2026-127142) file name sanity checking of file uploaded via web browser
+    especially for helpdesk attachments
+    [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - bugfix/security: (CVE-2026-127143) local privilege escalation in daemon (daemon is deprected
+    for several year so we finally remove it)
+    [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - security/bugfix: (CVE-2026-129961) file name sanity checking of file uploaded as helpdesk
+    attachments via lms-rtparser.php backend script
+    [report by Robert Jaroszuk @ Nordasys <robert.jaroszuk@nordasys.com>]
+  - enhancement: automatic cash documents can be generated for commited cash imports (cash source to cash
+    registry assignment is required to activate this mechanism) [chilan]
+  - enhancement: show last-sent e-mail address in invoice send tooltip [interduo]
+  - enhancement: invoice send dialog with recipient picker and editable subject/body with substituted
+    placeholders, sending one e-mail with all selected invoices attached
+    (variable: phpui.invoice_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
+  - enhancement: helpdesk categories assigned to users can be skipped in ticket access checks and queue ticket lists
+    (variable: rt.category_privileges, default: true; false makes queue rights decide about access to tickets,
+    ticket owner and verifier get access too when rt.additional_user_permission_checks is enabled, explicit zero
+    queue rights still deny access, helpdesk search and quick search are still filtered by user categories) [interduo]
+  - improvement: 'sendinvoices.smtp_secure' allows to override global value of 'mail.smtp_secure' [chilan]
+  - enhancement: 'tickets' resource type in bin/lms-cleanup.php permanently removes
+    resolved tickets older than --time-limit (by resolvetime), including attachment files [interduo]
+  - enhancement: invoice list can be filtered by value from and value to; equal bounds match that exact value [interduo]
+  - bugfix/security: (CVE-2026-147450) fixed sql injection in 'flags' argument handling in tarifflist module [chilan]
+  - bugfix/security: (CVE-2026-147451) fixed checking if current given ip address belongs to specified prefix list
+    (both IPv4 and IPv6 protocols are supported) [chilan]
+  - security: userpanel SMS sending (credential reminders, one-time login passwords and document approval codes)
+    is rate limited in the database (new table up_sms_attempts) per customer, per IP address (IPv6 per /64 prefix)
+    and globally per day instead of per PHP session, the quota is reserved atomically under a database lock,
+    refused sending is logged to syslog and a countdown is shown
+    (variables: userpanel.sms_limit_window, default: 3600; userpanel.sms_limit_per_customer, default: 5;
+    userpanel.sms_limit_per_ip, default: 10; userpanel.sms_min_interval, default: 60;
+    userpanel.sms_daily_limit, default: 0 - no limit; the daily limit applies globally to the whole userpanel,
+    not per customer; 0 disables given limit) [interduo]
+  - security: userpanel credential reminder sends a single-use PIN reset link (new table up_pin_tokens, tokens
+    are stored hashed) instead of the PIN, the PIN is no longer regenerated on reminder request and the old PIN
+    works until the customer sets a new one on the linked page; %link placeholder in userpanel.reminder_mail_body
+    and userpanel.reminder_sms_body ('%pin' is replaced with the link too), link base is the HTTPS division
+    userpanel URL or userpanel.url (HTTPS required, never taken from a request header), PIN changes revoke open
+    reset links, credential reminder response does not reveal if the customer exists
+    (variables: userpanel.url, default: empty; userpanel.pin_reset_link_validity, default: 1800) [interduo]
+  - enhancement: document send dialog with recipient picker and editable subject/body on customer card;
+    invoice and document send dialogs are also available on invoice and document lists and support
+    switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
+    phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
+  - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
 
 version 27.0 (2021-08-20):
 

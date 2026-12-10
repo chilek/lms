@@ -242,7 +242,7 @@ function init_datepickers(selector) {
 			}, 1);
 		},
 		onClose: function (dateText, inst) {
-			if ($(this).data('input-tooltip') !== undefined) {
+			if ($(this).data('input-tooltip') && $(this).data('ui-tooltip')) {
 				$(this).tooltip('enable');
 			}
 			if ($(this).data('icon-tooltip') !== undefined) {
@@ -1230,6 +1230,12 @@ function initMultiChecks(selector) {
 		if (tbody.is('table')) {
 			tbody = tbody.find('tbody');
 		}
+
+		if (tbody.is('[data-multi-check-init]')) {
+			return;
+		}
+		tbody.attr('data-multi-check-init', 1);
+
 		var checkHidden = tbody.is('.lms-ui-multi-check-hidden');
 		var checkboxes = tbody.parent().find('[type="checkbox"]');
 		var allcheckboxes = checkboxes.filter('.lms-ui-multi-check');
@@ -1273,6 +1279,9 @@ function initMultiChecks(selector) {
 				var stop = Math.max(i, j);
 				for (i = start; i <= stop; i++) {
 					allcheckboxes[i].checked = checked;
+					if (i > start && i < stop) {
+						allcheckboxes.eq(i).trigger('change');
+					}
 				}
 				updateCheckAll();
 			}
@@ -1284,9 +1293,15 @@ function initMultiChecks(selector) {
 			}
 		}
 
-		$.each(allcheckboxes, function(index, elem) {
+		function initCheck(elem) {
 			var checkbox = $(elem)[0];
 			var row = $(checkbox).closest('tr,.lms-ui-tab-table-row');
+
+			if (row.is('[data-multi-check-init]')) {
+				return;
+			}
+			row.attr('data-multi-check-init', 1);
+
 			row.click(function(e) {
 				if ($(e.target).closest('.lms-ui-button-clipboard').length ||
 					$(e.target).closest('.lms-ui-multi-check-ignore').length) {
@@ -1312,16 +1327,24 @@ function initMultiChecks(selector) {
 				}
 				e.stopPropagation();
 			});
-			row.find('a:not(.lms-ui-button-clipboard)').click(function(e) {
+			row.find('a:not(.lms-ui-button-clipboard,.lms-ui-button)').click(function(e) {
 				e.stopPropagation();
 			});
-		});
+		}
+
+		function initAllChecks() {
+			$.each(allcheckboxes, function(index, elem) {
+				initCheck(elem);
+			});
+		}
+		initAllChecks();
 
 		tbody.on('lms:update_check_all', function() {
 			updateCheckAll();
 		}).on('lms:refresh_multi_check', function() {
 			checkboxes = tbody.parent().find('[type="checkbox"]');
 			allcheckboxes = checkboxes.filter('.lms-ui-multi-check');
+			initAllChecks();
 		});
 	});
 }
@@ -1964,7 +1987,7 @@ $(function() {
 			}
 
 			if (lms.settings.tooltipTimeout === 0) {
-				$(this).attr('data-tooltip', title).removeAttr('title');
+				$(this).attr('data-tooltip', $(this).attr('title')).removeAttr('title');
 
 				return;
 			}
@@ -3244,6 +3267,9 @@ $(function() {
 	});
 
 	window.addEventListener('message', function(e) {
+		if (e.origin !== window.location.origin || !e.data || typeof e.data !== 'object') {
+			return;
+		}
 		if (e.data.hasOwnProperty('targetValue') && e.data.hasOwnProperty('targetSelector')) {
 			var elem = $(e.data.targetSelector);
 			elem.val(e.data.targetValue);

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="{Localisation::getCurrentHtmlLanguage()}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="referrer" content="no-referrer">
+        <title>{if $page_header}{$page_header}{else}{trans("Virtual Customer Service")}{/if}</title>
+        <link rel="stylesheet" href="style/bclean/vendor/twbs/bootstrap/dist/css/bootstrap.min.css">
+        <link type="text/css" rel="stylesheet" href="{stylefile}">
+        {$extra_css}
+        <link href="{ConfigHelper::getConfig('userpanel.shortcut_icon', 'img/lms-net.gif')}" rel="shortcut icon">
+        <style>
+            .form-signin {
+                max-width: 400px;
+                padding: 15px;
+                margin: 0 auto;
+            }
+        </style>
+    </head>
+    <body class="login-form">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col">
+                    <h2 class="text-center">
+                        {if $company_logo}
+                            <img src="{$company_logo}">
+                        {/if}
+                        <br><small class="text-muted">{trans("PIN reset")}</small>
+                    </h2>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-signin">
+                        {if !$pinreset.customerid}
+                            <div class="alert alert-danger" role="alert">{trans("PIN reset link is invalid or has expired!")}</div>
+                        {elseif $pinreset.done}
+                            <div class="alert alert-success" role="alert">{trans("PIN has been changed. You can log in now.")}</div>
+                        {else}
+                            {if $pinreset.error}
+                                <div class="alert alert-danger" role="alert">{$pinreset.error|escape}</div>
+                            {/if}
+                            <form id="pinreset" method="post" action="?pinreset={$smarty.get.pinreset|escape:'url'}">
+                                <fieldset class="form-group">
+                                    <label>{trans("Customer ID")}</label>
+                                    <input type="text" class="form-control" value="{$pinreset.customerid}" readonly>
+                                </fieldset>
+                                {include file="pin-fields.html" pin_layout="bootstrap" pin_group="pinreset" pin_tip=$pinreset.pin_tip}
+                                <button class="btn btn-lg btn-primary btn-block" type="submit">{trans("Save")}</button>
+                            </form>
+                        {/if}
+                        <p><a href="?">{trans("Login form")}</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

@@ -29,7 +29,7 @@
             <br>{$event.date|date_format:"Y-m-d"}
             {if $show_date_range}- {$event.enddate|date_format:"Y-m-d"}{/if}
         {/if}
-        {user_compact_list limit=$user_row_limit userlist=$event.userlist}
+        {user_compact_list limit=ConfigHelper::getConfig('timetable.row_user_limit', ConfigHelper::getConfig('phpui.timetable_user_row_limit', 4)) userlist=$event.userlist}
         {if $event.userlist}
             {$imadded = in_array($layout.logid, array_column($event.userlist, 'id'))}
         {else}
@@ -93,17 +93,17 @@
                     {if ($event.closed)}
                         {$allow_modify = intval(ConfigHelper::getConfig('timetable.allow_modify_closed_events_newer_than', ConfigHelper::getConfig('phpui.allow_modify_closed_events_newer_than', 604800)))}
                         {if !$allow_modify || ($smarty.now - $event.closeddate < $allow_modify) || ConfigHelper::checkPrivilege('superuser')}
-                            {button type="link" icon="close" href="?m=eventedit&id={$event.id}&action=open{if isset($backid)}&backid={$backid}{/if}" tip="Open"}
+                            {button type="link" icon="close" href="?m=eventedit&id={$event.id}&action=open{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="Open"}
                         {/if}
                     {else}
                         {if $imadded}
-                            {button type="link" icon="owner" href="?m=eventedit&id={$event.id}&action=unassign{if isset($backid)}&backid={$backid}{/if}" tip="<!event>Unassign"}
+                            {button type="link" icon="owner" href="?m=eventedit&id={$event.id}&action=unassign{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="<!event>Unassign"}
                         {else}
-                            {button type="link" icon="owner" href="?m=eventedit&id={$event.id}&action=assign{if isset($backid)}&backid={$backid}{/if}" tip="<!event>Assign"}
+                            {button type="link" icon="owner" href="?m=eventedit&id={$event.id}&action=assign{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="<!event>Assign"}
                         {/if}
-                        {button type="link" icon="open" href="?m=eventedit&id={$event.id}&action=close{if isset($backid)}&backid={$backid}{/if}" tip="Close"}
-                        {button type="link" class="event-edit" icon="edit" href="?m=eventedit&id={$event.id}{if isset($backid)}&backid={$backid}{/if}" tip="Edit"}
-                        {button type="link" icon="note" href="?m=eventnote&id={$event.id}{if isset($backid)}&backid={$backid}{/if}" tip="Add Note"}
+                        {button type="link" icon="open" href="?m=eventedit&id={$event.id}&action=close{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="Close"}
+                        {button type="link" class="event-edit" icon="edit" href="?m=eventedit&id={$event.id}{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="Edit"}
+                        {button type="link" icon="note" href="?m=eventnote&id={$event.id}{if isset($backid)}&backid={$backid|escape:'url'}{/if}" tip="Add Note"}
                         {button type="link" icon="delete" class="delete-event" href="?m=eventdel&id={$event.id}" tip="Delete permanently"}
                     {/if}
                 {/if}

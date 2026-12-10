@@ -1,7 +1,6 @@
 <form name="userpin" method="post" action="?m=info&f=updatepin">
+	<input type="hidden" name="csrf_token" value="{$csrf_token}">
 {box title="PIN Update"}
-
-{$pin_tip = ConfigHelper::getConfig('customers.pin_restriction_description', ConfigHelper::getConfig('phpui.pin_restriction_description'))}
 
 <table width="100%" CELLPADDING="3" class="light">
 	<colgroup>
@@ -23,24 +22,12 @@
 			<input id="oldpin" type="password" size="50" name="userdata[oldpin]" placeholder="{trans("Enter current PIN")}" {userpaneltip text="Enter current PIN" trigger="oldpin"}>
 		</td>
 	</tr>
-	<tr>
-		<td class="nobr">
-			<label for="pin">{trans("New PIN")}:</label>
-		</td>
-		<td>
-			<input id="pin" type="password" size="50" name="userdata[pin]" placeholder="{trans("Enter new PIN")}"
-					{if $pin_tip}{userpaneltip text=$pin_tip trigger="pin"}{else}{userpaneltip text="Enter new PIN" trigger="pin"}{/if}>
-		</td>
-	</tr>
-	<tr>
-		<td class="nobr">
-			<label for="pin2">{trans("New PIN confirm")}:</label>
-		</td>
-		<td>
-			<input id="pin2" type="password" size="50" name="userdata[pin2]" placeholder="{trans("Enter new PIN (again)")}"
-					{if $pin_tip}{userpaneltip text=$pin_tip trigger="pin2"}{userpaneltip text="Enter new PIN (again)" trigger="pin2"}{/if}>
-		</td>
-	</tr>
+	{if $error.pin|default:''}
+		<tr>
+			<td colspan="2" class="text-center"><span class="lms-ui-alert" role="alert">{$error.pin|escape}</span></td>
+		</tr>
+	{/if}
+	{include file="pin-fields.html" pin_layout="table" pin_group="userdata" pin_tip=Session::getPinRestrictionDescription() pin_field_tips=true}
 	<tr>
 		<td colspan="2" class="text-right">
 			<a href="?m=info">{trans("Close")} {img src="cancel.gif" alt="Close"}</a>

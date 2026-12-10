@@ -437,9 +437,13 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             }
 
             $now = time();
+            $sentDocIds = array();
 
             foreach ($result['list'] as &$row) {
                 $row['customlinks'] = array();
+                if (!empty($row['senddate'])) {
+                    $sentDocIds[$row['docid']] = $row['docid'];
+                }
                 if ($row['doctype'] == DOC_INVOICE_PRO && !ConfigHelper::checkConfig('phpui.proforma_invoice_generates_commitment') || !empty($row['balanceexclude'])) {
                     $row['after'] = $result['balance'];
                 } else {
@@ -456,6 +460,19 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 }
             }
             unset($row);
+
+            if (!empty($sentDocIds)) {
+                if (!isset($document_manager)) {
+                    $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+                }
+                $sentEmails = $document_manager->getDocumentSentEmails($sentDocIds);
+                foreach ($result['list'] as &$row) {
+                    if (isset($sentEmails[$row['docid']])) {
+                        $row['sentemails'] = $sentEmails[$row['docid']];
+                    }
+                }
+                unset($row);
+            }
 
             $result['total'] = count($result['list']);
 
@@ -1431,7 +1448,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                     WHERE a.suspended = 0
                         AND a.commited = 1
                     GROUP BY a.customerid
-                    HAVING COUNT(a.*) = SUM(CASE WHEN a.dateto = 0 THEN 1 ELSE 0 END)';
+                    HAVING COUNT(*) = SUM(CASE WHEN a.dateto = 0 THEN 1 ELSE 0 END)';
                 break;
             case -16:
                 $assignment = 'SELECT DISTINCT(a.customerid) FROM assignments a WHERE a.suspended <> 0 AND a.datefrom <= ?NOW? AND (a.dateto = 0 OR a.dateto >= ?NOW?)';
@@ -2051,7 +2068,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             . (isset($time) && $time ?
                 'LEFT JOIN (
                     SELECT
-                        SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN value * currencyvalue ELSE 0 END) AS balance,
+                        SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END) AS balance,
                         customerid
                     FROM cash
                     LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
@@ -2523,6 +2540,11 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
 
     public function getCustomerConsents($id)
     {
+        $id = intval($id);
+        if (empty($id)) {
+            return [];
+        }
+
         $result = $this->db->GetAllByKey('SELECT cdate, type FROM customerconsents WHERE customerid = ?', 'type', array($id));
         if (empty($result)) {
             return array();
@@ -2849,6 +2871,10 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         );
 
         if ($res) {
+            if ($pin !== $customer['pin'] || $pinlastchange != $customer['pinlastchange']) {
+                $this->db->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$customerdata['id']]);
+            }
+
             if ($this->syslog) {
                 unset($args[SYSLOG::RES_USER]);
                 $args['deleted'] = 0;
@@ -4233,7 +4259,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
 
         if ($count) {
             return $this->db->GetOne(
-                'SELECT COUNT(c.*) FROM customercalls c '
+                'SELECT COUNT(*) FROM customercalls c '
                 . implode(' ', $join)
                 . (empty($where) ? '' : ' WHERE ' . implode(' AND ', $where))
             );

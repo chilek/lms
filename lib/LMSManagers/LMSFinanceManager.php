@@ -145,7 +145,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             END) AS splitpayment,
             (CASE WHEN t.flags IS NULL
                 THEN
-                    (CASE WHEN (l.flags & ' . LIABILITY_FLAG_NET_ACCOUT . ') > 0 THEN 1 ELSE 0 END)
+                    (CASE WHEN (l.flags & ' . LIABILITY_FLAG_NET_ACCOUNT . ') > 0 THEN 1 ELSE 0 END)
                 ELSE
                     (CASE WHEN (t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ') > 0 THEN 1 ELSE 0 END)
             END) AS netflag,
@@ -178,7 +178,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 THEN 0
                 ELSE 1
             END) AS expired,
-            commited
+            a.commited
             FROM
             assignments a
             LEFT JOIN tariffs t     ON (a.tariffid = t.id)
@@ -636,14 +636,13 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                                 'name' => trans('Activation payment'),
                                 'value' => str_replace(',', '.', $grossValue),
                                 'flags' => ($tariff['splitpayment'] ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                    + (intval($tariff['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                    + (intval($tariff['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                                 'taxcategory' => $tariff['taxcategory'],
                                 'currency' => $tariff['currency'],
                                 SYSLOG::RES_TAX => intval($tariff['taxid']),
                                 'prodid' => $tariff['prodid'],
                                 'type' => $tariff['type'],
                                 'netvalue' => str_replace(',', '.', $netValue),
-                                'note' => $note,
                             );
                             $this->db->Execute(
                                 'INSERT INTO liabilities (name, value, flags, taxcategory, currency,
@@ -1118,7 +1117,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                             'name' => $data['name'],
                             'value' => str_replace(',', '.', $data['value']),
                             'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                             'taxcategory' => intval($data['taxcategory']),
                             'currency' => $data['currency'],
                             SYSLOG::RES_TAX => intval($data['taxid']),
@@ -1199,7 +1198,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                             'name' => $data['name'],
                             'value' => str_replace(',', '.', $data['value']),
                             'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                                + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                             'taxcategory' => intval($data['taxcategory']),
                             'currency' => $data['currency'],
                             SYSLOG::RES_TAX => intval($data['taxid']),
@@ -1268,7 +1267,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         'name' => $data['name'],
                         'value' => str_replace(',', '.', $data['value']),
                         'flags' => (isset($data['splitpayment']) ? LIABILITY_FLAG_SPLIT_PAYMENT : 0)
-                            + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUT : 0),
+                            + (isset($data['netflag']) ? LIABILITY_FLAG_NET_ACCOUNT : 0),
                         'taxcategory' => intval($data['taxcategory']),
                         'currency' => $data['currency'],
                         SYSLOG::RES_TAX => intval($data['taxid']),
@@ -2145,7 +2144,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     public function GetInvoiceList(array $params)
     {
         extract($params);
-        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer') as $var) {
+        foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto', 'cnotes') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
             }
@@ -2168,6 +2167,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         ($direction=='desc') ? $direction = 'desc' : $direction = 'asc';
 
         switch ($order) {
+            default:
             case 'id':
                 $sqlord = ' ORDER BY d.id';
                 break;
@@ -2215,15 +2215,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 case 'ten':
                     $where = ' AND d.ten = ' . $this->db->Escape($search);
                     break;
-                case 'name':
-                    $where = ' AND UPPER(d.name) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
-                    break;
                 case 'address':
                     $where = ' AND UPPER(d.address) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
-                    break;
-                case 'value':
-                    $having = ' HAVING -SUM(cash.value) = '.str_replace(',', '.', f_round($search)).' ';
-                    $join_cash = true;
                     break;
             }
         }
@@ -2234,6 +2227,25 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         if (!empty($customer)) {
             $where .= ' AND d.customerid = ' . intval($customer);
+        }
+
+        $invoiceValueSql = '(CASE WHEN d.type = ' . DOC_INVOICE_PRO . '
+            THEN COALESCE((SELECT SUM(vc.grossvalue) FROM vinvoicecontents vc WHERE vc.docid = d.id), 0)
+            ELSE COALESCE((SELECT -SUM(ca.value) FROM invoicecontents icv
+                LEFT JOIN cash ca ON ca.docid = icv.docid AND ca.itemid = icv.itemid
+                WHERE icv.docid = d.id), 0)
+        END)';
+        $valuefrom = ($valuefrom !== null && $valuefrom !== '') ? f_round(str_replace(',', '.', $valuefrom)) : null;
+        $valueto = ($valueto !== null && $valueto !== '') ? f_round(str_replace(',', '.', $valueto)) : null;
+        if ($valuefrom !== null && $valueto !== null && (float) $valuefrom == (float) $valueto) {
+            $where .= ' AND ' . $invoiceValueSql . ' = ' . $valuefrom;
+        } else {
+            if ($valuefrom !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' >= ' . $valuefrom;
+            }
+            if ($valueto !== null) {
+                $where .= ' AND ' . $invoiceValueSql . ' <= ' . $valueto;
+            }
         }
 
         if (!empty($group)) {
@@ -2313,7 +2325,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     : '') . '
                 WHERE e.customerid IS NULL AND '
                 . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                    : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                    : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
                 . $where
                 . (!empty($group) ?
                     ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
@@ -2398,7 +2410,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 JOIN documents d ON d.id = ic.docid
                 WHERE d.type = ' . DOC_INVOICE_PRO
                     . (empty($where2) ? '' : $where2) . '
-            ) a ON a.docid = d.id'
+            ) a ON a.docid = d.id AND a.itemid = ic.itemid'
             . (empty($userid) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userid)
             . ' LEFT JOIN cash ON cash.docid = d.id AND cash.itemid = ic.itemid
 			LEFT JOIN documents d2 ON d2.reference = d.id
@@ -2424,7 +2436,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				) e ON (e.customerid = d.customerid)
 			WHERE e.customerid IS NULL AND '
             . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                : '(d.type = '.DOC_CNOTE.(($cat != 'cnotes') ? ' OR d.type = '.DOC_INVOICE : '').')')
+                : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
             . $where
             . (!empty($group) ?
                 ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
@@ -2448,6 +2460,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             . (isset($offset) ? ' OFFSET ' . $offset : ''));
 
         if (!empty($invoicelist)) {
+            $sentDocIds = array();
             foreach ($invoicelist as &$invoice) {
                 if (!empty($invoice['documentreferenced'])) {
                     if (!isset($document_manager)) {
@@ -2455,6 +2468,23 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     }
                     $invoice['refdocs'] = $document_manager->getDocumentReferences($invoice['id']);
                 }
+                if (!empty($invoice['senddate'])) {
+                    $sentDocIds[] = $invoice['id'];
+                }
+            }
+            unset($invoice);
+
+            if (!empty($sentDocIds)) {
+                if (!isset($document_manager)) {
+                    $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+                }
+                $sentEmails = $document_manager->getDocumentSentEmails($sentDocIds);
+                foreach ($invoicelist as &$invoice) {
+                    if (isset($sentEmails[$invoice['id']])) {
+                        $invoice['sentemails'] = $sentEmails[$invoice['id']];
+                    }
+                }
+                unset($invoice);
             }
         }
 
@@ -2956,6 +2986,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         if ($result) {
             $result['ksef_warning'] = $result['doctype'] != DOC_INVOICE_PRO
+                && $result['ksefboundarydate'] !== null
                 && empty($result['ksefnumber'])
                 && $result['cdate'] >= $result['ksefboundarydate']
                 && (!empty($result['ksef_invoice_consent']) || $result['customertype'] == CTYPES_COMPANY);
@@ -4121,7 +4152,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             $count = false;
         }
 
-        $where = '';
+        $join = $where = '';
 
         if ($search && $cat) {
             switch ($cat) {
@@ -4158,8 +4189,32 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     break;
                 case 'cashimport':
                     if (!empty($search)) {
-                        $where = ' AND cash.importid IN (SELECT i.id FROM cashimport i WHERE i.sourcefileid '
-                            . (is_array($search) ? ' IN (' . implode(',', Utils::filterIntegers($search)) . ')' : ' = ' . intval($search)) . ')';
+                        $join = 'JOIN cashimport i ON i.id = cash.importid AND i.sourcefileid ' . (is_array($search) ? ' IN (' . implode(',', Utils::filterIntegers($search)) . ')' : ' = ' . intval($search));
+
+                        $sourceFileIntervals = $this->db->GetAll(
+                            'SELECT
+                                MIN(cash.time) AS mintime,
+                                MAX(cash.time) AS maxtime,
+                                i.sourcefileid
+                            FROM cash
+                            JOIN cashimport i ON i.id = cash.importid
+                            WHERE i.sourcefileid ' . (is_array($search) ? ' IN (' . implode(',', Utils::filterIntegers($search)) . ')' : ' = ' . intval($search)) . '
+                            GROUP BY i.sourcefileid'
+                        );
+
+                        if (!empty($sourceFileIntervals)) {
+                            $where = ' AND ('
+                                . implode(
+                                    ' OR ',
+                                    array_map(
+                                        function ($sourceFileInterval) {
+                                            return '(i.sourcefileid = ' . $sourceFileInterval['sourcefileid'] . ' AND cash.time >= ' . $sourceFileInterval['mintime'] . ' AND cash.time <= ' . $sourceFileInterval['maxtime'] . ')';
+                                        },
+                                        $sourceFileIntervals
+                                    )
+                                )
+                                . ')';
+                        }
                     }
                     break;
             }
@@ -4208,14 +4263,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         if ($count) {
             $summary = $this->db->GetRow('SELECT COUNT(cash.id) AS total,
 					SUM(CASE WHEN cash.customerid IS NOT NULL AND cash.type = 0 THEN -cash.value * cash.currencyvalue ELSE 0 END) AS liability,
-					SUM(CASE WHEN (cash.customerid IS NULL OR cash.type <> 0) AND value > 0 THEN cash.value * cash.currencyvalue ELSE 0 END) AS income,
-					SUM(CASE WHEN (cash.customerid IS NULL OR cash.type <> 0) AND value < 0 THEN -cash.value * cash.currencyvalue ELSE 0 END) AS expense
+					SUM(CASE WHEN (cash.customerid IS NULL OR cash.type <> 0) AND cash.value > 0 THEN cash.value * cash.currencyvalue ELSE 0 END) AS income,
+					SUM(CASE WHEN (cash.customerid IS NULL OR cash.type <> 0) AND cash.value < 0 THEN -cash.value * cash.currencyvalue ELSE 0 END) AS expense
 				FROM cash
 				LEFT JOIN customerview c ON (cash.customerid = c.id)
 				LEFT JOIN documents ON (documents.id = docid)
+                ' . $join . '
 				WHERE 1=1 '
-                .$where
-                .(!empty($group) ?
+                . $where
+                . (!empty($group) ?
                     ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
 					SELECT 1 FROM vcustomerassignments WHERE customergroupid = '.intval($group).'
 					AND customerid = cash.customerid)' : ''));
@@ -4251,6 +4307,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             FROM cash
             LEFT JOIN customerview c ON (cash.customerid = c.id)
             LEFT JOIN documents ON (documents.id = cash.docid)
+            ' . $join . '
             LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
             LEFT JOIN cashregs cr ON cr.id = rc.regid
             LEFT JOIN ksefdocuments kd ON kd.docid = documents.id AND kd.status IN (' . implode(',', [0, 200]) . ')
@@ -4276,6 +4333,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     FROM cash
                     LEFT JOIN customerview c ON (cash.customerid = c.id)
                     LEFT JOIN documents ON (documents.id = docid)
+                    ' . $join . '
                     LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                     LEFT JOIN cashregs cr ON cr.id = rc.regid
                     WHERE 1 = 1 '
@@ -4917,10 +4975,12 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         return null;
     }
 
-    public function AddReceipt(array $receipt)
+    public function AddReceipt(array $receipt, $withTransaction = true)
     {
-        $this->db->BeginTrans();
-        $this->db->LockTables(array('documents', 'numberplans', 'vdivisions'));
+        if (!empty($withTransaction)) {
+            $this->db->BeginTrans();
+            $this->db->LockTables(array('documents', 'numberplans', 'vdivisions'));
+        }
 
         $SYSLOG = SYSLOG::getInstance();
         $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
@@ -5060,9 +5120,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 SYSLOG::RES_USER => Auth::GetCurrentUser(),
                 SYSLOG::RES_CUST => $customer ? $customer['id'] : null,
                 'notification' => isset($receipt['notification']) ? (empty($receipt['notification']) ? 0 : 1) : 1,
+                'sourceid' => empty($receipt['cashsourceid']) ? null : $receipt['cashsourceid'],
+                'importid' => empty($item['importid']) ? null : $item['importid'],
             );
-            $this->db->Execute('INSERT INTO cash (time, type, docid, itemid, value, currency, currencyvalue, comment, userid, customerid, notification)
-						VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_values($args));
+            $this->db->Execute(
+                'INSERT INTO cash
+                (time, type, docid, itemid, value, currency, currencyvalue, comment, userid, customerid, notification, sourceid, importid)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                array_values($args)
+            );
             if ($SYSLOG) {
                 $args[SYSLOG::RES_CASH] = $this->db->GetLastInsertID('cash');
                 unset($args[SYSLOG::RES_USER]);
@@ -5101,7 +5167,9 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             }
         }
 
-        $this->db->CommitTrans();
+        if (!empty($withTransaction)) {
+            $this->db->CommitTrans();
+        }
 
         return empty($error) ? $rid : $error;
     }
@@ -5236,18 +5304,33 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
         unset($promotion);
 
-        $promotion_schemas = $this->db->GetAll('SELECT p.id AS promotionid, p.name AS promotion, s.name,
-			s.id, s.data AS sdata, s.description, s.datefrom,
-			(CASE WHEN s.datefrom < ?NOW? AND (s.dateto = 0 OR s.dateto > ?NOW?) THEN 1 ELSE 0 END) AS valid,
-			(SELECT ' . $this->db->GroupConcat('tariffid', ',') . '
-				FROM promotionassignments WHERE promotionschemaid = s.id
-			) AS tariffs
-			FROM promotions p
-			JOIN promotionschemas s ON (p.id = s.promotionid)
-			WHERE p.disabled <> 1 AND p.deleted = 0 AND s.disabled <> 1 AND s.deleted = 0
-				AND EXISTS (SELECT 1 FROM promotionassignments
-				WHERE promotionschemaid = s.id LIMIT 1)
-			ORDER BY p.name, s.name');
+        $promotion_schemas = $this->db->GetAll(
+            'SELECT
+                p.id AS promotionid,
+                p.name AS promotion,
+                s.name,
+                s.id,
+                s.data AS sdata,
+                s.description,
+                s.length,
+                s.datefrom,
+                (CASE WHEN s.datefrom < ?NOW? AND (s.dateto = 0 OR s.dateto > ?NOW?) THEN 1 ELSE 0 END) AS valid,
+                (SELECT ' . $this->db->GroupConcat('tariffid', ',') . '
+                    FROM promotionassignments WHERE promotionschemaid = s.id
+                ) AS tariffs
+            FROM promotions p
+            JOIN promotionschemas s ON p.id = s.promotionid
+            WHERE p.disabled <> 1
+                AND p.deleted = 0
+                AND s.disabled <> 1
+                AND s.deleted = 0
+                AND EXISTS (
+                    SELECT 1 FROM promotionassignments
+                    WHERE promotionschemaid = s.id
+                    LIMIT 1
+                )
+            ORDER BY p.name, s.name'
+        );
 
         if (empty($promotion_schemas)) {
             return array();
@@ -5271,6 +5354,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     'id' => $promotion_schema['id'],
                     'name' => $promotion_schema['name'],
                     'valid' => $promotion_schema['valid'],
+                    'length' => $promotion_schema['length'],
                     'datefrom' => $promotion_schema['datefrom'],
                     'dateto' => $promotion_schema['dateto'] ?? null,
                     'description' => $promotion_schema['description'],
@@ -5503,9 +5587,9 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             "SELECT DISTINCT docid FROM cash c
 			JOIN documents d ON d.id = c.docid
 			WHERE d.type IN ?
-				AND c.id IN (" . implode(', ', $ids) . ")",
-            array($doctypes)
-        );
+				AND c.id IN ?",
+            array($doctypes, $ids)
+        ) ?: [];
     }
 
     public function GetDocumentLastReference($docid)

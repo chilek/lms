@@ -109,7 +109,7 @@
                                     {button class="ml-2 mb-1 close" data-dismiss="toast" text="&times;"}
                                 </div>
                                 <div class="toast-body">
-                                    {$error}
+                                    {$error|escape}
                                 </div>
                             </div>
                         </div>
@@ -123,7 +123,7 @@
                                     {button class="ml-2 mb-1 close" data-dismiss="toast" text="&times;"}
                                 </div>
                                 <div class="toast-body">
-                                    {$info}
+                                    {$info|escape}
                                 </div>
                             </div>
                         </div>
@@ -141,9 +141,12 @@
                             </div>
                         </div>
                     {/if}
+                    <div class="alert alert-warning text-center sms-wait-info" role="alert" style="display: none;">
+                        {trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
+                    </div>
                     {if empty($authcode_required)}
                         {$auth_type=ConfigHelper::getConfig('userpanel.auth_type', $smarty.const.USERPANEL_AUTH_TYPE_ID_PIN)}
-                        <form id="login" class="form-signin" method="post" action="{$target}">
+                        <form id="login" class="form-signin" method="post" action="{$target|escape}">
                             <input type="submit" hidden>
                             <fieldset class="form-group">
                                 <label for="inputLogin">{$_USERPANEL_AUTH_TYPES[$auth_type].label}</label>
@@ -163,7 +166,7 @@
                             {/if}
                         </form>
                     {else}
-                        <form id="login" class="form-signin" method="post" action="{$target}">
+                        <form id="login" class="form-signin" method="post" action="{$target|escape}">
                             <input type="submit" hidden>
                             <fieldset class="form-group phone-number-ui-control"{if empty($phone_numbers)} style="display: none;"{/if}>
                                 <label for="phone-number">
@@ -202,7 +205,7 @@
                         (ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
                         || ConfigHelper::checkConfig('userpanel.mail_credential_reminders'))}
                         {$reminder_type=ConfigHelper::getConfig('userpanel.reminder_type', $smarty.const.USERPANEL_REMINDER_TYPE_SSNTEN)}
-                        <form id="remind" class="form-signin" method="post" action="{$target}" style="display:none;">
+                        <form id="remind" class="form-signin" method="post" action="{$target|escape}" style="display:none;">
                             {if ConfigHelper::checkConfig('userpanel.sms_credential_reminders') && !ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
                                 <input type="hidden" name="remindform[type]" id="remindType" value="2">
                             {else}
@@ -277,6 +280,22 @@
                 }
             }
 
+            function smsWaitCountdown(wait, button) {
+                var info = $(".sms-wait-info");
+                info.find(".sms-wait").text(wait);
+                info.show();
+                button.addClass('disabled').prop('disabled', true);
+                var timer = setInterval(function() {
+                    wait--;
+                    info.find(".sms-wait").text(wait);
+                    if (wait <= 0) {
+                        clearInterval(timer);
+                        info.hide();
+                        button.removeClass('disabled').prop('disabled', false);
+                    }
+                }, 1000);
+            }
+
             $(function() {
                 $("#authcode-to-login-form-button").click(function() {
                     $('[name="loginform[backtologinform]"]').prop('disabled', false);
@@ -287,7 +306,7 @@
                     $(".auth-code-ui-control").show().find('.form-control').prop('disabled', false);
                     $(".phone-number-ui-control").hide().prop('disabled', true);
                     $.ajax({
-                        url: "{$target}",
+                        url: $("#login").attr("action"),
                         method: "POST",
                         dataType: 'json',
                         data: {
@@ -300,9 +319,25 @@
                                 $(".toast-body").text(data.info);
                                 $(".toast").show().toast('show');
                             }
+                            if (data.hasOwnProperty("wait")) {
+                                $(".phone-number-ui-control").show().prop('disabled', false);
+                                smsWaitCountdown(data.wait, $("#phone-number-submit"));
+                            }
                         }
                     });
                 });
+
+                {if $sms_wait}
+                    {if empty($authcode_required)}
+                        switch_form('remind');
+                        if (document.getElementById('remindPhone')) {
+                            show_email_phone('phone');
+                        }
+                        smsWaitCountdown({$sms_wait}, $('[name="remindform[submit]"]'));
+                    {else}
+                        smsWaitCountdown({$sms_wait}, $("#phone-number-submit"));
+                    {/if}
+                {/if}
             });
 
             (function() {

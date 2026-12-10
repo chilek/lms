@@ -4,7 +4,7 @@
 /*
  * LMS version 1.11-git
  *
- *  (C) Copyright 2001-2024 LMS Developers
+ *  (C) Copyright 2001-2026 LMS Developers
  *
  *  Please, see the doc/AUTHORS for more information about authors!
  *
@@ -34,8 +34,9 @@ $script_parameters = array(
 
 $script_help = <<<EOF
 -t, --test                      no changes are made to database;
--r, --resources=<finances,customers>
+-r, --resources=<finances,customers,tickets>
                                 system resource type list to clean up;
+                                'tickets' removes resolved (closed) tickets;
 -t, --time-limit=<days>
                                 only resources older than specified 'days' are cleaned up;
 -b, --balance-limit=<value>
@@ -75,6 +76,7 @@ if (empty($resources)) {
 $supported_resources = array(
     'finances' => true,
     'customers' => true,
+    'tickets' => true,
 );
 foreach ($resources as $resource) {
     if (!isset($supported_resources[$resource])) {
@@ -301,5 +303,55 @@ if (isset($resources['customers'])) {
         $DB->RollbackTrans();
     } else {
         $DB->CommitTrans();
+    }
+}
+
+if (isset($resources['tickets'])) {
+    if (!$quiet) {
+        echo PHP_EOL;
+        echo '################' . PHP_EOL;
+        echo 'Ticket resources' . PHP_EOL;
+        echo '################' . PHP_EOL;
+    }
+
+    $tickets = $DB->GetCol(
+        'SELECT id
+        FROM rttickets
+        WHERE state = ?
+            AND resolvetime < ?
+        ORDER BY id',
+        array(
+            RT_RESOLVED,
+            $time,
+        )
+    );
+
+    if (!$quiet) {
+        echo 'Permanently deleting closed ticket(s)... ';
+    }
+
+    $count = 0;
+    if (!empty($tickets)) {
+        foreach ($tickets as $ticketid) {
+            if ($test) {
+                $count++;
+                continue;
+            }
+
+            // deleteTicket() removes attachment files immediately, so commit each
+            // ticket on its own and do not call it in test mode.
+            $DB->BeginTrans();
+            $result = $LMS->deleteTicket($ticketid);
+            if (!empty($result)) {
+                $DB->CommitTrans();
+                $count++;
+            } else {
+                $DB->RollbackTrans();
+            }
+        }
+    }
+
+    if (!$quiet) {
+        echo $count . ' ticket(s) deleted. ' . PHP_EOL;
     }
 }

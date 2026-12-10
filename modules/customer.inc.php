@@ -141,6 +141,8 @@ if ((ConfigHelper::checkPrivilege('read_only') || ConfigHelper::checkPrivilege('
     }
 
     $SMARTY->assign('registries', $registries);
+
+    include(MODULES_DIR . DIRECTORY_SEPARATOR . 'customerinvoicesend.inc.php');
 }
 if (!isset($resource_tabs['customervoipaccountsbox']) || $resource_tabs['customervoipaccountsbox']) {
     $customervoipaccounts = $LMS->GetCustomerVoipAccounts($customerid);
@@ -167,6 +169,12 @@ if (!isset($resource_tabs['customerdocuments']) || $resource_tabs['customerdocum
     if (!empty($documents)) {
         $SMARTY->assign('docrights', $DB->GetAllByKey('SELECT doctype, rights
             FROM docrights WHERE userid = ? AND rights > 1', 'doctype', array(Auth::GetCurrentUser())));
+
+        if (ConfigHelper::checkConfig('phpui.document_send_dialog', true)) {
+            $SMARTY->assign('documentSendContacts', $LMS->GetCustomerContacts($customerid, CONTACT_EMAIL));
+            $SMARTY->assign('documentSendCustomerId', $customerid);
+            $SMARTY->assign('documentSendDialog', true);
+        }
     }
 }
 $taxeslist            = $LMS->GetTaxes();

@@ -42,7 +42,7 @@ final class xajaxResponseManager
     private $sCharacterEncoding;
     
     /*
-        Boolean: bOutputEntities
+        Bool: bOutputEntities
     */
     private $bOutputEntities;
     

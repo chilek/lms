@@ -1,0 +1,52 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{Localisation::getCurrentUiLanguage()}">
+<head>
+	<meta content="text/html; charset={Localisation::getCurrentHtmlCharset()}" http-equiv="content-type" />
+	<meta name="referrer" content="no-referrer" />
+	<title>{trans("Virtual Customer Service")}</title>
+	<link type="text/css" rel="stylesheet" href="{stylefile}" />
+	{$extra_css}
+	<link href="{ConfigHelper::getConfig('userpanel.shortcut_icon', 'img/lms-net.gif')}" rel="shortcut icon">
+</head>
+<body>
+<div class="login">
+<table style="vertical-align: middle; width:100%; height: 100%; margin:auto">
+	<tr>
+		<td align="center">
+			{box title="PIN reset"}
+			<div class="text-center bold nobr">{if $page_header}{$page_header}{else}{trans("Virtual Customer Service")}{/if}</div>
+			<br />
+			{if !$pinreset.customerid}
+				<div style="color: red;" class="text-center bold">{trans("PIN reset link is invalid or has expired!")}</div>
+			{elseif $pinreset.done}
+				<div style="color: blue;" class="text-center bold">{trans("PIN has been changed. You can log in now.")}</div>
+			{else}
+				{if $pinreset.error}
+					<div style="color: red;" class="text-center bold">{$pinreset.error|escape}</div>
+					<br />
+				{/if}
+				<form id="pinreset" method="post" action="?pinreset={$smarty.get.pinreset|escape:'url'}">
+					<table style="height: 100%; width: 100%;">
+						<tr>
+							<td class="text-right bold nobr">{trans("Customer ID")}</td>
+							<td class="text-left">{$pinreset.customerid}</td>
+						</tr>
+						{include file="pin-fields.html" pin_layout="table" pin_group="pinreset" pin_tip=$pinreset.pin_tip pin_size=16}
+						<tr>
+							<td colspan="2" class="text-center">
+								<br /><input type="submit" class="bold" value="{trans("Save")}" />
+							</td>
+						</tr>
+					</table>
+				</form>
+			{/if}
+			<div class="text-center bold nobr">
+				<br /><a href="?">{trans("Login form")}</a>
+			</div>
+			{/box}
+		</td>
+	</tr>
+</table>
+</div>
+</body>
+</html>

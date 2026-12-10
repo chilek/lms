@@ -25,26 +25,18 @@
  */
 
 // Checking if connection is from allowed IP
-
-$allow_from = ConfigHelper::getConfig('phpui.allow_from');
-
-if ($allow_from) {
-    // delete ipv6 prefix if it's present:
-
-    $ipaddr = str_replace('::ffff:', '', $_SERVER['REMOTE_ADDR']);
-
-    if (!Utils::isAllowedIP($ipaddr, $allow_from)) {
-        header('HTTP/1.1 403 Forbidden');
-        echo '<!DOCTYPE html>
-		<HTML><HEAD>
-		<TITLE>403 Forbidden</TITLE>
-		</HEAD><BODY>
-		<H1>Forbidden</H1>
-		You don\'t have permission to access ' . $_SERVER['REQUEST_URI'] . '
-		on this server.<P>
-		<HR>
-		' . $_SERVER['SERVER_SIGNATURE'] . '
-		</BODY></HTML>';
-        exit(0);
-    }
+if (!Utils::isAllowedIP($_SERVER['REMOTE_ADDR'], ConfigHelper::getConfig('phpui.allow_from', ''))) {
+    header('HTTP/1.1 403 Forbidden');
+    echo '<!DOCTYPE html>
+        <html><head>
+        <title>403 Forbidden</title>
+        </head><body>
+        <h1>Forbidden</h1>
+        You don\'t have permission to access '
+        . htmlspecialchars((string) $_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8') . '
+        on this server.<p>
+        <hr>
+        ' . $_SERVER['SERVER_SIGNATURE'] . '
+        </body></html>';
+    exit(0);
 }

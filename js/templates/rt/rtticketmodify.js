@@ -91,7 +91,7 @@ function change_customer(customer_selector, address_selector) {
 function update_nodes(data) {
 	var options = '<option value="">' + $t('— none —') + '</option>';
 	$.each(data, function (k, v) {
-		options += '<option value="' + v.id + '"' + (data.length == 1 ? ' selected' : '') + '>' + v.name + ': ' + v.location + '</option>';
+		options += '<option value="' + v.id + '"' + (data.length == 1 ? ' selected' : '') + '>' + escapeHtml(v.name) + ': ' + escapeHtml(String(v.location)) + '</option>';
 	});
 	$('.node-list').html(options);
 	$('.node-row').toggle(data.length > 0);
@@ -111,6 +111,7 @@ function update_contacts(data) {
 	$('#requestor_mail_combobox')
 		.scombobox('fill', values)
 		.scombobox('val', oldValue);
+	$('#requestor_mail, #requestor_customer_mail').trigger('change');
 
 	values = [];
 	$(data.phones).each(function(idx, item) {
@@ -124,6 +125,7 @@ function update_contacts(data) {
 	$('#requestor_phone_combobox')
 		.scombobox('fill', values)
 		.scombobox('val', oldValue);
+	$('#requestor_phone, #requestor_customer_phone').trigger('change');
 }
 
 function initCustomerSelection() {

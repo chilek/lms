@@ -58,14 +58,27 @@ matrix:
       addons:
         postgresql: 14
 
+    - os: linux
+      language: php
+      php: 8.5
+      dist: jammy
+      env:
+        PHPCS_VER="^3"
+        PHPCS_STANDARD="phpcs3.xml"
+        INSTALL_PHP_ZIP_EXTENSION=true
+        COMPOSER_EXTRA_PARAMS=""
+        PHP_LINT_MAX_ARGS="100"
+      addons:
+        postgresql: 14
+
 services:
   - postgresql
   - mysql
 
 before_install:
   - |
-    if [[ "$TRAVIS_PHP_VERSION" == "8.4" ]]; then
-      echo "Installing libpq 17 for PHP 8.4 compatibility..."
+    if [[ "$TRAVIS_PHP_VERSION" == "8.4" || "$TRAVIS_PHP_VERSION" == "8.5" ]]; then
+      echo "Installing libpq 17 for PHP 8.4 and 8.5 compatibility..."
       sudo apt-get update -y
       sudo apt-get install -y ca-certificates wget gnupg lsb-release
       echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
@@ -75,7 +88,12 @@ before_install:
     fi
 
 install:
-  - composer install ${COMPOSER_EXTRA_PARAMS}
+  - |
+    if [[ "$TRAVIS_PHP_VERSION" == "8.3" ]]; then
+      php -d disable_functions=curl_multi_exec "$(phpenv which composer)" install ${COMPOSER_EXTRA_PARAMS}
+    else
+      composer install ${COMPOSER_EXTRA_PARAMS}
+    fi
 
 before_script:
   - psql -c 'create database lms;' -U postgres

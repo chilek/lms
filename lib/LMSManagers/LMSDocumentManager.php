@@ -2668,8 +2668,11 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         foreach ($authcodeSources as $source) {
             if (strpos($source, 'random') === 0) {
                 if (!empty($data['phone']) && preg_match('/^random(?<length>\d*)$/', $source, $matches)) {
-                    $min_value = pow(10, empty($matches['length']) ? 8 : $matches['length']);
-                    $authcode = mt_rand($min_value, $min_value * 10 - 1);
+                    $length = (int) (empty($matches['length']) ? 8 : $matches['length']);
+                    if ($length >= 1 && $length <= 17) {
+                        $minValue = 10 ** $length;
+                        $authcode = random_int($minValue, $minValue * 10 - 1);
+                    }
                 }
             } else {
                 switch ($source) {
@@ -2984,16 +2987,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         if (!empty($password)) {
                             $pdf_file_name = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'lms-document-attachment-' . uniqid('', true);
                             file_put_contents($pdf_file_name, $contents);
-                            $protection_command = str_replace(
+                            $protection_command = Utils::substituteShellPlaceholders(
+                                $document_protection_command,
                                 array(
-                                    '%in-file',
-                                    '%password'
-                                ),
-                                array(
-                                    $pdf_file_name,
-                                    $password,
-                                ),
-                                $document_protection_command
+                                    '%in-file' => $pdf_file_name,
+                                    '%password' => $password,
+                                )
                             );
                             $pipes = null;
                             $process = proc_open(
@@ -3032,6 +3031,63 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         return $document;
     }
 
+    public function substituteDocumentMailPlaceholders($subject, $body, array $document, array $params = [])
+    {
+        global $DOCTYPES;
+
+        extract($params);
+
+        $body = str_replace(
+            [
+                '%document',
+                '%cdate-y',
+                '%cdate-m',
+                '%cdate-d',
+                '%type',
+                '%title',
+                '%today',
+                '%cid',
+                '%pin',
+                '%customer_name',
+                '%username',
+                '%rusername',
+                '\n',
+            ],
+            [
+                $document['fullnumber'],
+                date('Y', $document['cdate']),
+                date('m', $document['cdate']),
+                date('d', $document['cdate']),
+                $DOCTYPES[$document['type']],
+                $document['content_title'],
+                date('Y-m-d', $currtime),
+                $document['customerid'],
+                $document['pin'],
+                $document['name'],
+                $username,
+                $rusername,
+                "\n",
+            ],
+            $body
+        );
+
+        $subject = str_replace(
+            [
+                '%document',
+                '%type',
+                '%title',
+            ],
+            [
+                $document['fullnumber'],
+                $DOCTYPES[$document['type']],
+                $document['content_title'],
+            ],
+            $subject
+        );
+
+        return compact('subject', 'body');
+    }
+
     public function SendDocuments($docs, $type, $params)
     {
         global $LMS, $DOCTYPES, $DOCTYPE_ALIASES;
@@ -3050,10 +3106,6 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         if (!isset($currtime)) {
             $currtime = time();
         }
-
-        $month = date('m', $currtime);
-        $day = date('d', $currtime);
-        $year = date('Y', $currtime);
 
         if (!empty($docs)) {
             $doc = reset($docs);
@@ -3223,6 +3275,10 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 extract($smtp_options_by_division_ids[$currentDocumentDivisionId]);
                 extract($options_by_division_ids[$currentDocumentDivisionId]);
 
+                if (isset($mailFormat)) {
+                    $mail_format = $mailFormat;
+                }
+
                 if (empty($sender_email)) {
                     switch ($type) {
                         case 'frontend':
@@ -3301,56 +3357,17 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 }
             }
 
-            $body = isset($mail_bodies[$document['type']]) ? $mail_bodies[$document['type']] : $mail_body;
-            $subject = isset($mail_subjects[$document['type']]) ? $mail_subjects[$document['type']] : $mail_subject;
+            $body = $mailBody ?? (isset($mail_bodies[$document['type']]) ? $mail_bodies[$document['type']] : $mail_body);
+            $subject = $mailSubject ?? (isset($mail_subjects[$document['type']]) ? $mail_subjects[$document['type']] : $mail_subject);
 
-            $body = str_replace(
-                array(
-                    '%document',
-                    '%cdate-y',
-                    '%cdate-m',
-                    '%cdate-d',
-                    '%type',
-                    '%title',
-                    '%today',
-                    '%cid',
-                    '%pin',
-                    '%customer_name',
-                    '%username',
-                    '%rusername',
-                    '\n',
-                ),
-                array(
-                    $document['fullnumber'],
-                    date('Y', $document['cdate']),
-                    date('m', $document['cdate']),
-                    date('d', $document['cdate']),
-                    $DOCTYPES[$document['type']],
-                    $document['content_title'],
-                    $year . '-' . $month . '-' . $day,
-                    $document['customerid'],
-                    $document['pin'],
-                    $document['name'],
-                    $username,
-                    $rusername,
-                    "\n",
-                ),
-                $body
+            $mailPlaceholders = $this->substituteDocumentMailPlaceholders(
+                $subject,
+                $body,
+                $document,
+                compact('currtime', 'username', 'rusername')
             );
-
-            $subject = str_replace(
-                array(
-                    '%document',
-                    '%type',
-                    '%title',
-                ),
-                array(
-                    $document['fullnumber'],
-                    $DOCTYPES[$document['type']],
-                    $document['content_title'],
-                ),
-                $subject
-            );
+            $subject = $mailPlaceholders['subject'];
+            $body = $mailPlaceholders['body'];
 
             $mailto = array();
             $mailto_qp_encoded = array();
@@ -3965,6 +3982,42 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             WHERE d.id = ?',
             array(Auth::GetCurrentUser(), $docid)
         ) > 0;
+    }
+
+    public function getDocumentSentEmails(array $ids)
+    {
+        $ids = Utils::filterIntegers($ids);
+        if (empty($ids)) {
+            return array();
+        }
+
+        $sentEmails = $this->db->GetAll(
+            'SELECT DISTINCT d.id AS docid, mi.destination
+            FROM documents d
+            JOIN messageitems mi ON mi.customerid = d.customerid
+            JOIN messages m ON m.id = mi.messageid
+            WHERE d.id IN ?
+                AND d.senddate > 0
+                AND m.type = ' . MSG_MAIL . '
+                AND mi.status <> ' . MSG_ERROR . '
+                AND mi.lastdate >= d.senddate - 60
+                AND mi.lastdate <= d.senddate
+            ORDER BY d.id, mi.destination',
+            array($ids)
+        );
+
+        $result = array();
+        if (!empty($sentEmails)) {
+            foreach ($sentEmails as $sentEmail) {
+                $result[$sentEmail['docid']][] = $sentEmail['destination'];
+            }
+            foreach ($result as &$emails) {
+                $emails = implode(', ', $emails);
+            }
+            unset($emails);
+        }
+
+        return $result;
     }
 
     public function getDocumentReferences($docid, $cashid = null)

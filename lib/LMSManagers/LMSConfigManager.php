@@ -49,6 +49,7 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
         'rt.show_stats'                     => CONFIG_TYPE_BOOLEAN,
         'phpui.helpdesk_customerinfo'       => CONFIG_TYPE_BOOLEAN,
         'rt.notification_customerinfo'      => CONFIG_TYPE_BOOLEAN,
+        'rt.category_privileges'            => CONFIG_TYPE_BOOLEAN,
         'phpui.logging'                     => CONFIG_TYPE_BOOLEAN,
         'logs.enabled'                      => CONFIG_TYPE_BOOLEAN,
         'phpui.note_check_payment'          => CONFIG_TYPE_BOOLEAN,
@@ -62,6 +63,8 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
         'assignments.default_document_type' => CONFIG_TYPE_POSITIVE_INTEGER,
         'phpui.invoice_check_payment'       => CONFIG_TYPE_BOOLEAN,
         'phpui.logout_confirmation'         => CONFIG_TYPE_BOOLEAN,
+        'phpui.invoice_send_dialog'         => CONFIG_TYPE_BOOLEAN,
+        'phpui.document_send_dialog'        => CONFIG_TYPE_BOOLEAN,
         'finances.cashimport_checkinvoices' => CONFIG_TYPE_BOOLEAN,
         'receipts.show_nodes_warning'       => CONFIG_TYPE_BOOLEAN,
         'invoices.customer_bankaccount'     => CONFIG_TYPE_BOOLEAN,
@@ -1298,7 +1301,7 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
         while (!feof($file)) {
             $line = fgets($file);
             if ($line != "\n" && $line != "") {
-                while (strrpos($line, ");\n") === false) {
+                while (strrpos($line, ");\n") === false && !feof($file)) {
                     $line .= fgets($file);
                 }
                 $fields = array();

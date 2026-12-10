@@ -244,7 +244,7 @@
 								</TD>
 							</TR>
 							{/if}
-							{if $ticket.deleted == 1 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operations'))}
+							{if $ticket.deleted == 1 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operation'))}
 							<TR>
 								<TD style="width: 1%;" class="bold nobr">
 									{icon name="user" label="Remover"}
@@ -397,7 +397,7 @@
 								<TD>
 									{button
 										type="link"
-										label="#{$ticket.parent.id|string_format:"%06d"} {$ticket.parent.name|escape}"
+										label="#{$ticket.parent.id|string_format:"%06d"} {$ticket.parent.name}"
 										href="?m=rtticketview&id={$ticket.parent.id}"
 									}
 								</TD>
@@ -412,7 +412,7 @@
 										{foreach $ticket.childtickets as $t}
 											{button
 												type="link"
-												label="#{$t.id|string_format:"%06d"} {$t.subject|escape}"
+												label="#{$t.id|string_format:"%06d"} {$t.subject}"
 												href="?m=rtticketview&id={$t.id}"
 											}
 											{if !$t@last}<br>{/if}
@@ -429,7 +429,7 @@
 									{foreach $ticket.relatedtickets as $i}
 										{button
 											type="link"
-											label="#{$i.id|string_format:"%06d"} {$i.name|escape}"
+											label="#{$i.id|string_format:"%06d"} {$i.name}"
 											href="?m=rtticketview&id={$i.id}"
 										}
 										{if !$i@last}<br>{/if}
@@ -498,7 +498,7 @@
 				{if $ticket.images|size}
 					{button id="ticket-gallery-button" icon="gallery" label="Attachment gallery" tip="Attachment gallery" data_gallery="{base64_encode(json_encode($ticket.images))}"}
 				{/if}
-				{if $ticket.deleted == 1 && $ticket.deltime != 0 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operations'))}
+				{if $ticket.deleted == 1 && $ticket.deltime != 0 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operation'))}
 					{button id="restore-rtticket" icon="restore" label="Restore<!RT>" tip="Restore<!RT>"
 						data_href="?m=rtrestore&id={$ticket.ticketid}&taction=restore"
 						data_confirmation_text=trans('Are you sure, you want to restore ticket $a?', $ticket.ticketid)

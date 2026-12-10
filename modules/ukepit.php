@@ -1197,7 +1197,7 @@ if ($report_type == 'full') {
 
             $netnodes[$netnodename]['netdevices'][] = $netdevice['id'];
 
-            if (!isset($netnodes[$netnodename]['longitutde'])
+            if (!isset($netnodes[$netnodename]['longitude'])
                 && !isset($netnodes[$netnodename]['latitude'])
                 && !empty($netdevice['longitude'])
                 && !empty($netdevice['latitude'])) {

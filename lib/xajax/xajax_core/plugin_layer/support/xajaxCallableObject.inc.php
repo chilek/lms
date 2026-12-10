@@ -244,7 +244,7 @@ final class xajaxCallableObject
 
         Returns:
 
-        boolean - True of the specified class name matches the class of
+        bool - True of the specified class name matches the class of
             the object being referenced; false otherwise.
     */
     public function isClass($sClass)
@@ -265,7 +265,7 @@ final class xajaxCallableObject
 
         Returns:
 
-        boolean - True of the referenced object contains the specified method,
+        bool - True of the referenced object contains the specified method,
             false otherwise.
     */
     public function hasMethod($sMethod)

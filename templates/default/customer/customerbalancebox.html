@@ -257,7 +257,7 @@
 								|| $item.doctype == $smarty.const.DOC_DNOTE)}
 								{if empty($item.ksefsubmission) || $item.ksefstatus == 200 || $offline_support && isset($item.ksefstatus) && $item.ksefstatus == 0}
 									{textformat assign="tip" wrap=5000}
-										{if $item.senddate}{trans("Send invoice again")}<br><strong>{t a=$item.senddate|date_format:"Y-m-d H:i"}(already sent on $a){/t}</strong>{else}{trans("Send invoice")}{/if}
+										{if $item.senddate}{trans("Send invoice again")}<br><strong>{if empty($item.sentemails)}{t a=$item.senddate|date_format:"Y-m-d H:i"}(already sent on $a){/t}{else}{t a=$item.senddate|date_format:"Y-m-d H:i" b=$item.sentemails|escape}(already sent on $a to $b){/t}{/if}</strong>{else}{trans("Send invoice")}{/if}
 									{/textformat}
 									{button type="link" icon="{if $item.senddate}mailsent{else}mail{/if}" class="send-invoice"
 										href="?m=invoicesend&id={$item.docid}" tip=$tip}
@@ -268,7 +268,8 @@
 									{if  ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
 										{button type="link" icon="clone" href="?m=invoicenew&action=init&id={$item.docid}&clone=1"
 											tip="Clone"}
-										{button type="link" icon="correction" href="?m=invoicenote&id={$item.docid}&action=init"
+										{button type="link" icon="correction" class="revise-invoice"
+											href="?m=invoicenote&id={$item.docid}&action=init"
 											tip="Revise"}
 									{/if}
 								{/if}
@@ -345,7 +346,7 @@
 										{/if}
 									{else}
 										{if ConfigHelper::checkPrivilege('trade_document_unarchiving')}
-											{button type="link" icon="restore" href="?m=invoicunearchive&id={$item.docid}" tip="Unarchive"}
+											{button type="link" icon="restore" href="?m=invoiceunarchive&id={$item.docid}" tip="Unarchive"}
 										{/if}
 									{/if}
 								{/if}
@@ -362,7 +363,8 @@
 							{elseif $item.doctype == $smarty.const.DOC_CNOTE}
 								{if !$item.cancelled && !$item.referenced}
 									{if ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
-										{button type="link" icon="correction" href="?m=invoicenote&id={$item.docid}&action=init"
+										{button type="link" icon="correction" class="revise-invoice"
+											href="?m=invoicenote&id={$item.docid}&action=init"
 											tip="Revise"}
 									{/if}
 								{/if}
@@ -537,7 +539,7 @@
 				{if ConfigHelper::checkPrivilege('trade_document_archiving')}
 					{button icon="archive" id="archive-invoices" label="Archive"}&nbsp;
 				{/if}
-				{if ConfigHelper::checkPrivilege('trade_document_uarchiving')}
+				{if ConfigHelper::checkPrivilege('trade_document_unarchiving')}
 					{button icon="restore" id="unarchive-invoices" label="Unarchive"}&nbsp;
 				{/if}
 				{trans("Print")}:
@@ -729,7 +731,16 @@
 	</div>
 </div>
 
+{if isset($invoiceSendContacts)}
+	{include file="customer/customerinvoicesenddialog.html"}
+{/if}
+
 <script>
+
+	$('.revise-invoice').click(function() {
+		location.href = $(this).attr('href') + '&form_tab_id=' + lmsTabId;
+		return false;
+	});
 
 {if !$limit}
 	$('#customerbalancepanel').show();
@@ -983,10 +994,16 @@
 	$('#send-invoices').click(function() {
 		if (!$('tr[data-doctype="{$smarty.const.DOC_INVOICE}"] :checked').length
 				&& !$('tr[data-doctype="{$smarty.const.DOC_CNOTE}"] :checked').length
-				&& !$('tr[data-doctype="{$smarty.const.DOC_DNOTE}"] :checked').length) {
+				&& !$('tr[data-doctype="{$smarty.const.DOC_DNOTE}"] :checked').length
+				&& !$('tr[data-doctype="{$smarty.const.DOC_INVOICE_PRO}"] :checked').length) {
 			alertDialog($t('No document of given type has been selected!'), this);
 			return;
 		}
+
+		{if isset($invoiceSendContacts)}
+			openInvoiceSendDialog();
+			return;
+		{/if}
 
 		confirmDialog($t("Are you sure, you want to send invoices to customer?"), this).done(function() {
 			var add = "";

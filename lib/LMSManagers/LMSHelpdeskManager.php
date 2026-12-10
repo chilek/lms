@@ -336,7 +336,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 $watchingfilter = '';
         }
 
-        if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operations')) {
+        if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation')) {
             $removedfilter = ' AND t.deleted = 0';
         } else {
             switch ($removed) {
@@ -453,6 +453,11 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $user_permission_checks = ConfigHelper::checkConfig('rt.additional_user_permission_checks', ConfigHelper::checkConfig('phpui.helpdesk_additional_user_permission_checks'));
         $allow_empty_categories = ConfigHelper::checkConfig('rt.allow_empty_categories', ConfigHelper::checkConfig('phpui.helpdesk_allow_empty_categories'));
+        $categoriesAcl = ConfigHelper::checkConfig('rt.category_privileges', true)
+            ? ' AND (tc.categoryid IN (SELECT categoryid FROM rtcategoryusers WHERE userid = ' . $userid . ')'
+                . ($allow_empty_categories ? ' OR NOT EXISTS (SELECT 1 FROM rtticketcategories tc3 WHERE tc3.ticketid = t.id)' : '')
+                . ')'
+            : '';
 
         $qids = null;
         if (!empty($ids)) {
@@ -482,17 +487,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 						JOIN rtrights r ON r.queueid = q.id
 						WHERE r.userid = ' . $userid . ' AND r.rights & ' . $rights . ' =  ' . $rights . '
 					)'. ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
-                    . ') AND (tc.categoryid IN (
-								SELECT categoryid
-								FROM rtcategoryusers WHERE userid = ' . $userid . '
-							)'
-                        . ($allow_empty_categories
-                            ? ' OR NOT EXISTS (
-									SELECT 1 FROM rtticketcategories tc2
-									WHERE tc2.ticketid = t.id
-								)'
-                            : '')
-                        . ')'
+                    . ')' . $categoriesAcl
                     : '')
                 . ($qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'
                             . ($all_queues && $user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '') . ')'
@@ -591,18 +586,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 					JOIN rtrights r ON r.queueid = q.id
 					WHERE r.userid = ' . $userid . ' AND r.rights & ' . $rights . ' = ' . $rights . '
 				)' . ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
-                . ') AND (tc.categoryid IN (
-							SELECT categoryid
-							FROM rtcategoryusers
-							WHERE userid = ' . $userid . '
-						)'
-                    . ($allow_empty_categories
-                        ? ' OR NOT EXISTS (
-								SELECT 1 FROM rtticketcategories tc3
-								WHERE tc3.ticketid = t.id
-							)'
-                        : '')
-                    . ')'
+                . ')' . $categoriesAcl
                 : '')
             . ($qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'
                     . ($all_queues && $user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '') . ')'
@@ -729,7 +713,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 				FROM rtqueues q
 				' . ((ConfigHelper::checkPrivilege('full_access') && $only_accessible)
                     || !ConfigHelper::checkPrivilege('full_access') ? ' JOIN rtrights r ON r.queueid = q.id' : '')
-                . ' WHERE ' . (!$deleted ? 'q.deleted = 0' : (ConfigHelper::checkPrivilege('helpdesk_advanced_operations') ? '1=1' : 'q.deleted = 0'))
+                . ' WHERE ' . (!$deleted ? 'q.deleted = 0' : (ConfigHelper::checkPrivilege('helpdesk_advanced_operation') ? '1=1' : 'q.deleted = 0'))
                 . ((ConfigHelper::checkPrivilege('full_access') && $only_accessible)
                     || !ConfigHelper::checkPrivilege('full_access') ? ' AND r.rights <> 0 AND r.userid = ' . $userid : '')
                 . ' ORDER BY name')) {
@@ -748,7 +732,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
     public function GetQueueNames()
     {
-        if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operations')) {
+        if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation')) {
             $join = 'JOIN rtrights r ON r.queueid = q.id WHERE r.rights <> 0 AND r.userid = ? AND q.deleted = ?';
             $args = array(Auth::GetCurrentUser(), 0);
         } else {
@@ -804,7 +788,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             ea.userid AS assignment_userid,
             eau.rname AS assignment_rname,
             eau.name AS assignment_name,
-            eau.login AS assignment_login
+            eau.login AS assignment_login,
+            eau.access AS assignment_access,
+            eau.deleted AS assignment_deleted
         FROM events e
         LEFT JOIN vaddresses va ON va.id = e.address_id
         LEFT JOIN vnodes n ON e.nodeid = n.id
@@ -841,6 +827,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     'rname' => $row['assignment_rname'],
                     'name' => $row['assignment_name'],
                     'login' => $row['assignment_login'],
+                    'access' => $row['assignment_access'],
+                    'deleted' => $row['assignment_deleted'],
                 );
             }
 
@@ -848,7 +836,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 $result[$eventid]['assignment_userid'],
                 $result[$eventid]['assignment_rname'],
                 $result[$eventid]['assignment_name'],
-                $result[$eventid]['assignment_login']
+                $result[$eventid]['assignment_login'],
+                $result[$eventid]['assignment_access'],
+                $result[$eventid]['assignment_deleted']
             );
         }
 
@@ -943,6 +933,10 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
     public function GetUserRightsToCategory($user, $category, $ticket = null)
     {
+        if (!ConfigHelper::checkConfig('rt.category_privileges', true)) {
+            return 1;
+        }
+
         if (!$category && $ticket) {
             if (!($category = $this->cache->getCache('rttickets', $ticket, 'categoryid'))) {
                 $category = $this->db->GetCol('SELECT categoryid FROM rtticketcategories WHERE ticketid=?', array($ticket));
@@ -1023,7 +1017,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
     public function GetUserCategories($userid = null)
     {
         return $this->db->GetAllByKey(
-            'SELECT c.id, name
+            'SELECT c.id, c.id AS categoryid, c.name, c.description, c.style
             FROM rtcategories c
             LEFT JOIN rtcategoryusers cu
             ON c.id = cu.categoryid '
@@ -1079,8 +1073,10 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         return $ticket;
     }
 
-    private function SaveTicketMessageAttachments($ticketid, $messageid, $files, $cleanup = false)
+    private function SaveTicketMessageAttachments($ticketid, $messageid, $files)
     {
+        global $SESSION;
+
         $rt_dir = ConfigHelper::getConfig('rt.mail_dir', STORAGE_DIR . DIRECTORY_SEPARATOR . 'rt');
         $storage_dir_permission = intval(ConfigHelper::getConfig('storage.dir_permission', ConfigHelper::getConfig('rt.mail_dir_permission', '0700')), 8);
         $storage_dir_owneruid = ConfigHelper::getConfig('storage.dir_owneruid', 'root');
@@ -1099,11 +1095,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             @chown($message_dir, $storage_dir_owneruid);
             @chgrp($message_dir, $storage_dir_ownergid);
 
-            $dirs_to_be_deleted = array();
             foreach ($files as $file) {
                 // handle spaces and unknown characters in filename
                 // on systems having problems with that
-                $filename = preg_replace('/[^\w\.-_]/', '_', basename($file['name']));
+                $filename = preg_replace('/[^\w.\-]/', '_', basename($file['name']));
+                if ($filename === '' || $filename === '.' || $filename === '..') {
+                    continue;
+                }
                 $dstfile = $message_dir . DIRECTORY_SEPARATOR . $filename;
                 if (isset($file['content'])) {
                     $fh = @fopen($dstfile, 'w');
@@ -1113,10 +1111,22 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     fwrite($fh, $file['content'], strlen($file['content']));
                     fclose($fh);
                 } else {
-                    if ($cleanup) {
-                        $dirs_to_be_deleted[] = dirname($file['name']);
+                    $source = $file['tmp_name'] ?? $file['name'];
+                    if (!is_string($source) || is_link($source) || !is_file($source)) {
+                        continue;
                     }
-                    if (!@rename($file['tmp_name'] ?? $file['name'], $dstfile)) {
+                    if (!is_uploaded_file($source)) {
+                        $stagingDir = dirname($source);
+                        $tmpdir = basename($stagingDir);
+                        $registeredUploads = isset($SESSION) ? $SESSION->get('fileupload_tmpdirs') : null;
+                        if (!is_array($registeredUploads) || !isset($registeredUploads[$tmpdir])
+                            || !preg_match('/^lms-fileupload-[0-9a-f]{32}$/D', $tmpdir)
+                            || is_link($stagingDir)
+                            || realpath($stagingDir) !== realpath(sys_get_temp_dir()) . DIRECTORY_SEPARATOR . $tmpdir) {
+                            continue;
+                        }
+                    }
+                    if (!@rename($source, $dstfile)) {
                         continue;
                     }
                 }
@@ -1129,12 +1139,6 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 					VALUES (?, ?, ?, ?)',
                     array($messageid, $filename, $file['type'], $file['content-id'] ?? null)
                 );
-            }
-            if (!empty($dirs_to_be_deleted)) {
-                $dirs_to_be_deleted = array_unique($dirs_to_be_deleted);
-                foreach ($dirs_to_be_deleted as $dir) {
-                    rrmdir($dir);
-                }
             }
         }
     }
@@ -1164,7 +1168,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         $createtime = $message['createtime'] ?? time();
 
         $body = preg_replace("/\r/", "", $message['body']);
-        if (isset($message['contenttype']) && $message['contenttype'] == 'text/html') {
+        if (($message['contenttype'] ?? 'text/plain') != 'text/plain') {
             $body = Utils::removeInsecureHtml($body);
         }
 
@@ -1359,7 +1363,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         global $RT_STATES;
 
         $userid = Auth::GetCurrentUser();
-        $helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operations');
+        $helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operation');
 
         $ticket = $this->db->GetRow('SELECT t.id AS ticketid, t.queueid, rtqueues.name AS queuename, t.requestor, t.requestor_phone, t.requestor_mail,
             t.requestor_userid, d.name AS requestor_username, t.state, t.owner, t.customerid, t.cause, t.creatorid, c.name AS creator,
@@ -1450,7 +1454,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $ticketid = intval($ticketid);
         $hide_attachments = !empty($params['hide_attachments']);
-        $helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operations');
+        $helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operation');
 
         $messages = $this->db->GetAll(
             '(SELECT rtmessages.id AS id, phonefrom, mailfrom, subject, body, contenttype, createtime, '
@@ -1967,6 +1971,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (array_key_exists('nodeid', $props)) {
             $props['nodeid'] = null;
             if (!empty($ticket['nodeid'])) {
+                $type = $type | RTMESSAGE_NODE_CHANGE;
                 $notes[] = trans(
                     'Ticket\'s node $a ($b) has been removed.',
                     $ticket['node_name'] . ': ' . $ticket['node_location'],
@@ -2123,14 +2128,14 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     $ticketid
                 )
             );
-            if ($type && !empty($note)) {
+            if (!empty($note)) {
                 $this->db->Execute(
                     'INSERT INTO rtmessages (userid, ticketid, type, body, createtime)
                     VALUES(?, ?, ?, ?, ?)',
                     array(
                         $userid,
                         $ticketid,
-                        $type,
+                        $type ?: RTMESSAGE_NOTE,
                         $note,
                         $modtime
                     )
@@ -3110,43 +3115,30 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         $allow_empty_categories = ConfigHelper::checkConfig('rt.allow_empty_categories', ConfigHelper::checkConfig('phpui.helpdesk_allow_empty_categories'));
 
         if ($user_permission_checks) {
-            $access = $this->db->GetOne(
-                'SELECT (CASE WHEN r.rights IS NULL THEN '
-                    . (RT_RIGHT_READ | RT_RIGHT_WRITE | RT_RIGHT_DELETE) . ' ELSE r.rights END) FROM rttickets t
-				LEFT JOIN rtrights r ON r.queueid = t.queueid AND r.userid = ?
-				WHERE t.id = ? AND (r.rights IS NOT NULL OR t.owner = ? OR t.verifierid = ?)
-					AND (EXISTS (
-						SELECT tc.categoryid FROM rtticketcategories tc
-						JOIN rtcategoryusers u ON u.userid = ? AND u.categoryid = tc.categoryid
-						WHERE tc.ticketid = ?
-					)' . ($allow_empty_categories
-                        ? ' OR NOT EXISTS (
-								SELECT tc2.categoryid FROM rtticketcategories tc2
-								WHERE tc2.ticketid = ' . intval($ticketid) . '
-							)'
-                        : '')
-                    . ')',
-                array($userid, $ticketid, $userid, $userid, $userid, $ticketid)
-            );
+            $query = 'SELECT COALESCE(r.rights, ' . (RT_RIGHT_READ | RT_RIGHT_WRITE | RT_RIGHT_DELETE) . ')
+                FROM rttickets t
+                LEFT JOIN rtrights r ON r.queueid = t.queueid AND r.userid = ?
+                WHERE t.id = ? AND (r.rights IS NOT NULL OR t.owner = ? OR t.verifierid = ?)';
+            $params = array($userid, $ticketid, $userid, $userid);
         } else {
-            $access = $this->db->GetOne(
-                'SELECT rights FROM rtrights r
-				JOIN rttickets t ON t.queueid = r.queueid
-				WHERE r.userid = ? AND t.id = ?
-					AND (EXISTS (
-						SELECT tc.categoryid FROM rtticketcategories tc
-						JOIN rtcategoryusers u ON u.userid = ? AND u.categoryid = tc.categoryid
-						WHERE tc.ticketid = ?
-					)' . ($allow_empty_categories
-                        ? ' OR NOT EXISTS (
-								SELECT tc2.categoryid FROM rtticketcategories tc2
-								WHERE tc2.ticketid = ' . intval($ticketid) . '
-							)'
-                        : '')
-                    . ')',
-                array($userid, $ticketid, $userid, $ticketid)
-            );
+            $query = 'SELECT r.rights FROM rtrights r
+                JOIN rttickets t ON t.queueid = r.queueid
+                WHERE r.userid = ? AND t.id = ?';
+            $params = array($userid, $ticketid);
         }
+
+        if (ConfigHelper::checkConfig('rt.category_privileges', true)) {
+            $query .= ' AND (EXISTS (
+                SELECT 1 FROM rtticketcategories tc
+                JOIN rtcategoryusers u ON u.categoryid = tc.categoryid AND u.userid = ?
+                WHERE tc.ticketid = t.id
+            )' . ($allow_empty_categories
+                ? ' OR NOT EXISTS (SELECT 1 FROM rtticketcategories tc WHERE tc.ticketid = t.id)'
+                : '') . ')';
+            $params[] = $userid;
+        }
+
+        $access = $this->db->GetOne($query, $params);
 
         if (empty($rights)) {
             return $access;
@@ -3257,6 +3249,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             'ssl_verify_peer' => $config_section . '.smtp_ssl_verify_peer',
             'ssl_verify_peer_name' => $config_section . '.smtp_ssl_verify_peer_name',
             'ssl_allow_self_signed' => $config_section . '.smtp_ssl_allow_self_signed',
+            'encoding' => $config_section . '.encoding',
             'smime_certificate' => $config_section . '.smime_certificate',
             'smime_key' => $config_section . '.smime_key',
             'smime_ca_chain' => $config_section . '.smime_ca_chain',
@@ -3509,5 +3502,83 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 $ticketid,
             )
         );
+    }
+
+    public function GetSimilarOpenTickets(array $params)
+    {
+        $subject = trim((string) ($params['subject'] ?? ''));
+        $customerId = intval($params['customerid'] ?? 0);
+        $email = trim((string) ($params['email'] ?? ''));
+        $phone = (string) preg_replace('/[^0-9]/', '', (string) ($params['phone'] ?? ''));
+
+        $filters = array();
+        if ($customerId) {
+            $filters['t.customerid = ?'] = $customerId;
+        }
+        if ($email !== '' && check_email($email)) {
+            $filters['LOWER(t.requestor_mail) = LOWER(?)'] = $email;
+        }
+        if (strlen($phone) >= 9) {
+            $filters['RIGHT(' . $this->db->RegExpReplace('t.requestor_phone', '[^0-9]', '') . ', 9) = ?'] = substr($phone, -9);
+        }
+        if (!$filters) {
+            return array();
+        }
+
+        $limit = intval(ConfigHelper::getConfig('rt.similar_tickets_limit', 8));
+        if ($limit < 1) {
+            $limit = 8;
+        }
+        $days = intval(ConfigHelper::getConfig('rt.similar_tickets_days', 30));
+        if ($days < 0) {
+            $days = 30;
+        }
+        $since = time() - $days * 86400;
+        if (mb_strlen($subject) >= 3) {
+            $narrowSql = '(t.subject ?LIKE? ? OR t.createtime >= ?)';
+            $narrowArgs = array('%' . strtr($subject, array('\\' => '\\\\', '%' => '\\%', '_' => '\\_')) . '%', $since);
+        } else {
+            $narrowSql = 't.createtime >= ?';
+            $narrowArgs = array($since);
+        }
+
+        $rightsJoin = '';
+        $rightsArgs = array();
+        if (!ConfigHelper::checkPrivilege('full_access')) {
+            $rightsJoin = 'JOIN rtrights r ON r.queueid = t.queueid AND r.userid = ? AND (r.rights & ?) > 0';
+            $rightsArgs = array(Auth::GetCurrentUser(), RT_RIGHT_READ);
+        }
+
+        $byId = array();
+        foreach ($filters as $sql => $arg) {
+            foreach ((array) $this->db->GetAll(
+                'SELECT t.id, t.modtime, t.subject, q.name AS queuename, t.requestor, t.requestor_mail, t.requestor_phone,
+                    ' . $this->db->Concat('c.lastname', "' '", 'c.name') . ' AS customername
+                FROM rttickets t
+                JOIN rtqueues q ON q.id = t.queueid
+                ' . $rightsJoin . '
+                LEFT JOIN customers c ON c.id = t.customerid
+                WHERE ' . $sql . '
+                    AND t.deleted = 0
+                    AND t.state <> ' . RT_RESOLVED . '
+                    AND ' . $narrowSql . '
+                ORDER BY t.modtime DESC
+                LIMIT ' . $limit,
+                array_merge($rightsArgs, array($arg), $narrowArgs)
+            ) as $ticket) {
+                if (empty($ticket['id'])) {
+                    continue;
+                }
+                $byId[$ticket['id']] = $ticket;
+            }
+        }
+        if (!$byId) {
+            return array();
+        }
+        usort($byId, function ($a, $b) {
+            return $b['modtime'] <=> $a['modtime'];
+        });
+
+        return array_slice($byId, 0, $limit);
     }
 }

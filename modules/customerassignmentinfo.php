@@ -51,7 +51,7 @@ $a = $DB->GetRow(
         TARIFF_FLAG_SPLIT_PAYMENT,
         LIABILITY_FLAG_SPLIT_PAYMENT,
         TARIFF_FLAG_NET_ACCOUNT,
-        LIABILITY_FLAG_NET_ACCOUT,
+        LIABILITY_FLAG_NET_ACCOUNT,
         $_GET['id'],
     )
 );

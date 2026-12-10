@@ -24,6 +24,8 @@
  *  $Id$
  */
 
+use \Lms\KSeF\KSeF;
+
 abstract class LMSDocument
 {
     protected $data;
@@ -42,6 +44,19 @@ abstract class LMSDocument
         }
 
         $this->data = $data;
+    }
+
+    protected function getKsefPaymentTitle($use_customer_balance = false)
+    {
+        if (!$use_customer_balance
+            && in_array($this->data['doctype'], [DOC_INVOICE, DOC_CNOTE])
+            && ($this->data['ksefenvironment'] ?? null) == KSeF::ENVIRONMENT_PROD
+            && ($this->data['ksefstatus'] ?? null) == 200
+            && !empty($this->data['ksefnumber'])) {
+            return $this->data['ksefnumber'];
+        }
+
+        return null;
     }
 
     public function NewPage()

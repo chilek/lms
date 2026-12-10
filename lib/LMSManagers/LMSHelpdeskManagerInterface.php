@@ -83,7 +83,7 @@ interface LMSHelpdeskManagerInterface
 
     public function TicketExists($id);
 
-//  public function SaveTicketMessageAttachments($ticketid, $messageid, $files, $cleanup = false);
+//  public function SaveTicketMessageAttachments($ticketid, $messageid, $files);
 
     public function TicketMessageAdd($message, $files = null);
 
@@ -140,6 +140,8 @@ interface LMSHelpdeskManagerInterface
     public function CheckTicketAccess($ticketid, $rights = 0, $requireAll = false);
 
     public function GetRelatedTickets($ticketid);
+
+    public function GetSimilarOpenTickets(array $params);
 
     public function GetChildTickets($ticketid);
 

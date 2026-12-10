@@ -27,59 +27,102 @@
 $from = !empty($_GET['from']) ? intval($_GET['from']) : 0;
 $to = !empty($_GET['to']) ? intval($_GET['to']) : 0;
 
-if ($LMS->CustomergroupExists($from) && $LMS->CustomergroupExists($to) && $_GET['is_sure'] == 1) {
-    $DB->BeginTrans();
+if ($from == $to || ($_GET['is_sure'] ?? 0) != 1 || !$LMS->CustomergroupExists($from) || !$LMS->CustomergroupExists($to)) {
+    $SESSION->redirect_to_history_entry();
+    return;
+}
+
+if ($DB->BeginTrans() === false) {
+    trigger_error(trans('Operation failed!'), E_USER_WARNING);
+    $SESSION->redirect_to_history_entry();
+    return;
+}
+$groups = $DB->GetCol('SELECT id FROM customergroups WHERE id IN ? ORDER BY id FOR UPDATE', array(array($from, $to)));
+if (count($groups ?: array()) != 2) {
+    $DB->RollbackTrans();
+    trigger_error(trans('Operation failed!'), E_USER_WARNING);
+    $SESSION->redirect_to_history_entry();
+    return;
+}
+
+if ($DB->Execute(
+    'SELECT a.id, a.customerid,
+        MAX(dest.id) AS destinationid,
+        MAX(CASE WHEN dest.startdate > ?NOW? THEN 1 ELSE 0 END) AS scheduled
+    FROM vcustomerassignments a
+    JOIN customerview c ON c.id = a.customerid
+    LEFT JOIN customerassignments dest ON dest.customergroupid = ? AND dest.customerid = a.customerid AND dest.enddate = 0
+    WHERE a.customergroupid = ?
+    GROUP BY a.id, a.customerid',
+    array($to, $from)
+) === false) {
+    $DB->RollbackTrans();
+    trigger_error(trans('Operation failed!'), E_USER_WARNING);
+    $SESSION->redirect_to_history_entry();
+    return;
+}
+$assignments = $DB->GetAll();
+if ($assignments) {
+    $newMembers = array();
+    foreach ($assignments as $assignment) {
+        if ($assignment['scheduled']) {
+            $DB->RollbackTrans();
+            trigger_error(trans('A customer has scheduled membership in the destination group.'), E_USER_WARNING);
+            $SESSION->redirect_to_history_entry();
+            return;
+        }
+        if (!$assignment['destinationid']) {
+            $newMembers[$assignment['customerid']] = $assignment['customerid'];
+        }
+    }
+
+    if ($newMembers && $DB->Execute(
+        'INSERT INTO customerassignments (customergroupid, customerid)
+        SELECT DISTINCT ?, customerid FROM vcustomerassignments WHERE customergroupid = ? AND customerid IN ?',
+        array($to, $from, $newMembers)
+    ) != count($newMembers)) {
+        $DB->RollbackTrans();
+        trigger_error(trans('Operation failed!'), E_USER_WARNING);
+        $SESSION->redirect_to_history_entry();
+        return;
+    }
+
+    if ($DB->Execute(
+        'UPDATE customerassignments SET enddate = ?NOW? WHERE id IN ? AND enddate = 0',
+        array(array_column($assignments, 'id'))
+    ) != count($assignments)) {
+        $DB->RollbackTrans();
+        trigger_error(trans('Operation failed!'), E_USER_WARNING);
+        $SESSION->redirect_to_history_entry();
+        return;
+    }
 
     if ($SYSLOG) {
-        $cids = $DB->GetCol(
-            'SELECT customerid FROM vcustomerassignments a, customerview c
-				WHERE a.customerid = c.id AND a.customergroupid = ?
-				AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca
-					WHERE ca.customerid = a.customerid AND ca.customergroupid = ?)',
-            array($from, $to)
-        );
-    }
-
-    $DB->Execute(
-        'INSERT INTO customerassignments (customergroupid, customerid)
-			SELECT ?, customerid 
-			FROM vcustomerassignments a, customerview c
-			WHERE a.customerid = c.id AND a.customergroupid = ?
-			AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca
-				WHERE ca.customerid = a.customerid AND ca.customergroupid = ?)',
-        array($to, $from, $to)
-    );
-
-    if ($SYSLOG && $cids) {
-        foreach ($cids as $cid) {
-            $aid = $DB->GetOne('SELECT a.id FROM vcustomerassignments a, customerview c
-				WHERE a.customerid = c.id AND a.customerid = ? AND a.customergroupid = ?', array($cid, $to));
-            $args = array(
-                SYSLOG::RES_CUSTASSIGN => $aid,
-                SYSLOG::RES_CUST => $cid,
-                SYSLOG::RES_CUSTGROUP => $to
+        if ($newMembers) {
+            $added = $DB->GetAll(
+                'SELECT id, customerid FROM customerassignments WHERE customergroupid = ? AND customerid IN ? AND enddate = 0',
+                array($to, $newMembers)
             );
-            $SYSLOG->AddMessage(SYSLOG::RES_CUSTASSIGN, SYSLOG::OPER_ADD, $args);
-        }
-
-        $assigns = $DB->GetAll('SELECT id, customerid FROM vcustomerassignments WHERE customergroupid = ?', array($from));
-        if (!empty($assigns)) {
-            foreach ($assigns as $assign) {
-                $args = array(
-                SYSLOG::RES_CUSTASSIGN => $assign['id'],
-                SYSLOG::RES_CUST => $assign['customerid'],
-                SYSLOG::RES_CUSTGROUP => $from
-                );
-                $SYSLOG->AddMessage(SYSLOG::RES_CUSTASSIGN, SYSLOG::OPER_DELETE, $args);
+            foreach ($added as $assignment) {
+                $SYSLOG->AddMessage(SYSLOG::RES_CUSTASSIGN, SYSLOG::OPER_ADD, array(
+                    SYSLOG::RES_CUSTASSIGN => $assignment['id'],
+                    SYSLOG::RES_CUST => $assignment['customerid'],
+                    SYSLOG::RES_CUSTGROUP => $to,
+                ));
             }
         }
+        foreach ($assignments as $assignment) {
+            $SYSLOG->AddMessage(SYSLOG::RES_CUSTASSIGN, SYSLOG::OPER_DELETE, array(
+                SYSLOG::RES_CUSTASSIGN => $assignment['id'],
+                SYSLOG::RES_CUST => $assignment['customerid'],
+                SYSLOG::RES_CUSTGROUP => $from,
+            ));
+        }
     }
-
-    $DB->Execute('UPDATE customerassignments SET enddate = ?NOW? WHERE customergroupid = ? AND enddate = 0', array($from));
-
-    $DB->CommitTrans();
-
-    $SESSION->redirect('?m=customergroupinfo&id=' . $to);
-} else {
-    $SESSION->redirect_to_history_entry();
 }
+if ($DB->CommitTrans() === false) {
+    trigger_error(trans('Operation failed!'), E_USER_WARNING);
+    $SESSION->redirect_to_history_entry();
+    return;
+}
+$SESSION->redirect('?m=customergroupinfo&id=' . $to);

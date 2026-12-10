@@ -31,7 +31,7 @@ if (isset($_GET['file']) || isset($_GET['cid'])) {
         access_denied();
     }
 
-    $deletedSql = ConfigHelper::checkPrivilege('helpdesk_advanced_operations')
+    $deletedSql = ConfigHelper::checkPrivilege('helpdesk_advanced_operation')
         ? ''
         : ' AND m.deleted = 0 AND t.deleted = 0';
 
@@ -43,7 +43,7 @@ if (isset($_GET['file']) || isset($_GET['cid'])) {
             JOIN rttickets t ON t.id = m.ticketid
             WHERE a.messageid = ? AND a.filename = ? AND m.ticketid = ?'
             . $deletedSql,
-            array($_GET['mid'], $filename, $_GET['tid'])
+            array(intval($_GET['mid']), $filename, intval($_GET['tid']))
         );
     } else {
         $filename = $cid = urldecode($_GET['cid']);
@@ -53,7 +53,7 @@ if (isset($_GET['file']) || isset($_GET['cid'])) {
             JOIN rttickets t ON t.id = m.ticketid
             WHERE a.messageid = ? AND a.cid = ? AND m.ticketid = ?'
             . $deletedSql,
-            array($_GET['mid'], $cid, $_GET['tid'])
+            array(intval($_GET['mid']), $cid, intval($_GET['tid']))
         );
     }
 
@@ -94,7 +94,7 @@ if (empty($message)) {
     access_denied();
 }
 
-$helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operations');
+$helpdesk_advanced_operations = ConfigHelper::checkPrivilege('helpdesk_advanced_operation');
 if (!$helpdesk_advanced_operations && !empty($message['deleted'])) {
     access_denied();
 }

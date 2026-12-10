@@ -158,6 +158,8 @@ if (!empty($user_phones)) {
     unset($user_phones);
 }
 
+$dateFrom = time();
+
 foreach ($dirs as $dir) {
     $src_file_dir = $src_dir . ($dir == '' ? '' : DIRECTORY_SEPARATOR . $dir);
 
@@ -309,34 +311,10 @@ foreach ($dirs as $dir) {
                 die('Fatal error: error during file ' . $src_file . ' rename!' . PHP_EOL);
             }
         } else {
-            $cmd = str_replace(
-                array('%i', '%o'),
-                array(
-                    str_replace(
-                        array(
-                            '(',
-                            ')',
-                        ),
-                        array(
-                            '\\(',
-                            '\\)',
-                        ),
-                        $src_file
-                    ),
-                    str_replace(
-                        array(
-                            '(',
-                            ')',
-                        ),
-                        array(
-                            '\\(',
-                            '\\)',
-                        ),
-                        $dst_file
-                    ),
-                ),
-                $convert_command
-            );
+            $cmd = Utils::substituteShellPlaceholders($convert_command, array(
+                '%i' => $src_file,
+                '%o' => $dst_file,
+            ));
             $ret = 0;
             $output = array();
             $res = exec($cmd, $output, $ret);
@@ -355,34 +333,10 @@ foreach ($dirs as $dir) {
             if (empty($duration_command)) {
                 echo 'Warning: cannot find duration field for file \'' . $src_file_name . '\'!' . PHP_EOL;
             } else {
-                $cmd = str_replace(
-                    array('%i', '%o'),
-                    array(
-                        str_replace(
-                            array(
-                                '(',
-                                ')',
-                            ),
-                            array(
-                                '\\(',
-                                '\\)',
-                            ),
-                            $src_file
-                        ),
-                        str_replace(
-                            array(
-                                '(',
-                                ')',
-                            ),
-                            array(
-                                '\\(',
-                                '\\)',
-                            ),
-                            $dst_file
-                        ),
-                    ),
-                    $duration_command
-                );
+                $cmd = Utils::substituteShellPlaceholders($duration_command, array(
+                    '%i' => $src_file,
+                    '%o' => $dst_file,
+                ));
                 $ret = 0;
                 $output = array();
                 $res = exec($cmd, $output, $ret);
@@ -408,11 +362,14 @@ foreach ($dirs as $dir) {
                 'duration' => $duration,
             )
         );
+
+        $dateFrom = min($dateFrom, $dt);
     }
 }
 
 $calls = $LMS->getCustomerCalls(array(
-    'order' => 'id,asc'
+    'datefrom' => strtotime('1 month ago', $dateFrom),
+    'order' => 'id,asc',
 ));
 if (empty($calls)) {
     die('Warning: the are no customer calls in database!' . PHP_EOL);

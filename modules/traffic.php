@@ -50,9 +50,6 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
         case 'nodeid':
             $order = ' ORDER BY nodeid';
             break;
-        case 'download':
-            $order = ' ORDER BY download DESC';
-            break;
         case 'upload':
             $order = ' ORDER BY upload DESC';
             break;
@@ -61,6 +58,10 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
             break;
         case 'ip':
             $order = ' ORDER BY ipaddr';
+            break;
+        case 'download':
+        default:
+            $order = ' ORDER BY download DESC';
             break;
     }
 
@@ -148,6 +149,17 @@ $layout['pagetitle'] = trans('Network Statistics');
 $bars = 1;
 
 if (isset($_GET['bar'])) {
+    $customer = $_POST['customerid'] ?? ($_GET['bar'] === 'user' ? 0 : $SESSION->get('trafficcustid'));
+    $customer = $customer === '' || $customer === null ? 0 : filter_var(
+        $customer,
+        FILTER_VALIDATE_INT,
+        array('options' => array('min_range' => 0))
+    );
+    if ($customer === false) {
+        http_response_code(400);
+        return;
+    }
+
     if (isset($_POST['order'])) {
         $SESSION->save('trafficorder', $_POST['order']);
     }
@@ -155,7 +167,7 @@ if (isset($_GET['bar'])) {
         $SESSION->save('trafficnet', $_POST['net']);
     }
     if (isset($_POST['customerid'])) {
-        $SESSION->save('trafficcustid', $_POST['customerid']);
+        $SESSION->save('trafficcustid', $customer);
     }
 }
 
@@ -167,7 +179,7 @@ switch ($bar) {
             time()-(60*60),
             time(),
             $SESSION->is_set('trafficnet') ? $SESSION->get('trafficnet') : 0,
-            $SESSION->is_set('trafficcustid') ? $SESSION->get('trafficcustid') : 0,
+            $customer,
             $SESSION->is_set('trafficorder') ? $SESSION->get('trafficorder') : 'download'
         );
         break;
@@ -177,7 +189,7 @@ switch ($bar) {
             time()-(60*60*24),
             time(),
             $SESSION->is_set('trafficnet') ? $SESSION->get('trafficnet') : 0,
-            $SESSION->is_set('trafficcustid') ? $SESSION->get('trafficcustid') : 0,
+            $customer,
             $SESSION->is_set('trafficorder') ? $SESSION->get('trafficorder') : 'download'
         );
         break;
@@ -187,7 +199,7 @@ switch ($bar) {
             time()-(60*60*24*30),
             time(),
             $SESSION->is_set('trafficnet') ? $SESSION->get('trafficnet') : 0,
-            $SESSION->is_set('trafficcustid') ? $SESSION->get('trafficcustid') : 0,
+            $customer,
             $SESSION->is_set('trafficorder') ? $SESSION->get('trafficorder') : 'download'
         );
         break;
@@ -197,7 +209,7 @@ switch ($bar) {
             time()-(60*60*24*365),
             time(),
             $SESSION->is_set('trafficnet') ? $SESSION->get('trafficnet') : 0,
-            $SESSION->is_set('trafficcustid') ? $SESSION->get('trafficcustid') : 0,
+            $customer,
             $SESSION->is_set('trafficorder') ? $SESSION->get('trafficorder') : 'download'
         );
         break;
@@ -206,7 +218,6 @@ switch ($bar) {
         $from = !empty($_POST['from']) ? $_POST['from'] : time()-(60*60*24);
         $to = !empty($_POST['to']) ? $_POST['to'] : time();
         $net = !empty($_POST['net']) ? $_POST['net'] : 0;
-        $customer = !empty($_POST['customerid']) ? $_POST['customerid'] : 0;
 
         if (is_array($from)) {
             $from = mktime($from['Hour'], $from['Minute'], 0, $from['Month'], $from['Day'], $from['Year']);

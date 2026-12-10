@@ -119,7 +119,7 @@ if (isset($_POST['receipt'])) {
             if ($diff > 0) {
                 $sum = $DB->GetOne('SELECT SUM(value) FROM receiptcontents WHERE regid = ?', array($regid));
                 if ($sum < $diff) {
-                                    $error['value'] = trans('There is only $a in registry!', money_format($sum));
+                                    $error['value'] = trans('There is only $a in registry!', moneyf($sum, $record['currency']));
                 }
             }
         }
@@ -167,7 +167,9 @@ if (isset($_POST['receipt'])) {
     if (!$error) {
         $receipt['currencyvalue'] = $LMS->getCurrencyValue($receipt['currency'], $cdate);
         if (!isset($receipt['currencyvalue'])) {
-            die('Fatal error: couldn\'t get quote for ' . $receipt['currency'] . ' currency!<br>');
+            die('Fatal error: couldn\'t get quote for '
+                . htmlspecialchars((string) $receipt['currency'], ENT_QUOTES, 'UTF-8')
+                . ' currency!<br>');
         }
 
         $DB->BeginTrans();

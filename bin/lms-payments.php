@@ -207,7 +207,7 @@ if (empty($fakedate)) {
 $today = strtotime('today', $currtime);
 $issuetime = isset($issuedate) ? strtotime($issuedate) : $currtime;
 [$year, $month, $dom] = explode('/', date('Y/n/j', $currtime));
-[$backward_year, $backward_month] = explode('/', date('Y/m', strtotime($year . '/' . $month. '/' . $dom . ' - 1 month')));
+[$backward_year, $backward_month] = explode('/', date('Y/m', mktime(0, 0, 0, $month - 1, 1, $year)));
 $weekday = date('N', $currtime);
 $yearday = date('z', $currtime) + 1;
 $last_dom = date('j', mktime(0, 0, 0, $month + 1, 0, $year)) == date('j', $currtime);
@@ -580,7 +580,8 @@ if ($voip_cdr_only) {
         WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
             . $customer_status_condition
             . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-            . " AND a.commited = 1
+            . " AND d.status = 0
+            AND a.commited = 1
             AND ((a.period = ? AND at = ?)
                 OR ((a.period = ?
                 OR (a.period = ? AND at = ?)
@@ -601,9 +602,9 @@ if ($voip_cdr_only) {
             TARIFF_FLAG_SPLIT_PAYMENT,
             LIABILITY_FLAG_SPLIT_PAYMENT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             TARIFF_FLAG_NET_ACCOUNT,
-            LIABILITY_FLAG_NET_ACCOUT,
+            LIABILITY_FLAG_NET_ACCOUNT,
             DISPOSABLE, $today, DAILY, WEEKLY, $weekday, MONTHLY, $doms, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday,
             $currtime, $currtime
         )
@@ -682,7 +683,7 @@ $query = "SELECT
 			" . ($empty_billings ? 'LEFT ' : '') . "JOIN (
 				SELECT ROUND(sum(price), 2) AS value,
 					SUM(vc.billedtime) AS totaltime,
-					" . ($billing_invoice_separate_fractions ? ' COUNT(vc.*) AS call_count, vc.fraction AS call_fraction, ' : '')
+					" . ($billing_invoice_separate_fractions ? ' COUNT(*) AS call_count, vc.fraction AS call_fraction, ' : '')
                     . "va.ownerid AS customerid,
 					a2.id AS assignmentid
 				FROM voip_cdr vc
@@ -753,7 +754,8 @@ $query = "SELECT
 	    WHERE " . (empty($customerid) ? '1 = 1' : 'c.id IN (' . implode(', ', $customerid) . ')')
            . $customer_status_condition
            . ($divisionid ? ' AND c.divisionid = ' . $divisionid : '')
-           . " AND t.type = ? AND
+           . " AND d.status = 0
+          AND t.type = ? AND
 	      a.commited = 1 AND
 		  ((a.period = ? AND at = ?) OR
 		  ((a.period = ? OR
@@ -1143,18 +1145,37 @@ if (!empty($assigns)) {
                 return $a['deadline'] - $b['deadline'];
             });
 
-            $record_index = count($history);
-            foreach ($history as $record) {
+            foreach ($history as $idx => $record) {
                 if ($record['deadline'] >= $period_end) {
                     break;
                 }
+
+                if ($reward_penalty_last_deadline_check_only) {
+                    $documentsLeft = array_filter(
+                        array_splice($history, $idx + 1),
+                        function ($record) {
+                            return !empty($record['docid']);
+                        }
+                    );
+                }
+
                 $balance += $record['value'];
                 $balance = round($balance, 2);
-                $record_index--;
                 if (empty($record['docid'])) {
+                    if ($reward_penalty_last_deadline_check_only
+                        && empty($documentsLeft)
+                        && $balance < 0) {
+                        $rewards[$cid] = false;
+                        break;
+                    }
                     continue;
                 }
-                if ($balance < 0 && ($reward_penalty_last_deadline_check_only && !$record_index || !$reward_penalty_last_deadline_check_only)) {
+                if ($balance < 0
+                    && (
+                        $reward_penalty_last_deadline_check_only && empty($documentsLeft)
+                        || !$reward_penalty_last_deadline_check_only
+                    )
+                ) {
                     $rewards[$cid] = false;
                     break;
                 }
@@ -1275,7 +1296,13 @@ $payments = $DB->GetAll(
     array(DAILY, WEEKLY, $weekday, MONTHLY, $dom, QUARTERLY, $quarter, HALFYEARLY, $halfyear, YEARLY, $yearday)
 );
 
-$DB->BeginTrans();
+if ($DB->BeginTrans() === false) {
+    exit(1);
+}
+if (!$DB->DeferCustomerBalanceUpdates()) {
+    $DB->RollbackTrans();
+    exit(1);
+}
 
 if (!empty($documents)) {
     foreach ($documents as &$document) {
@@ -2278,7 +2305,7 @@ foreach ($assigns as $assign) {
 
                             $error = $LMS->AddDocumentFileAttachments($files);
 
-                            if (file_exists($file)) {
+                            if (!empty($file) && file_exists($file)) {
                                 @unlink($file);
                             }
                         } else {
@@ -2703,5 +2730,9 @@ $DB->Execute("DELETE FROM voip_rule_states");
 if ($test) {
     $DB->RollbackTrans();
 } else {
+    if (!$DB->RefreshDeferredCustomerBalances()) {
+        $DB->RollbackTrans();
+        exit(1);
+    }
     $DB->CommitTrans();
 }

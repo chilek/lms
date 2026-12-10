@@ -35,6 +35,8 @@ DROP VIEW IF EXISTS vnodealltariffs;
 DROP VIEW IF EXISTS customerconsentview;
 DROP VIEW IF EXISTS vcustomerassignments;
 
+DROP TABLE IF EXISTS up_pin_tokens;
+DROP TABLE IF EXISTS up_sms_attempts;
 DROP TABLE IF EXISTS up_sessions;
 DROP TABLE IF EXISTS up_info_changes;
 DROP TABLE IF EXISTS up_help;
@@ -136,7 +138,6 @@ DROP TABLE IF EXISTS pna;
 DROP TABLE IF EXISTS cash;
 DROP TABLE IF EXISTS cashimport;
 DROP TABLE IF EXISTS sourcefiles;
-DROP TABLE IF EXISTS cashsources;
 DROP TABLE IF EXISTS debitnotecontents;
 DROP TABLE IF EXISTS invoicecontents;
 DROP TABLE IF EXISTS voip_number_assignments;
@@ -162,6 +163,7 @@ DROP TABLE IF EXISTS voipaccounts;
 DROP TABLE IF EXISTS taxes;
 DROP TABLE IF EXISTS receiptcontents;
 DROP TABLE IF EXISTS cashregs;
+DROP TABLE IF EXISTS cashsources;
 DROP TABLE IF EXISTS documentattachments;
 DROP TABLE IF EXISTS documentcontents;
 DROP TABLE IF EXISTS documents;
@@ -219,7 +221,7 @@ CREATE TABLE users (
   position varchar(255) NOT NULL DEFAULT '',
   rights text           NOT NULL DEFAULT '',
   hosts varchar(255)    NOT NULL DEFAULT '',
-  trustedhosts varchar(255) DEFAULT NULL,
+  trustedhosts varchar(256) DEFAULT NULL,
   passwd varchar(255)   NOT NULL DEFAULT '',
   netpasswd varchar(255)   DEFAULT NULL,
   passwdforcechange smallint NOT NULL DEFAULT 0,
@@ -844,6 +846,21 @@ CREATE TABLE documentattachments (
 
 # --------------------------------------------------------
 #
+# Structure of table cashsources
+#
+CREATE TABLE cashsources (
+	id      int(11)         NOT NULL auto_increment,
+	name	varchar(32)     DEFAULT '' NOT NULL,
+	description text		DEFAULT NULL,
+	account varchar(48)     NOT NULL DEFAULT '',
+	deleted smallint		NOT NULL DEFAULT 0,
+	isdefault smallint NOT NULL DEFAULT 0,
+	PRIMARY KEY (id),
+	UNIQUE KEY name (name)
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
 # Structure of table cashregs
 #
 CREATE TABLE cashregs (
@@ -854,12 +871,16 @@ CREATE TABLE cashregs (
 	out_numberplanid int(11) DEFAULT NULL,
 	disabled tinyint(1)     DEFAULT '0' NOT NULL,
 	balanceexclude tinyint(1)     DEFAULT 0 NOT NULL,
+	cashsourceid integer DEFAULT NULL,
+	receiptdatesource smallint DEFAULT 0 NOT NULL,
 	PRIMARY KEY (id),
 	UNIQUE KEY name (name),
 	CONSTRAINT cashregs_in_numberplanid_fkey
 		FOREIGN KEY (in_numberplanid) REFERENCES numberplans (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	CONSTRAINT cashregs_out_numberplanid_fkey
-		FOREIGN KEY (out_numberplanid) REFERENCES numberplans (id) ON DELETE SET NULL ON UPDATE CASCADE
+		FOREIGN KEY (out_numberplanid) REFERENCES numberplans (id) ON DELETE SET NULL ON UPDATE CASCADE,
+	CONSTRAINT cashregs_cashsourceid_fkey
+		FOREIGN KEY (cashsourceid) REFERENCES cashsources (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 # --------------------------------------------------------
@@ -1133,7 +1154,7 @@ CREATE TABLE tariffs (
 	CONSTRAINT tariffs_voip_tariff_rule_id_fkey
 		FOREIGN KEY (voip_tariff_rule_id) REFERENCES voip_rule_groups (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	CONSTRAINT tariffs_taxid_fkey
-		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE CASCADE ON UPDATE CASCADE,
+		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT tariffs_serviceproviderid_fkey
         FOREIGN KEY (serviceproviderid) REFERENCES serviceproviders (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
@@ -1202,7 +1223,7 @@ CREATE TABLE liabilities (
 	netvalue decimal(9,3) DEFAULT NULL,
     PRIMARY KEY (id),
 	CONSTRAINT liabilities_taxid_fkey
-		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE CASCADE ON UPDATE CASCADE
+		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 # --------------------------------------------------------
@@ -1372,7 +1393,7 @@ CREATE TABLE invoicecontents (
 	CONSTRAINT invoicecontents_docid_fkey
 		FOREIGN KEY (docid) REFERENCES documents (id) ON DELETE CASCADE ON UPDATE CASCADE,
 	CONSTRAINT invoicecontents_taxid_fkey
-		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE CASCADE ON UPDATE CASCADE,
+		FOREIGN KEY (taxid) REFERENCES taxes (id) ON DELETE RESTRICT ON UPDATE CASCADE,
 	CONSTRAINT invoicecontents_tariffid_fkey
 		FOREIGN KEY (tariffid) REFERENCES tariffs (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
@@ -1391,21 +1412,6 @@ CREATE TABLE debitnotecontents (
 	UNIQUE KEY docid (docid, itemid),
 	CONSTRAINT debitnotecontents_docid_fkey
 		FOREIGN KEY (docid) REFERENCES documents (id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
-
-# --------------------------------------------------------
-#
-# Structure of table cashsources
-#
-CREATE TABLE cashsources (
-	id      int(11)         NOT NULL auto_increment,
-	name	varchar(32)     DEFAULT '' NOT NULL,
-	description text		DEFAULT NULL,
-	account varchar(48)     NOT NULL DEFAULT '',
-	deleted smallint		NOT NULL DEFAULT 0,
-	isdefault smallint NOT NULL DEFAULT 0,
-	PRIMARY KEY (id),
-	UNIQUE KEY name (name)
 ) ENGINE=InnoDB;
 
 # --------------------------------------------------------
@@ -1640,7 +1646,6 @@ CREATE TABLE netnodes (
 	miar tinyint(1) DEFAULT 0,
 	createtime int(16),
 	lastinspectiontime int(16) DEFAULT NULL,
-	admcontact text DEFAULT NULL,
 	divisionid int(11) DEFAULT NULL,
 	address_id int(11) DEFAULT NULL,
 	info text DEFAULT NULL,
@@ -1655,6 +1660,23 @@ CREATE TABLE netnodes (
 	CONSTRAINT netnodes_ownerid_fkey
 		FOREIGN KEY (ownerid) REFERENCES customers (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=INNODB;
+
+# --------------------------------------------------------
+#
+# Structure of table netnodecontacts
+#
+CREATE TABLE netnodecontacts (
+    id int(11) NOT NULL auto_increment,
+    netnodeid int(11) NOT NULL,
+    contact varchar(255) NOT NULL DEFAULT '',
+    name text NOT NULL,
+    type int(11) DEFAULT NULL,
+    PRIMARY KEY (id),
+    INDEX netnodecontacts_netnodeid_idx (netnodeid),
+    INDEX netnodecontacts_contact_idx (contact),
+    CONSTRAINT netnodecontacts_netnodeid_fkey
+        FOREIGN KEY (netnodeid) REFERENCES netnodes (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
 
 # --------------------------------------------------------
 #
@@ -3537,6 +3559,40 @@ CREATE TABLE up_sessions (
 
 # --------------------------------------------------------
 #
+# Structure of table up_sms_attempts
+#
+CREATE TABLE up_sms_attempts (
+	id int(11) NOT NULL auto_increment,
+	type smallint NOT NULL,
+	customerid int(11) DEFAULT NULL,
+	ip varchar(50) NOT NULL,
+	dt int(16) NOT NULL,
+	PRIMARY KEY (id),
+	INDEX up_sms_attempts_customerid_idx (customerid),
+	INDEX up_sms_attempts_ip_idx (ip),
+	INDEX up_sms_attempts_dt_idx (dt),
+	CONSTRAINT up_sms_attempts_customerid_fkey
+		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
+# Structure of table up_pin_tokens
+#
+CREATE TABLE up_pin_tokens (
+	id int(11) NOT NULL auto_increment,
+	customerid int(11) NOT NULL,
+	token varchar(64) NOT NULL,
+	expires int(16) NOT NULL,
+	PRIMARY KEY (id),
+	UNIQUE KEY up_pin_tokens_token_ukey (token),
+	INDEX up_pin_tokens_customerid_idx (customerid),
+	CONSTRAINT up_pin_tokens_customerid_fkey
+		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
 # Functions and Views
 #
 CREATE VIEW vcustomerassignments AS
@@ -4037,7 +4093,7 @@ CREATE TRIGGER cash_customerbalances_insert_trigger AFTER INSERT ON cash
                 UPDATE customerbalances
                 SET balance = (
                     SELECT
-                        SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                        SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                     FROM cash
                     LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                     LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4048,7 +4104,7 @@ CREATE TRIGGER cash_customerbalances_insert_trigger AFTER INSERT ON cash
                     NEW.customerid,
                     (
                         SELECT
-                            SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                            SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                         FROM cash
                         LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                         LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4064,29 +4120,29 @@ DELIMITER $$
 CREATE TRIGGER cash_customerbalances_update_trigger AFTER UPDATE ON cash
     FOR EACH ROW
     BEGIN
-        IF OLD.value <> NEW.value OR OLD.currencyvalue <> NEW.currencyvalue THEN
-            IF OLD.customerid IS NOT NULL AND OLD.customerid <> NEW.customerid THEN
+        IF NOT (OLD.value <=> NEW.value AND OLD.currencyvalue <=> NEW.currencyvalue AND OLD.customerid <=> NEW.customerid) THEN
+            IF OLD.customerid IS NOT NULL AND NOT (OLD.customerid <=> NEW.customerid) THEN
                 IF EXISTS (SELECT 1 FROM customerbalances WHERE customerid = OLD.customerid) THEN
                     UPDATE customerbalances
-                    SET balance = (
+                    SET balance = COALESCE((
                         SELECT
-                            SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                            SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                         FROM cash
                         LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                         LEFT JOIN cashregs cr ON cr.id = rc.regid
                         WHERE customerid = OLD.customerid
-                    ) WHERE customerid = OLD.customerid;
+                    ), 0) WHERE customerid = OLD.customerid;
                 ELSE
                     INSERT INTO customerbalances (customerid, balance) VALUES (
                         OLD.customerid,
-                        (
+                        COALESCE((
                             SELECT
-                                SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                                SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                             FROM cash
                             LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                             LEFT JOIN cashregs cr ON cr.id = rc.regid
                             WHERE customerid = OLD.customerid
-                        )
+                        ), 0)
                     );
                 END IF;
             END IF;
@@ -4095,7 +4151,7 @@ CREATE TRIGGER cash_customerbalances_update_trigger AFTER UPDATE ON cash
                     UPDATE customerbalances
                     SET balance = (
                         SELECT
-                            SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                            SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                         FROM cash
                         LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                         LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4106,7 +4162,7 @@ CREATE TRIGGER cash_customerbalances_update_trigger AFTER UPDATE ON cash
                         NEW.customerid,
                         (
                             SELECT
-                                SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                                SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                             FROM cash
                             LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                             LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4131,7 +4187,7 @@ CREATE TRIGGER cash_customerbalances_delete_trigger AFTER DELETE ON cash
                     UPDATE customerbalances
                     SET balance = (
                         SELECT
-                            SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                            SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                         FROM cash
                         LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                         LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4142,7 +4198,7 @@ CREATE TRIGGER cash_customerbalances_delete_trigger AFTER DELETE ON cash
                         OLD.customerid,
                         (
                             SELECT
-                                SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
+                                SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * currencyvalue ELSE 0 END)
                             FROM cash
                             LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
                             LEFT JOIN cashregs cr ON cr.id = rc.regid
@@ -4164,10 +4220,11 @@ BEGIN
     INSERT INTO customerbalances (customerid, balance)
     SELECT
         cash.customerid,
-        SUM(CASE WHEN COALESCE(cr.balancexclude, 0) = 0 THEN cash.value * cash.currencyvalue ELSE 0 END)
+        SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0 THEN cash.value * cash.currencyvalue ELSE 0 END)
     FROM cash
     LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
     LEFT JOIN cashregs cr ON cr.id = rc.regid
+    WHERE cash.customerid IS NOT NULL
     GROUP BY cash.customerid;
 END$$
 DELIMITER ;
@@ -4808,4 +4865,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026102300');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');

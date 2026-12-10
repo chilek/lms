@@ -3,7 +3,9 @@
         "allow-plugins": {
             "composer/installers": true,
             "oomphinc/composer-installers-extender": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": false,
+            "lms/composer-plugin": true
         },
         "audit": {
             "ignore": [
@@ -120,6 +122,31 @@
                     }
                 }
             }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "lms/composer-plugin",
+                "version": "1.2.1",
+                "type": "composer-plugin",
+                "dist": {
+                    "url": "https://chilan.com/lms-plus/lms-composer-plugin-1.2.1.zip",
+                    "type": "zip"
+                },
+                "require": {
+                    "php": ">=8.1",
+                    "composer-plugin-api": "^2.0",
+                    "wikimedia/composer-merge-plugin": "^2.1"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "LMS\\Composer\\": "src/"
+                    }
+                },
+                "extra": {
+                    "class": "LMS\\Composer\\MergePlugin"
+                }
+            }
         }
     ],
     "require": {
@@ -141,7 +168,11 @@
         "ext-ctype": "*",
         "ext-posix": "*",
         "ext-calendar": "*",
+        "ext-filter": "*",
+        "ext-zlib": "*",
+        "ext-session": "*",
         "ext-simplexml": "*",
+        "lms/composer-plugin": "^1",
         "phine/observer": "^2",
         "phine/exception": "^1",
         "phpmailer/phpmailer": "^6",
@@ -185,6 +216,10 @@
         "guzzlehttp/guzzle": "^7",
         "firebase/php-jwt": "^7.0"
     },
+    "suggest": {
+        "ext-imap": "bin/lms-cashimport-mail.php, bin/lms-dsn-handler.php, bin/lms-rtparser.php",
+        "ext-mailparse": "bin/lms-rtparser.php"
+    },
     "require-dev": {
         "phpunit/phpunit": "*",
         "squizlabs/php_codesniffer": "*"
@@ -195,10 +230,28 @@
     "autoload-dev": {
         "psr-4": { "LMS\\Tests\\": "tests/" }
     },
+    "extra": {
+        "lms": {
+            "config-file": "/etc/lms/lms.ini"
+        },
+        "merge-plugin": {
+            "include": [
+                "%plugin_dir%/*/composer.json"
+            ],
+            "recurse": false,
+            "replace": false,
+            "ignore-duplicates": false,
+            "merge-dev": true,
+            "merge-extra": false,
+            "merge-replace": false,
+            "merge-scripts": false
+        }
+    },
     "scripts": {
         "pre-autoload-dump": [ "@repairHTML2PDF", "@repairTCPDF", "@repairEZPDF" ],
         "repairHTML2PDF": "sed -i -e 's/class MyPdf extends \\\\TCPDF/class MyPdf extends \\\\LMSTCPDF/' ${COMPOSER_VENDOR_DIR:-vendor}/spipu/html2pdf/src/MyPdf.php",
         "repairTCPDF": "sed -i -e 's/\\(\\s\\+\\)register_shutdown_function/\\1\\\/\\\/register_shutdown_function/' ${COMPOSER_VENDOR_DIR:-vendor}/tecnickcom/tcpdf/tcpdf.php",
-        "repairEZPDF": "cp -f lib/ezpdf/fonts/arial* ${COMPOSER_VENDOR_DIR:-vendor}/rospdf/pdf-php/src/fonts"
+        "repairEZPDF": "cp -f lib/ezpdf/fonts/arial* ${COMPOSER_VENDOR_DIR:-vendor}/rospdf/pdf-php/src/fonts",
+        "db-requirement-checker": "@php -m | grep -qxE 'mysqli|pgsql' || { echo 'Install php-mysql or php-pgsql' && exit 1;}"
     }
 }

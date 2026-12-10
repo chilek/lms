@@ -168,7 +168,7 @@
 						{/foreach}
 					</select>
 				{else}
-					<input type="text" size="10" value="{if $divsion.tax_office_code > 0}{$division.tax_office_code}{/if}"
+					<input type="text" size="10" value="{if $division.tax_office_code > 0}{$division.tax_office_code}{/if}"
 						name="division[tax_office_code]" {tip text="Enter Tax Office Code (optional)" trigger="tax_office_code"}>
 				{/if}
 			</td>
