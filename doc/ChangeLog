@@ -1361,6 +1361,9 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - devel: UpgradeDb() uses the upgrade filename as the schema version, wraps each upgrade
+    in a transaction and prints per-upgrade duration on the console.
+    On MySQL, DDL issues an implicit commit, so a failed upgrade is not fully rolled back. [interduo]
 
 version 27.0 (2021-08-20):
 
