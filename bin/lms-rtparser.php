@@ -1143,19 +1143,10 @@ function handleRtparserMessage()
 
             $message_id = $LMS->GetLastMessageID();
 
-            if ($autoreply && (empty($reqcustid) || $DB->GetOne(
-                'SELECT cc.id
-                FROM customercontacts cc
-                WHERE cc.customerid = ?
-                    AND (cc.type & ?) = ?
-                    AND LOWER(cc.contact) = LOWER(?)',
-                array(
-                    $reqcustid,
-                    CONTACT_EMAIL | CONTACT_HELPDESK_NOTIFICATIONS | CONTACT_DISABLED,
-                    CONTACT_EMAIL | CONTACT_HELPDESK_NOTIFICATIONS,
-                    $fromemail,
-                )
-            ))) {
+            $autoreplyContacts = $autoreply && !empty($reqcustid)
+                ? array_map('mb_strtolower', $LMS->GetCustomerEmail($reqcustid, CONTACT_HELPDESK_NOTIFICATIONS, CONTACT_DISABLED) ?: [])
+                : [];
+            if ($autoreply && (empty($reqcustid) || in_array(mb_strtolower($fromemail), $autoreplyContacts, true))) {
                 $current_autoreply_subject = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($ticket_id) {
