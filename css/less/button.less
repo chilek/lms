@@ -171,7 +171,24 @@ a.lms-ui-link-button + button.lms-ui-button {
     display: none !important;
     cursor: pointer;
     &.secondary {
-      display: inline !important;
+      display: inline-flex !important;
+    }
+    &:not(:has(> .lms-ui-label)) {
+      box-sizing: border-box;
+      width: 32px;
+      height: 32px;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid @darkbrown;
+      border-radius: 3px;
+      background-color: @light;
+      color: black;
+      &:hover {
+        background-color: @lucid;
+        border-color: #3E382C;
+        box-shadow: 0px 0px 3px 1px black;
+      }
     }
     @media screen and (max-width: @mobile-max-width) {
       font-size: @fa-icon-size-mobile;
