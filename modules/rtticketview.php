@@ -135,6 +135,24 @@ foreach ($categories as $category) {
 $categories = $ncategories;
 $assignedevents = $LMS->GetEventsByTicketId($id);
 
+$can_plan_event = $access->checkRights('eventadd', $rights);
+$quick_schedule_days = [];
+if ($can_plan_event && $ticket['state'] != RT_RESOLVED && empty($ticket['deleted'])
+    && $LMS->CheckTicketAccess($id, RT_RIGHT_WRITE)
+    && (!empty($ticket['owner']) || !ConfigHelper::checkConfig('timetable.event_user_required', ConfigHelper::checkConfig('phpui.event_user_required')))) {
+    $today = new DateTimeImmutable('today');
+    foreach (['Today', 'Tomorrow', '+2 days'] as $offset => $label) {
+        $day = $today->modify('+' . $offset . ' days')->getTimestamp();
+        foreach ($assignedevents ?? [] as $event) {
+            if ($event['date'] <= $day
+                && ($event['date'] == $day || $event['enddate'] > $day || ($event['enddate'] == $day && $event['endtime'] > 0))) {
+                continue 2;
+            }
+        }
+        $quick_schedule_days[$offset] = $label;
+    }
+}
+
 $LMS->MarkTicketAsRead($id);
 
 $layout['pagetitle'] = trans('Ticket Review: $a', sprintf("%06d", $ticket['ticketid']));
@@ -198,6 +216,8 @@ $SMARTY->assign(
         'parentticketcontent' => $parentticketcontent ?? null,
         'categories' => $categories,
         'assignedevents' => $assignedevents,
+        'can_plan_event' => $can_plan_event,
+        'quick_schedule_days' => $quick_schedule_days,
         'rtticketview_sortable_order' => $SESSION->get_persistent_setting('rtticketview-sortable-order'),
         'favorite_queues' => $LMS->GetFavoriteQueues(),
     )
