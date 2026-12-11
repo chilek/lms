@@ -19,7 +19,7 @@
 			<label for="oldpin">{trans("Current PIN")}:</label>
 		</td>
 		<td>
-			<input id="oldpin" type="password" size="50" name="userdata[oldpin]" placeholder="{trans("Enter current PIN")}" {userpaneltip text="Enter current PIN" trigger="oldpin"}>
+			<input id="oldpin" type="password" size="50" name="userdata[oldpin]" required placeholder="{trans("Enter current PIN")}" {userpaneltip text="Enter current PIN" trigger="oldpin"}>
 		</td>
 	</tr>
 	{if $error.pin|default:''}
