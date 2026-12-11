@@ -227,10 +227,13 @@ $access_table = array(
             'helpdesk' => array('rtqueuelist', 'rtsearch', 'rtticketadd'),
         ),
     ),
-    'helpdesk_advanced_operation' => array(
+    'helpdesk_advanced_operation' => [
         'label' => trans('Helpdesk (RT) advanced operation'),
-        'allow_regexp' => '^(rtremove|rtrestore)$',
-    ),
+        'allow_regexp' => '^(rtremove|rtrestore|rtprint)$',
+        'allow_menu_items' => [
+            'helpdesk' => ['rtprint'],
+        ],
+    ],
     'helpdesk_ticket_custom_times' => array(
         'label' => trans('Helpdesk (RT) ticket custom create and resolve times'),
     ),
@@ -381,9 +384,13 @@ $access_table = array(
     'hide_data_summaries' => array(
         'label' => trans('hide data summaries'),
     ),
-    'reports' => array(
+    'reports' => [
         'label' => trans('reports'),
-    ),
+        'allow_regexp' => '^rtprint$',
+        'allow_menu_items' => [
+            'helpdesk' => ['rtprint'],
+        ],
+    ],
     'cash_registry_administration' => array(
         'label' => trans('cash registry administration'),
         'allow_regexp' => '^cashreg(add|edit|del)$',
