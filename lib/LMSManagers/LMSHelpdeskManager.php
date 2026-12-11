@@ -142,7 +142,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
     {
         $userid = Auth::GetCurrentUser();
         extract($params);
-        foreach (array('ids', 'state', 'priority', 'source', 'cause', 'owner', 'catids', 'removed', 'netdevids', 'netnodeids', 'deadline',
+        foreach (array('ids', 'state', 'priority', 'source', 'cause', 'owner', 'catids', 'removed', 'nodeids', 'netdevids', 'netnodeids', 'deadline',
             'serviceids', 'typeids', 'unread', 'parentids', 'verifierids', 'rights', 'projectids', 'cid', 'subject', 'fromdate', 'todate', 'short', 'watching') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -231,6 +231,20 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             $sourcefilter = '';
         } else {
             $sourcefilter = ' AND t.source = ' . $source;
+        }
+
+        if (empty($nodeids)) {
+            $nodeidsfilter = '';
+        } else {
+            if (!is_array($nodeids)) {
+                $nodeids = [$nodeids];
+            }
+            $nodeids = Utils::filterIntegers($nodeids);
+            if (empty($nodeids)) {
+                $nodeidsfilter = ' AND 0 = 1';
+            } else {
+                $nodeidsfilter = ' AND t.nodeid IN (' . implode(',', $nodeids) . ')';
+            }
         }
 
         if (isset($cause)) {
@@ -502,6 +516,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 . $causeFilter
                 . $ownerfilter
                 . $removedfilter
+                . $nodeidsfilter
                 . $netdevidsfilter
                 . $netnodeidsfilter
                 . $deadlinefilter
@@ -612,6 +627,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             . $causeFilter
             . $ownerfilter
             . $removedfilter
+            . $nodeidsfilter
             . $netdevidsfilter
             . $netnodeidsfilter
             . $deadlinefilter
