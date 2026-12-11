@@ -11,12 +11,22 @@
 		</TD>
 		<TD class="text-right nobr">
 			{if $ticket.state != $smarty.const.RT_RESOLVED}
-				{button icon="add" label="Add"
-					onclick="location.href='?m=eventadd&ticketid={$ticket.ticketid}{if $ticket.customerid}&customerid={$ticket.customerid}{/if}';"}
-				{if $ticket.openeventcount}
-					{button icon="close" label="Close all"
-						onclick="location.href='?m=eventedit&action=close&ticketid={$ticket.ticketid}';"}
-				{/if}
+				<div class="valign-middle">
+					{foreach $quick_schedule_days as $offset => $label}
+						<form method="post" action="?m=eventadd&amp;ticketid={$ticket.ticketid}">
+							<input type="hidden" name="quick_schedule" value="{$offset}">
+							{button type="submit" icon="fas fa-calendar-check" label=$label}
+						</form>
+					{/foreach}
+					{if $can_plan_event}
+						{button icon="add" label="Plan"
+							onclick="location.href='?m=eventadd&ticketid={$ticket.ticketid}{if $ticket.customerid}&customerid={$ticket.customerid}{/if}';"}
+					{/if}
+					{if $ticket.openeventcount}
+						{button icon="close" label="Close all"
+							onclick="location.href='?m=eventedit&action=close&ticketid={$ticket.ticketid}';"}
+					{/if}
+				</div>
 			{/if}
 		</TD>
 	</TR>
