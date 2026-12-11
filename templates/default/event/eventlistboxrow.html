@@ -60,11 +60,12 @@
                 <a href="?m=customerinfo&id={$event.customerid}">{$event.customername|trunescape:"30"}</a>
                 <br>
                 {if !empty($event.address_id)}
-                    {icon name="location" label=$event.location}
+                    {location_address address=$event.location}
                 {elseif !empty($event.nodeid)}
-                    {button type="link" href="?m=nodeinfo&id={$event.nodeid}" label=$event.nodelocation}
+                    {button type="link" href="?m=nodeinfo&id={$event.nodeid}" icon="node"}
+                    {location_address address=$event.nodelocation}
                 {else}
-                    {icon name="location" label=$event.customerlocation}
+                    {location_address address=$event.customerlocation}
                 {/if}
             {/if}
         {/if}

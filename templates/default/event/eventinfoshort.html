@@ -213,11 +213,12 @@
         {else}
             {if $event.customername}
                 {if !empty($event.address_id)}
-                    {$event.location|escape}
+                    {location_address address=$event.location}
                 {elseif !empty($event.nodeid)}
-                    <a href="?m=nodeinfo&id={$event.nodeid}">{$event.nodelocation|escape}</a>
+                    <a href="?m=nodeinfo&id={$event.nodeid}">{icon name="node"}</a>
+                    {location_address address=$event.nodelocation}
                 {else}
-		            {$event.customerlocation|escape}
+                    {location_address address=$event.customerlocation}
                 {/if}
             {/if}
         {/if}

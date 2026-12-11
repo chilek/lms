@@ -33,48 +33,41 @@
 			{$_CSTATUSES[$customerinfo.status].singularlabel}
 		</TD>
 	</TR>
-	<TR>
-		<TD>
-			{icon name="home"}
-		</TD>
-		<TD class="nobr">
-			{if $customerinfo.postoffice && $customerinfo.postoffice != $customerinfo.city && $customerinfo.street}{$customerinfo.city}, {/if}{$customerinfo.address}<BR>
-			{$customerinfo.zip} {if $customerinfo.postoffice}{$customerinfo.postoffice}{else}{$customerinfo.city}{/if}
-		</TD>
-	</TR>
-{if $customerinfo.post_name != "" || $customerinfo.post_address != ""}
-	<TR>
-		<TD>
-			{icon name="mail"}
-		</TD>
-		<TD class="nobr">
-			{if $customerinfo.post_name != ""}{$customerinfo.post_name|escape}{/if}
-			{if $customerinfo.post_address != ""}{if $customerinfo.post_name != ""}<BR>{/if}
-				{if $customerinfo.post_postoffice && $customerinfo.post_postoffice != $customerinfo.post_city && $customerinfo.post_street}{$customerinfo.post_city}, {/if}
-				{$customerinfo.post_address}
-			{/if}
-			<br>
-			{$customerinfo.post_zip} {if $customerinfo.post_postoffice}{$customerinfo.post_postoffice}{else}{$customerinfo.post_city}{/if}
-		</TD>
-	</TR>
-{/if}
-
-
+	{$show_numeric_identifiers = ConfigHelper::checkConfig('teryt.show_numeric_identifiers')}
 	{foreach $customerinfo.addresses as $address}
-		{if $address.location_address_type >= $smarty.const.LOCATION_ADDRESS}
-			<tr>
-				<td>
-					{if $address.location_address_type == $smarty.const.LOCATION_ADDRESS}
-						{icon name="customer-location"}
+		{if $address.location_address_type == $smarty.const.BILLING_ADDRESS && $address.location}
+			<TR>
+				<TD colspan="2" class="nobr">
+					{location_address address=$address.location name=$address.location_name icon="home" teryt=$address.teryt terc=$address.terc simc=$address.simc ulic=$address.ulic street=$address.location_street show_numeric_identifiers=$show_numeric_identifiers title="billing address"}
+				</TD>
+			</TR>
+			{break}
+		{/if}
+	{/foreach}
+	{foreach $customerinfo.addresses as $address}
+		{if $address.location_address_type == $smarty.const.POSTAL_ADDRESS && $address.location}
+			<TR>
+				<TD colspan="2" class="nobr">
+					{location_address address=$address.location name=$address.location_name ten=$address.location_ten icon="message" teryt=$address.teryt terc=$address.terc simc=$address.simc ulic=$address.ulic street=$address.location_street show_numeric_identifiers=$show_numeric_identifiers title="postal address"}
+				</TD>
+			</TR>
+			{break}
+		{/if}
+	{/foreach}
+	{foreach $customerinfo.addresses as $address}
+		{if $address.location_address_type != $smarty.const.BILLING_ADDRESS && $address.location_address_type != $smarty.const.POSTAL_ADDRESS && $address.location}
+			<TR>
+				<TD colspan="2" class="nobr">
+					{if $address.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
+						{$address_title = "default location address"}
+						{$address_icon = "default-customer-location"}
 					{else}
-						{icon name="default-customer-location"}
+						{$address_title = "location/recipient address"}
+						{$address_icon = "customer-location"}
 					{/if}
-				</td>
-				<td class="nobr">
-					{if $address.location_name != ""}{$address.location_name|escape}<br>{/if}
-					{$address.location|escape}
-				</td>
-			</tr>
+					{location_address address=$address.location name=$address.location_name ten=$address.location_ten icon=$address_icon teryt=$address.teryt terc=$address.terc simc=$address.simc ulic=$address.ulic street=$address.location_street show_numeric_identifiers=$show_numeric_identifiers title=$address_title}
+				</TD>
+			</TR>
 		{/if}
 	{/foreach}
 {foreach $_CUSTOMERCONTACTTYPES as $type => $properties}

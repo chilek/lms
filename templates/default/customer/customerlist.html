@@ -347,8 +347,10 @@
 				<i class="lms-ui-icon-star{if $customer.karma > 0} green{else} red{/if}" title="{trans('Karma')}"></i>
 				(<span class="lms-ui-counter">{$customer.karma}</span>)
 			{/if}
+			{if $customer.full_address}
 			<BR>
-			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customer.full_address}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
+			{location_address address=$customer.full_address icon="home" title="billing address"}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
+			{/if}
 		</TD>
 		<TD class="text-right nobr">
 			({if $customer.extid}{$customer.extid|escape} / {/if}{$customer.id|string_format:"%04d"})

@@ -280,8 +280,8 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
                 va.location,
                 e.nodeid,
                 n.name AS node_name,
-                n.location AS node_location, '
-                . $this->db->Concat('c.city', "', '", 'c.address') . ' AS customerlocation,
+                n.location AS node_location,
+                c.full_address AS customerlocation,
                 (SELECT name FROM vusers WHERE id = e.moduserid) AS modusername,
                 (SELECT name FROM vusers WHERE id = e.closeduserid) AS closedusername,
                 e.ticketid,
@@ -539,8 +539,8 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
                 nn.name AS netnode_name,
                 vd.address AS netnode_location,
                 events.userid,
-                vusers.name AS username, '
-                . $this->db->Concat('c.city', "', '", 'c.address').' AS customerlocation,
+                vusers.name AS username,
+                c.full_address AS customerlocation,
                 events.closeddate,
                 events.address_id,
                 va.location,

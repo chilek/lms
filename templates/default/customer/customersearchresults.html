@@ -86,8 +86,10 @@
 				<i class="lms-ui-icon-star{if $customerlist[customerlist].karma > 0} green{else} red{/if}" title="{trans('Karma')}"></i>
 				(<span class="lms-ui-counter">{$customerlist[customerlist].karma}</span>)
 			{/if}
+			{if $customerlist[customerlist].full_address}
 			<br>
-			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customerlist[customerlist].full_address}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
+			{location_address address=$customerlist[customerlist].full_address icon="home" title="billing address"}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
+			{/if}
 		</TD>
 		<TD valign="top" align="right" NOWRAP>
 			({$customerlist[customerlist].id|string_format:"%04d"})
