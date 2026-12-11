@@ -579,7 +579,7 @@ if (isset($_POST['message'])) {
                 $title = $DB->GetOne('SELECT subject FROM rtmessages WHERE ticketid = ?
 							ORDER BY id LIMIT 1', array($ticketid));
                 if (!empty($queuedata['newmessagesubject']) && !empty($queuedata['newmessagebody']) && !empty($emails)) {
-                    $custmail_subject = $queuedata['newmessagesubject'];
+                    $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['newmessagesubject'], $ticketid);
                     $custmail_subject = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($ticketid) {
@@ -588,7 +588,7 @@ if (isset($_POST['message'])) {
                         $custmail_subject
                     );
                     $custmail_subject = str_replace('%title', $title, $custmail_subject);
-                    $custmail_body = $queuedata['newmessagebody'];
+                    $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['newmessagebody'], $ticketid);
                     $custmail_body = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($ticketid) {
@@ -615,7 +615,7 @@ if (isset($_POST['message'])) {
                     }
                 }
                 if (!empty($queuedata['newmessagesmsbody']) && !empty($mobile_phones)) {
-                    $custsms_body = $queuedata['newmessagesmsbody'];
+                    $custsms_body = $LMS->replaceCustomerTicketUrl($queuedata['newmessagesmsbody'], $ticketid);
                     $custsms_body = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($ticketid) {
@@ -637,7 +637,7 @@ if (isset($_POST['message'])) {
 
                 if ($message['state'] == RT_RESOLVED && $ticketOld['state'] != RT_RESOLVED) {
                     if (!empty($queuedata['resolveticketsubject']) && !empty($queuedata['resolveticketbody']) && !empty($emails)) {
-                        $custmail_subject = $queuedata['resolveticketsubject'];
+                        $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['resolveticketsubject'], $ticketid);
                         $custmail_subject = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($ticketid) {
@@ -646,7 +646,7 @@ if (isset($_POST['message'])) {
                             $custmail_subject
                         );
                         $custmail_subject = str_replace('%title', $title, $custmail_subject);
-                        $custmail_body = $queuedata['resolveticketbody'];
+                        $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['resolveticketbody'], $ticketid);
                         $custmail_body = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($ticketid) {
@@ -681,7 +681,7 @@ if (isset($_POST['message'])) {
                     }
 
                     if (!empty($queuedata['resolveticketsmsbody']) && !empty($mobile_phones)) {
-                        $custsms_body = $queuedata['resolveticketsmsbody'];
+                        $custsms_body = $LMS->replaceCustomerTicketUrl($queuedata['resolveticketsmsbody'], $ticketid);
                         $custsms_body = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($ticketid) {

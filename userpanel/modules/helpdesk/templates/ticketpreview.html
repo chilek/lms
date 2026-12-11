@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{Localisation::getCurrentHtmlLanguage()}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{trans("Ticket preview")|escape}</title>
+    <style>
+        main { overflow-wrap: anywhere; }
+        .body { white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="{$login_url|escape}">{trans("Login")|escape}</a></p>
+    {if !$preview}
+        <h1>{trans("Ticket preview link is invalid or has expired.")|escape}</h1>
+    {else}
+        <h1>{trans("Request No. \$a", $preview.id|string_format:"%06d")|escape}: {$preview.subject|escape}</h1>
+        <p>{$_RT_STATES[$preview.state].label|default:''|escape}</p>
+        <p>{trans("Read-only preview. Log in to reply.")|escape}</p>
+        {foreach $preview.messages as $message}
+            <article>
+                <p>{if $message.staff}{trans("Support")|escape}{else}{trans("Customer")|escape}{/if} &middot;
+                    {$message.createtime|date_format:"Y-m-d H:i"}</p>
+                <h2>{$message.subject|escape}</h2>
+                <div class="body">{$message.body|escape}</div>
+            </article>
+        {/foreach}
+    {/if}
+</main>
+</body>
+</html>
