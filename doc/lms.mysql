@@ -35,6 +35,7 @@ DROP VIEW IF EXISTS vnodealltariffs;
 DROP VIEW IF EXISTS customerconsentview;
 DROP VIEW IF EXISTS vcustomerassignments;
 
+DROP TABLE IF EXISTS up_ticket_preview_tokens;
 DROP TABLE IF EXISTS up_pin_tokens;
 DROP TABLE IF EXISTS up_sms_attempts;
 DROP TABLE IF EXISTS up_sessions;
@@ -3591,6 +3592,20 @@ CREATE TABLE up_pin_tokens (
 		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE up_ticket_preview_tokens (
+    token varchar(64) NOT NULL,
+    ticketid int(11) NOT NULL,
+    customerid int(11) NOT NULL,
+    queueid int(11) NOT NULL,
+    source smallint NOT NULL,
+    expires bigint NOT NULL,
+    PRIMARY KEY (token),
+    INDEX up_ticket_preview_ticket_idx (ticketid),
+    INDEX up_ticket_preview_expires_idx (expires),
+    CONSTRAINT up_ticket_preview_tokens_ticketid_fkey FOREIGN KEY (ticketid) REFERENCES rttickets (id) ON DELETE CASCADE,
+    CONSTRAINT up_ticket_preview_tokens_customerid_fkey FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 # --------------------------------------------------------
 #
 # Functions and Views
@@ -4865,4 +4880,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026121001');

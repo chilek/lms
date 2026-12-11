@@ -299,7 +299,7 @@ function module_main()
 
                 if (!empty($queuedata['newticketsubject']) && !empty($queuedata['newticketbody'])
                     && !empty($emails)) {
-                    $custmail_subject = $queuedata['newticketsubject'];
+                    $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['newticketsubject'], $id);
                     $custmail_subject = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($id) {
@@ -308,7 +308,7 @@ function module_main()
                         $custmail_subject
                     );
                     $custmail_subject = str_replace('%title', $ticket['subject'], $custmail_subject);
-                    $custmail_body = $queuedata['newticketbody'];
+                    $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketbody'], $id);
                     $custmail_body = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($id) {
@@ -330,7 +330,7 @@ function module_main()
                 }
 
                 if (!empty($queuedata['newticketsmsbody']) && !empty($mobile_phones)) {
-                    $custsms_body = $queuedata['newticketsmsbody'];
+                    $custsms_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketsmsbody'], $id);
                     $custsms_body = preg_replace_callback(
                         '/%(\\d*)tid/',
                         function ($m) use ($id) {
