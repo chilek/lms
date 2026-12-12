@@ -367,16 +367,13 @@ function writesyslog($message, $type)
             $userAgent = isset($_SERVER['HTTP_USER_AGENT'])
                 ? str_replace(array("\r", "\n"), '', (string) $_SERVER['HTTP_USER_AGENT'])
                 : '';
-            syslog($type, $message . ' (at ' . $access . ' from ' . $remoteAddress
+            $result = syslog($type, $message . ' (at ' . $access . ' from ' . $remoteAddress
                 . ($userAgent === '' ? '' : ' (' . $userAgent . ')') . ')');
             closelog();
-            break;
+            return $result;
         default:
             return false;
-        break;
     }
-
-    return true;
 }
 
 // Creates directories tree

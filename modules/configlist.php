@@ -180,6 +180,10 @@ function GetConfigList()
             'ticketlist_pagelimit' => 'Limit of records displayed on one page in tickets (requests) list. Default: 100.',
             'ticketlist_status' => 'Default status filter setting on tickets list. For allowed values see HTML source code. Default: not set',
         ),
+        'logs' => [
+            'enabled' => 'Enable operation history in the database. Default: false.',
+            'file' => 'Path to an existing regular audit log file with permissions 0600 or 0640, writable by LMS. Operation audit and authentication diagnostics are appended as JSON lines. Default: empty (disabled).',
+        ],
         'mail' => array(
             'debug_email' => 'E-mail address for debugging - messages from \'Mailing\' module will be sent at this address, instead to real users.',
             'smtp_port' => 'SMTP settings.',
