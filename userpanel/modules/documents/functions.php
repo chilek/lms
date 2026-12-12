@@ -55,7 +55,7 @@ function module_main()
     $sms_active = !empty($sms_options) && !empty($sms_options['service'])
         && !empty($sms_onetime_password_body);
     if (!$sms_active) {
-        $sms_service = ConfigHelper::getConfig('sms.service', '', true);
+        $sms_service = $LMS->getSMSService();
         $sms_userpanel_approval = $LMS->checkCustomerConsent($SESSION->id, CCONSENT_USERPANEL_SMS);
         $sms_active = !empty($sms_service) && !empty($sms_userpanel_approval);
     }

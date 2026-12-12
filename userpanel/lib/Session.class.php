@@ -95,7 +95,7 @@ class Session
         }
 
         if (isset($remindform)) {
-            $sms_service = ConfigHelper::getConfig('sms.service', '', true);
+            $sms_service = $LMS->getCustomerSMSService();
             if (($remindform['type'] == 1 && !ConfigHelper::checkConfig('userpanel.mail_credential_reminders'))
                 || ($remindform['type'] == 2 && (!ConfigHelper::checkConfig('userpanel.sms_credential_reminders') || empty($sms_service)))) {
                 return;
@@ -1630,14 +1630,18 @@ class Session
 
     public function canSendLoginAppSms(): bool
     {
-        return ConfigHelper::getConfig('sms.service', '', true) && (bool) $this->loginCodeContacts(false, true);
+        global $LMS;
+
+        return $LMS->getCustomerSMSService() && (bool) $this->loginCodeContacts(false, true);
     }
 
     private function deliverLoginCode($requested = null, bool $manual = false, ?string $appFallback = null): void
     {
+        global $LMS;
+
         $sender = $this->loginEmailSender();
         $emailAvailable = $appFallback !== 'sms' && $this->loginEmailAvailable($sender);
-        $smsAvailable = $appFallback !== 'email' && (bool) ConfigHelper::getConfig('sms.service', '', true);
+        $smsAvailable = $appFallback !== 'email' && (bool) $LMS->getCustomerSMSService();
         $contacts = $this->loginCodeContacts($emailAvailable, $smsAvailable);
         if (!$contacts) {
             $smsNotConfigured = $appFallback !== 'email' && !$smsAvailable && $this->loginCodeContacts(false, true);
@@ -1748,6 +1752,8 @@ class Session
 
     private function pinAppContacts(int $customerId): array
     {
+        global $LMS;
+
         $contacts = [];
         if (ConfigHelper::checkConfig('userpanel.mail_credential_reminders')
             && check_email((string) ConfigHelper::getConfig('userpanel.reminder_mail_sender'))) {
@@ -1759,7 +1765,7 @@ class Session
                 $contacts['mail'] = $address;
             }
         }
-        if (ConfigHelper::checkConfig('userpanel.sms_credential_reminders') && ConfigHelper::getConfig('sms.service')) {
+        if (ConfigHelper::checkConfig('userpanel.sms_credential_reminders') && $LMS->getCustomerSMSService()) {
             $phone = $this->db->GetOne(
                 'SELECT contact FROM customercontacts WHERE customerid = ? AND type & ? = ? ORDER BY id LIMIT 1',
                 [$customerId, CONTACT_MOBILE | CONTACT_DISABLED, CONTACT_MOBILE]

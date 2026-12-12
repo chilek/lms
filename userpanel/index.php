@@ -354,6 +354,7 @@ if ($SESSION->islogged) {
     $SMARTY->assign('error', $SESSION->error);
     $SMARTY->assign('info', $SESSION->info);
     $SMARTY->assign('sms_wait', $SESSION->getSmsWait());
+    $SMARTY->assign('sms_service', $LMS->getCustomerSMSService());
     $SMARTY->assign('target', '?' . $_SERVER['QUERY_STRING']);
 
     if ($SESSION->authCodeRequired()) {

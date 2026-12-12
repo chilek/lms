@@ -212,7 +212,6 @@
                             {else}
                                 <input type="hidden" name="remindform[type]" id="remindType" value="1">
                             {/if}
-                            {$sms_service = ConfigHelper::getConfig('sms.service', '', true)}
                             {if !empty($sms_service) && ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
                                 && ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
                                 <ul class="nav nav-tabs">

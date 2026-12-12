@@ -181,7 +181,6 @@
 				<table id="reminddata" style="height: 100%; width: 100%; display: none;">
 					<tr>
 						<td colspan="2" class="text-center bold nobr">
-							{$sms_service = ConfigHelper::getConfig('sms.service', '', true)}
 							{if ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
 								{if !empty($sms_service) && ConfigHelper::checkConfig('userpanel.sms_credential_reminders')}
 									<label>

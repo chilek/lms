@@ -435,6 +435,13 @@
                         {/if}
                         <input type="checkbox" name="recovery[{$key}]" id="recovery-{$key}" form="userpanel-recovery-settings-form"
                             value="1"{if $setting.value} checked{/if}{if $setting.disabled} disabled{/if}>
+                    {elseif isset($setting.choices)}
+                        <select name="recovery[{$key}]" id="recovery-{$key}" form="userpanel-recovery-settings-form"
+                            {if $setting.disabled}disabled{/if}>
+                            {foreach $setting.choices as $value => $label}
+                                <option value="{$value|escape}"{if $value == $setting.value} selected{/if}>{$label|escape}</option>
+                            {/foreach}
+                        </select>
                     {else}
                         {assign var="maximum" value=$setting.max|default:2147483647}
                         <input type="number" step="1" min="{$setting.min|default:0}"{if $setting.value <= $maximum} max="{$maximum}"{/if} required
@@ -447,11 +454,6 @@
                 </td>
             </tr>
         {/foreach}
-        <tr>
-            <td colspan="2">
-                {trans("Zero disables the corresponding sending limit or PIN reset links without an authenticator.")}
-            </td>
-        </tr>
         {if !empty($smtp_settings)}
             <tr>
                 <td colspan="2" class="bold">{icon name="mail"} {trans("Outgoing mail configuration")}</td>

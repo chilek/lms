@@ -63,6 +63,32 @@ class ULMS extends LMS
         return parent::SendMail($recipients, $headers, $body, $files, $persist, $smtp_options);
     }
 
+    private function getUserpanelSMSService(): string
+    {
+        return (string) ConfigHelper::getConfig('userpanel.sms_service', '');
+    }
+
+    public function getSMSService(): string
+    {
+        $service = $this->getUserpanelSMSService();
+        return $service !== '' ? $service : parent::getSMSService();
+    }
+
+    public function getCustomerSMSOptions()
+    {
+        $options = parent::getCustomerSMSOptions();
+        $service = $this->getUserpanelSMSService();
+        if ($service !== '') {
+            $options['service'] = $service;
+        }
+        return $options;
+    }
+
+    public function getCustomerSMSService(): string
+    {
+        return (string) ($this->getCustomerSMSOptions()['service'] ?? $this->getSMSService());
+    }
+
     public function docnumber($id)
     {
         if ($doc = $this->DB->GetRow('SELECT number, cdate, numberplans.template
