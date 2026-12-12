@@ -293,6 +293,7 @@ function init_datepickers(selector) {
 		if (maxDate) {
 			options.minDate = new Date(maxDate);
 		}
+		var nativeTrigger = $(this).closest('.lms-ui-date-native-trigger').length;
 		$(this).wrap('<div class="lms-ui-date-container"/>');
 		$(this).datepicker(options).attr("autocomplete", 'off')
 		if (unix) {
@@ -301,7 +302,11 @@ function init_datepickers(selector) {
 				$(this).datepicker('setDate', dt);
 			}
 		}
-		if (!lmsSettings.openCalendarOnInputClick) {
+		if (nativeTrigger && !lmsSettings.openCalendarOnInputClick) {
+			var title = $t('Click here to open calendar');
+			$(this).siblings('button.ui-datepicker-trigger').attr({title: title, 'aria-label': title})
+				.html('<i class="lms-ui-icon-calendar" aria-hidden="true"></i>');
+		} else if (!lmsSettings.openCalendarOnInputClick) {
 			$(this).parent().append('<a class="lms-ui-button"><i class="lms-ui-icon-calendar" title="' + $t('Click here to open calendar') + '"></i></a>');
 			$(this).siblings('.lms-ui-button').click(function() {
 				$(that).datepicker($('#ui-datepicker-div').is(':visible') ? 'hide' : 'show');
