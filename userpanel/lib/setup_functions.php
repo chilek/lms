@@ -64,11 +64,18 @@ function userpanelRecoverySettings()
             'max' => USERPANEL_LOGIN_MAX_TIMEOUT_MINUTES,
             'label' => trans('Lockout after failed login attempts (minutes)'),
         ],
-        'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
-        'sms_limit_per_customer' => ['default' => 5, 'label' => trans('SMS limit per customer in the window')],
-        'sms_limit_per_ip' => ['default' => 10, 'label' => trans('SMS limit per IP address in the window')],
-        'sms_min_interval' => ['default' => 60, 'label' => trans('Minimum SMS interval per customer (seconds)')],
-        'sms_daily_limit' => ['default' => 0, 'label' => trans('Global daily SMS limit')],
+    ] + userpanelSendingLimitSettings('sms', trans('SMS sending limits'))
+        + userpanelSendingLimitSettings('email', trans('Email sending limits'));
+}
+
+function userpanelSendingLimitSettings(string $channel, string $heading): array
+{
+    return [
+        $channel . '_limit_window' => ['default' => 3600, 'label' => trans('Sending limit window (seconds)'), 'heading' => $heading],
+        $channel . '_limit_per_customer' => ['default' => 5, 'label' => trans('Sending limit per customer in the window')],
+        $channel . '_limit_per_ip' => ['default' => 10, 'label' => trans('Sending limit per IP address in the window')],
+        $channel . '_min_interval' => ['default' => 60, 'label' => trans('Minimum sending interval per customer (seconds)')],
+        $channel . '_daily_limit' => ['default' => 0, 'label' => trans('Global daily sending limit')],
     ];
 }
 

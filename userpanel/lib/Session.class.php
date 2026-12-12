@@ -191,7 +191,7 @@ class Session
             );
 
             if (empty($customers)) {
-                if ($remindform['type'] != 2 || !$this->isCredentialReminderSmsRefused(null)) {
+                if (!$this->isCredentialReminderRefused(null, $remindform['type'] == 1)) {
                     $this->error = trans('If the provided data is correct, credential reminder has been sent.');
                 }
                 return;
@@ -227,7 +227,7 @@ class Session
                 return;
             }
 
-            if ($remindform['type'] == 2 && $this->isCredentialReminderSmsRefused($customer['id'])) {
+            if ($this->isCredentialReminderRefused($customer['id'], $remindform['type'] == 1)) {
                 return;
             }
 
@@ -453,11 +453,17 @@ class Session
 
                                     $authinfo = $this->GetCustomerAuthInfo($this->id);
 
+                                    $emailFirst = $this->authcoderequired === 'email';
+                                    if ($emailFirst && !$this->sendLoginCodeByEmail($authinfo['emails'] ?? '')) {
+                                        $this->authcoderequired = 'sms';
+                                    }
                                     switch ($this->authcoderequired) {
                                         case 'sms':
                                             $sms_service = ConfigHelper::getConfig('sms.service', '', true);
                                             if (empty($sms_service)) {
-                                                $this->error = trans('SMS sending service is not configured!');
+                                                $this->error = $emailFirst
+                                                    ? trans('The login code could not be sent by email and SMS sending is not configured.')
+                                                    : trans('SMS sending service is not configured!');
                                             } else {
                                                 if (empty($authinfo['phones'])) {
                                                     $this->error = trans('You dont\'t have any phone numbers assigned to your account!');
@@ -1316,7 +1322,7 @@ class Session
         }
     }
 
-    private function getSmsLimitWait($where, array $params, $limit, $window, $now)
+    private function getDeliveryLimitWait($where, array $params, $limit, $window, $now)
     {
         $dt = $this->db->GetOne(
             'SELECT dt FROM up_sms_attempts
@@ -1331,16 +1337,21 @@ class Session
 
     public function checkSmsLimits($type, $customerId = null, int $quantity = 1)
     {
+        return $this->checkDeliveryLimits($type, $customerId, $quantity);
+    }
+
+    private function checkDeliveryLimits($type, $customerId, int $quantity = 1, bool $email = false): array
+    {
         $unavailable = ['allowed' => false, 'wait' => 60, 'ipWait' => 0];
         $db = $this->db;
-        if ($quantity < 1 || $db->BeginTrans() === false) {
+        if ($type < 0 || ($email && !$type) || $quantity < 1 || $db->BeginTrans() === false) {
             return $unavailable;
         }
 
         $locked = false;
         $committed = false;
         try {
-            // Reserve quota before handing any message to the SMS provider.
+            // Reserve quota before handing a message to the delivery provider.
             $lock = $db->LockByHandle(LOCK_USERPANEL_SMS);
             $locked = $db->GetDbType() === LMSDB::POSTGRESQL ? $lock !== false : (int) $lock === 1;
             if (!$locked) {
@@ -1348,7 +1359,7 @@ class Session
             }
 
             $errorCount = count($db->GetErrors());
-            $result = $this->reserveSmsQuota($type, $customerId, $quantity);
+            $result = $this->reserveDeliveryQuota($type, $customerId, $quantity, $email);
             if ($result === null || LMSDB::hasQueryErrors($db, $errorCount) || $db->CommitTrans() === false) {
                 return $unavailable;
             }
@@ -1366,14 +1377,20 @@ class Session
         }
     }
 
-    private function reserveSmsQuota($type, $customerId, int $quantity)
+    private function reserveDeliveryQuota($type, $customerId, int $quantity, bool $email)
     {
         $now = time();
-        $window = intval(ConfigHelper::getConfig('userpanel.sms_limit_window', 3600));
-        $customerLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_customer', 5));
-        $ipLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_ip', 10));
-        $dailyLimit = intval(ConfigHelper::getConfig('userpanel.sms_daily_limit', 0));
-        $minInterval = intval(ConfigHelper::getConfig('userpanel.sms_min_interval', 60));
+        $channel = $email ? 'e-mail' : 'SMS';
+        $prefix = $email ? 'userpanel.email_' : 'userpanel.sms_';
+        $window = intval(ConfigHelper::getConfig($prefix . 'limit_window', 3600));
+        $customerLimit = intval(ConfigHelper::getConfig($prefix . 'limit_per_customer', 5));
+        $ipLimit = intval(ConfigHelper::getConfig($prefix . 'limit_per_ip', 10));
+        $dailyLimit = intval(ConfigHelper::getConfig($prefix . 'daily_limit', 0));
+        $minInterval = intval(ConfigHelper::getConfig($prefix . 'min_interval', 60));
+
+        // Keep existing SMS attempts intact; negative types separate e-mail attempts in the same table.
+        $channelFilter = $email ? 'type < 0' : 'type >= 0';
+        $storedType = $email ? -$type : $type;
 
         $ip = $this->ip;
         if (strpos($ip, ':') !== false && ($binaryIp = inet_pton($ip)) !== false) {
@@ -1385,7 +1402,7 @@ class Session
         if ($window > 0 && $ipLimit > 0) {
             $ipWait = ($quantity > $ipLimit
                 ? $window
-                : $this->getSmsLimitWait('ip = ?', [$ip], $ipLimit - $quantity + 1, $window, $now));
+                : $this->getDeliveryLimitWait($channelFilter . ' AND ip = ?', [$ip], $ipLimit - $quantity + 1, $window, $now));
         }
 
         if (!empty($customerId)) {
@@ -1393,15 +1410,15 @@ class Session
             if ($window > 0 && $customerLimit > 0) {
                 $customerWait = ($quantity > $customerLimit
                     ? $window
-                    : $this->getSmsLimitWait('customerid = ?', [$customerId], $customerLimit - $quantity + 1, $window, $now));
+                    : $this->getDeliveryLimitWait($channelFilter . ' AND customerid = ?', [$customerId], $customerLimit - $quantity + 1, $window, $now));
             }
             if ($minInterval > 0) {
-                $intervalWait = $this->getSmsLimitWait('customerid = ' . $customerId . ' AND type = ?', [$type], 1, $minInterval, $now);
+                $intervalWait = $this->getDeliveryLimitWait('customerid = ? AND type = ?', [$customerId, $storedType], 1, $minInterval, $now);
             }
             if ($dailyLimit > 0) {
                 $dailyWait = ($quantity > $dailyLimit
                     ? 86400
-                    : $this->getSmsLimitWait('customerid IS NOT NULL', [], $dailyLimit - $quantity + 1, 86400, $now));
+                    : $this->getDeliveryLimitWait($channelFilter . ' AND customerid IS NOT NULL', [], $dailyLimit - $quantity + 1, 86400, $now));
             }
         }
 
@@ -1409,10 +1426,10 @@ class Session
 
         if ($wait > 0) {
             if ($dailyWait > 0) {
-                writesyslog('Userpanel daily SMS limit (' . $dailyLimit . ') exceeded', LOG_WARNING);
+                writesyslog('Userpanel daily ' . $channel . ' limit (' . $dailyLimit . ') exceeded', LOG_WARNING);
             }
             writesyslog(
-                'Userpanel SMS sending refused (type: ' . $type . ', customer ID: ' . (empty($customerId) ? '-' : $customerId)
+                'Userpanel ' . $channel . ' sending refused (type: ' . $type . ', customer ID: ' . (empty($customerId) ? '-' : $customerId)
                     . ', IP: ' . $this->ip . ', wait: ' . $wait . ' s)',
                 LOG_WARNING
             );
@@ -1424,13 +1441,13 @@ class Session
             ];
         }
 
-        $args = [$type, $customerId ?: null, $ip, $now];
+        $args = [$storedType, $customerId ?: null, $ip, $now];
         if ($this->db->Execute(
             'INSERT INTO up_sms_attempts (type, customerid, ip, dt) VALUES '
                 . implode(', ', array_fill(0, $quantity, '(?, ?, ?, ?)')),
             array_merge(...array_fill(0, $quantity, $args))
         ) !== $quantity || $this->db->Execute(
-            'DELETE FROM up_sms_attempts WHERE dt < ?',
+            'DELETE FROM up_sms_attempts WHERE ' . $channelFilter . ' AND dt < ?',
             [$now - max($window, $minInterval, 86400)]
         ) === false) {
             return null;
@@ -1443,15 +1460,15 @@ class Session
         ];
     }
 
-    private function isCredentialReminderSmsRefused($customerId)
+    private function isCredentialReminderRefused($customerId, bool $email): bool
     {
-        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId);
-        if ($smsLimit['allowed']) {
+        $limit = $this->checkDeliveryLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId, email: $email);
+        if ($limit['allowed']) {
             return false;
         }
 
-        if ($smsLimit['ipWait'] > 0) {
-            $this->smsWait = $smsLimit['ipWait'];
+        if (!$email && $limit['ipWait'] > 0) {
+            $this->smsWait = $limit['ipWait'];
         } else {
             $this->error = trans('If the provided data is correct, credential reminder has been sent.');
         }
@@ -1561,7 +1578,7 @@ class Session
         return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
     }
 
-    private function reservePinResetAttempt(int $customerId, int $purpose): bool
+    private function reservePinAttempt(int $customerId, int $purpose): bool
     {
         $ip = self::quotaIp($this->quotaClientIp());
         $db = $this->db;
@@ -1600,6 +1617,56 @@ class Session
         }
     }
 
+    private function sendLoginCodeByEmail(string $emails): bool
+    {
+        global $LMS;
+
+        // Never send a login code to the address configured for mail debugging.
+        if (ConfigHelper::getConfig('mail.debug_email')) {
+            writesyslog('eBOK login code not sent by email: mail.debug_email is configured.', LOG_WARNING);
+            return false;
+        }
+        $sender = ConfigHelper::getConfig(
+            'userpanel.reminder_mail_sender',
+            ConfigHelper::getConfig('userpanel.smtp_username', ConfigHelper::getConfig('mail.smtp_username', ''))
+        );
+        $recipients = array_filter(array_map('trim', explode(',', $emails)), 'check_email');
+        if (!$recipients || !check_email($sender)) {
+            writesyslog(
+                'eBOK login code not sent by email: ' . (!$recipients
+                    ? 'no valid customer contact with notifications enabled.'
+                    : 'no valid sender address configured.'),
+                LOG_WARNING
+            );
+            return false;
+        }
+        if (!$this->checkDeliveryLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id, email: true)['allowed']) {
+            return false;
+        }
+
+        $recipient = reset($recipients);
+        $code = random_int(100000, 999999);
+        try {
+            $sent = $LMS->SendMail($recipient, [
+                'From' => '<' . $sender . '>',
+                'To' => '<' . $recipient . '>',
+                'Subject' => trans('eBOK login code'),
+            ], trans('Your one-time password is: $a', $code), smtp_options: ['debug_level' => 0]);
+        } catch (Throwable $e) {
+            $sent = false;
+        }
+        if ($sent !== MSG_SENT) {
+            writesyslog('The eBOK login code could not be sent by email.', LOG_WARNING);
+            return false;
+        }
+
+        $this->save('session_authcode_attempts', 0);
+        $this->save('session_authcode', $code);
+        $this->save('session_authcode_dt', time());
+        $this->info = trans('Your one-time password has been sent by email.');
+        return true;
+    }
+
     private function pinAppContacts(int $customerId): array
     {
         $contacts = [];
@@ -1632,6 +1699,9 @@ class Session
     {
         global $LMS;
 
+        if (!$this->checkDeliveryLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId, email: $channel === 'mail')['allowed']) {
+            return false;
+        }
         $message = trans('One-time code for setting up the eBOK PIN recovery app: $a', $code);
         if ($channel === 'mail') {
             return $LMS->SendMail($contact, [
@@ -1639,9 +1709,6 @@ class Session
                 'To' => '<' . $contact . '>',
                 'Subject' => trans('eBOK PIN recovery app setup'),
             ], $message) === MSG_SENT;
-        }
-        if (!$this->checkSmsLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId)['allowed']) {
-            return false;
         }
         $result = $LMS->SendSMS($contact, $message, null, $LMS->getCustomerSMSOptions());
         $status = is_array($result) ? ($result['status'] ?? null) : $result;
@@ -1702,7 +1769,7 @@ class Session
                 $result['error'] = trans('The setup session expired. Request a new code.');
                 return $result;
             }
-            if (!$this->reservePinResetAttempt($customerId, self::PIN_ATTEMPT_ENROLLMENT)) {
+            if (!$this->reservePinAttempt($customerId, self::PIN_ATTEMPT_ENROLLMENT)) {
                 $result['error'] = $unavailable;
                 return $result;
             }
@@ -1829,7 +1896,7 @@ class Session
         $id = $pinData['customerid'] ?? null;
         $code = $pinData['code'] ?? null;
         if (!self::pinRecoveryTransportAllowed() || !is_string($id) || !preg_match('/^[0-9]{1,9}$/D', $id) || (int) $id < 1
-            || !is_string($code) || !preg_match('/^[0-9]{6}$/D', $code) || !$this->reservePinResetAttempt((int) $id, self::PIN_ATTEMPT_APP)) {
+            || !is_string($code) || !preg_match('/^[0-9]{6}$/D', $code) || !$this->reservePinAttempt((int) $id, self::PIN_ATTEMPT_APP)) {
             return $result;
         }
         return $this->applyPinReset((int) $id, $code, $pinData, $result);
@@ -2020,7 +2087,7 @@ class Session
             return $result;
         }
 
-        if (!$this->reservePinResetAttempt($customerId, self::PIN_ATTEMPT_LINK)) {
+        if (!$this->reservePinAttempt($customerId, self::PIN_ATTEMPT_LINK)) {
             return $result;
         }
         $result['customerid'] = $customerId;

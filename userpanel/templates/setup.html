@@ -326,7 +326,7 @@
                 <select name="twofactor_auth_type" form="general-settings-form" id="twofactor_auth_type">
                     <option value="">{trans("<!twofactor-auth-type>— disabled —")}</option>
                     <option value="sms"{if $twofactor_auth_type == "sms"} selected{/if}>{trans("sms")}</option>
-                    <option value="email"{if $twofactor_auth_type == "email"} selected{/if} disabled>{trans("email")}</option>
+                    <option value="email"{if $twofactor_auth_type == "email"} selected{/if}>{trans("Email first, SMS as fallback")}</option>
                 </select>
             </td>
         </tr>
@@ -413,7 +413,7 @@
     </colgroup>
     <thead>
         <tr>
-            <td colspan="2" class="bold">{icon name="configuration"} {trans("PIN recovery and SMS limits")}</td>
+            <td colspan="2" class="bold">{icon name="configuration"} {trans("PIN recovery and sending limits")}</td>
         </tr>
     </thead>
     <tbody>
@@ -423,6 +423,9 @@
             <tr><td colspan="2" role="status">{trans("Recovery settings saved.")}</td></tr>
         {/if}
         {foreach $recovery_settings as $key => $setting}
+            {if isset($setting.heading)}
+                <tr><td colspan="2" class="bold">{$setting.heading|escape}</td></tr>
+            {/if}
             <tr>
                 <td><label for="recovery-{$key}">{$setting.label|escape}:</label></td>
                 <td>
@@ -446,7 +449,7 @@
         {/foreach}
         <tr>
             <td colspan="2">
-                {trans("Zero disables the corresponding SMS limit or PIN reset links without an authenticator.")}
+                {trans("Zero disables the corresponding sending limit or PIN reset links without an authenticator.")}
             </td>
         </tr>
         {if !empty($smtp_settings)}

@@ -3060,7 +3060,7 @@ class LMS
         $mail_backend = ConfigHelper::getConfig('mail.backend');
         $hide_sensitive_headers = ConfigHelper::checkConfig('mail.hide_sensitive_headers');
         $debug_email = ConfigHelper::getConfig('mail.debug_email');
-        $debug_level = intval(ConfigHelper::getConfig('mail.debug_level', empty($debug_email) ? 0 : 2));
+        $debug_level = (int) ($smtp_options['debug_level'] ?? ConfigHelper::getConfig('mail.debug_level', empty($debug_email) ? 0 : 2));
 
         $smtp_host = ConfigHelper::getConfig('mail.smtp_host');
         $smtp_port = ConfigHelper::getConfig('mail.smtp_port');
