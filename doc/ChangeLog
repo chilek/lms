@@ -1361,6 +1361,22 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - security: userpanel credential reminders send a time-based PIN reset link instead of the PIN
+    or an authenticator code (userpanel.pin_reset_link_validity: default 600 s, maximum 3600 s).
+    The successful reset invalidates existing sessions and prior recovery credentials. Verification is
+    rate limited by customer and IP, separately for app enrollment, app recovery, and link recovery.
+    Migration 2026121300 replaces up_pin_tokens with up_pin_apps and up_pin_app_attempts, and stores the key-file path in divisions.
+    When upgrading from an earlier draft, configured file paths are retained; existing authenticator enrollments must be set up again.
+    The latter stores only the key file path for each division (default /etc/lms/ebok.key). When configured,
+    the file also supplies a separate key for signing that division's recovery links. Older draft
+    keys previously stored in the database must be configured again and apps must be reconnected.
+    '%link' and the legacy '%pin' and '%code' placeholders insert the reset link. The credential
+    reminder response does not reveal if the customer exists.
+    HTTPS is required; the division URL takes precedence over userpanel.url
+    (variable: userpanel.url, default: empty) [interduo]
+  - enhancement: global recovery settings and SMS limits are editable in the userpanel configuration,
+    with placeholder help next to the reset message templates; userpanel logout without
+    userpanel.logout_url redirects to the HTTPS division userpanel URL or userpanel.url [interduo]
 
 version 27.0 (2021-08-20):
 
