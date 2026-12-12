@@ -1361,6 +1361,8 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
+    sessions, the current session stays logged in [interduo]
 
 version 27.0 (2021-08-20):
 

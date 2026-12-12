@@ -488,8 +488,13 @@ function module_updatepin()
         $error['pin'] = $error['pin2'] = $pinError;
     }
 
-    if (!isset($error) && $LMS->UpdateCustomerPIN($SESSION->id, $userdata['pin']) === false) {
-        $error['pin'] = $error['pin2'] = trans('PIN could not be changed. Please try again.');
+    if (!isset($error)) {
+        if ($LMS->UpdateCustomerPIN($SESSION->id, $userdata['pin']) === false) {
+            $error['pin'] = $error['pin2'] = trans('PIN could not be changed. Please try again.');
+        } else {
+            // Log out the customer's other devices, the current session stays logged in.
+            $SESSION->invalidateOtherSessions();
+        }
     }
 
     if (isset($error)) {
