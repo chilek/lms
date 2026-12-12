@@ -88,7 +88,9 @@ function module_main()
                             $SESSION->save('smsauth_documentid', $documentid);
                             $SESSION->save('smsauth_attempts', 0);
                             $SESSION->save('smsauthcode_timestamp', time());
-                            $sms_body = str_replace('%password%', $sms_authcode, $sms_onetime_password_body);
+                            $sms_body = (string) $sms_onetime_password_body === ''
+                                ? Session::formatOneTimeCode($sms_authcode)
+                                : str_replace('%password%', $sms_authcode, $sms_onetime_password_body);
 
                             $result = $LMS->addMessage(array(
                                 'type' => MSG_SMS,

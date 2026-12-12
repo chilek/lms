@@ -166,6 +166,7 @@ $_LANG['PIN is expired - use credential reminder form!'] = 'Przeterminowany kod 
 $_LANG['Continue'] = 'Kontynuuj';
 $_LANG['One-time password'] = 'Jednorazowy kod logowania';
 $_LANG['Your one-time password is: $a'] = 'Twój jednorazowy kod logowania: $a';
+$_LANG['Your one-time code: $a'] = 'Twój kod jednorazowy: $a';
 $_LANG['Incorrect one-time password!'] = 'Niepoprawne hasło jednorazowe!';
 $_LANG['Your one-time password has been sent via SMS to your phone number $a.'] = 'Hasło jednorazowe zostało wysłane SMS-em na Twój numer telefonu $a.';
 $_LANG['Select phone number to which one-time password will be sent.'] = 'Wybierz Twój numer telefonu, na który zostanie wysłane hasło jednorazowe.';
