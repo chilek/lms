@@ -4,7 +4,6 @@
 <style>
     .pin-app-setup { max-width: 34rem; margin: 0 auto; padding: 1rem; text-align: left; }
     .pin-app-setup h2 { font-size: 1.25em; margin: 0 0 .45rem; }
-    .pin-app-setup .pin-app-step { margin: 0 0 .35rem; font-weight: bold; }
     .pin-app-setup .pin-app-field { margin: 0 0 .85rem; }
     .pin-app-setup .pin-app-field label { display: block; margin-bottom: .25rem; }
     .pin-app-setup .pin-app-field input,
@@ -25,41 +24,47 @@
     .pin-app-setup .pin-app-actions, #pinappbox .pin-app-footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .pin-app-setup .pin-app-back { margin: 1rem 0 0; }
 </style>
-<section class="pin-app-setup">
+<section class="pin-app-setup" data-pin-app-enabled="{if $pin_app.enabled}1{else}0{/if}"
+    {if !empty($pin_app.activated)}data-pin-app-activated="1"{/if}>
     {if $pin_app.error}
         <p role="alert" class="{if $pin_app_bootstrap}alert alert-danger{else}alert bold{/if}">{$pin_app.error|escape}</p>
     {/if}
-    {if $pin_app.enabled}
+    {if !empty($pin_app.deactivated)}
+        <h2>{icon name="check"} {trans("Authenticator app setup has been removed")}</h2>
+    {elseif $pin_app.enabled}
         <h2>{icon name="check"} {trans("Authenticator app is active")}</h2>
-        <p>{trans("Your authenticator app can now reset your PIN.")}</p>
     {elseif $pin_app.verify_delivery}
-        <p class="pin-app-step">{trans("Step 2 of 3")}</p>
-        <h2>{trans("Verify your contact")}</h2>
         {if $pin_app.delivery_channel == 'sms'}
             <p>{trans("Enter the setup code we sent by SMS. It is valid for 5 minutes.")}</p>
         {else}
             <p>{trans("Enter the setup code we sent by e-mail. It is valid for 5 minutes.")}</p>
         {/if}
     {elseif $pin_app.qr}
-        <p class="pin-app-step">{trans("Step 3 of 3")}</p>
-        <h2>{trans("Connect your authenticator app")}</h2>
         <p>{trans("Scan the QR code in your authenticator app, then enter its six-digit code.")}</p>
         <img class="pin-app-qr" width="240" height="240" src="data:image/svg+xml;base64,{$pin_app.qr|escape}"
             alt="{trans("PIN recovery app QR code")|escape}">
     {elseif $pin_app.channels}
-        <p class="pin-app-step">{trans("Step 1 of 3")}</p>
-        <h2>{trans("Set up PIN recovery")}</h2>
+        {if empty($pin_app_popup)}
+            <h2>{trans("Set up PIN recovery")}</h2>
+        {/if}
         <p>{trans("Use an authenticator app to reset your PIN without email or SMS.")}</p>
     {else}
-        <h2>{trans("Set up PIN recovery")}</h2>
-        <p>{trans("No saved email address or mobile number is available for app setup.")}</p>
+        {if empty($pin_app_popup)}
+            <h2>{trans("Set up PIN recovery")}</h2>
+        {/if}
+        {if !empty($pin_app.has_saved_contact)}
+            <p>{trans("The setup code cannot be sent to any saved contact. Contact support.")}</p>
+        {else}
+            <p>{trans("No saved email address or mobile number is available for app setup.")}</p>
+        {/if}
     {/if}
 
-    {if $pin_app.enabled || $pin_app.verify_delivery || $pin_app.qr || $pin_app.channels}
+    {if empty($pin_app.activated) && empty($pin_app.deactivated)
+        && ($pin_app.enabled || $pin_app.verify_delivery || $pin_app.qr || $pin_app.channels)}
         <form id="pin-app-setup-form" method="post" action="?m=info&amp;f=pinresetapp">
             <input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
             <input type="hidden" name="pin_app_action"
-                value="{if $pin_app.verify_delivery}verify_delivery{elseif $pin_app.qr}confirm{elseif $pin_app.enabled}disable{else}start{/if}">
+                value="{if $pin_app.verify_delivery}verify_delivery{elseif $pin_app.qr}confirm{elseif $pin_app.enabled}{if !empty($pin_app.confirm_disable)}disable{else}prepare_disable{/if}{else}start{/if}">
             {if $pin_app.verify_delivery}
                 <div class="pin-app-field pin-app-code">
                     <label for="delivery_code">{trans("Setup code")}</label>
@@ -70,7 +75,7 @@
                     <label for="app_code">{trans("Code from the app")}</label>
                     {include file="pin-otp-input.html" otp_id="app_code" otp_name="app_code" otp_bootstrap=$pin_app_bootstrap}
                 </div>
-            {else}
+            {elseif !$pin_app.enabled || !empty($pin_app.confirm_disable)}
                 <div class="pin-app-field">
                     <label for="current_pin">{trans("Current PIN")}</label>
                     <input id="current_pin" name="current_pin" type="password" autocomplete="current-password" required
@@ -78,11 +83,21 @@
                 </div>
                 {if !$pin_app.enabled}
                     <div class="pin-app-field">
-                        <label for="pin_app_channel">{trans("Send setup code by")}</label>
-                        <select id="pin_app_channel" name="pin_app_channel"{if $pin_app_bootstrap} class="form-control"{/if}>
-                            {if in_array('mail', $pin_app.channels)}<option value="mail">{trans("E-mail")}</option>{/if}
-                            {if in_array('sms', $pin_app.channels)}<option value="sms">{trans("SMS")}</option>{/if}
-                        </select>
+                        {$can_mail = in_array('mail', $pin_app.channels)}
+                        {$can_sms = in_array('sms', $pin_app.channels)}
+                        <label for="pin-app-contact">
+                            {if $can_mail && $can_sms}
+                                {trans("Enter an email address or mobile number saved on your account.")}
+                            {elseif $can_mail}
+                                {trans("Enter an email address saved on your account.")}
+                            {else}
+                                {trans("Enter a mobile number saved on your account.")}
+                            {/if}
+                        </label>
+                        <input type="{if $can_mail && $can_sms}text{elseif $can_mail}email{else}tel{/if}"
+                            id="pin-app-contact" name="contact" maxlength="255" required
+                            autocomplete="off" autocapitalize="off" spellcheck="false"
+                            {if $pin_app_bootstrap}class="form-control"{/if}>
                     </div>
                 {/if}
             {/if}
@@ -90,23 +105,18 @@
                 {if $pin_app.verify_delivery}
                     {button type="submit" class=$pin_app_button_class icon="check" label="Verify code" form="pin-app-setup-form"}
                 {elseif $pin_app.qr}
-                    {button type="submit" class=$pin_app_button_class icon="check" label="Enable" form="pin-app-setup-form"}
+                    {button type="submit" class=$pin_app_button_class icon="check" label="Activate" form="pin-app-setup-form"}
                 {elseif $pin_app.enabled}
-                    {button type="submit" class=$pin_app_secondary_class icon="cancel" label="Disable" form="pin-app-setup-form"}
+                    {if !empty($pin_app.confirm_disable)}
+                        {button type="submit" class=$pin_app_secondary_class icon="cancel" label="Disconnect app" form="pin-app-setup-form"}
+                    {else}
+                        {button type="submit" class=$pin_app_secondary_class icon="cancel" label="Disable" form="pin-app-setup-form"}
+                    {/if}
                 {else}
                     {button type="submit" class=$pin_app_button_class icon="message" label="Send code" form="pin-app-setup-form"}
                 {/if}
-                {if $pin_app.verify_delivery || $pin_app.qr}
-                    {button type="submit" class=$pin_app_secondary_class icon="reload" label="Start over" form="pin-app-restart-form"}
-                {/if}
             </div>
         </form>
-        {if $pin_app.verify_delivery || $pin_app.qr}
-            <form id="pin-app-restart-form" method="post" action="?m=info&amp;f=pinresetapp">
-                <input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
-                <input type="hidden" name="pin_app_action" value="restart">
-            </form>
-        {/if}
     {/if}
     {if empty($pin_app_popup)}
         <p class="pin-app-back"><a href="?m=info">{trans("Back")}</a></p>

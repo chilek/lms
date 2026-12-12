@@ -13,12 +13,18 @@
 			{if ConfigHelper::checkConfig('userpanel.pin_changes') || isset($passwd_change_required)}
 				{button id="updatepinbtn" class="btn btn-primary btn-sm" data_toggle="modal" data_target="#updatepinbox" accesskey="P" icon="modify" label="Change"}
 			{/if}
+			{if !empty($pin_app_available)}
+				{if $pin_app_enabled}
+					{$pin_app_button_title = 'Authenticator app'}
+				{else}
+					{$pin_app_button_title = 'Activate authenticator app'}
+				{/if}
+				{button id="pinappbtn" type="link" class="btn btn-primary btn-sm{if $pin_app_enabled} pin-app-active{/if}"
+					href="?m=info&amp;f=pinresetapp" data_toggle="modal" data_target="#pinappbox"
+					icon="password" label="Activate authenticator app" tip=$pin_app_button_title
+					aria_label={trans($pin_app_button_title)|escape} data_active_label={trans("Authenticator app")|escape}}
+			{/if}
 		</li>
-		{if !empty($pin_app_available)}
-			<li class="list-group-item">
-				{button type="link" class="btn btn-primary btn-sm" href="?m=info&amp;f=pinresetapp" data_toggle="modal" data_target="#pinappbox" icon="key" label="Set up PIN recovery"}
-			</li>
-		{/if}
 	</ul>
 </div>
 
@@ -44,7 +50,7 @@
 				<form name="userpin" method="post" action="?m=info&f=updatepin">
 					<input type="hidden" name="csrf_token" value="{$csrf_token}">
 					<div class="form-group">
-						<label for="oldpin"><strong>{trans("Current PIN")}:</strong></label>
+						<label for="oldpin">{trans("Current PIN")}:</label>
 						<input id="oldpin" type="password" class="form-control" name="userdata[oldpin]" required placeholder="{trans("Enter current PIN")}">
 					</div>
 					{include file="pin-fields.html" pin_layout="bootstrap" pin_group="userdata" pin_tip=Session::getPinRestrictionDescription()}
@@ -59,6 +65,9 @@
 </div>
 
 {if !empty($pin_app_available)}
+<style>
+	#pinappbtn.pin-app-active .lms-ui-label { display: none; }
+</style>
 <div class="modal fade" id="pinappbox" tabindex="-1" role="dialog" aria-labelledby="pinappbox-title" aria-hidden="true">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
@@ -84,6 +93,7 @@
 
 	$(function() {
 		{if !empty($pin_app_available)}
+		var pinAppButton = $('#pinappbtn');
 		var pinAppModal = $('#pinappbox');
 		var pinAppContent = pinAppModal.find('.pin-app-content');
 		var pinAppActions = pinAppModal.find('.pin-app-footer-actions');
@@ -91,6 +101,7 @@
 		var pinAppError = pinAppModal.find('.pin-app-load-error');
 		var pinAppVisible = false;
 		var pinAppRequest;
+		var pinAppCloseTimer;
 
 		function loadPinApp(data) {
 			if (pinAppRequest) {
@@ -109,11 +120,24 @@
 					return;
 				}
 				var content = $($.parseHTML(response));
-				if (content.filter('.pin-app-setup').length) {
-					var actions = content.filter('.pin-app-setup').find('.pin-app-actions');
+				var setup = content.filter('.pin-app-setup');
+				if (setup.length) {
+					var active = setup.attr('data-pin-app-enabled') === '1';
+					var label = active ? pinAppButton.attr('data-active-label') : pinAppButton.find('.lms-ui-label').text();
+					pinAppButton.toggleClass('pin-app-active', active).attr({
+						'aria-label': label,
+						'title': label,
+						'data-title': label
+					});
+					var actions = setup.find('.pin-app-actions');
 					pinAppContent.empty().append(content);
 					pinAppActions.empty().append(actions.children());
 					actions.remove();
+					if (setup.attr('data-pin-app-activated') === '1') {
+						pinAppCloseTimer = setTimeout(function() {
+							pinAppModal.modal('hide');
+						}, 30000);
+					}
 				} else {
 					pinAppError.prop('hidden', false);
 				}
@@ -133,6 +157,7 @@
 			loadPinApp();
 		}).on('hide.bs.modal', function() {
 			pinAppVisible = false;
+			clearTimeout(pinAppCloseTimer);
 			pinAppContent.empty();
 			pinAppActions.empty();
 		}).on('submit', 'form', function(event) {
