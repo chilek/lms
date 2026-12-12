@@ -1361,6 +1361,37 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - enhancement: support multiple SYSLOG providers; configure 'logs.file' to append operation
+    audit records and authentication diagnostics as JSON lines to an existing file (0600 or 0640).
+    Set 'logs.file' only in lms.ini ([logs], file = /absolute/path/outside/webroot); UI configuration
+    values are ignored. Provision the file for the user running LMS; recreate it with safe permissions
+    after log rotation. File handles are reused while the file remains unchanged. JSON escapes angle
+    brackets to prevent embedded PHP tags. Database history remains available with 'logs.enabled' [interduo]
+  - security: resolve client IP via trusted proxies in LMS and userpanel, including 'phpui.allow_from',
+    userpanel sessions and SMS limits; support IPv4:port and [IPv6]:port in X-Forwarded-For.
+    IMPORTANT: list only actual proxy addresses/networks in 'phpui.trusted_proxies', not entire LANs.
+    Requests from trusted peers without a valid client address in X-Forwarded-For (including direct
+    access and health checks from those peers) are denied. Configure the proxy to append the actual
+    client address. Untrusted peers cannot supply X-Forwarded-For. 'phpui.allow_from' now matches
+    clients, not proxy addresses.
+    User 'trustedhosts' no longer accepts /0 or non-contiguous masks as a 2FA exemption;
+    configure explicit trusted hosts or non-zero contiguous network prefixes instead [interduo]
+  - enhancement: include client and peer IP addresses in LMS and userpanel authentication diagnostics
+    without authentication codes. Retain the legacy failure message prefixes. Example syslog messages:
+      Bad password for admin user_id=1 peer_ip=10.0.0.2 client_ip=203.0.113.5 (at ... from 10.0.0.2 ...)
+      Bad host (203.0.113.5) for admin user_id=1 peer_ip=10.0.0.2 client_ip=203.0.113.5 (at ...)
+      Unknown login example from 203.0.113.5 peer_ip=10.0.0.2 client_ip=203.0.113.5 (at ...)
+      Bad password for customer ID: 123 customer_id=123 peer_ip=10.0.0.2 client_ip=203.0.113.5 (at ...)
+    The peer_ip field is omitted for direct connections. Update Fail2ban filters to match the first
+    client_ip= address in the diagnostic message (not the peer address in the legacy suffix or
+    anything in the user agent); client_ip=unknown must not result in a ban. Enforce bans at the
+    trusted proxy/firewall where the actual client address is visible [interduo]
+  - security: redact credential fields and configuration values in the 'logs.file' audit log;
+    report provider failures only once per provider type per request [interduo]
+  - bugfix: eBOK logs the reason of denied logins, authentication code requests and verifications
+    (including customer status not allowed, SMS limits and reCAPTCHA failures), session errors and
+    idle timeouts; a login is denied when its session cannot be created in the database or the
+    session cookie cannot be set [interduo]
 
 version 27.0 (2021-08-20):
 
