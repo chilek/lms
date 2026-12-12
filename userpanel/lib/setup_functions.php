@@ -40,6 +40,17 @@ function userpanel_style_change()
 
 function userpanelRecoverySettings()
 {
+    $smsServices = ['' => trans('Use LMS settings'), 'smstools' => 'smstools'];
+    foreach (['sms-customers.service', 'sms.service'] as $setting) {
+        $services = array_filter(array_map('trim', explode(',', (string) ConfigHelper::getConfig($setting, ''))));
+        if ($services) {
+            $smsServices[implode(',', $services)] = implode(',', $services);
+            foreach ($services as $service) {
+                $smsServices[$service] = $service;
+            }
+        }
+    }
+
     return [
         'pin_reset_link_validity' => [
             'default' => 600, 'max' => 3600,
@@ -62,8 +73,15 @@ function userpanelRecoverySettings()
             'max' => USERPANEL_LOGIN_MAX_TIMEOUT_MINUTES,
             'label' => trans('Lockout after failed login attempts (minutes)'),
         ],
-    ] + userpanelSendingLimitSettings('sms', trans('SMS sending limits'))
-        + userpanelSendingLimitSettings('email', trans('Email sending limits'));
+    ] + userpanelSendingLimitSettings('email', trans('Email sending limits'))
+        + [
+            'sms_service' => [
+                'default' => '', 'choices' => $smsServices, 'heading' => trans('SMS configuration'),
+                'label' => trans('SMS sending service'),
+                'unavailable' => !ConfigHelper::checkPrivilege('superuser'),
+            ],
+        ]
+        + userpanelSendingLimitSettings('sms', trans('SMS sending limits'));
 }
 
 function userpanelSendingLimitSettings(string $channel, string $heading): array
@@ -143,6 +161,9 @@ function userpanelGlobalRecoverySettings($db, array $settings)
         $setting['value'] = !empty($setting['checkbox'])
             ? (int) ((string) $value !== '0')
             : ($value === null || $value === '' ? $setting['default'] : $value);
+        if ($key === 'sms_service' && !array_key_exists($setting['value'], $setting['choices'])) {
+            $setting['choices'][$setting['value']] = $setting['value'];
+        }
     }
     unset($setting);
 
@@ -163,7 +184,7 @@ function module_submit_recovery_setup()
     $submitted = is_array($_POST['recovery'] ?? null) ? $_POST['recovery'] : [];
     $smtpSettings = userpanelSmtpSettings();
     $smtpSubmitted = array_intersect_key($submitted, $smtpSettings + ['smtp_password' => true]);
-    if ($smtpSubmitted && !ConfigHelper::checkPrivilege('superuser')) {
+    if (($smtpSubmitted || isset($submitted['sms_service'])) && !ConfigHelper::checkPrivilege('superuser')) {
         access_denied();
     }
 

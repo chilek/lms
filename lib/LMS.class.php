@@ -3420,6 +3420,11 @@ class LMS
         }
     }
 
+    public function getSMSService(): string
+    {
+        return (string) ConfigHelper::getConfig('sms.service');
+    }
+
     public function SendSMS($number, $message, $messageid = null, $sms_options = null)
     {
         $msg_len = mb_strlen($message);
@@ -3485,7 +3490,7 @@ class LMS
             $message = mb_substr($message, 0, $max_length - 6) . ' [...]';
         }
 
-        $service = $sms_options['service'] ?? ConfigHelper::getConfig('sms.service');
+        $service = $sms_options['service'] ?? $this->getSMSService();
         if (empty($service)) {
             return array(
                 'status' => MSG_ERROR,
