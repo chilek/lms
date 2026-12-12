@@ -90,6 +90,7 @@ if ($http_mode) {
     }
 
     $option = null;
+    $seenSingleValueOptions = [];
     $args = array();
     foreach (array_slice($argv, 1) as $arg) {
         $new_args = explode('=', $arg);
@@ -140,10 +141,22 @@ if ($http_mode) {
 
         if ($long_option && !array_key_exists($option, $long_to_shorts)
             || !$long_option && !isset($short_to_longs[$option])) {
-            die('Fatal error: unsupported option \'' . $option_presentation . '\'!' . PHP_EOL);
+            fwrite(STDERR, 'Fatal error: unsupported option \'' . $option_presentation . '\'!' . PHP_EOL);
+            exit(1);
         }
 
         $option = $long_option ? $option : $short_to_longs[$option];
+
+        // A script can require an unambiguous value before repeated options are normalized.
+        if (in_array($option, $scriptSingleValueOptions ?? [], true)) {
+            $value = $options[$option] ?? null;
+            if (isset($seenSingleValueOptions[$option]) || !is_string($value)
+                || trim($value) === '' || $value[0] === '-' || $value !== ($args[$arg_idx + 1] ?? null)) {
+                echo "Fatal error: option '$option_presentation' requires exactly one non-empty value!" . PHP_EOL;
+                exit(1);
+            }
+            $seenSingleValueOptions[$option] = true;
+        }
 
         if (!empty($params_required[$option]) && $arg_idx == count($args) - 1) {
             die('Fatal error: option \'' . $option_presentation . '\' requires parameter!' . PHP_EOL);

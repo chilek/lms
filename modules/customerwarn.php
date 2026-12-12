@@ -41,7 +41,7 @@ $SMARTY->assign('xajax', $LMS->RunXajax());
 
 $setwarnings = $_POST['setwarnings'] ?? array();
 
-if (isset($setwarnings['mcustomerid'])) {
+if (isset($setwarnings['mcustomerid']) && is_array($setwarnings['mcustomerid'])) {
     $warnon = $setwarnings['warnon'] ?? false;
     $warnoff = $setwarnings['warnoff'] ?? false;
     $message = $setwarnings['message'] ?? null;
@@ -66,13 +66,16 @@ if (isset($setwarnings['mcustomerid'])) {
         }
     }
 
-    $cids = array_filter($setwarnings['mcustomerid'], 'is_natural');
+    $cids = Utils::filterIntegers($setwarnings['mcustomerid']);
+    if (!empty($cids)) {
+        $cids = $DB->GetCol('SELECT id FROM customerview WHERE id IN ?', [$cids]) ?: [];
+    }
     if (!empty($cids)) {
         $LMS->NodeSetWarnU($cids, $warnon ? 1 : 0);
         if (isset($message)) {
             $DB->Execute(
-                'UPDATE customers SET message = ? WHERE id IN (' . implode(',', $cids) . ')',
-                array($message)
+                'UPDATE customers SET message = ? WHERE id IN ?',
+                [$message, $cids]
             );
             if ($SYSLOG) {
                 foreach ($cids as $cid) {

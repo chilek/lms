@@ -39,9 +39,21 @@ $LMS->InitXajax();
 $LMS->RegisterXajaxFunction(array('getMessageTemplate'));
 $SMARTY->assign('xajax', $LMS->RunXajax());
 
+$getVisibleNodeIds = static function (array $ids) use ($DB) {
+    $ids = Utils::filterIntegers($ids);
+    if (empty($ids)) {
+        return [];
+    }
+    $visible = $DB->GetCol(
+        'SELECT n.id FROM vnodes n JOIN customerview c ON c.id = n.ownerid WHERE n.id IN ?',
+        [$ids]
+    );
+    return array_intersect($ids, $visible ?: []);
+};
+
 $setwarnings = $_POST['setwarnings'] ?? array();
 
-if (isset($setwarnings['mnodeid'])) {
+if (isset($setwarnings['mnodeid']) && is_array($setwarnings['mnodeid'])) {
     $message = $setwarnings['message'] ?? '';
     $warnon  = $setwarnings['warnon'] ?? false;
     $warnoff = $setwarnings['warnoff'] ?? false;
@@ -66,14 +78,15 @@ if (isset($setwarnings['mnodeid'])) {
         }
     }
 
-    $nodes = array_filter($setwarnings['mnodeid'], 'is_natural');
+    $nodes = $getVisibleNodeIds($setwarnings['mnodeid']);
 
     if (!empty($nodes)) {
         $LMS->NodeSetWarn($nodes, $warnon ? 1 : 0);
         if ($message) {
-            $cids = $DB->GetCol('SELECT DISTINCT n.ownerid FROM vnodes n WHERE n.id IN (' . implode(',', $nodes) . ')');
-            $DB->Execute('UPDATE customers SET message = ? WHERE id IN 
-				(' . implode(',', $cids) . ')', array($message));
+            $cids = $DB->GetCol('SELECT DISTINCT ownerid FROM vnodes WHERE id IN ?', [$nodes]) ?: [];
+            if (!empty($cids)) {
+                $DB->Execute('UPDATE customers SET message = ? WHERE id IN ?', [$message, $cids]);
+            }
             if ($SYSLOG) {
                 foreach ($cids as $cid) {
                     $args = array(
@@ -99,8 +112,8 @@ if (isset($setwarnings['mnodeid'])) {
 
 $warning = isset($_GET['warning']) ? 1 : 0;
 
-if (!empty($_POST['marks'])) {
-    $nodes = array_filter($_POST['marks'], 'is_natural');
+if (!empty($_POST['marks']) && is_array($_POST['marks'])) {
+    $nodes = $getVisibleNodeIds($_POST['marks']);
 
     if (!empty($nodes)) {
         $LMS->NodeSetWarn($nodes, $warning);
@@ -115,7 +128,7 @@ if (!empty($_POST['marks'])) {
 
 $backid = intval($_GET['ownerid'] ?? 0);
 
-if ($backid && $LMS->CustomerExists($backid)) {
+if ($backid && $DB->GetOne('SELECT 1 FROM customerview WHERE id = ?', [$backid])) {
     $res = $LMS->NodeSetWarnU($backid, $warning);
 
     if ($res) {
@@ -133,9 +146,9 @@ if ($backid && $LMS->CustomerExists($backid)) {
     $SESSION->redirect('?' . $redir . '#' . $backid);
 }
 
-$backid = $_GET['id'] ?? 0;
-
-if ($backid && $LMS->NodeExists($backid)) {
+$nodeIds = $getVisibleNodeIds([$_GET['id'] ?? null]);
+if (!empty($nodeIds)) {
+    $backid = reset($nodeIds);
     $res = $LMS->NodeSwitchWarn($backid);
 
     if ($res) {
