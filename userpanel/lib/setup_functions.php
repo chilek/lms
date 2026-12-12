@@ -175,6 +175,9 @@ function module_setup()
     $SMARTY->assign('stylelist', getdir(USERPANEL_DIR . DIRECTORY_SEPARATOR . 'style', '^[a-z0-9]*$'));
     $SMARTY->assign('extra_style', ConfigHelper::getConfig('userpanel.extra_style', ''));
     $SMARTY->assign('style', ConfigHelper::getConfig('userpanel.style', 'default'));
+    $startupModules = $USERPANEL->MODULES;
+    array_multisort(Utils::array_column($startupModules, 'name'), SORT_LOCALE_STRING, $startupModules);
+    $SMARTY->assign('startup_modules', $startupModules);
     $SMARTY->assign('startupmodule', ConfigHelper::getConfig('userpanel.startup_module', 'info'));
     $SMARTY->assign('hint', ConfigHelper::getConfig('userpanel.hint', 'modern'));
     $SMARTY->assign('hide_nodes_modules', ConfigHelper::getConfig('userpanel.hide_nodes_modules', 0));
