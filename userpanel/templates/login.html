@@ -63,10 +63,6 @@
 				<div style="color: blue;" class="text-center bold">{$info|escape}</div>
 				<br />
 			{/if}
-			{if !empty($authcode_required) && !$error && !$info}
-				<div style="color: blue; display: none;" class="text-center bold toast toast-body"></div>
-				<br />
-			{/if}
 			<div style="color: red; display: none;" class="text-center bold sms-wait-info">
 				{trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
 				<br />&nbsp;
@@ -107,60 +103,77 @@
 						|| ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
 						<tr>
 							<td colspan="2" class="text-center bold nobr">
-								<br /><a href="javascript:switch_form('remind');">{trans("Remind credentials")}</a>
+								<br /><a href="javascript:switch_form('remind');">{trans("Forgot password?")}</a>
 							</td>
 						</tr>
 					{/if}
 				{else}
-					<tr class="phone-number-ui-control"{if empty($phone_numbers)} style="display: none;"{/if}>
-						<td colspan="2" class="text-center bold">
-							{trans("Select phone number to which one-time password will be sent.")}
-						</td>
-					</tr>
-					<tr class="phone-number-ui-control"{if empty($phone_numbers)} style="display: none;"{/if}>
-						<td colspan="2" class="text-center">
-							<select name="loginform[phone-number]" id="phone-number" class="form-control"
-								required
-								{if empty($phone_numbers)} disabled{/if}>
-								<option value="">-</option>
-								{foreach $phone_numbers as $phone_number}
-									{$masked_phone_number = Utils::maskPhoneNumber($phone_number)}
-									<option value="{$masked_phone_number}">{$masked_phone_number}</option>
-								{/foreach}
-							</select>
-						</td>
-					</tr>
-					<tr class="phone-number-ui-control"{if empty($phone_numbers)} style="display: none;"{/if}>
-						<td colspan="2" class="text-center">
-							<br /><input id="phone-number-submit" class="bold" value="{trans("Send one-time password")}"/>
-						</td>
-					</tr>
-					<tr class="auth-code-ui-control"{if !empty($phone_numbers)} style="display: none;"{/if}>
-						<td class="text-right bold nobr">
-							{trans("One-time password")}
-						</td>
-						<td class="text-left">
-							<input type="text"  name="loginform[authcode]" id="authcode" style="width: 100pt;"
-								pattern="{literal}[0-9]{6}{/literal}"
-								required
-								class="form-control">
-						</td>
-					</tr>
-					<tr class="auth-code-ui-control"{if !empty($phone_numbers)} style="display: none;"{/if}>
-						<td colspan="2" class="text-center">
-							<br /><input type="submit" name="loginform[submit]" class="bold" value="{trans("Continue")}"/>
-						</td>
-					</tr>
+					{if $login_contact_prompt}
+						<tr>
+							<td colspan="2" class="text-center">
+							<label for="login-contact">
+								{if $login_contact_prompt == 'both'}
+									{trans("Enter an email address or mobile number saved on your account.")}
+								{elseif $login_contact_prompt == 'email'}
+									{trans("Enter an email address saved on your account.")}
+								{else}
+									{trans("Enter a mobile number saved on your account.")}
+								{/if}
+							</label>
+							<input type="{if $login_contact_prompt == 'email'}email{elseif $login_contact_prompt == 'sms'}tel{else}text{/if}"
+								id="login-contact" name="loginform[contact]" class="form-control" maxlength="255" required autofocus
+								autocomplete="off" autocapitalize="off" spellcheck="false">
+							<input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2" class="text-center">
+								<br /><input type="submit" id="login-contact-submit" class="bold" value="{trans("Send one-time password")}" />
+							</td>
+						</tr>
+					{elseif $login_app || $login_code_sent}
+						<tr>
+							<td class="text-right bold nobr"><label for="authcode">{if $login_app}{trans("Code from your authenticator app")}{else}{trans("One-time password")}{/if}</label></td>
+							<td class="text-left">
+								<input type="text" name="loginform[authcode]" id="authcode" style="width: 100pt;"
+									pattern="{literal}[0-9]{6}{/literal}" required class="form-control"
+									inputmode="numeric" autocomplete="one-time-code"{if $login_app} autofocus{/if}>
+							</td>
+						</tr>
+						<tr>
+							<td colspan="2" class="text-center">
+								{if $login_app}
+									<input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+								{/if}
+								<br /><input type="submit" name="loginform[submit]" class="bold" value="{trans("Continue")}" />
+								{if $login_app_email}
+									<button type="submit" form="login-code-delivery" name="loginform[use_email]" value="1">{trans("Send a code by email instead")}</button>
+								{/if}
+								{if $login_app_sms}
+									<button type="submit" form="login-code-delivery" name="loginform[use_sms]" value="1">{trans("Send a code by SMS instead")}</button>
+								{/if}
+							</td>
+						</tr>
+					{/if}
 					<tr>
 						<td colspan="2" class="text-center bold nobr">
 							<br />
-							<input type="hidden" name="loginform[backtologinform]" value="1" disabled>
-							<a href="#" id="authcode-to-login-form-button">{trans("Login form")}</a>
+							<button type="submit" form="back-to-login">{trans("Login form")}</button>
 						</td>
 					</tr>
 				{/if}
 			</table>
 			</form>
+			{if $authcode_required}
+				<form id="back-to-login" method="post" action="?">
+					<input type="hidden" name="loginform[backtologinform]" value="1">
+				</form>
+			{/if}
+			{if $login_app_email || $login_app_sms}
+				<form id="login-code-delivery" method="post" action="?">
+					<input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+				</form>
+			{/if}
 			{if empty($authcode_required)
 				&& (ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
 				|| ConfigHelper::checkConfig('userpanel.mail_credential_reminders'))}
@@ -168,7 +181,6 @@
 				<table id="reminddata" style="height: 100%; width: 100%; display: none;">
 					<tr>
 						<td colspan="2" class="text-center bold nobr">
-							{$sms_service = ConfigHelper::getConfig('sms.service', '', true)}
 							{if ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
 								{if !empty($sms_service) && ConfigHelper::checkConfig('userpanel.sms_credential_reminders')}
 									<label>
@@ -291,43 +303,13 @@
 	}
 
 	$(function() {
-		$("#authcode-to-login-form-button").click(function() {
-			$('[name="loginform[backtologinform]"]').prop('disabled', false);
-			$("#login").submit();
-		});
-
-		$("#phone-number-submit").click(function() {
-			$(".auth-code-ui-control").show().find('.form-control').prop('disabled', false);
-			$(".phone-number-ui-control").hide().find('.form-control').prop('disabled', true);
-			$.ajax({
-				url: $("#login").attr("action"),
-				method: "POST",
-				dataType: 'json',
-				data: {
-					loginform: {
-						"phone-number": $("#phone-number").val()
-					}
-				},
-				success: function(data) {
-					if (data.hasOwnProperty("info")) {
-						$(".toast-body").text(data.info);
-						$(".toast").show();
-					}
-					if (data.hasOwnProperty("wait")) {
-						$(".phone-number-ui-control").show().find('.form-control').prop('disabled', false);
-						smsWaitCountdown(data.wait, $("#phone-number-submit"));
-					}
-				}
-			});
-		});
-
 		{if $sms_wait}
 			{if empty($authcode_required)}
 				switch_form('remind');
 				show_email_phone('phone');
 				smsWaitCountdown({$sms_wait}, $('[name="remindform[submit]"]'));
 			{else}
-				smsWaitCountdown({$sms_wait}, $("#phone-number-submit"));
+				smsWaitCountdown({$sms_wait}, $("#login-contact-submit"));
 			{/if}
 		{/if}
 

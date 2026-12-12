@@ -162,4 +162,17 @@ class LMSDB
             return false;
         }
     }
+
+    /**
+     * Check diagnostics recorded since a caller's checkpoint, ignoring successful SQL traces.
+     */
+    public static function hasQueryErrors(LMSDBInterface $db, int $offset = 0): bool
+    {
+        foreach (array_slice($db->GetErrors(), $offset) as $diagnostic) {
+            if ($diagnostic['error'] !== 'DEBUG: NOERROR') {
+                return true;
+            }
+        }
+        return false;
+    }
 }

@@ -24,7 +24,13 @@
  *  $Id$
  */
 
+require_once LIB_DIR . '/UserpanelPinRecoveryKeys.php';
+
 $id = intval($_GET['id']);
+$pinKeyAdmin = ConfigHelper::checkPrivilege('superuser');
+$pinKeyCsrf = is_string($SESSION->SID) && $SESSION->SID !== ''
+    ? hash_hmac('sha256', 'division-pin-key:' . $id, $SESSION->SID)
+    : null;
 
 if (!empty($_GET['changestatus'])) {
     if ($SYSLOG) {
@@ -92,7 +98,20 @@ if ($divisionUsers) {
     $divisionUsers = array_keys($divisionUsers);
 }
 
+$pinKeyInput = $_POST['pin_key_path'] ?? '';
+$pinKeyInput = is_string($pinKeyInput) ? trim($pinKeyInput) : $pinKeyInput;
+
 if (!empty($_POST['division'])) {
+    if ($pinKeyInput !== '') {
+        header('Cache-Control: no-store');
+        if (!$pinKeyAdmin || $_SERVER['REQUEST_METHOD'] !== 'POST'
+            || $pinKeyCsrf === null || !is_string($_POST['pin_key_csrf'] ?? null)
+            || !hash_equals($pinKeyCsrf, $_POST['pin_key_csrf'])) {
+            access_denied();
+            return;
+        }
+    }
+
     $division = $_POST['division'];
 
     foreach ($division as $key => $value) {
@@ -254,9 +273,30 @@ if (!empty($_POST['division'])) {
 
         $division['mainaccount'] = $mainaccount;
 
-        $LMS->UpdateDivision($division);
+        if ($pinKeyInput === '') {
+            $LMS->UpdateDivision($division);
+        } else {
+            $status = UserpanelPinRecoveryKeys::replace(
+                $DB,
+                $id,
+                $pinKeyInput,
+                static function () use ($LMS, $division) {
+                    $LMS->UpdateDivision($division);
+                }
+            );
+            if ($status === 'saved') {
+                writesyslog('eBOK PIN app HMAC key file path changed for division ID: ' . $id . ', user ID: ' . Auth::GetCurrentUser(), LOG_INFO);
+            } elseif ($status !== 'unchanged') {
+                $error['pin_key_path'] = match ($status) {
+                    'invalid' => trans('Set an absolute path to a readable file containing a Base64-encoded 32-byte key outside the web root.'),
+                    default => trans('The HMAC key could not be saved.'),
+                };
+            }
+        }
 
-        $SESSION->redirect('?m=divisionlist');
+        if (!$error) {
+            $SESSION->redirect('?m=divisionlist');
+        }
     }
 
     $division['office_address']['prefix'] = 'division[office_address]';
@@ -325,4 +365,15 @@ $SMARTY->assign('division', !empty($division) ? $division : $olddiv);
 $SMARTY->assign('division_users', $divisionUsers);
 $SMARTY->assign('userslist', $usersList);
 $SMARTY->assign('error', $error);
+if ($pinKeyAdmin && !empty($olddiv['id'])) {
+    $pinKeyPath = UserpanelPinRecoveryKeys::path($DB, $id);
+    $SMARTY->assign([
+        'pin_key_admin' => true,
+        'pin_key_exists' => $pinKeyPath !== null,
+        'pin_key_ready' => $pinKeyPath !== null && UserpanelPinRecoveryKeys::read($DB, $id) !== null,
+        'pin_key_placeholder' => $pinKeyPath ?? UserpanelPinRecoveryKeys::DEFAULT_KEY_PATH,
+        'pin_key_path' => is_string($pinKeyInput) ? $pinKeyInput : '',
+        'pin_key_csrf' => $pinKeyCsrf,
+    ]);
+}
 $SMARTY->display('division/divisionedit.html');

@@ -255,7 +255,7 @@ $plugin_manager->executeHook('userpanel_lms_initialized', $LMS);
 
 $plugin_manager->executeHook('userpanel_smarty_initialized', $SMARTY);
 
-if ($SESSION->islogged) {
+if ($SESSION->islogged && !isset($_GET['pinreset'])) {
     $SMARTY->assign('csrf_token', $SESSION->getPostToken());
     $module = isset($_GET['m']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['m']) : '';
     $function = preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['f'] ?? '');
@@ -278,6 +278,9 @@ if ($SESSION->islogged) {
 
     $divisionId = $LMS->GetCustomerDivision($SESSION->id);
     ConfigHelper::setFilter($divisionId);
+    $pinAppStatus = $SESSION->getPinAppStatus();
+    $SMARTY->assign('pin_app_available', $pinAppStatus !== null);
+    $SMARTY->assign('pin_app_enabled', $pinAppStatus === true);
 
     if (ConfigHelper::checkConfig('userpanel.hide_nodes_modules')) {
         if (!$DB->GetOne('SELECT COUNT(*) FROM vnodes WHERE ownerid = ? LIMIT 1', array($SESSION->id))) {
@@ -336,17 +339,56 @@ if ($SESSION->islogged) {
 } elseif (isset($_GET['pinreset'])) {
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
-    $SMARTY->assign('pinreset', $SESSION->resetPin($_GET['pinreset'], $_POST['pinreset'] ?? null));
+    $pinData = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['pinreset'] ?? null) : null;
+    $appReset = $_GET['pinreset'] === 'app';
+    if (!Session::pinRecoveryTransportAllowed()) {
+        $pinReset = ['unavailable' => trans('PIN recovery requires a secure HTTPS connection.')];
+    } elseif ($appReset && $SESSION->islogged) {
+        $pinReset = ['unavailable' => trans('Log out of eBOK and open the PIN reset link again.')];
+    } elseif ($appReset) {
+        $pinReset = Session::pinAppEnabled()
+            ? $SESSION->resetPinWithApp($pinData)
+            : ['unavailable' => trans('PIN recovery with an app is not available. Use a PIN reminder or contact support.')];
+    } elseif ($SESSION->islogged) {
+        // Read the account from the link without spending a reset attempt.
+        $pinReset = $SESSION->resetPin($_GET['pinreset'], null);
+        if (!empty($pinReset['customerid'])) {
+            if ((int) $SESSION->id !== $pinReset['customerid']) {
+                $pinReset = ['unavailable' => trans('Log out of eBOK and open the PIN reset link again.')];
+            } elseif (is_array($pinData)) {
+                $pinReset = $SESSION->resetPin($_GET['pinreset'], $pinData);
+            }
+        }
+    } else {
+        $pinReset = $SESSION->resetPin($_GET['pinreset'], $pinData);
+    }
+    if (!empty($pinReset['done'])) {
+        if ($SESSION->islogged) {
+            $SESSION->LogOut();
+        }
+        header('Refresh: 10; url=?');
+    }
+    $SMARTY->assign('pinreset', $pinReset);
     $SMARTY->display('pinreset.html');
 } else {
     $SMARTY->assign('error', $SESSION->error);
     $SMARTY->assign('info', $SESSION->info);
     $SMARTY->assign('sms_wait', $SESSION->getSmsWait());
+    $SMARTY->assign('sms_service', $LMS->getCustomerSMSService());
     $SMARTY->assign('target', '?' . $_SERVER['QUERY_STRING']);
 
     if ($SESSION->authCodeRequired()) {
-        $SMARTY->assign('phone_numbers', $SESSION->getCustomerPhoneNumbers());
-        $SMARTY->assign('authcode_required', true);
+        header('Cache-Control: no-store');
+        $loginApp = $SESSION->get('session_auth_app') && !$SESSION->getLoginContactPrompt();
+        $SMARTY->assign([
+            'authcode_required' => true,
+            'login_contact_prompt' => $SESSION->getLoginContactPrompt(),
+            'login_code_sent' => $SESSION->get('session_authcode') !== null,
+            'login_app' => $loginApp,
+            'login_app_email' => $loginApp && $SESSION->canSendLoginAppEmail(),
+            'login_app_sms' => $loginApp && $SESSION->canSendLoginAppSms(),
+            'csrf_token' => $SESSION->getPostToken(),
+        ]);
     }
 
     $SMARTY->display('login.html');

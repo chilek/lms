@@ -35,7 +35,9 @@ DROP VIEW IF EXISTS vnodealltariffs;
 DROP VIEW IF EXISTS customerconsentview;
 DROP VIEW IF EXISTS vcustomerassignments;
 
-DROP TABLE IF EXISTS up_pin_tokens;
+DROP TABLE IF EXISTS up_pin_app_attempts;
+DROP TABLE IF EXISTS up_pin_apps;
+DROP TABLE IF EXISTS up_pin_app_keys;
 DROP TABLE IF EXISTS up_sms_attempts;
 DROP TABLE IF EXISTS up_sessions;
 DROP TABLE IF EXISTS up_info_changes;
@@ -477,6 +479,7 @@ CREATE TABLE divisions (
 	tax_office_code varchar(8) DEFAULT NULL,
 	url text DEFAULT NULL,
 	userpanel_url text DEFAULT NULL,
+	userpanel_pin_key_path text DEFAULT NULL,
 	address_id int(11),
 	office_address_id int(11) DEFAULT NULL,
 	PRIMARY KEY (id),
@@ -3557,6 +3560,29 @@ CREATE TABLE up_sessions (
 		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+# PIN recovery settings and attempts
+CREATE TABLE up_pin_apps (
+    customerid int(11) NOT NULL PRIMARY KEY,
+    nonce varchar(64) NOT NULL,
+    enabled smallint NOT NULL DEFAULT 1,
+    key_fingerprint varchar(32) DEFAULT NULL,
+    last_used_step bigint NOT NULL,
+    FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE up_pin_app_attempts (
+    customerid integer NOT NULL,
+    ip varchar(45) NOT NULL,
+    dt bigint NOT NULL,
+    purpose smallint NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+
+CREATE INDEX up_pin_app_attempts_customer_idx ON up_pin_app_attempts (customerid, dt);
+
+CREATE INDEX up_pin_app_attempts_ip_idx ON up_pin_app_attempts (ip, dt);
+
+CREATE INDEX up_pin_app_attempts_dt_idx ON up_pin_app_attempts (dt);
+
 # --------------------------------------------------------
 #
 # Structure of table up_sms_attempts
@@ -3572,22 +3598,6 @@ CREATE TABLE up_sms_attempts (
 	INDEX up_sms_attempts_ip_idx (ip),
 	INDEX up_sms_attempts_dt_idx (dt),
 	CONSTRAINT up_sms_attempts_customerid_fkey
-		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB;
-
-# --------------------------------------------------------
-#
-# Structure of table up_pin_tokens
-#
-CREATE TABLE up_pin_tokens (
-	id int(11) NOT NULL auto_increment,
-	customerid int(11) NOT NULL,
-	token varchar(64) NOT NULL,
-	expires int(16) NOT NULL,
-	PRIMARY KEY (id),
-	UNIQUE KEY up_pin_tokens_token_ukey (token),
-	INDEX up_pin_tokens_customerid_idx (customerid),
-	CONSTRAINT up_pin_tokens_customerid_fkey
 		FOREIGN KEY (customerid) REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
@@ -4865,4 +4875,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026121300');

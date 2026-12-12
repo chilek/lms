@@ -2677,7 +2677,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $notify_author = ConfigHelper::checkConfig('rt.author_notify', ConfigHelper::checkConfig('phpui.helpdesk_author_notify'));
         $userid = Auth::GetCurrentUser();
-        $sms_service = ConfigHelper::getConfig('sms.service');
+        $sms_service = $LMS->getSMSService();
 
         $args = array(
             'queue' => $params['queue'],
