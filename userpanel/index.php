@@ -357,8 +357,17 @@ if ($SESSION->islogged) {
     $SMARTY->assign('target', '?' . $_SERVER['QUERY_STRING']);
 
     if ($SESSION->authCodeRequired()) {
-        $SMARTY->assign('phone_numbers', $SESSION->getCustomerPhoneNumbers());
-        $SMARTY->assign('authcode_required', true);
+        header('Cache-Control: no-store');
+        $loginApp = $SESSION->get('session_auth_app') && !$SESSION->getLoginContactPrompt();
+        $SMARTY->assign([
+            'authcode_required' => true,
+            'login_contact_prompt' => $SESSION->getLoginContactPrompt(),
+            'login_code_sent' => $SESSION->get('session_authcode') !== null,
+            'login_app' => $loginApp,
+            'login_app_email' => $loginApp && $SESSION->canSendLoginAppEmail(),
+            'login_app_sms' => $loginApp && $SESSION->canSendLoginAppSms(),
+            'csrf_token' => $SESSION->getPostToken(),
+        ]);
     }
 
     $SMARTY->display('login.html');
