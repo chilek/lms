@@ -51,6 +51,19 @@ function userpanelRecoverySettings()
             'default' => 1, 'checkbox' => true,
             'label' => trans('Require HTTPS for PIN recovery'),
         ],
+        'login_failure_window_minutes' => [
+            'default' => USERPANEL_LOGIN_FAILURE_WINDOW_MINUTES,
+            'min' => 1,
+            'max' => USERPANEL_LOGIN_MAX_TIMEOUT_MINUTES,
+            'heading' => trans('Login lockout'),
+            'label' => trans('Reset failed login counter after inactivity (minutes)'),
+        ],
+        'login_lockout_duration_minutes' => [
+            'default' => USERPANEL_LOGIN_LOCKOUT_DURATION_MINUTES,
+            'min' => 1,
+            'max' => USERPANEL_LOGIN_MAX_TIMEOUT_MINUTES,
+            'label' => trans('Lockout after failed login attempts (minutes)'),
+        ],
         'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
         'sms_limit_per_customer' => ['default' => 5, 'label' => trans('SMS limit per customer in the window')],
         'sms_limit_per_ip' => ['default' => 10, 'label' => trans('SMS limit per IP address in the window')],
@@ -112,7 +125,7 @@ function module_submit_recovery_setup()
             $valid = in_array($value, ['0', '1'], true);
         } else {
             $valid = $value !== null && preg_match('/^[0-9]+$/D', $value)
-                && $value <= ($setting['max'] ?? 2147483647);
+                && $value >= ($setting['min'] ?? 0) && $value <= ($setting['max'] ?? 2147483647);
         }
         if (!$valid) {
             $SMARTY->assign('recovery_setup_error', trans('Invalid setting: $a', $setting['label']));

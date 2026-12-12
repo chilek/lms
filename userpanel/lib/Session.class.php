@@ -412,9 +412,12 @@ class Session
                     $authinfo = $this->GetCustomerAuthInfo($authdata['id']);
                     if ($authinfo != null && isset($authinfo['enabled'])
                         && $authinfo['enabled'] == 0
-                        && time() - $authinfo['failedlogindate'] < 600) {
+                        && time() - $authinfo['failedlogindate'] < self::loginTimeout(
+                            'login_lockout_duration_minutes',
+                            USERPANEL_LOGIN_LOCKOUT_DURATION_MINUTES
+                        )) {
                         $authdata['passwd'] = null;
-                        $this->error = trans('Access is temporarily blocked. Please try again in 10 minutes.');
+                        $this->error = trans('Access denied!');
                     } else {
                         if ($authdata['passwd'] != null) {
                             $this->islogged = true;
@@ -525,7 +528,10 @@ class Session
                                 $authinfo['failedlogindate'] = 0;
                             }
 
-                            if (time() - $authinfo['failedlogindate'] < 600) {
+                            if (time() - $authinfo['failedlogindate'] < self::loginTimeout(
+                                'login_failure_window_minutes',
+                                USERPANEL_LOGIN_FAILURE_WINDOW_MINUTES
+                            )) {
                                 if (isset($authinfo['enabled']) && $authinfo['enabled'] > 0) {
                                     $authinfo['enabled'] -= 1;
                                 }
@@ -570,6 +576,15 @@ class Session
         }
 
         $this->save('session_authcoderequired', $this->authcoderequired);
+    }
+
+    private static function loginTimeout(string $key, int $default): int
+    {
+        $minutes = filter_var(ConfigHelper::getConfig('userpanel.' . $key, $default), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => USERPANEL_LOGIN_MAX_TIMEOUT_MINUTES],
+        ]);
+
+        return ($minutes === false ? $default : $minutes) * 60;
     }
 
     public function getPostToken()
