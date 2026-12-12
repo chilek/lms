@@ -437,11 +437,12 @@
             <tr>
                 <td><label for="recovery-{$key}">{$setting.label|escape}:</label></td>
                 <td>
-                    {if $key == 'url'}
-                        <input type="url" size="50" name="recovery[{$key}]" id="recovery-{$key}"
-                            form="userpanel-recovery-settings-form" value="{$setting.value|escape}"
-                            {if $setting.disabled}disabled{/if}>
-                        <span>{trans("Used only when the division has no userpanel address.")}</span>
+                    {if !empty($setting.checkbox)}
+                        {if !$setting.disabled}
+                            <input type="hidden" name="recovery[{$key}]" form="userpanel-recovery-settings-form" value="0">
+                        {/if}
+                        <input type="checkbox" name="recovery[{$key}]" id="recovery-{$key}" form="userpanel-recovery-settings-form"
+                            value="1"{if $setting.value} checked{/if}{if $setting.disabled} disabled{/if}>
                     {else}
                         {assign var="maximum" value=$setting.max|default:2147483647}
                         <input type="number" step="1" min="0"{if $setting.value <= $maximum} max="{$maximum}"{/if} required

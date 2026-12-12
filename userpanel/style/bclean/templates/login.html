@@ -160,6 +160,9 @@
                                 <div id="login-recaptcha" class="g-recaptcha"></div>
                             {/if}
                             <button class="btn btn-lg btn-primary btn-block{if $google_recaptcha_sitekey} disabled{/if}" name="loginform[submit]" type="submit"{if $google_recaptcha_sitekey} disabled{/if}>{trans('Login')}</button>
+                            {if Session::pinAppEnabled()}
+                                <div><a href="?pinreset=app">{trans("Reset PIN with a code")}</a></div>
+                            {/if}
                             {if ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
                                 || ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
                                 <a href="javascript:switch_form('remind');">{trans("Remind credentials")}</a>

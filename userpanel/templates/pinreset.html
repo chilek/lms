@@ -2,6 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{Localisation::getCurrentUiLanguage()}">
 <head>
 	<meta content="text/html; charset={Localisation::getCurrentHtmlCharset()}" http-equiv="content-type" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="referrer" content="no-referrer" />
 	<title>{trans("Virtual Customer Service")}</title>
 	<link type="text/css" rel="stylesheet" href="{stylefile}" />
@@ -16,7 +17,9 @@
 			{box title="PIN reset"}
 			<div class="text-center bold nobr">{if $page_header}{$page_header}{else}{trans("Virtual Customer Service")}{/if}</div>
 			<br />
-			{if !$pinreset.customerid}
+			{if !empty($pinreset.unavailable)}
+			    <div style="color: red;" class="text-center bold" role="alert">{$pinreset.unavailable|escape}</div>
+			{elseif empty($pinreset.app) && !$pinreset.customerid}
 				<div style="color: red;" class="text-center bold">{trans("PIN reset link is invalid or has expired!")}</div>
 			{elseif $pinreset.done}
 				<div style="color: blue;" class="text-center bold">{trans("PIN has been changed. You can log in now.")}</div>
@@ -25,12 +28,27 @@
 					<div style="color: red;" class="text-center bold">{$pinreset.error|escape}</div>
 					<br />
 				{/if}
-				<form id="pinreset" method="post" action="?pinreset={$smarty.get.pinreset|escape:'url'}">
+				{if !empty($pinreset.app)}
+				    <p>{trans("Enter the six-digit code from your authenticator app, SMS or e-mail.")}</p>
+				    <p>{trans("The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the app or request a new code.")}</p>
+				{/if}
+				<form id="pinreset" method="post" action="?pinreset={if !empty($pinreset.app)}app{else}{$smarty.get.pinreset|escape:'url'}{/if}">
 					<table style="height: 100%; width: 100%;">
+                        {if !empty($pinreset.app)}
+                            <tr>
+                                <td><label for="pinreset-customer">{trans("Customer ID")}</label></td>
+                                <td><input id="pinreset-customer" type="text" name="pinreset[customerid]" inputmode="numeric" maxlength="9" required></td>
+                            </tr>
+                            <tr>
+                                <td><label for="pinreset-code">{trans("One-time password")}</label></td>
+                                <td>{include file="pin-otp-input.html" otp_id="pinreset-code" otp_name="pinreset[code]"}</td>
+                            </tr>
+                        {else}
 						<tr>
 							<td class="text-right bold nobr">{trans("Customer ID")}</td>
 							<td class="text-left">{$pinreset.customerid}</td>
 						</tr>
+                        {/if}
 						{include file="pin-fields.html" pin_layout="table" pin_group="pinreset" pin_tip=$pinreset.pin_tip pin_size=16}
 						<tr>
 							<td colspan="2" class="text-center">

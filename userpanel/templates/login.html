@@ -103,6 +103,13 @@
 							<br /><input type="submit" name="loginform[submit]" class="bold" value="{trans("Login")}"{if $google_recaptcha_sitekey} disabled{/if} />
 						</td>
 					</tr>
+					{if Session::pinAppEnabled()}
+						<tr>
+							<td colspan="2" class="text-center">
+								<a href="?pinreset=app">{trans("Reset PIN with a code")}</a>
+							</td>
+						</tr>
+					{/if}
 					{if ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
 						|| ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
 						<tr>

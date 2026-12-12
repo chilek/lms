@@ -153,5 +153,12 @@
 		</td>
 	</tr>
 	{/if}
+	{if !empty($pin_app_available)}
+	<tr>
+		<td colspan="3" align="right">
+			{button type="link" href="?m=info&amp;f=pinresetapp" icon="key" label="Set up PIN recovery"}
+		</td>
+	</tr>
+	{/if}
 </table>
 {/box}

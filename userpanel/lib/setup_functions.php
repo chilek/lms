@@ -24,6 +24,8 @@
  *  $Id$
  */
 
+require_once LIB_DIR . '/UserpanelPinRecoveryKeys.php';
+
 function userpanel_style_change()
 {
     if (!ConfigHelper::checkPrivilege('userpanel_management')) {
@@ -41,10 +43,13 @@ function userpanel_style_change()
 function userpanelRecoverySettings()
 {
     return [
-        'url' => ['default' => '', 'label' => trans('Fallback HTTPS address for PIN recovery')],
         'pin_reset_link_validity' => [
             'default' => 600, 'max' => UserpanelPinRecoveryKeys::MAX_LINK_VALIDITY,
             'label' => trans('PIN reset link validity without an authenticator (seconds)'),
+        ],
+        'pin_recovery_require_https' => [
+            'default' => 1, 'checkbox' => true,
+            'label' => trans('Require HTTPS for PIN recovery'),
         ],
         'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
         'sms_limit_per_customer' => ['default' => 5, 'label' => trans('SMS limit per customer in the window')],
@@ -71,7 +76,9 @@ function userpanelGlobalRecoverySettings($db, array $settings)
         $setting['disabled'] = !empty($row['disabled']);
         $value = $row !== null && !$setting['disabled'] ? $row['value']
             : ($section && $section->hasVariable($key) ? $section->getVariable($key)->getValue() : null);
-        $setting['value'] = $value === null || ($key !== 'url' && $value === '') ? $setting['default'] : $value;
+        $setting['value'] = !empty($setting['checkbox'])
+            ? (int) ((string) $value !== '0')
+            : ($value === null || $value === '' ? $setting['default'] : $value);
     }
     unset($setting);
 
@@ -101,11 +108,8 @@ function module_submit_recovery_setup()
         if ($value === (string) $setting['value']) {
             continue;
         }
-        if ($key === 'url') {
-            $parts = $value !== null ? parse_url($value) : false;
-            $valid = $value === '' || ($value !== null && check_url($value)
-                && strcasecmp($parts['scheme'] ?? '', 'https') === 0
-                && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['fragment']));
+        if (!empty($setting['checkbox'])) {
+            $valid = in_array($value, ['0', '1'], true);
         } else {
             $valid = $value !== null && preg_match('/^[0-9]+$/D', $value)
                 && $value <= ($setting['max'] ?? 2147483647);
@@ -115,7 +119,7 @@ function module_submit_recovery_setup()
             module_setup();
             return;
         }
-        $value = $key === 'url' ? $value : (string) (int) $value;
+        $value = (string) (int) $value;
         if ($value !== (string) $setting['value']) {
             $changes[$key] = $value;
         }

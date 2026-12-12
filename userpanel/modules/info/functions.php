@@ -448,6 +448,23 @@ function module_updateusersave()
     }
 }
 
+function module_pinresetapp()
+{
+    global $SMARTY, $SESSION;
+
+    if (!$SESSION->hasPinAppKey()) {
+        $SESSION->redirect('?m=info');
+        return;
+    }
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: no-referrer');
+
+    $popup = ($_GET['popup'] ?? null) === '1';
+    $SMARTY->assign('pin_app', $SESSION->managePinApp($_POST));
+    $SMARTY->assign('pin_app_popup', $popup);
+    $SMARTY->display($popup ? 'module:pinresetappform.html' : 'module:pinresetapp.html');
+}
+
 function module_updatepinform()
 {
     global $LMS, $SMARTY, $SESSION;

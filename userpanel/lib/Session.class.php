@@ -24,8 +24,14 @@
  *  $Id$
  */
 
+use PragmaRX\Google2FA\Google2FA;
+
+require_once(defined('LIB_DIR') ? LIB_DIR : dirname(__DIR__, 2) . '/lib') . '/UserpanelPinRecoveryKeys.php';
+
 class Session
 {
+    private const PIN_RESET_PERIOD = 60;
+
     public $id;
     private $login;
     private $passwd;
@@ -216,7 +222,7 @@ class Session
 
             $pinResetUrl = $this->getPinResetBaseUrl($customer['userpanel_url']);
             if ($pinResetUrl === null) {
-                writesyslog('Credential reminder has not been sent: configure an HTTPS userpanel URL', LOG_ERR);
+                writesyslog('Credential reminder has not been sent: configure a valid userpanel URL that matches the PIN recovery HTTPS setting', LOG_ERR);
                 $this->error = trans('If the provided data is correct, credential reminder has been sent.');
                 return;
             }
@@ -232,34 +238,18 @@ class Session
                 $body = ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link');
             }
 
-            $pinResetToken = $this->createPinResetToken($customer['id']);
-            if ($pinResetToken === null) {
+            $body = $this->pinRecoveryMessage(
+                $customer,
+                $pinResetUrl,
+                $body,
+                $remindform['type'] == 1 ? "\n" : ' ',
+                time()
+            );
+            if ($body === null) {
                 $this->error = trans('If the provided data is correct, credential reminder has been sent.');
                 return;
             }
 
-            $pinResetLink = $pinResetUrl . (str_contains($pinResetUrl, '?') ? '&' : '?') . 'pinreset=' . $pinResetToken;
-            if (strpos($body, '%link') === false && strpos($body, '%pin') === false) {
-                $body .= ($remindform['type'] == 1 ? "\n" : ' ') . '%link';
-            }
-
-            $body = str_replace(
-                array(
-                    '%id',
-                    '%pin',
-                    '%link',
-                    '%extid',
-                    '%login',
-                ),
-                array(
-                    $customer['id'],
-                    $pinResetLink,
-                    $pinResetLink,
-                    $customer['extid'],
-                    $customer['id'],
-                ),
-                $body
-            );
             if ($remindform['type'] == 1) {
                 $LMS->SendMail(
                     $remindform['email'],
@@ -1344,7 +1334,7 @@ class Session
 
             $errorCount = count($db->GetErrors());
             $result = $this->reserveSmsQuota($type, $customerId, $quantity);
-            if ($result === null || count($db->GetErrors()) !== $errorCount || $db->CommitTrans() === false) {
+            if ($result === null || LMSDB::hasQueryErrors($db, $errorCount) || $db->CommitTrans() === false) {
                 return $unavailable;
             }
             $committed = true;
@@ -1458,70 +1448,504 @@ class Session
     {
         $url = trim((string) ($divisionUrl ?: ConfigHelper::getConfig('userpanel.url', '', true)));
         $parts = parse_url($url);
+        $schemes = self::pinRecoveryRequiresHttps() ? ['https'] : ['https', 'http'];
         if (!check_url($url)
-            || strcasecmp($parts['scheme'] ?? '', 'https') !== 0
+            || !in_array(strtolower($parts['scheme'] ?? ''), $schemes, true)
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
             return null;
         }
         return $url;
     }
 
-    private function createPinResetToken($customerId)
+    private const PIN_APP_PERIOD = 30;
+    private const PIN_APP_RECOVERY_STEPS = 4;
+    private const PIN_ATTEMPT_APP = 0;
+    private const PIN_ATTEMPT_ENROLLMENT = 1;
+    private const PIN_ATTEMPT_LINK = 2;
+
+    private static function pinRecoveryRequiresHttps(): bool
     {
-        $db = $this->db;
-        if ($db->BeginTrans() === false) {
+        return (string) ConfigHelper::getConfig('userpanel.pin_recovery_require_https', '1') !== '0';
+    }
+
+    public static function pinRecoveryTransportAllowed(): bool
+    {
+        return UserpanelPinRecoveryKeys::isHttps() || !self::pinRecoveryRequiresHttps();
+    }
+
+    public static function pinAppEnabled(): bool
+    {
+        global $DB;
+
+        return self::pinRecoveryTransportAllowed() && UserpanelPinRecoveryKeys::any($DB);
+    }
+
+    public function hasPinAppKey(): bool
+    {
+        return $this->islogged && self::pinRecoveryTransportAllowed()
+            && !empty($this->getPinResetCustomer($this->id)['app_key']);
+    }
+
+    private function pinAppSecret(int $customerId, string $nonce, #[\SensitiveParameter] string $key): string
+    {
+        // The database stores only the random enrollment nonce, never the TOTP secret.
+        return (new Google2FA())->toBase32(substr(hash_hmac(
+            'sha256',
+            "lms-userpanel-pin-app-v1\0" . $customerId . "\0" . $nonce,
+            $key,
+            true
+        ), 0, 20));
+    }
+
+    private function pinAppCode(#[\SensitiveParameter] array $customer, int $step): ?string
+    {
+        if (empty($customer['app_key'])) {
             return null;
         }
+        $secret = $this->pinAppSecret((int) $customer['id'], $customer['app_nonce'], $customer['app_key']['key']);
+        return (new Google2FA())->oathTotp($secret, $step);
+    }
 
-        $committed = false;
+    private static function pinAppLastUsedStep(array $customer): int
+    {
+        return max((int) $customer['app_last_used_step'], intdiv((int) $customer['pinlastchange'], self::PIN_APP_PERIOD));
+    }
+
+    private function pinAppMatches(#[\SensitiveParameter] array $customer, string $code, int $step, int $validSteps = 2): bool
+    {
+        if (!preg_match('/^[0-9]{6}$/D', $code)) {
+            return false;
+        }
+        // Never reaccept codes already consumed by enrollment or by a recovery channel.
+        for ($candidate = $step; $candidate > $step - $validSteps; $candidate--) {
+            if ($candidate > self::pinAppLastUsedStep($customer)
+                && ($expected = $this->pinAppCode($customer, $candidate)) !== null
+                && hash_equals($expected, $code)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function quotaClientIp(): string
+    {
+        return $this->clientIp ?? $this->ip ?? '';
+    }
+
+    private static function quotaIp(string $ip): ?string
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false || ($packed = inet_pton($ip)) === false) {
+            return null;
+        }
+        if (strlen($packed) === 4) {
+            return $ip;
+        }
+        if (substr($packed, 0, 12) === str_repeat("\0", 10) . "\xff\xff") {
+            return inet_ntop(substr($packed, 12));
+        }
+        return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
+    }
+
+    private function reservePinResetAttempt(int $customerId, int $purpose): bool
+    {
+        $ip = self::quotaIp($this->quotaClientIp());
+        $db = $this->db;
+        if ($ip === null || $db->BeginTrans() === false) {
+            return false;
+        }
+        $locked = $committed = false;
         try {
-            // Serialize issuance and redemption for the same customer.
-            if (!$this->lockPinResetCustomer($customerId)
-                || $db->Execute(
-                    'DELETE FROM up_pin_tokens WHERE customerid = ? AND expires <= ?NOW?',
-                    [$customerId]
-                ) === false) {
-                return null;
+            $lock = $db->LockByHandle(LOCK_USERPANEL_PIN_APP);
+            $locked = $db->GetDbType() === LMSDB::POSTGRESQL ? $lock !== false : (int) $lock === 1;
+            if (!$locked) {
+                return false;
             }
-
-            // Do not invalidate an existing link just because another was requested.
-            $active = $db->GetOne(
-                'SELECT COUNT(*) FROM up_pin_tokens WHERE customerid = ? AND expires > ?NOW?',
-                [$customerId]
-            );
-            if (!is_numeric($active) || (int) $active >= 5) {
-                return null;
-            }
-
-            $ttl = intval(ConfigHelper::getConfig('userpanel.pin_reset_link_validity', 1800));
-            if ($ttl < 1) {
-                return null;
-            }
-
-            $token = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
-            if ($db->Execute(
-                'INSERT INTO up_pin_tokens (customerid, token, expires) VALUES (?, ?, ?NOW? + ?)',
-                [$customerId, hash('sha256', $token), $ttl]
-            ) !== 1 || $db->CommitTrans() === false) {
-                return null;
+            $now = time();
+            $cutoff = $now - 600;
+            $errors = count($db->GetErrors());
+            if ($db->Execute('DELETE FROM up_pin_app_attempts WHERE dt <= ?', [$cutoff]) === false
+                || (int) $db->GetOne('SELECT COUNT(*) FROM up_pin_app_attempts WHERE customerid = ? AND purpose = ?', [$customerId, $purpose]) >= 5
+                || (int) $db->GetOne('SELECT COUNT(*) FROM up_pin_app_attempts WHERE ip = ? AND purpose = ?', [$ip, $purpose]) >= 20
+                || LMSDB::hasQueryErrors($db, $errors)
+                || $db->Execute('INSERT INTO up_pin_app_attempts (customerid, ip, dt, purpose) VALUES (?, ?, ?, ?)', [$customerId, $ip, $now, $purpose]) === false
+                || $db->CommitTrans() === false) {
+                return false;
             }
             $committed = true;
-            return $token;
+            return true;
         } catch (mysqli_sql_exception $e) {
-            return null;
+            return false;
         } finally {
             if (!$committed) {
                 $db->RollbackTrans();
             }
+            if ($locked) {
+                $db->UnLockByHandle(LOCK_USERPANEL_PIN_APP);
+            }
         }
     }
 
-    private function lockPinResetCustomer($customerId)
+    private function pinAppContacts(int $customerId): array
     {
-        return $this->db->GetRow(
-            'SELECT id, divisionid FROM customers WHERE id = ? AND deleted = 0 FOR UPDATE',
+        $contacts = [];
+        if (ConfigHelper::checkConfig('userpanel.mail_credential_reminders')
+            && check_email((string) ConfigHelper::getConfig('userpanel.reminder_mail_sender'))) {
+            $address = $this->db->GetOne(
+                'SELECT contact FROM customercontacts WHERE customerid = ? AND type & ? = ? ORDER BY id LIMIT 1',
+                [$customerId, CONTACT_EMAIL | CONTACT_DISABLED, CONTACT_EMAIL]
+            );
+            if (is_string($address) && check_email($address)) {
+                $contacts['mail'] = $address;
+            }
+        }
+        if (ConfigHelper::checkConfig('userpanel.sms_credential_reminders') && ConfigHelper::getConfig('sms.service')) {
+            $phone = $this->db->GetOne(
+                'SELECT contact FROM customercontacts WHERE customerid = ? AND type & ? = ? ORDER BY id LIMIT 1',
+                [$customerId, CONTACT_MOBILE | CONTACT_DISABLED, CONTACT_MOBILE]
+            );
+            if (is_string($phone)) {
+                $phone = preg_replace('/[\s-]/', '', $phone);
+                if (preg_match('/^\+?[0-9]{6,18}$/D', $phone)) {
+                    $contacts['sms'] = $phone;
+                }
+            }
+        }
+        return $contacts;
+    }
+
+    private function sendPinAppEnrollmentCode(int $customerId, string $channel, string $contact, #[\SensitiveParameter] string $code): bool
+    {
+        global $LMS;
+
+        $message = trans('One-time code for setting up the eBOK PIN recovery app: $a', $code);
+        if ($channel === 'mail') {
+            return $LMS->SendMail($contact, [
+                'From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
+                'To' => '<' . $contact . '>',
+                'Subject' => trans('eBOK PIN recovery app setup'),
+            ], $message) === MSG_SENT;
+        }
+        if (!$this->checkSmsLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId)['allowed']) {
+            return false;
+        }
+        $result = $LMS->SendSMS($contact, $message, null, $LMS->getCustomerSMSOptions());
+        $status = is_array($result) ? ($result['status'] ?? null) : $result;
+        return in_array($status, [MSG_SENT, MSG_NEW], true);
+    }
+
+    private function pinAppEnrollmentState(#[\SensitiveParameter] array $customer): string
+    {
+        return hash_hmac(
+            'sha256',
+            "enrollment\0" . $customer['id'] . "\0" . $customer['divisionid'] . "\0"
+            . $customer['pin'] . "\0" . $customer['pinlastchange'],
+            $customer['app_key']['key']
+        );
+    }
+
+    private function pinAppPendingIsCurrent(#[\SensitiveParameter] $pending, #[\SensitiveParameter] array $customer, array $contacts): bool
+    {
+        return is_array($pending) && $pending['until'] > time() && !empty($customer['app_key'])
+            && hash_equals($pending['pin_state'], $this->pinAppEnrollmentState($customer))
+            && isset($contacts[$pending['channel']])
+            && hash_equals($pending['recipient'], hash_hmac('sha256', $contacts[$pending['channel']], $customer['app_key']['key']));
+    }
+
+    public function managePinApp(#[\SensitiveParameter] array $post): array
+    {
+        $result = ['enabled' => false, 'qr' => null, 'verify_delivery' => false, 'delivery_channel' => null, 'channels' => [], 'error' => null];
+        $customerId = (int) $this->id;
+        if (!$this->islogged || !$customerId || !self::pinRecoveryTransportAllowed()) {
+            return $result;
+        }
+        $customer = $this->getPinResetCustomer($customerId);
+        if (empty($customer['app_key'])) {
+            return $result;
+        }
+        $contacts = $this->pinAppContacts($customerId);
+        $result['channels'] = array_keys($contacts);
+        $result['enabled'] = !empty($customer['app_enabled']);
+        $action = $post['pin_app_action'] ?? null;
+        $pending = $this->get('pin_app_pending');
+        if (!$this->pinAppPendingIsCurrent($pending, $customer, $contacts)) {
+            $pending = null;
+            $this->remove('pin_app_pending');
+        }
+        $unavailable = trans('PIN recovery app settings could not be changed. Please try again later.');
+        $invalid = trans('Incorrect or expired PIN or one-time code.');
+
+        if ($action !== null) {
+            if (!$this->validatePostToken()) {
+                $result['error'] = $unavailable;
+                return $result;
+            }
+            if ($action === 'restart') {
+                $this->remove('pin_app_pending');
+                return $result;
+            }
+            if (!$result['enabled'] && $pending === null && in_array($action, ['verify_delivery', 'confirm'], true)) {
+                $result['error'] = trans('The setup session expired. Request a new code.');
+                return $result;
+            }
+            if (!$this->reservePinResetAttempt($customerId, self::PIN_ATTEMPT_ENROLLMENT)) {
+                $result['error'] = $unavailable;
+                return $result;
+            }
+            if ($action === 'start' && !$result['enabled']) {
+                $channel = $post['pin_app_channel'] ?? null;
+                if (!is_string($channel) || !isset($contacts[$channel])) {
+                    $result['error'] = $unavailable;
+                    return $result;
+                }
+                if (!self::matchesPIN($customer['pin'], $post['current_pin'] ?? null)) {
+                    $result['error'] = trans('Incorrect current PIN!');
+                    return $result;
+                }
+                $this->remove('pin_app_pending');
+                $nonce = bin2hex(random_bytes(32));
+                $code = sprintf('%06d', random_int(0, 999999));
+                $key = $customer['app_key']['key'];
+                $pending = [
+                    'nonce' => $nonce,
+                    'until' => time() + 300,
+                    'pin_state' => $this->pinAppEnrollmentState($customer),
+                    'channel' => $channel,
+                    'recipient' => hash_hmac('sha256', $contacts[$channel], $key),
+                    'delivery_hash' => hash_hmac('sha256', "delivery\0" . $nonce . "\0" . $code, $key),
+                ];
+                if (!$this->sendPinAppEnrollmentCode($customerId, $channel, $contacts[$channel], $code)) {
+                    $result['error'] = trans('The setup code could not be sent.');
+                    return $result;
+                }
+                $this->save('pin_app_pending', $pending);
+            } elseif ($action === 'verify_delivery' && !$result['enabled'] && isset($pending['delivery_hash'])) {
+                $code = $post['delivery_code'] ?? null;
+                if (!is_string($code) || !preg_match('/^[0-9]{6}$/D', $code)
+                    || !hash_equals($pending['delivery_hash'], hash_hmac(
+                        'sha256',
+                        "delivery\0" . $pending['nonce'] . "\0" . $code,
+                        $customer['app_key']['key']
+                    ))) {
+                    $result['error'] = $invalid;
+                } else {
+                    unset($pending['delivery_hash']);
+                    $pending['verified'] = true;
+                    $pending['until'] = time() + 300;
+                    $this->save('pin_app_pending', $pending);
+                }
+            } elseif ($action === 'confirm' || $action === 'disable') {
+                $db = $this->db;
+                $committed = false;
+                if ($db->BeginTrans() === false) {
+                    $result['error'] = $unavailable;
+                    return $result;
+                }
+                try {
+                    $locked = $this->getPinResetCustomer($customerId, true);
+                    if ($locked && $action === 'disable' && !empty($locked['app_enabled'])
+                        && self::matchesPIN($locked['pin'], $post['current_pin'] ?? null)) {
+                        $committed = $db->Execute(
+                            'UPDATE up_pin_apps SET enabled = 0, nonce = ? WHERE customerid = ?',
+                            [bin2hex(random_bytes(32)), $customerId]
+                        ) === 1 && $db->CommitTrans() !== false;
+                    } elseif ($locked && $action === 'confirm' && empty($locked['app_enabled']) && !empty($pending['verified'])
+                        && $this->pinAppPendingIsCurrent($pending, $locked, $this->pinAppContacts($customerId))
+                        && is_string($post['app_code'] ?? null)) {
+                        $step = intdiv(time(), self::PIN_APP_PERIOD);
+                        $candidate = array_replace($locked, [
+                            'app_nonce' => $pending['nonce'], 'app_last_used_step' => -1, 'pinlastchange' => 0,
+                        ]);
+                        if ($this->pinAppMatches($candidate, $post['app_code'], $step)) {
+                            $args = [$pending['nonce'], $step, $locked['app_key']['fingerprint'], $customerId];
+                            $written = empty($locked['app_nonce'])
+                                ? $db->Execute(
+                                    'INSERT INTO up_pin_apps (nonce, last_used_step, key_fingerprint, customerid) VALUES (?, ?, ?, ?)',
+                                    $args
+                                )
+                                : $db->Execute(
+                                    'UPDATE up_pin_apps SET nonce = ?, last_used_step = ?, key_fingerprint = ?, enabled = 1 WHERE customerid = ?',
+                                    $args
+                                );
+                            $committed = $written === 1 && $db->CommitTrans() !== false;
+                        }
+                    }
+                } catch (mysqli_sql_exception $e) {
+                    $committed = false;
+                } finally {
+                    if (!$committed) {
+                        $db->RollbackTrans();
+                    }
+                }
+                if ($committed) {
+                    $this->remove('pin_app_pending');
+                    $result['enabled'] = $action === 'confirm';
+                    return $result;
+                }
+                $result['error'] = $invalid;
+            }
+        }
+        if (!$result['enabled'] && isset($pending['delivery_hash'])) {
+            $result['verify_delivery'] = true;
+            $result['delivery_channel'] = $pending['channel'];
+        } elseif (!$result['enabled'] && !empty($pending['verified'])) {
+            $secret = $this->pinAppSecret($customerId, $pending['nonce'], $customer['app_key']['key']);
+            $divisionUrl = $this->db->GetOne('SELECT userpanel_url FROM divisions WHERE id = ?', [$customer['divisionid']]);
+            $url = $this->getPinResetBaseUrl($divisionUrl);
+            $issuer = 'LMS eBOK' . ($url === null ? '' : ' ' . parse_url($url, PHP_URL_HOST));
+            $uri = (new \Lms\Google2FA\Google2FA())->getQRCodeUrl(
+                $issuer,
+                $issuer . ':' . $customerId,
+                $secret
+            );
+            $barcode = (new \Com\Tecnick\Barcode\Barcode())->getBarcodeObj('QRCODE', $uri, 192, 192, 'black', [24, 24, 24, 24]);
+            $barcode->setBackgroundColor('white');
+            $result['qr'] = base64_encode(strstr($barcode->getSvgCode(), '<svg'));
+        }
+        return $result;
+    }
+
+    public function resetPinWithApp($pinData): array
+    {
+        $result = ['app' => true, 'customerid' => null, 'error' => null, 'done' => false, 'pin_tip' => null];
+        if (!is_array($pinData)) {
+            return $result;
+        }
+        $result['error'] = trans('Invalid or expired code, or too many attempts. Please try again later.');
+        $id = $pinData['customerid'] ?? null;
+        $code = $pinData['code'] ?? null;
+        if (!self::pinRecoveryTransportAllowed() || !is_string($id) || !preg_match('/^[0-9]{1,9}$/D', $id) || (int) $id < 1
+            || !is_string($code) || !preg_match('/^[0-9]{6}$/D', $code) || !$this->reservePinResetAttempt((int) $id, self::PIN_ATTEMPT_APP)) {
+            return $result;
+        }
+        return $this->applyPinReset((int) $id, $code, $pinData, $result);
+    }
+
+    private function pinRecoveryMessage(array $customer, string $pinResetUrl, string $body, string $separator, int $now): ?string
+    {
+        $recoveryCustomer = $this->getPinResetCustomer($customer['id']);
+        $app = !empty($recoveryCustomer['app_enabled']);
+        $step = intdiv($now, self::PIN_APP_PERIOD);
+        $pinResetCode = !$recoveryCustomer ? null : ($app
+            ? ($step > self::pinAppLastUsedStep($recoveryCustomer)
+                ? $this->pinAppCode($recoveryCustomer, $step)
+                : null)
+            : ($this->getPinResetCodes($recoveryCustomer, $now)[0] ?? null));
+        if ($pinResetCode === null) {
+            return null;
+        }
+
+        $pinResetLink = $pinResetUrl . (str_contains($pinResetUrl, '?') ? '&' : '?') . 'pinreset='
+            . ($app ? 'app' : $customer['id'] . '-' . $pinResetCode);
+        if (strpos($body, '%link') === false && ($app || strpos($body, '%pin') === false)) {
+            $body .= $separator . '%link';
+        }
+        if ($app && strpos($body, '%code') === false && strpos($body, '%pin') === false) {
+            $body .= $separator . trans('Code: $a', '%code');
+        }
+
+        return strtr($body, [
+            '%id' => $customer['id'],
+            '%pin' => $app ? $pinResetCode : $pinResetLink,
+            '%code' => $pinResetCode,
+            '%link' => $pinResetLink,
+            '%extid' => $customer['extid'] ?? '',
+            '%login' => $customer['id'],
+        ]);
+    }
+
+    private function getPinResetKey()
+    {
+        $key = $this->db->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', ['deskey']);
+        if (empty($key)) {
+            $this->db->Execute(
+                'INSERT INTO dbinfo (keytype, keyvalue) VALUES (?, ?)',
+                ['deskey', Utils::randomBytes(24)]
+            );
+            $key = $this->db->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', ['deskey']);
+        }
+
+        return empty($key) ? null : $key;
+    }
+
+    private function getPinResetCodes(array $customer, int $now): array
+    {
+        $validity = min(
+            UserpanelPinRecoveryKeys::MAX_LINK_VALIDITY,
+            intval(ConfigHelper::getConfig('userpanel.pin_reset_link_validity', 600))
+        );
+        if ($validity < 1) {
+            return [];
+        }
+
+        $divisionKey = $customer['app_key'] ?? null;
+        if ($divisionKey !== null) {
+            // Derive a separate link key without sharing the authenticator's key domain.
+            $key = hash_hmac('sha256', 'lms-userpanel-pin-link-v2', $divisionKey['key'], true);
+        } else {
+            $errors = count($this->db->GetErrors());
+            if (UserpanelPinRecoveryKeys::path($this->db, (int) $customer['divisionid']) !== null
+                || LMSDB::hasQueryErrors($this->db, $errors)) {
+                return [];
+            }
+            $key = $this->getPinResetKey();
+            if ($key === null) {
+                return [];
+            }
+        }
+
+        $google2fa = new Google2FA();
+        $google2fa->setOneTimePasswordLength(10);
+        $google2fa->setEnforceGoogleAuthenticatorCompatibility(false);
+        $parts = [$customer['id'], $customer['pin'], $customer['pinlastchange']];
+        // After disabling the app, previously issued email/SMS links must not revive.
+        if (!empty($customer['app_nonce'])) {
+            $parts[] = $customer['app_nonce'];
+        }
+        $secret = $google2fa->toBase32(hash_hmac(
+            'sha256',
+            implode("\0", $parts),
+            $key,
+            true
+        ));
+
+        $codes = [];
+        $counter = intdiv($now, self::PIN_RESET_PERIOD);
+        for ($i = 0; $i <= intdiv($validity, self::PIN_RESET_PERIOD); $i++) {
+            $codes[] = $google2fa->oathTotp($secret, $counter - $i);
+        }
+
+        return $codes;
+    }
+
+    private function getPinResetCustomer($customerId, bool $forUpdate = false)
+    {
+        // Lock only the customer row; PostgreSQL cannot lock the nullable side
+        // of a LEFT JOIN. All app state mutations take this same customer lock.
+        $customer = $this->db->GetRow(
+            'SELECT id, divisionid, pin, pinlastchange FROM customers WHERE id = ? AND deleted = 0'
+                . ($forUpdate ? ' FOR UPDATE' : ''),
             [$customerId]
         );
+        if (!$customer) {
+            return null;
+        }
+        $errors = count($this->db->GetErrors());
+        $app = $this->db->GetRow(
+            'SELECT nonce AS app_nonce, last_used_step AS app_last_used_step, enabled AS app_enabled, key_fingerprint
+            FROM up_pin_apps WHERE customerid = ?',
+            [$customerId]
+        );
+        $key = UserpanelPinRecoveryKeys::read($this->db, (int) $customer['divisionid'], $forUpdate);
+        if (LMSDB::hasQueryErrors($this->db, $errors)) {
+            return null;
+        }
+        $customer += $app ?: [];
+        $customer['app_key'] = $key;
+        // A rotation (or moving to an unconfigured division) makes the previous
+        // enrollment inactive without deleting it or changing unrelated accounts.
+        $customer['app_enabled'] = $key !== null && !empty($customer['app_enabled'])
+            && ($customer['key_fingerprint'] ?? null) === $key['fingerprint'];
+        return $customer;
     }
 
     public static function getPinRestrictionDescription()
@@ -1568,36 +1992,47 @@ class Session
             'pin_tip' => null,
         ];
 
-        if (!is_string($token) || !preg_match('/^[0-9a-zA-Z_-]{16}$/', $token)) {
+        if (!self::pinRecoveryTransportAllowed() || !is_string($token)
+            || !preg_match('/^([0-9]{1,9})-([0-9]{10})$/D', $token, $matches)
+            || (int) $matches[1] < 1) {
             return $result;
         }
 
-        $customer = $this->db->GetRow(
-            'SELECT t.customerid, c.divisionid
-            FROM up_pin_tokens t
-            JOIN customers c ON c.id = t.customerid
-            WHERE t.token = ? AND t.expires > ?NOW? AND c.deleted = 0',
-            [hash('sha256', $token)]
-        );
-        if (empty($customer['customerid'])) {
+        $customerId = (int) $matches[1];
+        if (!is_array($pinData)) {
+            // A mail scanner or user preview must not check the code or spend the attempt quota.
+            $result['customerid'] = $customerId;
             return $result;
         }
 
-        $result['customerid'] = $customer['customerid'];
-        if (is_array($pinData)) {
-            return $this->applyPinReset($customer['customerid'], $token, $pinData, $result);
-        }
-
-        ConfigHelper::setFilter($customer['divisionid']);
-        try {
-            $result['pin_tip'] = self::getPinRestrictionDescription();
+        if (!$this->reservePinResetAttempt($customerId, self::PIN_ATTEMPT_LINK)) {
             return $result;
-        } finally {
-            ConfigHelper::setFilter();
         }
+        $result['customerid'] = $customerId;
+        return $this->applyPinReset($customerId, $matches[2], $pinData, $result);
     }
 
-    private function applyPinReset($customerId, string $token, array $pinData, array $result): array
+    private function isPinResetCodeValid($customer, string $code): bool
+    {
+        if (!$customer || !empty($customer['app_enabled'])) {
+            return false;
+        }
+
+        foreach ($this->getPinResetCodes($customer, time()) as $validCode) {
+            if (hash_equals($validCode, $code)) {
+                return true;
+            }
+        }
+
+        writesyslog(
+            'Invalid PIN reset code for customer ID: ' . $customer['id'] . ', IP: ' . $this->quotaClientIp(),
+            LOG_WARNING
+        );
+
+        return false;
+    }
+
+    private function applyPinReset($customerId, string $code, array $pinData, array $result): array
     {
         global $LMS;
 
@@ -1611,13 +2046,18 @@ class Session
         $committed = false;
         $divisionPolicy = false;
         try {
-            $customer = $this->lockPinResetCustomer($customerId);
-            if (!$customer) {
+            $customer = $this->getPinResetCustomer($customerId, true);
+            $app = !empty($result['app']);
+            $step = intdiv(time(), self::PIN_APP_PERIOD);
+            $validCode = $app
+                ? $customer && !empty($customer['app_enabled'])
+                    && $this->pinAppMatches($customer, $code, $step, self::PIN_APP_RECOVERY_STEPS)
+                : $this->isPinResetCodeValid($customer, $code);
+            if (!$validCode) {
                 $result['customerid'] = null;
                 return $result;
             }
 
-            // Apply the same division policy as for a signed-in customer.
             $divisionPolicy = true;
             ConfigHelper::setFilter($customer['divisionid']);
             $result['pin_tip'] = self::getPinRestrictionDescription();
@@ -1626,18 +2066,15 @@ class Session
                 return $result;
             }
 
-            $claimed = $db->Execute(
-                'DELETE FROM up_pin_tokens WHERE customerid = ? AND token = ? AND expires > ?NOW?',
-                [$customerId, hash('sha256', $token)]
-            );
-            if ($claimed === 0) {
-                $result['customerid'] = null;
+            if (self::matchesPIN($customer['pin'], $pinData['pin'])) {
+                $result['error'] = trans('New PIN should be different than old PIN!');
                 return $result;
             }
-
-            // The token claim, PIN update and revocation commit together.
-            if ($claimed !== 1 || $LMS->UpdateCustomerPIN($customerId, $pinData['pin'], false) === false
-                || $db->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$customerId]) === false
+            if (($app && $db->Execute(
+                'UPDATE up_pin_apps SET last_used_step = ? WHERE customerid = ?',
+                [$step, $customerId]
+            ) !== 1)
+                || $LMS->UpdateCustomerPIN($customerId, $pinData['pin'], false) === false
                 || $db->Execute('DELETE FROM up_sessions WHERE customerid = ?', [$customerId]) === false
                 || $db->CommitTrans() === false) {
                 $result['error'] = $error;
@@ -1657,7 +2094,8 @@ class Session
             }
         }
 
-        writesyslog('PIN has been reset with reminder link by customer ID: ' . $customerId, LOG_INFO);
+        $result['error'] = null;
+        writesyslog('PIN has been reset for customer ID: ' . $customerId, LOG_INFO);
 
         $result['done'] = true;
 
