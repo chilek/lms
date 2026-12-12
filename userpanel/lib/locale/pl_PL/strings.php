@@ -123,6 +123,7 @@ $_LANG['Authentication type'] = 'Rodzaj uwierzytelniania';
 $_LANG['Two factor authentication'] = 'Uwierzytelnianie dwuetapowe';
 $_LANG['eBOK login code'] = 'Kod logowania do eBOK';
 $_LANG['Your one-time password has been sent by email.'] = 'Hasło jednorazowe zostało wysłane e-mailem.';
+$_LANG['Your one-time password has been sent to $a by email.'] = 'Kod jednorazowy został wysłany e-mailem na adres $a.';
 $_LANG['<!twofactor-auth-type>— disabled —'] = '— wyłączone —';
 $_LANG['Userpanel authentication type'] = 'Rodzaj uwierzytelniania używany przez Panel klienta';
 
@@ -162,8 +163,8 @@ $_LANG['Allowed customer status'] = 'Dozwolony status klienta';
 $_LANG['PIN is expired - use credential reminder form!'] = 'Przeterminowany kod PIN - użyj formularza przypomnienia danych do logowania!';
 
 $_LANG['Continue'] = 'Kontynuuj';
-$_LANG['One-time password'] = 'Hasło jednorazowe';
-$_LANG['Your one-time password is: $a'] = 'Twoje hasło jednorazowe to: $a';
+$_LANG['One-time password'] = 'Jednorazowy kod logowania';
+$_LANG['Your one-time password is: $a'] = 'Twój jednorazowy kod logowania: $a';
 $_LANG['Incorrect one-time password!'] = 'Niepoprawne hasło jednorazowe!';
 $_LANG['Your one-time password has been sent via SMS to your phone number $a.'] = 'Hasło jednorazowe zostało wysłane SMS-em na Twój numer telefonu $a.';
 $_LANG['Select phone number to which one-time password will be sent.'] = 'Wybierz Twój numer telefonu, na który zostanie wysłane hasło jednorazowe.';
@@ -213,3 +214,16 @@ $_LANG['Legacy placeholder: inserts the link without an authenticator or the cod
 $_LANG['PIN recovery requires a secure HTTPS connection.'] = 'Odzyskiwanie PIN-u wymaga bezpiecznego połączenia HTTPS.';
 $_LANG['PIN recovery with an app is not available. Use a PIN reminder or contact support.'] = 'Odzyskiwanie PIN-u za pomocą aplikacji jest niedostępne. Użyj przypomnienia PIN-u lub skontaktuj się z obsługą.';
 $_LANG['The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the app or request a new code.'] = 'Aplikacja pokazuje nowy kod co 30 sekund. Każdy kod odzyskiwania jest ważny do 120 sekund. Jeśli wygasł, użyj aplikacji albo poproś o nowy kod.';
+
+$_LANG['Enter an email address or mobile number saved on your account.'] = 'Wpisz adres e-mail lub numer komórkowy zapisany na Twoim koncie.';
+$_LANG['Code from your authenticator app'] = 'Kod z aplikacji uwierzytelniającej';
+$_LANG['Send a code by email instead'] = 'Wyślij kod e-mailem';
+$_LANG['Send a code by SMS instead'] = 'Wyślij kod SMS-em';
+$_LANG['Enter an email address saved on your account.'] = 'Wpisz adres e-mail zapisany na Twoim koncie.';
+$_LANG['Enter a mobile number saved on your account.'] = 'Wpisz numer komórkowy zapisany na Twoim koncie.';
+$_LANG['Enter an active contact saved on your account.'] = 'Wpisz aktywny kontakt zapisany na Twoim koncie.';
+$_LANG['No contact is available for sending a login code. Contact support.'] = 'Brak dostępnego kontaktu do wysłania kodu logowania. Skontaktuj się z obsługą.';
+$_LANG['No email address is available for sending a login code.'] = 'Brak dostępnego adresu e-mail do wysłania kodu logowania.';
+$_LANG['No mobile number is available for sending a login code.'] = 'Brak dostępnego numeru telefonu do wysłania kodu logowania.';
+$_LANG['The login code could not be sent. Try again.'] = 'Nie udało się wysłać kodu logowania. Spróbuj ponownie.';
+$_LANG['This login step has expired. Log in again.'] = 'Ten krok logowania wygasł. Zaloguj się ponownie.';

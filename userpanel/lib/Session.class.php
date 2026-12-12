@@ -59,7 +59,6 @@ class Session
 
     private $authcoderequired = '';
     private $authcode = null;
-    private $phoneNumbers = array();
     private $smsWait = 0;
 
     public function __construct(&$DB, $timeout = 600)
@@ -275,95 +274,58 @@ class Session
             $this->restore('session_authcode', $session_authcode);
         }
 
-        if (!empty($loginform['backtologinform'])) {
+        if (!empty($loginform['backtologinform'])
+            || ($this->get('session_auth_contact_started')
+                && time() - (int) $this->get('session_auth_contact_started') >= 300)) {
+            if (empty($loginform['backtologinform'])) {
+                $this->error = trans('This login step has expired. Log in again.');
+            }
             $this->authcoderequired = '';
             $this->login = null;
             $this->id = null;
-            $this->remove('session_authcode');
+            $this->clearLoginCode();
             $this->remove('session_login');
             $this->remove('session_authcoderequired');
             $this->remove('session_id');
+            unset($loginform);
         }
 
         if ($this->login && !$this->authcoderequired) {
             $this->islogged = true;
-        } elseif (isset($loginform)) {
+        } elseif (is_array($loginform ?? null)) {
             if ($this->authcoderequired && $this->id) {
-                if (!empty($loginform['phone-number'])) {
-                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                    $this->islogged = false;
-
-                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                    switch ($this->authcoderequired) {
-                        case 'sms':
-                            $phones = explode(',', $authinfo['phones']);
-
-                            $maskedPhoneNumber = $loginform['phone-number'];
-
-                            $phone = null;
-                            foreach ($phones as $phoneNumber) {
-                                if ($maskedPhoneNumber == Utils::maskPhoneNumber($phoneNumber)) {
-                                    $phone = $phoneNumber;
-                                    break;
-                                }
-                            }
-
-                            if (isset($phone)) {
-                                $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
-                                if (!$smsLimit['allowed']) {
-                                    $this->close();
-
-                                    header('Content-Type: application/json');
-                                    die(json_encode([
-                                        'wait' => $smsLimit['wait'],
-                                    ]));
-                                }
-
-                                $authcode = random_int(100000, 999999);
-                                $this->save('session_authcode_attempts', 0);
-                                $this->save('session_authcode', $authcode);
-                                $this->save('session_authcode_dt', time());
-
-                                $sms_options = $LMS->getCustomerSMSOptions();
-
-                                $LMS->SendSMS(
-                                    $phone,
-                                    trans('Your one-time password is: $a', $authcode),
-                                    null,
-                                    $sms_options ?? null
-                                );
-
-                                $this->close();
-
-                                header('Content-Type: application/json');
-                                die(json_encode(array(
-                                    'info' => trans('Your one-time password has been sent via SMS to your phone number $a.', $maskedPhoneNumber),
-                                )));
-                            }
-                            break;
-                        case 'email':
-                            break;
+                $appLogin = $this->get('session_auth_app');
+                $fallback = !empty($loginform['use_email']) ? 'email' : (!empty($loginform['use_sms']) ? 'sms' : null);
+                if ($appLogin && !$this->validatePostToken()) {
+                    if ($fallback !== null) {
+                        $this->error = trans('This login step has expired. Log in again.');
                     }
-                } elseif (empty($loginform['authcode'])) {
-                    $this->authcoderequired = '';
-                    $this->login = null;
-                    $this->id = null;
-                    $this->remove('session_authcode');
-                    $this->remove('session_login');
-                    $this->remove('session_authcoderequired');
-                    $this->remove('session_id');
-                } else {
+                    return;
+                }
+                if ($appLogin && $fallback !== null) {
+                    if ($fallback === 'email' ? $this->canSendLoginAppEmail() : $this->canSendLoginAppSms()) {
+                        $this->save('session_auth_contact', $fallback);
+                    } else {
+                        $this->error = $fallback === 'email'
+                            ? trans('No email address is available for sending a login code.')
+                            : trans('No mobile number is available for sending a login code.');
+                    }
+                } elseif ($contactPrompt = $this->get('session_auth_contact')) {
+                    if ($this->validatePostToken() && array_key_exists('contact', $loginform)) {
+                        $this->deliverLoginCode($loginform['contact'], true, $appLogin ? $contactPrompt : null);
+                    }
+                } elseif (!empty($loginform['authcode'])) {
                     writesyslog('Login attempt (using authentication code) by customer ID: ' . $this->id, LOG_INFO);
 
                     $authinfo = $this->GetCustomerAuthInfo($this->id);
                     $authcode = $loginform['authcode'];
                     $attempts = (int) $this->get('session_authcode_attempts');
 
-                    if ($attempts < 5 && is_string($authcode) && isset($session_authcode)
-                        && time() - (int) $this->get('session_authcode_dt') < 300
-                        && hash_equals((string) $session_authcode, $authcode)) {
+                    if ($authinfo !== null && $authinfo !== false && $attempts < 5 && is_string($authcode)
+                        && ($appLogin
+                            ? $this->verifyLoginAppCode($authcode, $appLogin)
+                            : isset($session_authcode) && time() - (int) $this->get('session_authcode_dt') < 300
+                                && hash_equals((string) $session_authcode, $authcode))) {
                         $this->islogged = true;
                         $this->isPasswdChangeRequired = $this->unsecure_pin_validity && !preg_match('/^\$[0-9a-z]+\$/', $authinfo['passwd']);
                         $this->authcoderequired = '';
@@ -385,8 +347,7 @@ class Session
 
                         writesyslog('Customer with ID: ' . $this->id . ' (using authentication code) logged in.', LOG_INFO);
 
-                        $this->remove('session_authcode');
-                        $this->remove('session_authcode_dt');
+                        $this->clearLoginCode();
                     } else {
                         $this->save('session_authcode_attempts', min($attempts + 1, 5));
                         $this->error = trans('Incorrect one-time password!');
@@ -451,58 +412,13 @@ class Session
                                 if ($this->authcoderequired) {
                                     $this->islogged = false;
 
-                                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                                    $emailFirst = $this->authcoderequired === 'email';
-                                    if ($emailFirst && !$this->sendLoginCodeByEmail($authinfo['emails'] ?? '')) {
-                                        $this->authcoderequired = 'sms';
-                                    }
-                                    switch ($this->authcoderequired) {
-                                        case 'sms':
-                                            $sms_service = ConfigHelper::getConfig('sms.service', '', true);
-                                            if (empty($sms_service)) {
-                                                $this->error = $emailFirst
-                                                    ? trans('The login code could not be sent by email and SMS sending is not configured.')
-                                                    : trans('SMS sending service is not configured!');
-                                            } else {
-                                                if (empty($authinfo['phones'])) {
-                                                    $this->error = trans('You dont\'t have any phone numbers assigned to your account!');
-                                                } else {
-                                                    $phones = explode(',', $authinfo['phones']);
-                                                    if (count($phones) == 1) {
-                                                        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
-                                                        if (!$smsLimit['allowed']) {
-                                                            $this->smsWait = $smsLimit['wait'];
-                                                        } else {
-                                                            $authcode = random_int(100000, 999999);
-                                                            $this->save('session_authcode_attempts', 0);
-                                                            $this->save('session_authcode', $authcode);
-                                                            $this->save('session_authcode_dt', time());
-
-                                                            $sms_options = $LMS->getCustomerSMSOptions();
-
-                                                            $phone = reset($phones);
-                                                            $LMS->SendSMS(
-                                                                $phone,
-                                                                trans('Your one-time password is: $a', $authcode),
-                                                                null,
-                                                                $sms_options ?? null
-                                                            );
-
-                                                            $this->info = trans('Your one-time password has been sent via SMS to your phone number $a.', Utils::maskPhoneNumber($phone));
-                                                        }
-                                                    } else {
-                                                        foreach ($phones as &$phone) {
-                                                            $phone = Utils::maskPhoneNumber($phone);
-                                                        }
-                                                        unset($phone);
-                                                        $this->phoneNumbers = $phones;
-                                                    }
-                                                }
-                                            }
-                                            break;
-                                        case 'email':
-                                            break;
+                                    $this->clearLoginCode();
+                                    $this->save('session_auth_contact_started', time());
+                                    $customer = self::pinRecoveryTransportAllowed() ? $this->getPinResetCustomer($this->id) : null;
+                                    if (!empty($customer['app_enabled'])) {
+                                        $this->save('session_auth_app', $this->loginAppState($customer));
+                                    } else {
+                                        $this->deliverLoginCode();
                                     }
                                 } else {
                                     $this->save('session_login', $this->login);
@@ -904,13 +820,14 @@ class Session
         $authinfo['id'] = $this->db->GetOne(
             'SELECT c.id FROM customers c, customercontacts cc
             WHERE customerid = c.id
-                AND contact = ? AND cc.type < ?
+                AND contact = ? AND (cc.type & ?) > 0 AND (cc.type & ?) = 0
                 AND deleted = 0
                 ' . (isset($allowed_customer_status) ? ' AND c.status IN (' . implode(', ', $allowed_customer_status) . ')' : '') . '
                 LIMIT 1',
             array(
                 $this->login,
-                CONTACT_EMAIL,
+                CONTACT_MOBILE | CONTACT_LANDLINE | CONTACT_FAX,
+                CONTACT_DISABLED,
             )
         );
 
@@ -1211,35 +1128,11 @@ class Session
                 failedlogindate,
                 failedloginip,
                 enabled,
-                m.emails,
-                p.phones,
                 up_customers.id AS lastlogininfo
             FROM customers c
             LEFT JOIN up_customers ON up_customers.customerid = c.id
-            LEFT JOIN (
-                SELECT
-                    customercontacts.customerid,
-                    ' . $this->db->GroupConcat('customercontacts.contact') . ' AS emails
-                FROM customercontacts
-                WHERE (customercontacts.type & ?) = ?
-                GROUP BY customercontacts.customerid
-            ) m ON m.customerid = c.id
-            LEFT JOIN (
-                SELECT
-                    customercontacts.customerid,
-                    ' . $this->db->GroupConcat('customercontacts.contact') . ' AS phones
-                FROM customercontacts
-                WHERE (customercontacts.type & ?) = ?
-                GROUP BY customercontacts.customerid
-            ) p ON p.customerid = c.id
             WHERE c.id = ?',
-            array(
-                CONTACT_EMAIL | CONTACT_NOTIFICATIONS | CONTACT_DISABLED,
-                CONTACT_EMAIL | CONTACT_NOTIFICATIONS,
-                CONTACT_MOBILE | CONTACT_NOTIFICATIONS | CONTACT_DISABLED,
-                CONTACT_MOBILE | CONTACT_NOTIFICATIONS,
-                $customerid,
-            )
+            [$customerid]
         );
     }
 
@@ -1494,6 +1387,7 @@ class Session
     private const PIN_ATTEMPT_APP = 0;
     private const PIN_ATTEMPT_ENROLLMENT = 1;
     private const PIN_ATTEMPT_LINK = 2;
+    private const PIN_ATTEMPT_LOGIN = 3;
 
     private static function pinRecoveryRequiresHttps(): bool
     {
@@ -1545,18 +1439,59 @@ class Session
 
     private function pinAppMatches(#[\SensitiveParameter] array $customer, string $code, int $step, int $validSteps = 2): bool
     {
+        return $this->findPinAppStep($customer, $code, $step, $validSteps) !== null;
+    }
+
+    private function findPinAppStep(#[\SensitiveParameter] array $customer, string $code, int $step, int $validSteps): ?int
+    {
         if (!preg_match('/^[0-9]{6}$/D', $code)) {
-            return false;
+            return null;
         }
-        // Never reaccept codes already consumed by enrollment or by a recovery channel.
+        // Never reaccept a code already consumed by enrollment, login or recovery.
         for ($candidate = $step; $candidate > $step - $validSteps; $candidate--) {
             if ($candidate > self::pinAppLastUsedStep($customer)
                 && ($expected = $this->pinAppCode($customer, $candidate)) !== null
                 && hash_equals($expected, $code)) {
-                return true;
+                return $candidate;
             }
         }
-        return false;
+        return null;
+    }
+
+    private function loginAppState(#[\SensitiveParameter] array $customer): string
+    {
+        return hash_hmac('sha256', $this->pinAppEnrollmentState($customer), $customer['app_nonce']);
+    }
+
+    private function verifyLoginAppCode(#[\SensitiveParameter] string $code, string $state): bool
+    {
+        if (!self::pinRecoveryTransportAllowed() || !$this->reservePinAttempt((int) $this->id, self::PIN_ATTEMPT_LOGIN)
+            || $this->db->BeginTrans() === false) {
+            return false;
+        }
+
+        $committed = false;
+        try {
+            $customer = $this->getPinResetCustomer($this->id, true);
+            if (empty($customer['app_enabled']) || !hash_equals($this->loginAppState($customer), $state)) {
+                return false;
+            }
+            $step = $this->findPinAppStep($customer, $code, intdiv(time(), self::PIN_APP_PERIOD), 2);
+            if ($step === null || $this->db->Execute(
+                'UPDATE up_pin_apps SET last_used_step = ? WHERE customerid = ?',
+                [$step, $this->id]
+            ) !== 1) {
+                return false;
+            }
+            $committed = $this->db->CommitTrans() !== false;
+            return $committed;
+        } catch (mysqli_sql_exception $e) {
+            return false;
+        } finally {
+            if (!$committed) {
+                $this->db->RollbackTrans();
+            }
+        }
     }
 
     private function quotaClientIp(): string
@@ -1617,53 +1552,197 @@ class Session
         }
     }
 
-    private function sendLoginCodeByEmail(string $emails): bool
+    private function clearLoginCode(): void
     {
-        global $LMS;
-
-        // Never send a login code to the address configured for mail debugging.
-        if (ConfigHelper::getConfig('mail.debug_email')) {
-            writesyslog('eBOK login code not sent by email: mail.debug_email is configured.', LOG_WARNING);
-            return false;
+        foreach (['session_authcode', 'session_authcode_dt', 'session_authcode_attempts',
+            'session_auth_contact', 'session_auth_contact_started', 'session_auth_app'] as $key) {
+            $this->remove($key);
         }
-        $sender = ConfigHelper::getConfig(
+    }
+
+    private function normalizeLoginContact(string $contact, bool $email): string
+    {
+        $contact = trim($contact);
+        if ($email) {
+            return check_email($contact) ? strtolower($contact) : '';
+        }
+        if (!preg_match('/^\+?[0-9][0-9 ()-]*$/D', $contact)) {
+            return '';
+        }
+        return preg_replace('/[^0-9]/', '', $contact);
+    }
+
+    private function loginEmailSender(): string
+    {
+        return (string) ConfigHelper::getConfig(
             'userpanel.reminder_mail_sender',
             ConfigHelper::getConfig('userpanel.smtp_username', ConfigHelper::getConfig('mail.smtp_username', ''))
         );
-        $recipients = array_filter(array_map('trim', explode(',', $emails)), 'check_email');
-        if (!$recipients || !check_email($sender)) {
-            writesyslog(
-                'eBOK login code not sent by email: ' . (!$recipients
-                    ? 'no valid customer contact with notifications enabled.'
-                    : 'no valid sender address configured.'),
-                LOG_WARNING
+    }
+
+    private function loginEmailAvailable(string $sender): bool
+    {
+        return $this->authcoderequired === 'email'
+            && check_email($sender) && !ConfigHelper::getConfig('mail.debug_email');
+    }
+
+    private function loginCodeContacts(bool $emailAvailable, bool $smsAvailable): array
+    {
+        $mask = ($emailAvailable ? CONTACT_EMAIL : 0)
+            | ($smsAvailable ? CONTACT_MOBILE | CONTACT_LANDLINE : 0);
+        $contacts = [];
+        if ($mask) {
+            $rows = $this->db->GetAll(
+                'SELECT cc.contact, cc.type FROM customercontacts cc
+                JOIN customers c ON c.id = cc.customerid
+                WHERE cc.customerid = ? AND c.deleted = 0 AND (cc.type & ?) > 0 AND (cc.type & ?) = 0
+                    AND ((cc.type & ?) > 0 OR NOT EXISTS (
+                        SELECT 1 FROM customercontacts flagged
+                        WHERE flagged.customerid = cc.customerid AND (flagged.type & ?) > 0
+                    ))
+                ORDER BY cc.id',
+                [$this->id, $mask, CONTACT_DISABLED, CONTACT_USERPANEL_LOGIN, CONTACT_USERPANEL_LOGIN]
             );
-            return false;
+            foreach ($rows ?: [] as $row) {
+                $email = (bool) ($row['type'] & CONTACT_EMAIL);
+                if ($email ? !$emailAvailable
+                    : (!$smsAvailable || !($row['type'] & (CONTACT_MOBILE | CONTACT_USERPANEL_LOGIN)))) {
+                    continue;
+                }
+                $value = $this->normalizeLoginContact($row['contact'], $email);
+                if ($value !== '') {
+                    $key = ($email ? 'email:' : 'sms:') . $value;
+                    $contacts[$key] ??= [
+                        'address' => trim($row['contact']),
+                        'email' => $email,
+                    ];
+                }
+            }
         }
-        if (!$this->checkDeliveryLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id, email: true)['allowed']) {
+
+        return $contacts;
+    }
+
+    public function canSendLoginAppEmail(): bool
+    {
+        return $this->loginEmailAvailable($this->loginEmailSender()) && (bool) $this->loginCodeContacts(true, false);
+    }
+
+    public function canSendLoginAppSms(): bool
+    {
+        return ConfigHelper::getConfig('sms.service', '', true) && (bool) $this->loginCodeContacts(false, true);
+    }
+
+    private function deliverLoginCode($requested = null, bool $manual = false, ?string $appFallback = null): void
+    {
+        $sender = $this->loginEmailSender();
+        $emailAvailable = $appFallback !== 'sms' && $this->loginEmailAvailable($sender);
+        $smsAvailable = $appFallback !== 'email' && (bool) ConfigHelper::getConfig('sms.service', '', true);
+        $contacts = $this->loginCodeContacts($emailAvailable, $smsAvailable);
+        if (!$contacts) {
+            $smsNotConfigured = $appFallback !== 'email' && !$smsAvailable && $this->loginCodeContacts(false, true);
+            if ($appFallback !== null) {
+                $this->remove('session_auth_contact');
+            } else {
+                $this->_destroySession();
+                $this->authcoderequired = '';
+                $this->login = null;
+                $this->id = null;
+            }
+            $this->error = $smsNotConfigured
+                ? trans('SMS sending service is not configured!')
+                : trans('No contact is available for sending a login code. Contact support.');
+            return;
+        }
+
+        $channels = array_column($contacts, 'email');
+        $emailListed = in_array(true, $channels, true);
+        $smsListed = in_array(false, $channels, true);
+        $this->save('session_auth_contact', $emailListed ? ($smsListed ? 'both' : 'email') : 'sms');
+
+        if (!$manual) {
+            return;
+        }
+        $attempts = (int) $this->get('session_authcode_attempts');
+        if ($attempts >= 5) {
+            $this->error = trans('This login step has expired. Log in again.');
+            return;
+        }
+        $email = is_string($requested) && str_contains($requested, '@');
+        $value = is_string($requested) && strlen($requested) <= 255
+            ? $this->normalizeLoginContact($requested, $email) : '';
+        $contact = $contacts[($email ? 'email:' : 'sms:') . $value] ?? null;
+        if ($contact === null) {
+            $this->save('session_authcode_attempts', $attempts + 1);
+            $this->error = trans('Enter an active contact saved on your account.');
+            return;
+        }
+
+        if ($this->sendLoginCode($contact['address'], $contact['email'], $sender)) {
+            $this->remove('session_auth_contact');
+            $this->remove('session_auth_contact_started');
+            $this->remove('session_auth_app');
+        } elseif ($contact['email'] && $smsListed) {
+            $this->authcoderequired = 'sms';
+            $this->save('session_auth_contact', 'sms');
+        }
+    }
+
+    private function sendLoginCode(string $recipient, bool $email, string $sender): bool
+    {
+        global $LMS;
+
+        $limit = $this->checkDeliveryLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id, email: $email);
+        if (!$limit['allowed']) {
+            if (!$email) {
+                $this->smsWait = $limit['wait'];
+            }
+            $this->error = trans('The login code could not be sent. Try again.');
             return false;
         }
 
-        $recipient = reset($recipients);
         $code = random_int(100000, 999999);
+        $message = trans('Your one-time password is: $a', $code);
         try {
-            $sent = $LMS->SendMail($recipient, [
-                'From' => '<' . $sender . '>',
-                'To' => '<' . $recipient . '>',
-                'Subject' => trans('eBOK login code'),
-            ], trans('Your one-time password is: $a', $code), smtp_options: ['debug_level' => 0]);
+            if ($email) {
+                $sent = $LMS->SendMail($recipient, [
+                    'From' => '<' . $sender . '>',
+                    'To' => '<' . $recipient . '>',
+                    'Subject' => trans('eBOK login code'),
+                ], $message, smtp_options: ['debug_level' => 0]) === MSG_SENT;
+            } else {
+                $options = $LMS->getCustomerSMSOptions() ?? [];
+                $options['debug_phone'] = '';
+                $result = $LMS->SendSMS($recipient, $message, null, $options);
+                $sent = in_array($result['status'] ?? null, [MSG_NEW, MSG_SENT, MSG_DELIVERED], true);
+            }
         } catch (Throwable $e) {
             $sent = false;
         }
-        if ($sent !== MSG_SENT) {
-            writesyslog('The eBOK login code could not be sent by email.', LOG_WARNING);
+        if (!$sent) {
+            writesyslog('The eBOK login code could not be sent via ' . ($email ? 'email' : 'SMS') . '.', LOG_WARNING);
+            $this->error = trans('The login code could not be sent. Try again.');
             return false;
         }
 
         $this->save('session_authcode_attempts', 0);
         $this->save('session_authcode', $code);
         $this->save('session_authcode_dt', time());
-        $this->info = trans('Your one-time password has been sent by email.');
+        if ($email) {
+            $at = strrpos($recipient, '@');
+            $local = substr($recipient, 0, $at);
+            $domain = substr($recipient, $at + 1);
+            $lastDot = str_starts_with($domain, '[') ? false : strrpos($domain, '.');
+            $name = $lastDot === false ? '' : substr($domain, 0, $lastDot);
+            $maskedDomain = mb_strlen($name, 'UTF-8') > 2
+                ? mb_substr($name, 0, 1, 'UTF-8') . '***' . mb_substr($name, -1, 1, 'UTF-8')
+                : '***';
+            $masked = (mb_strlen($local, 'UTF-8') > 2 ? mb_substr($local, 0, 1, 'UTF-8') : '')
+                . '***@' . $maskedDomain . ($lastDot === false ? '' : substr($domain, $lastDot));
+            $this->info = trans('Your one-time password has been sent to $a by email.', $masked);
+        } else {
+            $this->info = trans('Your one-time password has been sent via SMS to your phone number $a.', Utils::maskPhoneNumber($recipient));
+        }
         return true;
     }
 
@@ -2194,8 +2273,8 @@ class Session
         return $this->authcoderequired != '';
     }
 
-    public function getCustomerPhoneNumbers()
+    public function getLoginContactPrompt()
     {
-        return $this->phoneNumbers;
+        return $this->get('session_auth_contact');
     }
 }
