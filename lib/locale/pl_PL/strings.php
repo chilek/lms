@@ -6522,3 +6522,23 @@ $_LANG['Receipt date source'] = 'Źródło daty dokumentu kasowego';
 $_LANG['current date'] = 'data bieżąca';
 $_LANG['cash import date'] = 'data zaimportowanej płatności';
 $_LANG['cash import operation date'] = 'data operacji zaimportowanej płatności';
+
+$_LANG['eBOK PIN app HMAC key'] = 'Klucz HMAC aplikacji PIN eBOK';
+$_LANG['The HMAC key is valid'] = 'Klucz HMAC jest poprawny';
+$_LANG['No HMAC key configured'] = 'Nie ustawiono klucza HMAC';
+$_LANG['HMAC key saved. Customers must reconnect their apps after a key change.'] = 'Zapisano klucz HMAC. Po zmianie klucza klienci muszą ponownie dodać aplikację.';
+$_LANG['The HMAC key has not changed.'] = 'Klucz HMAC nie został zmieniony.';
+$_LANG['Confirm that you want to replace the HMAC key.'] = 'Potwierdź wymianę klucza HMAC.';
+$_LANG['Enter a Base64-encoded 32-byte HMAC key or generate a new one.'] = 'Wpisz 32-bajtowy klucz HMAC zakodowany w Base64 albo wygeneruj nowy.';
+$_LANG['The HMAC key could not be saved.'] = 'Nie udało się zapisać klucza HMAC.';
+$_LANG['New HMAC key (Base64)'] = 'Nowy klucz HMAC (Base64)';
+$_LANG['Replace the HMAC key and require customers to reconnect their apps.'] = 'Wymień klucz HMAC. Klienci będą musieli ponownie dodać aplikację.';
+$_LANG['Save HMAC key'] = 'Zapisz klucz HMAC';
+$_LANG['Generate and save HMAC key'] = 'Wygeneruj i zapisz klucz HMAC';
+
+
+$_LANG['eBOK HMAC key file'] = 'Plik klucza HMAC eBOK';
+$_LANG['<p>Enter an absolute path to the key file outside the web root (recommended: /etc/lms/ebok.key). Leave the field blank to keep the current settings.</p><p>The file must contain a 32-byte key encoded in Base64. To create a new file without overwriting an existing key, run the following as root (replace www-data with the group of the PHP process if needed):<br><code>(umask 077; set -C; openssl rand -base64 32 > /etc/lms/ebok.key)</code><br><code>chown root:www-data /etc/lms/ebok.key</code><br><code>chmod 0640 /etc/lms/ebok.key</code></p><p>LMS saves only the path, not the key. The key is used for one-time codes and PIN reset links for this division. Replacing it invalidates existing links and customers must reconnect their apps.</p>'] = '<p>Podaj bezwzględną ścieżkę do pliku poza katalogiem WWW (zalecana: /etc/lms/ebok.key). Puste pole pozostawia dotychczasowe ustawienia.</p><p>Plik musi zawierać 32-bajtowy klucz zakodowany w Base64. Aby utworzyć nowy plik bez nadpisywania istniejącego klucza, wykonaj jako root (w razie potrzeby zastąp www-data grupą procesu PHP):<br><code>(umask 077; set -C; openssl rand -base64 32 > /etc/lms/ebok.key)</code><br><code>chown root:www-data /etc/lms/ebok.key</code><br><code>chmod 0640 /etc/lms/ebok.key</code></p><p>LMS zapisuje tylko ścieżkę, nie treść klucza. Klucz służy do obsługi kodów jednorazowych i linków resetu PIN-u dla tego oddziału. Po wymianie klucza dotychczasowe linki przestaną działać, a klienci muszą ponownie dodać eBOK do aplikacji.</p>';
+$_LANG['Cannot read the configured HMAC key file'] = 'Nie można odczytać skonfigurowanego pliku klucza HMAC';
+$_LANG['Changing the HMAC key file path invalidates existing PIN reset links. Customers must reconnect their apps.'] = 'Zmiana ścieżki pliku klucza HMAC unieważni dotychczasowe linki resetu PIN-u. Klienci muszą ponownie dodać eBOK do aplikacji.';
+$_LANG['Set an absolute path to a readable file containing a Base64-encoded 32-byte key outside the web root.'] = 'Podaj bezwzględną ścieżkę do pliku poza katalogiem publicznym WWW. Plik musi być czytelny dla PHP i zawierać 32-bajtowy klucz zakodowany w Base64.';

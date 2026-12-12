@@ -111,7 +111,7 @@ class ULMS extends LMS
         }
     }
 
-    public function UpdateCustomerPIN($id, $pin, bool $updateSession = true)
+    public function UpdateCustomerPIN($id, #[\SensitiveParameter] $pin, bool $updateSession = true)
     {
         $unsecure_pin_validity = intval(ConfigHelper::getConfig(
             'customers.unsecure_pin_validity',
@@ -125,22 +125,24 @@ class ULMS extends LMS
 
         $newpin = $unsecure_pin_validity ? password_hash($pin, PASSWORD_DEFAULT) : $pin;
 
-        $res = $this->DB->Execute(
-            'UPDATE customers
-                SET pin = ?, pinlastchange = ?NOW?
-            WHERE id = ?',
-            array(
-                $newpin,
-                $id,
-            )
-        );
+        try {
+            $res = $this->DB->Execute(
+                'UPDATE customers
+                    SET pin = ?, pinlastchange = ?NOW?
+                WHERE id = ?',
+                [$newpin, $id],
+                sensitive: true
+            );
+        } catch (mysqli_sql_exception $e) {
+            // Do not expose a driver's exception for a credential write.
+            return false;
+        }
 
-        if ($res !== false) {
-            if ($updateSession) {
-                $_SESSION['session_passwd'] = $pin;
-            }
-
-            $this->DB->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$id]);
+        if ($res !== 1) {
+            return false;
+        }
+        if ($updateSession) {
+            $_SESSION['session_passwd'] = $pin;
         }
 
         return $res;

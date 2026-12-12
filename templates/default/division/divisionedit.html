@@ -9,6 +9,19 @@
 		margin-top: 0.2em;
 	}
 
+	#division-pin-recovery .pin-key-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .35em .6em;
+		margin: .25em 0;
+	}
+
+	#division-pin-key-path {
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+
 </style>
 
 <H1>{$layout.pagetitle|escape}</H1>
@@ -333,6 +346,40 @@
 					{tip trigger="userpanel_url"}>
 			</td>
 		</tr>
+		{if !empty($pin_key_admin)}
+		<tr id="division-pin-recovery">
+			<td class="valign-top">
+				{icon name="key"}
+			</td>
+			<td class="valign-top">
+				<strong><label for="division-pin-key-path">{trans("eBOK HMAC key file")}</label></strong>
+			</td>
+			<td>
+				<div class="pin-key-controls">
+					<input type="hidden" name="pin_key_csrf" value="{$pin_key_csrf|escape}">
+					<input type="text" id="division-pin-key-path" name="pin_key_path"
+						value="{$pin_key_path|escape}" placeholder="{$pin_key_placeholder|escape}" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="4095" size="45"
+						{if $pin_key_exists}data-saved-path="{$pin_key_placeholder|escape}"{/if}
+						aria-describedby="division-pin-key-state{if !empty($error.pin_key_path)} division-pin-key-error{/if}"
+						{tip trigger="pin_key_path" bold=false}>
+					{hint mode="toggle" tip="eBOK HMAC key file" content="<p>Enter an absolute path to the key file outside the web root (recommended: /etc/lms/ebok.key). Leave the field blank to keep the current settings.</p><p>The file must contain a 32-byte key encoded in Base64. To create a new file without overwriting an existing key, run the following as root (replace www-data with the group of the PHP process if needed):<br><code>(umask 077; set -C; openssl rand -base64 32 > /etc/lms/ebok.key)</code><br><code>chown root:www-data /etc/lms/ebok.key</code><br><code>chmod 0640 /etc/lms/ebok.key</code></p><p>LMS saves only the path, not the key. The key is used for one-time codes and PIN reset links for this division. Replacing it invalidates existing links and customers must reconnect their apps.</p>"}
+					<span id="division-pin-key-state" class="lms-ui-font-smaller">
+						{if $pin_key_ready}{icon name="check"} {trans("The HMAC key is valid")}
+						{elseif $pin_key_exists}{trans("Cannot read the configured HMAC key file")}
+						{else}{trans("No HMAC key configured")}{/if}
+					</span>
+				</div>
+				{if $pin_key_exists}
+					<div id="division-pin-key-warning" hidden>
+						{trans("Changing the HMAC key file path invalidates existing PIN reset links. Customers must reconnect their apps.")}
+					</div>
+				{/if}
+				{if !empty($error.pin_key_path)}
+					<div id="division-pin-key-error" role="alert" class="lms-ui-alert">{$error.pin_key_path|escape}</div>
+				{/if}
+			</td>
+		</tr>
+		{/if}
 		<tr>
 			<td>
 				{icon name="info"}
@@ -463,10 +510,23 @@
 		</tr>
     </tbody>
 </table>
+</form>
 <script>
 
 	$(function() {
 		$('form[name="division"] [name="division[shortname]"]').focus();
+
+		var pinKeyPath = $('#division-pin-key-path[data-saved-path]');
+		if (pinKeyPath.length) {
+			var pinKeyDescriptions = pinKeyPath.attr('aria-describedby');
+			pinKeyPath.on('input change', function() {
+				var path = this.value.trim();
+				var changed = path !== '' && path !== this.getAttribute('data-saved-path');
+				pinKeyPath.toggleClass('lms-ui-warning', changed && !pinKeyPath.hasClass('lms-ui-error'));
+				pinKeyPath.attr('aria-describedby', pinKeyDescriptions + (changed ? ' division-pin-key-warning' : ''));
+				$('#division-pin-key-warning').prop('hidden', !changed);
+			}).trigger('input');
+		}
 
 		$('#natural-person').change(function() {
 			$('.natural-person-property').prop('disabled', !$(this).prop('checked'));
