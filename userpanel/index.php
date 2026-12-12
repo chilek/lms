@@ -278,7 +278,9 @@ if ($SESSION->islogged) {
 
     $divisionId = $LMS->GetCustomerDivision($SESSION->id);
     ConfigHelper::setFilter($divisionId);
-    $SMARTY->assign('pin_app_available', $SESSION->hasPinAppKey());
+    $pinAppStatus = $SESSION->getPinAppStatus();
+    $SMARTY->assign('pin_app_available', $pinAppStatus !== null);
+    $SMARTY->assign('pin_app_enabled', $pinAppStatus === true);
 
     if (ConfigHelper::checkConfig('userpanel.hide_nodes_modules')) {
         if (!$DB->GetOne('SELECT COUNT(*) FROM vnodes WHERE ownerid = ? LIMIT 1', array($SESSION->id))) {
