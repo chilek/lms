@@ -1723,6 +1723,11 @@ class Session
         }
     }
 
+    public static function formatOneTimeCode(#[\SensitiveParameter] string $code): string
+    {
+        return trans('Your one-time code: $a', $code);
+    }
+
     private function sendLoginCode(string $recipient, bool $email, string $sender): bool
     {
         global $LMS;
@@ -1737,7 +1742,7 @@ class Session
         }
 
         $code = random_int(100000, 999999);
-        $message = trans('Your one-time password is: $a', $code);
+        $message = self::formatOneTimeCode($code);
         try {
             if ($email) {
                 $sent = $LMS->SendMail($recipient, [
@@ -1798,7 +1803,7 @@ class Session
         if (!$this->checkDeliveryLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId, email: $channel === 'mail')['allowed']) {
             return false;
         }
-        $message = trans('One-time code for setting up the eBOK PIN recovery app: $a', $code);
+        $message = self::formatOneTimeCode($code);
         if ($channel === 'mail') {
             return $LMS->SendMail($contact, [
                 'From' => '<' . $this->codeEmailSender() . '>',
@@ -2052,7 +2057,7 @@ class Session
             $body .= $separator . '%link';
         }
         if ($app && strpos($body, '%code') === false && strpos($body, '%pin') === false) {
-            $body .= $separator . trans('Code: $a', '%code');
+            $body .= $separator . self::formatOneTimeCode('%code');
         }
 
         return strtr($body, [
