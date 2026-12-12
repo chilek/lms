@@ -120,7 +120,7 @@ $_LANG['Enter customer data change rejection mail body'] = 'Wprowadź treść li
 
 $_LANG['Change'] = 'Zmień';
 $_LANG['Update PIN'] = 'Zmień PIN';
-$_LANG['PIN Update'] = 'Aktualizacja PIN';
+$_LANG['PIN Update'] = 'Zmień PIN';
 $_LANG['Current PIN'] = 'Aktualny PIN';
 $_LANG['Enter current PIN'] = 'Wprowadź aktualny PIN';
 $_LANG['New PIN'] = 'Nowy PIN';
