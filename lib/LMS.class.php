@@ -3053,8 +3053,16 @@ class LMS
         );
     }
 
-    public function SendMail($recipients, $headers, $body, $files = null, $persist = null, $smtp_options = null)
-    {
+    public const USERPANEL_SMTP_PASSWORD_KEY = 'userpanel_smtp_password';
+
+    public function SendMail(
+        $recipients,
+        $headers,
+        $body,
+        $files = null,
+        $persist = null,
+        #[\SensitiveParameter] $smtp_options = null
+    ) {
         static $phpMailerEncodings = [
             '7bit' => \PHPMailer\PHPMailer\PHPMailer::ENCODING_7BIT,
             '8bit' => \PHPMailer\PHPMailer\PHPMailer::ENCODING_8BIT,
@@ -3081,6 +3089,10 @@ class LMS
         $smtp_ssl_allow_self_signed = ConfigHelper::checkConfig('mail.smtp_ssl_allow_self_signed', true);
 
         $mailEncoding = ConfigHelper::getConfig('mail.encoding', '8bit');
+        $fromName = trim((string) ($smtp_options['from_name'] ?? ''));
+        if (preg_match('/[[:cntrl:]]/', $fromName) || !mb_check_encoding($fromName, 'UTF-8')) {
+            $fromName = '';
+        }
 
         $smime_certificate = ConfigHelper::getConfig('mail.smime_certificate', LIB_DIR . DIRECTORY_SEPARATOR . 'lms-mail.cert');
         $smime_key = ConfigHelper::getConfig('mail.smime_key', LIB_DIR . DIRECTORY_SEPARATOR . 'lms.key');
@@ -3106,6 +3118,18 @@ class LMS
                 $error = $this->mail_object = Mail::factory('smtp', $params);
                 if (is_a($error, 'PEAR_Error')) {
                     return $error->getMessage();
+                }
+            }
+
+            if ($fromName !== '') {
+                $address = trim(trim((string) ($headers['From'] ?? '')), '<>');
+                if (check_email($address)) {
+                    $encoded = iconv_mime_encode('From', $fromName, [
+                        'scheme' => 'B', 'input-charset' => 'UTF-8', 'output-charset' => 'UTF-8',
+                    ]);
+                    if ($encoded !== false) {
+                        $headers['From'] = substr($encoded, strlen('From: ')) . ' <' . $address . '>';
+                    }
                 }
             }
 
@@ -3262,14 +3286,19 @@ class LMS
 
             $this->mail_object->dsn = isset($headers['Delivery-Status-Notification-To']) ? 'SUCCESS,FAILURE' : '';
 
-            preg_match('/^(?:(?<name>.*) )?<?(?<mail>[a-z0-9_\.-]+@[\da-z\.-]+\.[a-z\.]{2,6})>?$/iA', $headers['From'], $from);
-            $sender_email = $from['mail'];
-            $this->mail_object->setFrom($from['mail'], isset($from['name']) ? trim($from['name'], "\"") : '');
+            $sender_email = trim((string) ($headers['From'] ?? ''));
+            $senderName = '';
+            if (preg_match('/^(?<name>.*?)<(?<mail>[^<>]+)>$/D', $sender_email, $from)) {
+                $sender_email = trim($from['mail']);
+                $senderName = trim($from['name'], " \t\"");
+            }
+            $this->mail_object->CharSet = 'UTF-8';
+            if (!$this->mail_object->setFrom($sender_email, $senderName !== '' ? $senderName : $fromName)) {
+                return trans('Incorrect email!');
+            }
             if (isset($headers['Reply-To'])) {
                 $this->mail_object->addReplyTo($headers['Reply-To']);
             }
-            $this->mail_object->CharSet = 'UTF-8';
-
             $this->mail_object->Encoding = $phpMailerEncodings[$mailEncoding] ?? \PHPMailer\PHPMailer\ENCODING_8BIT;
 
             $this->mail_object->Subject = $headers['Subject'];

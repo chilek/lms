@@ -30,6 +30,39 @@ use \Lms\KSeF\KSeF;
 // Extending LMS class for Userpanel-specific functions
 class ULMS extends LMS
 {
+    public function SendMail(
+        $recipients,
+        $headers,
+        $body,
+        $files = null,
+        $persist = null,
+        #[\SensitiveParameter] $smtp_options = null
+    ) {
+        $smtp_options = $smtp_options ?? [];
+        foreach ([
+            'host' => 'smtp_host',
+            'user' => 'smtp_username',
+            'pass' => 'smtp_password',
+            'auth' => 'smtp_auth_type',
+            'secure' => 'smtp_secure',
+            'from_name' => 'mail_sender_name',
+        ] as $option => $key) {
+            if (!isset($smtp_options[$option])) {
+                $value = $option === 'pass' ? $this->DB->GetOne(
+                    'SELECT keyvalue FROM dbinfo WHERE keytype = ?',
+                    [self::USERPANEL_SMTP_PASSWORD_KEY]
+                ) : null;
+                if ($value === null || $value === false || $value === '') {
+                    $value = ConfigHelper::getConfig('userpanel.' . $key);
+                }
+                if ($value !== null && $value !== '') {
+                    $smtp_options[$option] = $option === 'auth' && $value === 'true' ? true : $value;
+                }
+            }
+        }
+        return parent::SendMail($recipients, $headers, $body, $files, $persist, $smtp_options);
+    }
+
     public function docnumber($id)
     {
         if ($doc = $this->DB->GetRow('SELECT number, cdate, numberplans.template
