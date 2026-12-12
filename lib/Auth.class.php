@@ -96,19 +96,13 @@ class Auth
         //$this->_revision = preg_replace('/^.Revision: ([0-9.]+).*/', '\1', $this->_revision);
         $this->_revision = '';
 
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $trustedProxies = ConfigHelper::getConfig('phpui.trusted_proxies');
-            if (!empty($trustedProxies) && Utils::isAllowedIP($ip, $trustedProxies)) {
-                foreach (array_reverse(array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']))) as $hop) {
-                    if (filter_var($hop, FILTER_VALIDATE_IP) && !Utils::isAllowedIP($hop, $trustedProxies)) {
-                        $ip = $hop;
-                        break;
-                    }
-                }
-            }
+        $this->ip = Utils::getClientIp();
+        if ($this->ip === '' && isset($_SERVER['REQUEST_METHOD'])) {
+            $this->error = trans('Access denied!');
+            SYSLOG::logLogin('Access denied: client IP unavailable');
+            $this->SESSION->finish();
+            return;
         }
-        $this->ip = str_replace('::ffff:', '', $ip);
 
         if (isset($_GET['override'])) {
             $loginform = $_GET['loginform'];
@@ -133,7 +127,7 @@ class Auth
                 $this->login = $this->authcoderequired;
                 $this->authcode = $loginform['authcode'];
                 $this->trusteddevice = isset($loginform['trusteddevice']);
-                writesyslog('Login attempt (authentication code) by ' . $this->login, LOG_INFO);
+                SYSLOG::logLogin('Login attempt (authentication code) by ' . $this->login, level: LOG_INFO);
             } elseif (isset($loginform['login'])) {
                 $this->SESSION->save('session_browser_fingerprint', null);
                 $components = array_map('trim', explode('#', $loginform['login']));
@@ -156,7 +150,7 @@ class Auth
                     $this->targetLogin = $targetLogin;
                 }
                 $this->passwd = $loginform['pwd'];
-                writesyslog('Login attempt by ' . $this->login, LOG_INFO);
+                SYSLOG::logLogin('Login attempt by ' . $this->login, level: LOG_INFO);
             }
         } elseif ($this->DB->GetOne('SELECT COUNT(id) FROM users') == 0) {
             $this->islogged = true;
@@ -183,19 +177,12 @@ class Auth
                 $this->SESSION->regenerateSID();
                 $this->SESSION->save('session_browser_fingerprint', null);
                 $this->DB->Execute('UPDATE users SET lastlogindate=?, lastloginip=? WHERE id=?', array(time(), $this->ip ,$this->id));
-                writesyslog('User '.$this->login . (empty($this->authcode) ? '' : ' (authentication code)') . ' logged in.', LOG_INFO);
-                if ($this->SYSLOG) {
-                    $this->SYSLOG->NewTransaction('auth', $this->id);
-                    $this->SYSLOG->AddMessage(
-                        SYSLOG::RES_USER,
-                        SYSLOG::OPER_USERLOGIN,
-                        array(
-                            SYSLOG::RES_USER => $this->id,
-                            'ip' => $this->ip,
-                            'useragent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
-                        )
-                    );
-                }
+                SYSLOG::logLogin(
+                    'User '.$this->login . (empty($this->authcode) ? '' : ' (authentication code)') . ' logged in.',
+                    level: LOG_INFO,
+                    userId: $this->id ?: null,
+                    operation: SYSLOG::OPER_USERLOGIN
+                );
             }
 
             $this->SESSION->save('session_id', $this->id);
@@ -213,35 +200,36 @@ class Auth
                 if ($this->id) {
                     if ($this->authcoderequired) {
                         if (isset($this->authcode)) {
-                            writesyslog('Bad authentication code (' . ($this->authcode ?? '-') . ') for ' . $this->login, LOG_WARNING);
+                            SYSLOG::logLogin('Bad authentication code for ' . $this->login, userId: $this->id);
                         }
                     } else {
-                        if (!$this->hostverified) {
-                            writesyslog('Bad host (' . $this->ip . ') for ' . $this->login, LOG_WARNING);
-                        }
-                        if (!$this->passverified) {
-                            writesyslog('Bad password for ' . $this->login, LOG_WARNING);
-                        }
-
                         $this->DB->Execute(
                             'UPDATE users SET failedlogindate=?, failedloginip=? WHERE id = ?',
                             array(time(), $this->ip, $this->id)
                         );
-                        if ($this->SYSLOG) {
-                            $this->SYSLOG->NewTransaction('auth', $this->id);
-                            $this->SYSLOG->AddMessage(
-                                SYSLOG::RES_USER,
-                                SYSLOG::OPER_USERLOGFAIL,
-                                array(
-                                    SYSLOG::RES_USER => $this->id,
-                                    'ip' => $this->ip,
-                                    'useragent' => $_SERVER['HTTP_USER_AGENT']
-                                )
+                        if (!$this->hostverified) {
+                            SYSLOG::logLogin(
+                                'Bad host (' . $this->ip . ') for ' . $this->login,
+                                userId: $this->id,
+                                operation: SYSLOG::OPER_USERLOGFAIL
+                            );
+                        }
+                        if (!$this->passverified) {
+                            SYSLOG::logLogin(
+                                'Bad password for ' . $this->login,
+                                userId: $this->id,
+                                operation: $this->hostverified ? SYSLOG::OPER_USERLOGFAIL : null
+                            );
+                        } elseif ($this->hostverified) {
+                            SYSLOG::logLogin(
+                                'Login denied for ' . $this->login,
+                                userId: $this->id,
+                                operation: SYSLOG::OPER_USERLOGFAIL
                             );
                         }
                     }
                 } else {
-                    writesyslog('Unknown login ' . $this->login . ' from ' . $this->ip, LOG_WARNING);
+                    SYSLOG::logLogin('Unknown login ' . $this->login . ' from ' . $this->ip);
                 }
             }
 
@@ -266,15 +254,7 @@ class Auth
     public function LogOut()
     {
         if ($this->islogged) {
-            writesyslog('User ' . $this->login . ' logged out.', LOG_INFO);
-            if ($this->SYSLOG) {
-                $this->SYSLOG->NewTransaction('auth', $this->id);
-                $this->SYSLOG->AddMessage(
-                    SYSLOG::RES_USER,
-                    SYSLOG::OPER_USERLOGOUT,
-                    array(SYSLOG::RES_USER => $this->id, 'ip' => $this->ip, 'useragent' => $_SERVER['HTTP_USER_AGENT'])
-                );
-            }
+            SYSLOG::logLogin('User ' . $this->login . ' logged out.', level: LOG_INFO, userId: $this->id ?: null, operation: SYSLOG::OPER_USERLOGOUT);
         }
         $this->SESSION->finish();
     }
@@ -356,7 +336,7 @@ class Auth
 
     public function verifyTrustedHost(?string $hosts = ''): bool
     {
-        return Utils::isAllowedIP($this->ip, $hosts, false);
+        return Utils::isAllowedIP($this->ip, $hosts, false, false);
     }
 
     private function VerifyDivision($userid)
