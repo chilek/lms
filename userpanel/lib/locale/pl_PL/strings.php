@@ -121,6 +121,8 @@ $_LANG['Reminder type'] = 'Dodatkowe dane używane w przypomnieniu danych do log
 $_LANG['Authentication type:'] = 'Rodzaj uwierzytelniania:';
 $_LANG['Authentication type'] = 'Rodzaj uwierzytelniania';
 $_LANG['Two factor authentication'] = 'Uwierzytelnianie dwuetapowe';
+$_LANG['eBOK login code'] = 'Kod logowania do eBOK';
+$_LANG['Your one-time password has been sent by email.'] = 'Hasło jednorazowe zostało wysłane e-mailem.';
 $_LANG['<!twofactor-auth-type>— disabled —'] = '— wyłączone —';
 $_LANG['Userpanel authentication type'] = 'Rodzaj uwierzytelniania używany przez Panel klienta';
 
@@ -171,6 +173,7 @@ $_LANG['Warning'] = 'Ostrzeżenie';
 $_LANG['Information'] = 'Informacja';
 
 $_LANG['SMS sending service is not configured!'] = 'Usługa wysyłki SMS-ów nie jest skonfigurowana!';
+$_LANG['The login code could not be sent by email and SMS sending is not configured.'] = 'Nie udało się wysłać kodu logowania e-mailem, a wysyłka SMS nie jest skonfigurowana.';
 $_LANG['You dont\'t have any phone numbers assigned to your account!'] = 'Nie masz przypisanych żadnych numerów telefonów do swojego konta!';
 
 $_LANG['One-time code for setting up the eBOK PIN recovery app: $a'] = 'Jednorazowy kod do dodania aplikacji odzyskiwania PIN-u eBOK: $a';
@@ -197,16 +200,9 @@ $_LANG['Start over'] = 'Zacznij od nowa';
 $_LANG['The setup session expired. Request a new code.'] = 'Sesja konfiguracji wygasła. Poproś o nowy kod.';
 $_LANG['Enter the six-digit code from your authenticator app, SMS or e-mail.'] = 'Wpisz sześciocyfrowy kod z aplikacji uwierzytelniającej, SMS-a lub e-maila.';
 $_LANG['PIN reset link validity without an authenticator (seconds)'] = 'Ważność linku bez aplikacji uwierzytelniającej (sekundy)';
-$_LANG['SMS limit window (seconds)'] = 'Okno limitu SMS (sekundy)';
-$_LANG['SMS limit per customer in the window'] = 'Limit SMS na klienta w tym oknie';
-$_LANG['SMS limit per IP address in the window'] = 'Limit SMS na adres IP w tym oknie';
-$_LANG['Minimum SMS interval per customer (seconds)'] = 'Minimalny odstęp między SMS-ami do klienta (sekundy)';
-$_LANG['Global daily SMS limit'] = 'Globalny dzienny limit SMS';
 $_LANG['Invalid setting: $a'] = 'Nieprawidłowe ustawienie: $a';
-$_LANG['PIN recovery and SMS limits'] = 'Odzyskiwanie PIN-u i limity SMS';
 $_LANG['Recovery settings saved.'] = 'Ustawienia odzyskiwania zapisane.';
 $_LANG['Disabled in global configuration.'] = 'Wyłączone w konfiguracji globalnej.';
-$_LANG['Zero disables the corresponding SMS limit or PIN reset links without an authenticator.'] = 'Zero wyłącza dany limit SMS lub linki resetowania PIN-u bez aplikacji uwierzytelniającej.';
 $_LANG['Supported placeholders'] = 'Obsługiwane symbole';
 $_LANG['LMS customer ID'] = 'Identyfikator klienta w LMS';
 $_LANG['External customer ID'] = 'Zewnętrzny identyfikator klienta';
