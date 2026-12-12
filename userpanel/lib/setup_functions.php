@@ -72,6 +72,52 @@ function userpanelRecoverySettings()
     ];
 }
 
+function userpanelMailSenderSettings(): array
+{
+    return [
+        'reminder_mail_sender' => [
+            'default' => '', 'text' => true, 'email' => true, 'label' => trans('Sender email address'),
+            'hint' => trans('Sender address for eBOK PIN reminders and authentication codes.'),
+        ],
+        'mail_sender_name' => [
+            'default' => '', 'text' => true, 'label' => trans('Mail sender name'),
+            'hint' => trans('Display name for outgoing eBOK email. A module-specific sender name takes precedence.'),
+        ],
+    ];
+}
+
+function userpanelSmtpSettings(): array
+{
+    return [
+        'smtp_host' => [
+            'default' => '', 'text' => true, 'label' => trans('SMTP server'),
+            'hint' => trans('Hostname of the outgoing mail server, e.g. smtp.example.org.'),
+        ],
+        'smtp_secure' => [
+            'default' => '', 'label' => trans('SMTP connection encryption'),
+            'choices' => ['' => trans('Default SMTP encryption'), 'false' => trans('None'), 'ssl' => 'SSL', 'tls' => 'TLS'],
+            'unavailable' => ConfigHelper::getConfig('mail.backend') !== 'phpmailer',
+            'hint' => trans('For PHPMailer: SSL encrypts from the start, TLS uses STARTTLS. The port is set separately.'),
+        ],
+        'smtp_username' => [
+            'default' => '', 'text' => true, 'label' => trans('SMTP username'),
+            'hint' => trans('Login for the outgoing mail account, usually its full email address.'),
+        ],
+        'smtp_auth_type' => [
+            'default' => '', 'label' => trans('SMTP authentication type'),
+            'choices' => [
+                '' => trans('Default SMTP authentication'),
+                'true' => trans('Automatic SMTP authentication'),
+                'false' => trans('None'),
+                'LOGIN' => 'LOGIN',
+                'PLAIN' => 'PLAIN',
+                'CRAM-MD5' => 'CRAM-MD5',
+            ],
+            'hint' => trans('SMTP login mechanism, e.g. LOGIN or PLAIN. This does not control encryption.'),
+        ],
+    ];
+}
+
 function userpanelGlobalRecoverySettings($db, array $settings)
 {
     $rows = $db->GetAllByKey(
@@ -86,7 +132,7 @@ function userpanelGlobalRecoverySettings($db, array $settings)
     foreach ($settings as $key => &$setting) {
         $row = $rows[$key] ?? null;
         $setting['id'] = $row['id'] ?? null;
-        $setting['disabled'] = !empty($row['disabled']);
+        $setting['disabled'] = !empty($row['disabled']) || !empty($setting['unavailable']);
         $value = $row !== null && !$setting['disabled'] ? $row['value']
             : ($section && $section->hasVariable($key) ? $section->getVariable($key)->getValue() : null);
         $setting['value'] = !empty($setting['checkbox'])
@@ -109,9 +155,24 @@ function module_submit_recovery_setup()
         access_denied();
     }
 
-    $settings = userpanelGlobalRecoverySettings($DB, userpanelRecoverySettings());
-    $changes = [];
     $submitted = is_array($_POST['recovery'] ?? null) ? $_POST['recovery'] : [];
+    $smtpSettings = userpanelSmtpSettings();
+    $smtpSubmitted = array_intersect_key($submitted, $smtpSettings + ['smtp_password' => true]);
+    if ($smtpSubmitted && !ConfigHelper::checkPrivilege('superuser')) {
+        access_denied();
+    }
+
+    $password = $submitted['smtp_password'] ?? '';
+    if (!is_string($password) || strlen($password) > 255 || preg_match('/[[:cntrl:]]/', $password)) {
+        $SMARTY->assign('recovery_setup_error', trans('Invalid setting: $a', trans('SMTP password')));
+        module_setup();
+        return;
+    }
+    $settings = userpanelGlobalRecoverySettings(
+        $DB,
+        userpanelRecoverySettings() + userpanelMailSenderSettings() + ($smtpSubmitted ? $smtpSettings : [])
+    );
+    $changes = [];
     foreach ($settings as $key => $setting) {
         if ($setting['disabled'] || !isset($submitted[$key])) {
             continue;
@@ -123,6 +184,11 @@ function module_submit_recovery_setup()
         }
         if (!empty($setting['checkbox'])) {
             $valid = in_array($value, ['0', '1'], true);
+        } elseif (isset($setting['choices'])) {
+            $valid = $value !== null && array_key_exists($value, $setting['choices']);
+        } elseif (!empty($setting['text'])) {
+            $valid = $value !== null && strlen($value) <= 255 && !preg_match('/[[:cntrl:]]/', $value)
+                && (empty($setting['email']) || $value === '' || check_email($value));
         } else {
             $valid = $value !== null && preg_match('/^[0-9]+$/D', $value)
                 && $value >= ($setting['min'] ?? 0) && $value <= ($setting['max'] ?? 2147483647);
@@ -132,16 +198,18 @@ function module_submit_recovery_setup()
             module_setup();
             return;
         }
-        $value = (string) (int) $value;
+        $value = empty($setting['text']) && !isset($setting['choices']) ? (string) (int) $value : $value;
         if ($value !== (string) $setting['value']) {
             $changes[$key] = $value;
         }
     }
 
-    if ($changes) {
+    if ($changes || $password !== '') {
         $saved = false;
         if ($DB->BeginTrans() !== false) {
             try {
+                $errorCount = count($DB->GetErrors());
+                $result = 1;
                 foreach ($changes as $key => $value) {
                     $id = $settings[$key]['id'];
                     $result = $id === null
@@ -152,7 +220,19 @@ function module_submit_recovery_setup()
                         break;
                     }
                 }
-                $saved = $result === 1 && $DB->CommitTrans() !== false;
+                if ($result === 1 && $password !== '') {
+                    $key = LMS::USERPANEL_SMTP_PASSWORD_KEY;
+                    $exists = $DB->GetOne('SELECT 1 FROM dbinfo WHERE keytype = ? FOR UPDATE', [$key]);
+                    if (!LMSDB::hasQueryErrors($DB, $errorCount)) {
+                        $written = $exists
+                            ? $DB->Execute('UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?', [$password, $key], sensitive: true)
+                            : $DB->Execute('INSERT INTO dbinfo (keyvalue, keytype) VALUES (?, ?)', [$password, $key], sensitive: true);
+                        $result = $written === false ? 0 : 1;
+                    }
+                }
+                $saved = $result === 1 && !LMSDB::hasQueryErrors($DB, $errorCount) && $DB->CommitTrans() !== false;
+            } catch (mysqli_sql_exception $e) {
+                $saved = false;
             } finally {
                 if (!$saved) {
                     $DB->RollbackTrans();
@@ -186,6 +266,22 @@ function module_setup()
     }
     $SMARTY->assign('recovery_setup_token', $token);
     $SMARTY->assign('recovery_settings', userpanelGlobalRecoverySettings($DB, userpanelRecoverySettings()));
+    $smtpEditable = ConfigHelper::checkPrivilege('superuser');
+    $smtpSettings = userpanelGlobalRecoverySettings(
+        $DB,
+        userpanelMailSenderSettings() + ($smtpEditable ? userpanelSmtpSettings() : [])
+    );
+    if ($smtpEditable) {
+        $authType = (string) $smtpSettings['smtp_auth_type']['value'];
+        if (!array_key_exists($authType, $smtpSettings['smtp_auth_type']['choices'])) {
+            $smtpSettings['smtp_auth_type']['choices'][$authType] = $authType;
+        }
+        $host = $smtpSettings['smtp_host'];
+        $SMARTY->assign('smtp_password_warning', $host['id'] !== null && !$host['disabled']
+            && trim((string) $host['value']) !== ''
+            && !$DB->GetOne('SELECT 1 FROM dbinfo WHERE keytype = ? AND LENGTH(keyvalue) > 0', [LMS::USERPANEL_SMTP_PASSWORD_KEY]));
+    }
+    $SMARTY->assign('smtp_settings', $smtpSettings);
     $SMARTY->assign('page_header', ConfigHelper::getConfig('userpanel.page_header', ''));
     $SMARTY->assign('company_logo', ConfigHelper::getConfig('userpanel.company_logo', ''));
     $SMARTY->assign('shortcut_icon', ConfigHelper::getConfig('userpanel.shortcut_icon', ''));
@@ -195,7 +291,6 @@ function module_setup()
     $SMARTY->assign('startupmodule', ConfigHelper::getConfig('userpanel.startup_module', 'info'));
     $SMARTY->assign('hint', ConfigHelper::getConfig('userpanel.hint', 'modern'));
     $SMARTY->assign('hide_nodes_modules', ConfigHelper::getConfig('userpanel.hide_nodes_modules', 0));
-    $SMARTY->assign('reminder_mail_sender', ConfigHelper::getConfig('userpanel.reminder_mail_sender', ''));
     $SMARTY->assign('reminder_mail_subject', ConfigHelper::getConfig('userpanel.reminder_mail_subject', trans('credential reminder')));
     $SMARTY->assign('reminder_mail_body', ConfigHelper::getConfig('userpanel.reminder_mail_body', "ID: %id\n%link"));
     $SMARTY->assign('reminder_sms_body', ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link'));
@@ -309,12 +404,6 @@ function module_submit_setup()
         $DB->Execute("UPDATE uiconfig SET value = ? WHERE section = 'userpanel' AND var = 'hide_nodes_modules'", array(isset($_POST['hide_nodes_modules']) ? 1 : 0));
     } else {
         $DB->Execute("INSERT INTO uiconfig (section, var, value) VALUES('userpanel', 'hide_nodes_modules', ?)", array(isset($_POST['hide_nodes_modules']) ? 1 : 0));
-    }
-
-    if ($DB->GetOne("SELECT 1 FROM uiconfig WHERE section = 'userpanel' AND var = 'reminder_mail_sender'")) {
-        $DB->Execute("UPDATE uiconfig SET value = ? WHERE section = 'userpanel' AND var = 'reminder_mail_sender'", array($_POST['reminder_mail_sender']));
-    } else {
-        $DB->Execute("INSERT INTO uiconfig (section, var, value) VALUES('userpanel', 'reminder_mail_sender', ?)", array($_POST['reminder_mail_sender']));
     }
 
     if ($DB->GetOne("SELECT 1 FROM uiconfig WHERE section = 'userpanel' AND var = 'reminder_mail_subject'")) {

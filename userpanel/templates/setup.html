@@ -167,17 +167,6 @@
         </tr>
         <tr class="mail-credential-reminders">
             <td class="nobr">
-                <label for="reminder_mail_sender">
-                    {trans("Reminder mail sender:")}
-                </label>
-            </td>
-            <td>
-                <input type="text" size="50" name="reminder_mail_sender" id="reminder_mail_sender" form="general-settings-form"
-                    value="{$reminder_mail_sender}" {tip text="Enter reminder mail sender" }>
-            </td>
-        </tr>
-        <tr class="mail-credential-reminders">
-            <td class="nobr">
                 <label for="reminder_mail_subject">
                     {trans("Reminder mail subject:")}
                 </label>
@@ -460,6 +449,41 @@
                 {trans("Zero disables the corresponding SMS limit or PIN reset links without an authenticator.")}
             </td>
         </tr>
+        {if !empty($smtp_settings)}
+            <tr>
+                <td colspan="2" class="bold">{icon name="mail"} {trans("Outgoing mail configuration")}</td>
+            </tr>
+            {foreach $smtp_settings as $key => $setting}
+                <tr>
+                    <td><label for="recovery-{$key}">{$setting.label|escape}:</label></td>
+                    <td>
+                        {if isset($setting.choices)}
+                            <select name="recovery[{$key}]" id="recovery-{$key}" form="userpanel-recovery-settings-form"
+                                {if $setting.disabled}disabled{/if} {tip text=$setting.hint}>
+                                {foreach $setting.choices as $value => $label}
+                                    <option value="{$value|escape}"{if $value == $setting.value} selected{/if}>{$label|escape}</option>
+                                {/foreach}
+                            </select>
+                        {else}
+                            <input type="{if $setting.email}email{else}text{/if}" name="recovery[{$key}]" id="recovery-{$key}"
+                                form="userpanel-recovery-settings-form" value="{$setting.value|escape}" maxlength="255"
+                                {if $setting.disabled}disabled{/if} {tip text=$setting.hint}>
+                        {/if}
+                    </td>
+                </tr>
+            {/foreach}
+            {if isset($smtp_settings.smtp_host)}
+                <tr>
+                    <td><label for="recovery-smtp-password">{trans("SMTP password")}:</label></td>
+                    <td>
+                        <input type="password" name="recovery[smtp_password]" id="recovery-smtp-password"
+                            form="userpanel-recovery-settings-form" autocomplete="new-password" maxlength="255"
+                            {if $smtp_password_warning}class="lms-ui-warning"{/if}
+                            {tip text="Password for the outgoing mail account. The saved password is never shown."}>
+                    </td>
+                </tr>
+            {/if}
+        {/if}
         <tr>
             <td colspan="2" class="lms-ui-box-buttons">
                 {button type="submit" form="userpanel-recovery-settings-form" icon="save" label="Submit"}
