@@ -728,12 +728,7 @@ class Session
 
     public function makeVData()
     {
-        foreach (array('REMOTE_ADDR', 'REMOTE_HOST', 'HTTP_USER_AGENT', 'HTTP_VIA', 'HTTP_X_FORWARDED_FOR', 'SERVER_NAME', 'SERVER_PORT') as $vkey) {
-            if (isset($_SERVER[$vkey])) {
-                $vdata[$vkey] = $_SERVER[$vkey];
-            }
-        }
-        return $vdata ?? null;
+        return Utils::getSessionVData();
     }
 
     public function redirect($location)

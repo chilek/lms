@@ -3095,8 +3095,9 @@ class LMS
 
             $headers['X-Mailer'] = self::SOFTWARE_NAME . '-' . self::SOFTWARE_VERSION;
             if (!$hide_sensitive_headers) {
-                if (!empty($_SERVER['REMOTE_ADDR'])) {
-                    $headers['X-Remote-IP'] = $_SERVER['REMOTE_ADDR'];
+                $clientIp = Utils::getClientIp();
+                if (!empty($clientIp)) {
+                    $headers['X-Remote-IP'] = $clientIp;
                 }
                 if (isset($_SERVER['HTTP_USER_AGENT'])) {
                     $headers['X-HTTP-User-Agent'] = $_SERVER['HTTP_USER_AGENT'];
@@ -3211,8 +3212,9 @@ class LMS
 
             $this->mail_object->XMailer = self::SOFTWARE_NAME . '-' . self::SOFTWARE_VERSION;
             if (!$hide_sensitive_headers) {
-                if (!empty($_SERVER['REMOTE_ADDR'])) {
-                    $this->mail_object->addCustomHeader('X-Remote-IP: '.$_SERVER['REMOTE_ADDR']);
+                $clientIp = Utils::getClientIp();
+                if (!empty($clientIp)) {
+                    $this->mail_object->addCustomHeader('X-Remote-IP: ' . $clientIp);
                 }
                 if (isset($_SERVER['HTTP_USER_AGENT'])) {
                     $this->mail_object->addCustomHeader('X-HTTP-User-Agent: '.$_SERVER['HTTP_USER_AGENT']);

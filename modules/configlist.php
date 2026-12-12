@@ -39,6 +39,7 @@ function GetConfigList()
         'phpui' => array(
             'autosuggest_max_length' => 'Max length of auto suggest proposal, further characters will be dotted.',
             'default_autosuggest_placement' => 'Default placement of suggestion window (left/right/top/bottom)',
+            'trusted_proxies' => 'List of trusted reverse proxy IP addresses and networks (IPv4/IPv6, separated by spaces or commas). Only these peers may supply X-Forwarded-For. Default: empty.',
             'allow_from2' => 'List of networks and IP addresses, with access to LMS. If empty, every IP address has access to LMS. When you write list of addresses or address pools here, LMS will dismiss every unwanted user with HTTP 403 error.',
             'allow_from' => 'List of networks and IP addresses, with access to LMS. If empty, every IP address has access to LMS. When you write list of addresses or address pools here, LMS will dismiss every unwanted user with HTTP 403 error.',
             'lang' => 'System language code. If not set, language will be determined on browser settings. Default: en.',

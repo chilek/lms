@@ -132,7 +132,7 @@ if ($_FORCE_SSL && (!isset($_SERVER['HTTPS']) || $_SERVER['HTTPS'] != 'on')) {
 
 // Include required files (including sequence is important)
 
-$_SERVER['REMOTE_ADDR'] = str_replace("::ffff:", "", $_SERVER['REMOTE_ADDR']);
+$_SERVER['REMOTE_ADDR'] = Utils::getPeerIp();
 
 require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'language.php');
 
