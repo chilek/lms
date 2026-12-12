@@ -22,15 +22,15 @@
 			{elseif empty($pinreset.app) && !$pinreset.customerid}
 				<div style="color: red;" class="text-center bold">{trans("PIN reset link is invalid or has expired!")}</div>
 			{elseif $pinreset.done}
-				<div style="color: blue;" class="text-center bold">{trans("PIN has been changed. You can log in now.")}</div>
+				<div style="color: blue;" class="text-center bold">{trans("PIN has been changed. You will return to the login form in 10 seconds.")}</div>
 			{else}
 				{if $pinreset.error}
 					<div style="color: red;" class="text-center bold">{$pinreset.error|escape}</div>
 					<br />
 				{/if}
 				{if !empty($pinreset.app)}
-				    <p>{trans("Enter the six-digit code from your authenticator app, SMS or e-mail.")}</p>
-				    <p>{trans("The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the app or request a new code.")}</p>
+				    <p>{trans("Enter the six-digit code from your authenticator app.")}</p>
+				    <p>{trans("The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the next code from the app.")}</p>
 				{/if}
 				<form id="pinreset" method="post" action="?pinreset={if !empty($pinreset.app)}app{else}{$smarty.get.pinreset|escape:'url'}{/if}">
 					<table style="height: 100%; width: 100%;">
@@ -43,11 +43,6 @@
                                 <td><label for="pinreset-code">{trans("One-time password")}</label></td>
                                 <td>{include file="pin-otp-input.html" otp_id="pinreset-code" otp_name="pinreset[code]"}</td>
                             </tr>
-                        {else}
-						<tr>
-							<td class="text-right bold nobr">{trans("Customer ID")}</td>
-							<td class="text-left">{$pinreset.customerid}</td>
-						</tr>
                         {/if}
 						{include file="pin-fields.html" pin_layout="table" pin_group="pinreset" pin_tip=$pinreset.pin_tip pin_size=16}
 						<tr>
