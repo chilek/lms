@@ -126,38 +126,19 @@ class Session
             }
             switch ($remindform['type']) {
                 case 1:
-                    if (!check_email($remindform['email'])) {
-                        return;
-                    }
-                    $join = 'JOIN customercontacts cc ON cc.customerid = c.id';
-                    $where = ' AND cc.contact = ? AND cc.type & ? = ?';
-                    $params = array_merge(
-                        $params,
-                        array(
-                            $remindform['email'],
-                            CONTACT_EMAIL | CONTACT_DISABLED,
-                            CONTACT_EMAIL,
-                        )
-                    );
+                    $emailReminder = true;
+                    $requested = $remindform['email'] ?? null;
                     break;
                 case 2:
-                    $phone = preg_replace('/[\s\-]/', '', $remindform['phone']);
-                    if (!preg_match('/^[0-9]+$/', $phone)) {
-                        return;
-                    }
-                    $join = 'JOIN customercontacts cc ON cc.customerid = c.id';
-                    $where = ' AND REPLACE(REPLACE(cc.contact, \'-\', \'\'), \' \', \'\') = ? AND cc.type & ? = ?';
-                    $params = array_merge(
-                        $params,
-                        array(
-                            $phone,
-                            CONTACT_MOBILE | CONTACT_DISABLED,
-                            CONTACT_MOBILE,
-                        )
-                    );
+                    $emailReminder = false;
+                    $requested = $remindform['phone'] ?? null;
                     break;
                 default:
                     return;
+            }
+            if (!is_string($requested) || strlen($requested) > 255
+                || $this->normalizeCodeContact($requested, $emailReminder) === '') {
+                return;
             }
 
             $allowed_customer_status = $this->getAllowedCustomerStatus();
@@ -178,19 +159,27 @@ class Session
                     d.userpanel_url
                 FROM customers c
                 LEFT JOIN divisions d ON d.id = c.divisionid
-                ' . $join . "
-                LEFT JOIN customerextids e ON e.customerid = c.id AND e.serviceproviderid "
+                LEFT JOIN customerextids e ON e.customerid = c.id AND e.serviceproviderid '
                     . ($auth_type != USERPANEL_AUTH_TYPE_EXTID_PIN || empty($service_provider_id) ? ' IS NULL' : ' = ' . $service_provider_id) .
                 " WHERE c.deleted = 0
                   " . $base_where
                     . (isset($allowed_customer_status) ? ' AND c.status IN (' . implode(', ', $allowed_customer_status) . ')' : '')
-                    . $where
                 . ' ORDER BY (CASE WHEN d.userpanel_url IS NULL THEN 2 ELSE 1 END)',
                 $params
             );
 
-            if (empty($customers)) {
-                if (!$this->isCredentialReminderRefused(null, $remindform['type'] == 1)) {
+            $matchedCustomers = [];
+            foreach ($customers ?: [] as $customer) {
+                $contacts = $this->codeDeliveryContacts($emailReminder, !$emailReminder, (int) $customer['id']);
+                $contact = $this->findCodeDeliveryContact($contacts, $requested);
+                if ($contact !== null) {
+                    $customer['reminder_recipient'] = $contact['address'];
+                    $matchedCustomers[] = $customer;
+                }
+            }
+
+            if (!$matchedCustomers) {
+                if (!$this->isCredentialReminderRefused(null, $emailReminder)) {
                     $this->error = trans('If the provided data is correct, credential reminder has been sent.');
                 }
                 return;
@@ -202,7 +191,7 @@ class Session
             $userpanel_url = Utils::trimUrl($userpanel_url);
 
             $customer_matched = false;
-            foreach ($customers as $customer) {
+            foreach ($matchedCustomers as $customer) {
                 if (empty($customer['userpanel_url'])) {
                     $customer_matched = true;
                     break;
@@ -216,7 +205,7 @@ class Session
             }
 
             if (!$customer_matched) {
-                $customer = reset($customers);
+                $customer = reset($matchedCustomers);
             }
 
             $pinResetUrl = $this->getPinResetBaseUrl($customer['userpanel_url']);
@@ -226,22 +215,22 @@ class Session
                 return;
             }
 
-            if ($this->isCredentialReminderRefused($customer['id'], $remindform['type'] == 1)) {
+            if ($this->isCredentialReminderRefused($customer['id'], $emailReminder)) {
                 return;
             }
 
-            if ($remindform['type'] == 1) {
+            if ($emailReminder) {
                 $subject = ConfigHelper::getConfig('userpanel.reminder_mail_subject');
-                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body', "ID: %id\n%link");
+                $body = ConfigHelper::getConfig('userpanel.reminder_mail_body', '%link');
             } else {
-                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link');
+                $body = ConfigHelper::getConfig('userpanel.reminder_sms_body', '%link');
             }
 
             $body = $this->pinRecoveryMessage(
                 $customer,
                 $pinResetUrl,
                 $body,
-                $remindform['type'] == 1 ? "\n" : ' ',
+                $emailReminder ? "\n" : ' ',
                 time()
             );
             if ($body === null) {
@@ -249,18 +238,18 @@ class Session
                 return;
             }
 
-            if ($remindform['type'] == 1) {
+            if ($emailReminder) {
                 $LMS->SendMail(
-                    $remindform['email'],
+                    $customer['reminder_recipient'],
                     array('From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
-                        'To' => '<' . $remindform['email'] . '>',
+                        'To' => '<' . $customer['reminder_recipient'] . '>',
                         'Subject' => $subject),
                     $body
                 );
             } else {
                 $sms_options = $LMS->getCustomerSMSOptions();
 
-                $LMS->SendSMS($phone, $body, null, $sms_options ?? null);
+                $LMS->SendSMS($customer['reminder_recipient'], $body, null, $sms_options ?? null);
             }
             $this->error = trans('If the provided data is correct, credential reminder has been sent.');
             return;
@@ -1612,7 +1601,7 @@ class Session
         return check_email($sender) && !ConfigHelper::getConfig('mail.debug_email');
     }
 
-    private function codeDeliveryContacts(bool $emailAvailable, bool $smsAvailable): array
+    private function codeDeliveryContacts(bool $emailAvailable, bool $smsAvailable, ?int $customerId = null): array
     {
         $mask = ($emailAvailable ? CONTACT_EMAIL : 0)
             | ($smsAvailable ? CONTACT_MOBILE | CONTACT_LANDLINE : 0);
@@ -1627,7 +1616,7 @@ class Session
                         WHERE flagged.customerid = cc.customerid AND (flagged.type & ?) > 0
                     ))
                 ORDER BY cc.id',
-                [$this->id, $mask, CONTACT_DISABLED, CONTACT_USERPANEL_LOGIN, CONTACT_USERPANEL_LOGIN]
+                [$customerId ?? $this->id, $mask, CONTACT_DISABLED, CONTACT_USERPANEL_LOGIN, CONTACT_USERPANEL_LOGIN]
             );
             foreach ($rows ?: [] as $row) {
                 $email = (bool) ($row['type'] & CONTACT_EMAIL);
@@ -2040,30 +2029,21 @@ class Session
     private function pinRecoveryMessage(array $customer, string $pinResetUrl, string $body, string $separator, int $now): ?string
     {
         $recoveryCustomer = $this->getPinResetCustomer($customer['id']);
-        $app = !empty($recoveryCustomer['app_enabled']);
-        $step = intdiv($now, self::PIN_APP_PERIOD);
-        $pinResetCode = !$recoveryCustomer ? null : ($app
-            ? ($step > self::pinAppLastUsedStep($recoveryCustomer)
-                ? $this->pinAppCode($recoveryCustomer, $step)
-                : null)
-            : ($this->getPinResetCodes($recoveryCustomer, $now)[0] ?? null));
+        $pinResetCode = $recoveryCustomer ? ($this->getPinResetCodes($recoveryCustomer, $now)[0] ?? null) : null;
         if ($pinResetCode === null) {
             return null;
         }
 
         $pinResetLink = $pinResetUrl . (str_contains($pinResetUrl, '?') ? '&' : '?') . 'pinreset='
-            . ($app ? 'app' : $customer['id'] . '-' . $pinResetCode);
-        if (strpos($body, '%link') === false && ($app || strpos($body, '%pin') === false)) {
+            . $customer['id'] . '-' . $pinResetCode;
+        if (strpos($body, '%link') === false && strpos($body, '%pin') === false && strpos($body, '%code') === false) {
             $body .= $separator . '%link';
-        }
-        if ($app && strpos($body, '%code') === false && strpos($body, '%pin') === false) {
-            $body .= $separator . self::formatOneTimeCode('%code');
         }
 
         return strtr($body, [
             '%id' => $customer['id'],
-            '%pin' => $app ? $pinResetCode : $pinResetLink,
-            '%code' => $pinResetCode,
+            '%pin' => $pinResetLink,
+            '%code' => $pinResetLink,
             '%link' => $pinResetLink,
             '%extid' => $customer['extid'] ?? '',
             '%login' => $customer['id'],
@@ -2231,7 +2211,7 @@ class Session
 
     private function isPinResetCodeValid($customer, string $code): bool
     {
-        if (!$customer || !empty($customer['app_enabled'])) {
+        if (!$customer) {
             return false;
         }
 

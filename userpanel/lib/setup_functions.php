@@ -56,7 +56,7 @@ function userpanelRecoverySettings()
     return [
         'pin_reset_link_validity' => [
             'default' => 600, 'max' => UserpanelPinRecoveryKeys::MAX_LINK_VALIDITY,
-            'label' => trans('PIN reset link validity without an authenticator (seconds)'),
+            'label' => trans('PIN reset link validity (seconds)'),
         ],
         'pin_recovery_require_https' => [
             'default' => 1, 'checkbox' => true,
@@ -320,8 +320,8 @@ function module_setup()
     $SMARTY->assign('hint', ConfigHelper::getConfig('userpanel.hint', 'modern'));
     $SMARTY->assign('hide_nodes_modules', ConfigHelper::getConfig('userpanel.hide_nodes_modules', 0));
     $SMARTY->assign('reminder_mail_subject', ConfigHelper::getConfig('userpanel.reminder_mail_subject', trans('credential reminder')));
-    $SMARTY->assign('reminder_mail_body', ConfigHelper::getConfig('userpanel.reminder_mail_body', "ID: %id\n%link"));
-    $SMARTY->assign('reminder_sms_body', ConfigHelper::getConfig('userpanel.reminder_sms_body', 'ID: %id %link'));
+    $SMARTY->assign('reminder_mail_body', ConfigHelper::getConfig('userpanel.reminder_mail_body', '%link'));
+    $SMARTY->assign('reminder_sms_body', ConfigHelper::getConfig('userpanel.reminder_sms_body', '%link'));
 
     $SMARTY->assign('reminder_type', ConfigHelper::getConfig('userpanel.reminder_type', USERPANEL_REMINDER_TYPE_ID));
     $SMARTY->assign('auth_type', ConfigHelper::getConfig('userpanel.auth_type', USERPANEL_AUTH_TYPE_ID_PIN));
