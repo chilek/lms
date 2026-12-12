@@ -6573,3 +6573,6 @@ $_LANG['<p>Enter an absolute path to the key file outside the web root (recommen
 $_LANG['Cannot read the configured HMAC key file'] = 'Nie można odczytać skonfigurowanego pliku klucza HMAC';
 $_LANG['Changing the HMAC key file path invalidates existing PIN reset links. Customers must reconnect their apps.'] = 'Zmiana ścieżki pliku klucza HMAC unieważni dotychczasowe linki resetu PIN-u. Klienci muszą ponownie dodać eBOK do aplikacji.';
 $_LANG['Set an absolute path to a readable file containing a Base64-encoded 32-byte key outside the web root.'] = 'Podaj bezwzględną ścieżkę do pliku poza katalogiem publicznym WWW. Plik musi być czytelny dla PHP i zawierać 32-bajtowy klucz zakodowany w Base64.';
+
+$_LANG['eBOK login'] = 'panel abonencki';
+$_LANG['Use this contact for eBOK login codes.'] = 'Użyj tego kontaktu do wysyłania kodów logowania eBOK.';
