@@ -278,6 +278,7 @@ if ($SESSION->islogged) {
 
     $divisionId = $LMS->GetCustomerDivision($SESSION->id);
     ConfigHelper::setFilter($divisionId);
+    $SMARTY->assign('pin_app_available', $SESSION->hasPinAppKey());
 
     if (ConfigHelper::checkConfig('userpanel.hide_nodes_modules')) {
         if (!$DB->GetOne('SELECT COUNT(*) FROM vnodes WHERE ownerid = ? LIMIT 1', array($SESSION->id))) {
@@ -336,7 +337,18 @@ if ($SESSION->islogged) {
 } elseif (isset($_GET['pinreset'])) {
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
-    $SMARTY->assign('pinreset', $SESSION->resetPin($_GET['pinreset'], $_POST['pinreset'] ?? null));
+    $pinData = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['pinreset'] ?? null) : null;
+    $appReset = $_GET['pinreset'] === 'app';
+    if (!Session::pinRecoveryTransportAllowed()) {
+        $pinReset = ['unavailable' => trans('PIN recovery requires a secure HTTPS connection.')];
+    } elseif ($appReset) {
+        $pinReset = Session::pinAppEnabled()
+            ? $SESSION->resetPinWithApp($pinData)
+            : ['unavailable' => trans('PIN recovery with an app is not available. Use a PIN reminder or contact support.')];
+    } else {
+        $pinReset = $SESSION->resetPin($_GET['pinreset'], $pinData);
+    }
+    $SMARTY->assign('pinreset', $pinReset);
     $SMARTY->display('pinreset.html');
 } else {
     $SMARTY->assign('error', $SESSION->error);

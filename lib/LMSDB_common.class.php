@@ -25,7 +25,7 @@
  */
 
 // here should be always the newest version of database!
-define('DBVERSION', '2026120801');
+define('DBVERSION', '2026121300');
 
 /**
  *
@@ -129,19 +129,30 @@ abstract class LMSDB_common implements LMSDBInterface
      *
      * @param string $query
      * @param array $inputarray
+     * @param bool $sensitive Do not include bound values or driver errors in diagnostics.
      * @return int|false
      */
-    public function Execute($query, ?array $inputarray = null)
+    public function Execute($query, #[\SensitiveParameter] ?array $inputarray = null, bool $sensitive = false)
     {
         if ($this->debug) {
             $start = microtime(true);
         }
 
-        if (!$this->_driver_execute($this->_query_parser($query, $inputarray))) {
+        try {
+            $result = $this->_driver_execute($this->_query_parser($query, $inputarray));
+        } finally {
+            if ($sensitive) {
+                $this->_query = $query;
+            }
+        }
+        if (!$result) {
             $this->errors[] = array(
                 'query' => $this->_query,
-                'error' => $this->_driver_geterror(),
+                'error' => $sensitive ? 'Sensitive SQL statement failed' : $this->_driver_geterror(),
             );
+            if ($sensitive) {
+                return false;
+            }
         } elseif ($this->debug) {
             $sqlQueryTime =  microtime(true) - $start;
 

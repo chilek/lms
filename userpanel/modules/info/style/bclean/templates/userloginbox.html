@@ -14,6 +14,11 @@
 				{button id="updatepinbtn" class="btn btn-primary btn-sm" data_toggle="modal" data_target="#updatepinbox" accesskey="P" icon="modify" label="Change"}
 			{/if}
 		</li>
+		{if !empty($pin_app_available)}
+			<li class="list-group-item">
+				{button type="link" class="btn btn-primary btn-sm" href="?m=info&amp;f=pinresetapp" data_toggle="modal" data_target="#pinappbox" icon="key" label="Set up PIN recovery"}
+			</li>
+		{/if}
 	</ul>
 </div>
 
@@ -53,9 +58,89 @@
 	</div>
 </div>
 
+{if !empty($pin_app_available)}
+<div class="modal fade" id="pinappbox" tabindex="-1" role="dialog" aria-labelledby="pinappbox-title" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="pinappbox-title">{trans("Set up PIN recovery")}</h4>
+				{button class="close" data_dismiss="modal" icon="cancel" aria_label={trans("Close")}}
+			</div>
+			<div class="modal-body">
+				<p class="pin-app-loading" role="status">{trans("Loading")}</p>
+				<p class="pin-app-load-error alert alert-danger" role="alert" hidden>{trans("Operation failed!")}</p>
+				<div class="pin-app-content"></div>
+			</div>
+			<div class="modal-footer">
+				<div class="pin-app-footer-actions"></div>
+				{button class="btn btn-secondary" data_dismiss="modal" icon="close" label="Close"}
+			</div>
+		</div>
+	</div>
+</div>
+{/if}
+
 <script>
 
 	$(function() {
+		{if !empty($pin_app_available)}
+		var pinAppModal = $('#pinappbox');
+		var pinAppContent = pinAppModal.find('.pin-app-content');
+		var pinAppActions = pinAppModal.find('.pin-app-footer-actions');
+		var pinAppLoading = pinAppModal.find('.pin-app-loading');
+		var pinAppError = pinAppModal.find('.pin-app-load-error');
+		var pinAppVisible = false;
+		var pinAppRequest;
+
+		function loadPinApp(data) {
+			if (pinAppRequest) {
+				return;
+			}
+			pinAppError.prop('hidden', true);
+			pinAppLoading.prop('hidden', false);
+			pinAppActions.find('button[type="submit"]').prop('disabled', true);
+			pinAppRequest = $.ajax({
+				url: '?m=info&f=pinresetapp&popup=1',
+				method: data === undefined ? 'GET' : 'POST',
+				data: data,
+				dataType: 'html'
+			}).done(function(response) {
+				if (!pinAppVisible) {
+					return;
+				}
+				var content = $($.parseHTML(response));
+				if (content.filter('.pin-app-setup').length) {
+					var actions = content.filter('.pin-app-setup').find('.pin-app-actions');
+					pinAppContent.empty().append(content);
+					pinAppActions.empty().append(actions.children());
+					actions.remove();
+				} else {
+					pinAppError.prop('hidden', false);
+				}
+			}).fail(function() {
+				if (pinAppVisible) {
+					pinAppError.prop('hidden', false);
+				}
+			}).always(function() {
+				pinAppRequest = null;
+				pinAppLoading.prop('hidden', true);
+				pinAppActions.find('button[type="submit"]').prop('disabled', false);
+			});
+		}
+
+		pinAppModal.on('show.bs.modal', function() {
+			pinAppVisible = true;
+			loadPinApp();
+		}).on('hide.bs.modal', function() {
+			pinAppVisible = false;
+			pinAppContent.empty();
+			pinAppActions.empty();
+		}).on('submit', 'form', function(event) {
+			event.preventDefault();
+			loadPinApp($(this).serialize());
+		});
+		{/if}
+
 		$('#updatepinbtn').click(function() {
 			$($(this).attr('data-target')).find('.alert').remove();
 		});
