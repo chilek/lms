@@ -418,6 +418,7 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
 
         switch ($privacy) {
             case 0:
+            default:
                 if ($event_user_assignments) {
                     $privacy_condition = ' AND (private = 0 OR (private = 1 AND (userid = ' . $current_user_id . ' OR EXISTS (SELECT 1 FROM eventassignments WHERE eventassignments.eventid = events.id AND eventassignments.userid = ' . $current_user_id . '))))';
                 } else {
@@ -433,9 +434,6 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
                 } else {
                     $privacy_condition = ' AND private = 1 AND userid = ' . $current_user_id;
                 }
-                break;
-            default:
-                $privacy_condition = '';
                 break;
         }
 
