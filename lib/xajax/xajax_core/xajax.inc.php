@@ -1083,7 +1083,7 @@ function xajaxErrorHandler($errno, $errstr, $errfile, $errline)
         $errTypeStr = 'USER WARNING';
     } else if ($errno == E_USER_ERROR) {
         $errTypeStr = 'USER FATAL ERROR';
-    } else if (defined('E_STRICT') && $errno == E_STRICT) {
+    } else if (PHP_VERSION_ID < 80400 && defined('E_STRICT') && $errno == E_STRICT) {
         return;
     } else {
         $errTypeStr = 'UNKNOWN: ' . $errno;
