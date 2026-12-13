@@ -47,6 +47,12 @@
 					<option value="">{trans("— all —")}</option>
 				</select>
 			</label>
+			<label class="customer-location-filter">
+				{trans("Location")}
+				<select class="customer-location">
+					<option value="">{trans("— all —")}</option>
+				</select>
+			</label>
 			<label class="expired-filter">
 				<input type="checkbox" class="expired" value="1"{if $expired} checked{/if}>
 				{trans("<!assignment>Expired")}
@@ -193,6 +199,8 @@
 					lms-ui-assignment-not-commited
 				{/if}"
 				data-tariff-type="{$a.tarifftype}"
+				data-location="{$a.recipient_location|default:''|trim|escape}"
+				data-location2="{$a.recipient_location2|default:''|trim|escape}"
 				data-expired="{$a.expired}"
 				data-period="{$a.period}"
 				data-commited="{$a.commited}"
@@ -712,6 +720,11 @@
 			}
 
 			var rows = tab_elem.find('.lms-ui-tab-table-row' + selector);
+			var selectedLocation = tab_elem.find('.customer-location').val();
+			rows = rows.filter(function() {
+				return matchesCustomerLocation(this, selectedLocation);
+			});
+
 			var backgrounds = ['lucid', 'light'];
 			tab_elem.find('.lms-ui-tab-table-row[data-tariff-type]').hide().removeClass(backgrounds.join(' '));
 			rows.show().each(function (key) {
@@ -828,12 +841,14 @@
 		tab_elem.find('.document').change(updateAssignments);
 		tab_elem.find('.separate-document').change(updateAssignments);
 		tab_elem.find('.period-selection').change(updateAssignments);
+		tab_elem.find('.customer-location').change(updateAssignments);
 		tab_elem.find('.expired').change(updateAssignments);
 		tab_elem.find('.commited').change(updateAssignments);
 		tab_elem.find('.clear-filter').click(function() {
 			tab_elem.find('.document').val('');
 			tab_elem.find('.separate-document').val('');
 			tab_elem.find('.period-selection').val('');
+			tab_elem.find('.customer-location').val('');
 			tab_elem.find('.assignment-type').val('');
 			tab_elem.find('.expired').prop('checked', false);
 			tab_elem.find('.commited').prop('checked', true).trigger('change');
