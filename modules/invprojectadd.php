@@ -52,7 +52,7 @@ $layout['pagetitle'] = trans('New investment project');
 
 $SESSION->add_history_entry();
 
-$SMARTY->assign('invprojectadd', $invproject);
+$SMARTY->assign('invprojectadd', $invproject ?? []);
 $SMARTY->assign('divisions', $LMS->GetDivisions());
 $SMARTY->assign('error', $error);
 $SMARTY->display('invproject/invprojectadd.html');

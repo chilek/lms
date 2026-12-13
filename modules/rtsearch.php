@@ -417,7 +417,7 @@ if (isset($search) || isset($_GET['s'])) {
             $ncategories[] = $category;
         }
     }
-    $categories = $ncategories;
+    $categories = $ncategories ?? [];
 }
 
 function netnode_changed($netnodeid, $netdevid)
