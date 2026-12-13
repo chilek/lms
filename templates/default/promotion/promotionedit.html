@@ -138,7 +138,7 @@
 						<div class="promotion-attachment">
 							<div class="promoattachrow{if $promoattach.type <= 0} promoattach{if $promotion.attachments[$promoattach.id].deleted} blend crossed{/if}{/if}">
 								<a href="#">
-									<i class="fa-fw lms-ui-icon-{if $promotion.attachments[$promoattach.id].deleted}cancel{else}delete{/if}"
+									<i class="lms-ui-icon-{if $promotion.attachments[$promoattach.id].deleted}cancel{else}delete{/if}"
 										{if $promoattach.type == 1} style="visibility: hidden;"{/if}></i>
 								</a>
 								{$class = ""}

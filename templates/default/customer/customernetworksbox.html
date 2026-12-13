@@ -11,7 +11,7 @@
 			{if $customerinfo.status != $smarty.const.CSTATUS_INTERESTED && !$customerinfo.deleted}
 				<a href="?m=netadd&ownerid={$customerinfo.id}">
 					{trans("New Network")}
-					{icon name="next" class="fa-fw"}
+					{icon name="next"}
 				</a>
 			{/if}
 		{/tab_header_cell}

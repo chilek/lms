@@ -135,7 +135,7 @@
 						{if $customerpanel}{strip}
 							<a href="?m=customerinfo&id={$customerinfo.id}">
 								{trans('Navigate to the customer')}
-								{icon name="next" class="fa-fw"}
+								{icon name="next"}
 							</a>
 						{/strip}{/if}
 					</div>
@@ -167,7 +167,7 @@
 									{if !empty($customerinfo.origin)}
 										<tr>
 											<td>
-												{icon name="origin" class="fa-fw"}
+												{icon name="origin"}
 											</td>
 											<td>
 												{trans($_ORIGINS[$customerinfo.origin])}
@@ -446,10 +446,10 @@
 										{if $v.location_address_type != $smarty.const.BILLING_ADDRESS && $v.location_address_type != $smarty.const.POSTAL_ADDRESS}
 											<tr>
 												{if $v.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
-													{$icon  = 'lms-ui-icon-default-customer-location fa-fw'}
+													{$icon  = 'lms-ui-icon-default-customer-location'}
 													{$title = trans('default location address')}
 												{else}
-													{$icon  = 'lms-ui-icon-customer-location fa-fw'}
+													{$icon  = 'lms-ui-icon-customer-location'}
 													{$title = trans('location/recipient address')}
 												{/if}
 

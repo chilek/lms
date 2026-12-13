@@ -34,7 +34,7 @@
 		<INPUT type="submit" class="hiddenbtn">
 
 		{box_container id="event"}
-			{box_header icon="timetable" label="Title:" icon_class="fa-fw"}
+			{box_header icon="timetable" label="Title:"}
 				<INPUT type="text" name="event[title]" id="event[title]" value="{$event.title|escape}" required size="50" {tip text="Enter event title" trigger="title"}>
 			{/box_header}
 
@@ -42,7 +42,7 @@
 				{box_panel}
 					{block name="eventmodify_left_panel"}
 
-					{box_row icon="uptime" label="Time:" icon_class="fa-fw"}
+					{box_row icon="uptime" label="Time:"}
 						{if $layout.module == 'eventadd'}
 							{$allow_past_date = ConfigHelper::checkConfig('timetable.allow_past_events', ConfigHelper::checkConfig('phpui.timetable_allow_past_events', true))}
 						{else}
@@ -52,7 +52,7 @@
 							allow_past_date=$allow_past_date}
 					{/box_row}
 
-					{box_row icon="description" label="Description:" icon_class="fa-fw"}
+					{box_row icon="description" label="Description:"}
 						<TEXTAREA name="event[description]" id="description" cols="50" rows="5"
 								{tip text="Enter additional information (optional)" class="lms-ui-wysiwyg-editor" trigger="description"}
 								{if isset($event.wysiwyg.description)} data-wysiwyg="{$event.wysiwyg.description}"{/if}>{$event.description|escape}</TEXTAREA>
@@ -64,14 +64,14 @@
 				{box_panel}
 					{block name="eventmodify_right_panel"}
 
-					{box_row icon="status" label="Availability:" icon_class="fa-fw"}
+					{box_row icon="status" label="Availability:"}
 						<label>
 							<INPUT type="checkbox" name="event[private]" {tip text="Select event's status"}{if $event.private}CHECKED{/if}>
 							{trans("private")}
 						</label>
 					{/box_row}
 
-					{box_row icon="type" label="Type:" icon_class="fa-fw"}
+					{box_row icon="type" label="Type:"}
 						<select name="event[type]" size="1">
 							{foreach Localisation::arraySort($_EVENTTYPES, 'label') as $idx => $eventtype}
 								<option value="{$idx}"
@@ -81,7 +81,7 @@
 						</select>
 					{/box_row}
 
-					{box_row icon="division" label="Division" icon_class="fa-fw"}
+					{box_row icon="division" label="Division"}
 						<select name="event[divisionid]" size="1">
 							<option value="">{trans("— none —")}</option>
 								{foreach $divisions as $division}
@@ -93,7 +93,7 @@
 						</select>
 					{/box_row}
 
-					{box_row icon="customer" label="Customer:" icon_class="fa-fw"}
+					{box_row icon="customer" label="Customer:"}
 						{if $layout.module == 'eventedit' || (empty($event.ticketid) && empty($event.customerid))}
 							{$customer_selector='[name=&quot;event[custid]&quot;]'}
 							{$address_selector='[name=&quot;event[address_id]&quot;]'}
@@ -109,7 +109,7 @@
 						{/if}
 					{/box_row}
 
-					{box_row icon="location" label="Location:" icon_class="fa-fw"}
+					{box_row icon="location" label="Location:"}
 						{if !isset($event.ticketid) || empty($event.ticket.address_id)}
 							{include file="customer/customeraddresses.html" id="customer_addresses" name="event[address_id]" trigger="address_id"}
 						{else}
@@ -118,7 +118,7 @@
 					{/box_row}
 
 					{$visibility=!empty($netnodelist)}
-					{box_row class="netnode-row" icon="netnode" label="Network node" visible=$visibility icon_class="fa-fw"}
+					{box_row class="netnode-row" icon="netnode" label="Network node" visible=$visibility}
 						{if empty($netnodeid)}
 							{network_node_selection
 								id='netnodeid'
@@ -137,7 +137,7 @@
 					{/box_row}
 
 					{$visibility=!empty($netdevlist)}
-					{box_row icon="netdev" label="Device" field_id="eventnetdevs" icon_class="fa-fw" visible=$visibility}
+					{box_row icon="netdev" label="Device" field_id="eventnetdevs" visible=$visibility}
 						{if empty($netdevid)}
 							{include file="rt/rtnetdevs.html" form="event"}
 						{else}
@@ -147,7 +147,7 @@
 					{/box_row}
 
 					{$visibility=!empty($nodes)}
-					{box_row class="node-row" icon="node" label="Node:" icon_class="fa-fw" visible=$visibility}
+					{box_row class="node-row" icon="node" label="Node:" visible=$visibility}
 						{if !empty($event.ticketid) || !empty($nodes)}
 							<select class="node-list" name="event[nodeid]" {tip text="Select node"}>
 								<option value="">{trans("— none —")}</option>
@@ -165,7 +165,7 @@
 						{/if}
 					{/box_row}
 
-					{box_row icon="user" label="Users:" field_class="multiselect" icon_class="fa-fw"}
+					{box_row icon="user" label="Users:" field_class="multiselect"}
 						<select name="event[userlist][]" class="lms-ui-advanced-select-test" id="userlist" multiple
 								{if ConfigHelper::checkConfig('timetable.event_user_required', ConfigHelper::checkConfig('phpui.event_user_required'))}required{/if}>
 							{foreach $userlist as $user}
@@ -218,12 +218,12 @@
 						{/capture}
 					{/function}
 
-					{box_row icon="note" icon_class="fa-fw" label="Note:"}
+					{box_row icon="note" label="Note:"}
 						<textarea name="event[note]" cols="50" rows="5" {tip text="Enter note (optional)"}>{$event.note|escape}</textarea>
 					{/box_row}
 
 					{if $layout.module == 'eventedit'}
-						{box_row icon="helpdesk" icon_class="fa-fw" label="Assign ticket"}
+						{box_row icon="helpdesk" label="Assign ticket"}
 							<input type="hidden" name="event[ticketid]" value="0">
 							{list id="eventedit-ticket" tipid="ticketid" tip="Test" items=$event.ticket
 								field_name_pattern="event[ticketid]" item_content="event_ticket_item_content"}
@@ -231,7 +231,7 @@
 					{/if}
 
 {if $layout.module == 'eventadd'}
-						{box_row icon="helpdesk" label="<!ticket-event>Ticket:" icon_class="fa-fw"}
+						{box_row icon="helpdesk" label="<!ticket-event>Ticket:"}
 							<label for="helpdesk-none">
 								<input type="radio" class="helpdesk-assign-selection" id="helpdesk-none" name="event[helpdesk]" value="none"{if $event.helpdesk == 'none'} checked{/if}>
 								{trans("<!ticket-event>none")}

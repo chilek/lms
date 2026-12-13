@@ -19,7 +19,7 @@
 			{if $customerinfo.status != $smarty.const.CSTATUS_INTERESTED && ! $customerinfo.deleted}
 				<a href="?m=nodeadd&ownerid={$customerinfo.id}">
 					{trans("New Node")}
-					{icon name="next" class="fa-fw"}
+					{icon name="next"}
 				</a>
 			{/if}
 		{/tab_header_cell}
@@ -156,13 +156,13 @@
 											<div class="network-popup">
 												{if !empty($node.vlanid)}
 													<div class="network-popup-row"">
-														{icon name="vlan" class="fa-fw"}
+														{icon name="vlan"}
 														<strong>{$node.vlanid}</strong>
 													</div>
 												{/if}
 												{if strlen($node.netnotes)}
 													<div class="network-popup-row">
-														{icon name="notes" class="fa-fw"}
+														{icon name="notes"}
 														<table>
 															<tr>
 																<td class="fall superlight">

@@ -29,12 +29,12 @@
 			{if ConfigHelper::checkPrivileges('messaging', 'messaging_creation')}
 				<a href="?m=messageadd&customerid={$customerinfo.id}">
 					{trans("New Message")}
-					{icon name="next" class="fa-fw"}
+					{icon name="next"}
 				</a>
 			{/if}
 			<a href="?m=messagelist&cid={$customerinfo.id}">
 				{trans("All Messages")}
-				{icon name="next" class="fa-fw"}
+				{icon name="next"}
 			</a>
 		{/tab_header_cell}
 	{/tab_header}
@@ -90,13 +90,13 @@
 					</TD>
 					<TD class="bold" onClick="return self.location.href='?m=messageinfo&id={$item.id}'">
 						{if $item.type == $smarty.const.MSG_MAIL}
-							<i class="lms-ui-icon-mail fa-fw"></i>
+							<i class="lms-ui-icon-mail"></i>
 						{elseif $item.type == $smarty.const.MSG_WWW}
-							<i class="lms-ui-icon-web fa-fw"></i>
+							<i class="lms-ui-icon-web"></i>
 						{elseif $item.type == $smarty.const.MSG_USERPANEL || $item.type == $smarty.const.MSG_USERPANEL_URGENT}
-							<i class="lms-ui-icon-userpanel fa-fw"></i>
+							<i class="lms-ui-icon-userpanel"></i>
 						{else}
-							<i class="lms-ui-icon-sms fa-fw"></i>
+							<i class="lms-ui-icon-sms"></i>
 						{/if}
 						{$item.subject|escape}
 					</TD>
@@ -114,7 +114,7 @@
 					<td class="text-right nobr">
 						{if !empty($message.startdate)}
 							{if !empty($item.attempts)}
-								{icon name="reload" class="fa-fw"}
+								{icon name="reload"}
 							{/if}
 							{$item.attempts}
 						{/if}

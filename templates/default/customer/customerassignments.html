@@ -88,12 +88,12 @@
 				{if ConfigHelper::checkPrivileges('finances_management', 'assignment_management', 'financial_operations')}
 					<a href="?m=customerassignmentadd&id={$customerinfo.id}{if isset($nodeinfo.id)}&nodeid={$nodeinfo.id}{/if}">
 						{trans("New Liability")}
-						{icon name="next" class="fa-fw"}
+						{icon name="next"}
 					</a>
 					<input type="hidden" value="{$customerinfo.id}">
 					<a class="delete-all-assignments" href="#">
 						{trans("Delete all")}
-						{icon name="next" class="fa-fw"}
+						{icon name="next"}
 					</a>
 				{/if}
 			{/if}
