@@ -711,9 +711,10 @@
 				selector = '[data-tariff-type]';
 			}
 
+			var rows = tab_elem.find('.lms-ui-tab-table-row' + selector);
 			var backgrounds = ['lucid', 'light'];
 			tab_elem.find('.lms-ui-tab-table-row[data-tariff-type]').hide().removeClass(backgrounds.join(' '));
-			tab_elem.find('.lms-ui-tab-table-row' + selector).show().each(function (key) {
+			rows.show().each(function (key) {
 				$(this).addClass(backgrounds[key & 1]);
 			});
 
@@ -725,7 +726,7 @@
 			var total_net_disc_value = {};
 			var total_net_discount = {};
 			var total_gross_discount = {};
-			tab_elem.find('.lms-ui-tab-table-row' + selector).each(function () {
+			rows.each(function () {
 				total_downceil += parseInt($(this).attr('data-downceil'));
 				total_upceil += parseInt($(this).attr('data-upceil'));
 				{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
