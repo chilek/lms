@@ -133,9 +133,7 @@
             </td>
             <td>
                 <select name="startupmodule" size="1" form="general-settings-form">
-                    {$menu2 = $menu}
-                    {array_multisort(Utils::array_column($menu2, 'name'), SORT_LOCALE_STRING, $menu2)}
-                    {foreach $menu2 as $m}
+                    {foreach $startup_modules as $m}
                         {if $m.module !== "logout"}
                             <option value="{$m.module}" {if $startupmodule == $m.module}selected{/if}>{$m.name}</option>
                         {/if}
