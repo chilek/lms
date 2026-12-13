@@ -31,7 +31,7 @@
         {/if}
         {user_compact_list limit=ConfigHelper::getConfig('timetable.row_user_limit', ConfigHelper::getConfig('phpui.timetable_user_row_limit', 4)) userlist=$event.userlist}
         {if $event.userlist}
-            {$imadded = in_array($layout.logid, array_column($event.userlist, 'id'))}
+            {$imadded = in_array($layout.logid, Utils::array_column($event.userlist, 'id'))}
         {else}
             {$imadded = false}
         {/if}
