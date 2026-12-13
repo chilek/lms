@@ -43,7 +43,7 @@ function userpanelRecoverySettings()
     return [
         'url' => ['default' => '', 'label' => trans('Fallback HTTPS address for PIN recovery')],
         'pin_reset_link_validity' => [
-            'default' => 600, 'max' => UserpanelPinRecoveryKeys::MAX_LINK_VALIDITY,
+            'default' => 600, 'max' => 3600,
             'label' => trans('PIN reset link validity without an authenticator (seconds)'),
         ],
         'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
