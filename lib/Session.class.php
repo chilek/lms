@@ -120,7 +120,8 @@ class Session
         }
         if (!empty($settings)) {
             if (isset($settings['persistentsettings'])) {
-                $this->_persistent_settings = unserialize($settings['persistentsettings']);
+                $persistentSettings = unserialize($settings['persistentsettings']);
+                $this->_persistent_settings = is_array($persistentSettings) ? $persistentSettings : [];
             }
             $settings = unserialize($settings['settings']);
             if (!empty($settings) && (!isset($settings['mtime'])
