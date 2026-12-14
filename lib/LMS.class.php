@@ -2326,6 +2326,11 @@ class LMS
         return $manager->GetQueueContents($params);
     }
 
+    public function collectUserTicketStatistics(array $queues, $start, $end, callable $record, bool $includeUncategorized = false)
+    {
+        $this->getHelpdeskManager()->collectUserTicketStatistics($queues, $start, $end, $record, $includeUncategorized);
+    }
+
     public function GetUserRightsRT($user, $queue, $ticket = null)
     {
         $manager = $this->getHelpdeskManager();
