@@ -3508,6 +3508,21 @@ CREATE TABLE up_pin_tokens (
 );
 CREATE INDEX up_pin_tokens_customerid_idx ON up_pin_tokens (customerid);
 
+DROP TABLE IF EXISTS up_ticket_preview_tokens CASCADE;
+CREATE TABLE up_ticket_preview_tokens (
+    token varchar(64) NOT NULL,
+    ticketid integer NOT NULL
+        CONSTRAINT up_ticket_preview_tokens_ticketid_fkey REFERENCES rttickets (id) ON DELETE CASCADE,
+    customerid integer NOT NULL
+        CONSTRAINT up_ticket_preview_tokens_customerid_fkey REFERENCES customers (id) ON DELETE CASCADE,
+    queueid integer NOT NULL,
+    source smallint NOT NULL,
+    expires bigint NOT NULL,
+    PRIMARY KEY (token)
+);
+CREATE INDEX up_ticket_preview_ticket_idx ON up_ticket_preview_tokens (ticketid);
+CREATE INDEX up_ticket_preview_expires_idx ON up_ticket_preview_tokens (expires);
+
 /* ---------------------------------------------------
  Functions and Views
 ------------------------------------------------------*/
@@ -5069,6 +5084,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026120801');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026121001');
 
 COMMIT;

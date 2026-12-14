@@ -258,23 +258,6 @@ foreach ($message_files as $message_file) {
 
             $formatted_phone = preg_replace('/^([0-9]{3})([0-9]{3})([0-9]{3})$/', '$1 $2 $3', $phone);
 
-            if ($mms_detected) {
-                if (!empty($customer_mms_auto_reply_body)) {
-                    $LMS->SendSMS($phone, $customer_mms_auto_reply_body, null, $LMS->getCustomerSMSOptions());
-                    sleep(1);
-                }
-            } elseif ($voicecall_detected) {
-                if (!empty($customer_voicecall_auto_reply_body)) {
-                    $LMS->SendSMS($phone, $customer_voicecall_auto_reply_body, null, $LMS->getCustomerSMSOptions());
-                    sleep(1);
-                }
-            } else {
-                if (!empty($customer_auto_reply_body)) {
-                    $LMS->SendSMS($phone, $customer_auto_reply_body, null, $LMS->getCustomerSMSOptions());
-                    sleep(1);
-                }
-            }
-
             if (empty($customers) || count($customers) > 1) {
                 $customer = null;
             } else {
@@ -318,6 +301,32 @@ foreach ($message_files as $message_file) {
             'categories' => $cats,
             'source' => RT_SOURCE_SMS,
         ));
+
+        if (!empty($phone)) {
+            $autoReplyBody = $mms_detected
+                ? $customer_mms_auto_reply_body
+                : ($voicecall_detected ? $customer_voicecall_auto_reply_body : $customer_auto_reply_body);
+            if (!empty($autoReplyBody)) {
+                $allowPreview = false;
+                if (!empty($customer['cid'])) {
+                    foreach ($LMS->GetCustomerContacts($customer['cid'], CONTACT_MOBILE) as $contact) {
+                        if (($contact['type'] & (CONTACT_MOBILE | CONTACT_HELPDESK_NOTIFICATIONS | CONTACT_DISABLED))
+                            == (CONTACT_MOBILE | CONTACT_HELPDESK_NOTIFICATIONS)
+                            && preg_replace('/^(\+)?' . $prefix . '/', '', preg_replace('/[\s-]/', '', $contact['contact'])) === $phone) {
+                            $allowPreview = true;
+                            break;
+                        }
+                    }
+                }
+                $LMS->SendSMS(
+                    $phone,
+                    $LMS->replaceCustomerTicketUrl($autoReplyBody, $tid, true, false, $allowPreview),
+                    null,
+                    $LMS->getCustomerSMSOptions()
+                );
+                sleep(1);
+            }
+        }
 
         if ($newticket_notify) {
             if (!empty($helpdesk_sender_name)) {
@@ -398,7 +407,7 @@ foreach ($message_files as $message_file) {
 
                 if (!$mms_detected && !$voicecall_detected) {
                     if (!empty($queuedata['newticketsubject']) && !empty($queuedata['newticketbody']) && !empty($emails)) {
-                        $custmail_subject = $queuedata['newticketsubject'];
+                        $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['newticketsubject'], $tid);
                         $custmail_subject = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($tid) {
@@ -411,7 +420,7 @@ foreach ($message_files as $message_file) {
                             trans('SMS from $a', (empty($phone) ? trans("unknown") : $formatted_phone)),
                             $custmail_subject
                         );
-                        $custmail_body = $queuedata['newticketbody'];
+                        $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketbody'], $tid, true);
                         $custmail_body = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($tid) {
@@ -440,7 +449,7 @@ foreach ($message_files as $message_file) {
                     }
 
                     if (!empty($queuedata['newticketsmsbody']) && !empty($mobile_phones)) {
-                        $custsms_body = $queuedata['newticketsmsbody'];
+                        $custsms_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketsmsbody'], $tid, true);
                         $custsms_body = preg_replace_callback(
                             '/%(\\d*)tid/',
                             function ($m) use ($tid) {

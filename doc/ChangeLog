@@ -1361,6 +1361,12 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - enhancement: %userpanel-ticket-url in helpdesk customer notifications and new ticket confirmations from
+    lms-rtparser.php and lms-sms2rt.php; read-only, sessionless ticket preview with expiring hashed tokens,
+    no attachments or internal notes, login required to reply (userpanel.ticket_preview_queues: semicolon-separated
+    queue IDs, empty by default - the link is added only for listed queues; userpanel.ticket_preview_link_validity:
+    seconds, default 604800, max 2592000). The link uses HTTPS division userpanel URL or userpanel.url.
+    To revoke all links for a ticket, delete its rows from up_ticket_preview_tokens [interduo]
 
 version 27.0 (2021-08-20):
 

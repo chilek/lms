@@ -255,6 +255,16 @@ $plugin_manager->executeHook('userpanel_lms_initialized', $LMS);
 
 $plugin_manager->executeHook('userpanel_smarty_initialized', $SMARTY);
 
+// The Helpdesk preview is available without a session only when the module is active.
+if (isset($_GET['ticketview'])) {
+    if (isset($USERPANEL->MODULES['helpdesk'])) {
+        require USERPANEL_MODULES_DIR . 'helpdesk' . DIRECTORY_SEPARATOR . 'ticketpreview.php';
+    } else {
+        http_response_code(404);
+    }
+    exit;
+}
+
 if ($SESSION->islogged) {
     $SMARTY->assign('csrf_token', $SESSION->getPostToken());
     $module = isset($_GET['m']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['m']) : '';

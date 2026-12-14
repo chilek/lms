@@ -2537,6 +2537,11 @@ class LMS
         return $manager->GetLastMessage($ticketid);
     }
 
+    public function replaceCustomerTicketUrl($text, $ticketId, $append = false, $html = false, $allowPreview = true)
+    {
+        return LMSTicketPreview::replaceUrl($this->DB, $text, $ticketId, $append, $html, $allowPreview);
+    }
+
     public function ReplaceNotificationSymbols($text, array $params)
     {
         $manager = $this->getHelpdeskManager();
