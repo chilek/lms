@@ -128,7 +128,7 @@ if ($SESSION->is_set('dlp') && !isset($_GET['page'])) {
 
 $layout['pagetitle'] = trans('Domains List');
 
-$domainlist = GetDomainList($o, $c, $f);
+$domainlist = GetDomainList($o ?? 'name,asc', $c, $f);
 $domaincount = GetDomainFirstLetters($c);
 
 $listdata['total'] = $domainlist['total'];

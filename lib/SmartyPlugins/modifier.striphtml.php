@@ -51,7 +51,7 @@ function smarty_modifier_striphtml($args)
             chr(163),
             chr(169));
 
-    $args = preg_replace($search, $replace, $args);
+    $args = preg_replace($search, $replace, $args ?? '');
     return preg_replace_callback(
         "'&#(\d+);'",
         function ($m) {

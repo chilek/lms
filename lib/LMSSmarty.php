@@ -49,6 +49,8 @@ class LMSSmarty extends Smarty
         $this->registerClass('EtherCodes', 'EtherCodes');
         $this->registerClass('LMSTcpdfTransferForm', 'LMSTcpdfTransferForm');
         $this->registerClass('SYSLOG', 'SYSLOG');
+        $this->registerClass('LMSSmartyPlugins', 'LMSSmartyPlugins');
+        $this->registerClass('LMSPluginManager', 'LMSPluginManager');
 
         $this->registerPlugin(self::PLUGIN_MODIFIER, 'trans', 'trans');
         $this->registerPlugin(self::PLUGIN_MODIFIER, 'date', 'date');
@@ -96,6 +98,15 @@ class LMSSmarty extends Smarty
         $this->registerPlugin(self::PLUGIN_MODIFIER, 'location_str', 'location_str');
         $this->registerPlugin(self::PLUGIN_MODIFIER, 'array_flip', 'array_flip');
         $this->registerPlugin(self::PLUGIN_MODIFIER, 'strpos', 'strpos');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'abs', 'abs');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'array_values', 'array_values');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'explode', 'explode');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'floatval', 'floatval');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'format_ten', 'format_ten');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'function_exists', 'function_exists');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'is_numeric', 'is_numeric');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'long_ip', 'long_ip');
+        $this->registerPlugin(self::PLUGIN_MODIFIER, 'ucfirst', 'ucfirst');
     }
 
     public static function getInstance()

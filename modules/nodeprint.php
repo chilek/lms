@@ -187,7 +187,7 @@ switch ($type) {
                 $SMARTY->assign('options', $options);
                 $SMARTY->assign('nodelist', $nodelist);
 
-                if (strtolower(ConfigHelper::getConfig('phpui.report_type')) == 'pdf' && $type == 'print') {
+                if (strtolower(ConfigHelper::getConfig('phpui.report_type', 'html')) == 'pdf' && $type == 'print') {
                     $output = $SMARTY->fetch('print/printindebtnodelist.html');
                     Utils::html2pdf(array(
                         'content' => $output,
@@ -230,7 +230,7 @@ switch ($type) {
         $SMARTY->assign('options', $options);
         $SMARTY->assign('nodelist', $nodelist);
 
-        if (strtolower(ConfigHelper::getConfig('phpui.report_type')) == 'pdf' && $type == 'print') {
+        if (strtolower(ConfigHelper::getConfig('phpui.report_type', 'html')) == 'pdf' && $type == 'print') {
             $output = $SMARTY->fetch('print/printnodelist.html');
             Utils::html2pdf(array(
                 'content' => $output,

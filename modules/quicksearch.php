@@ -789,13 +789,13 @@ switch ($mode) {
                             $description = trans('Id:') . ' ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
                         $description = trans('Name') . ': ' . htmlspecialchars($row['name']);
-                    } else if ((empty($properties) || isset($properties['serial'])) && preg_match('~' . $regexSearch . '~i', $row['serialnumber'])) {
+                    } else if ((empty($properties) || isset($properties['serial'])) && isset($row['serialnumber']) && preg_match('~' . $regexSearch . '~i', $row['serialnumber'])) {
                         $description = trans('Serial number:') . ' ' . htmlspecialchars($row['serialnumber']);
-                    } else if ((empty($properties) || isset($properties['ipaddr'])) && preg_match('~' . $regexSearch . '~i', $row['ipaddr'])) {
+                    } else if ((empty($properties) || isset($properties['ipaddr'])) && isset($row['ipaddr']) && preg_match('~' . $regexSearch . '~i', $row['ipaddr'])) {
                         $description = trans('IP:') . ' ' . $row['ipaddr'];
-                    } else if ((empty($properties) || isset($properties['location_address'])) && preg_match('~' . $regexSearch . '~i', $row['location'])) {
+                    } else if ((empty($properties) || isset($properties['location_address'])) && isset($row['location']) && preg_match('~' . $regexSearch . '~i', $row['location'])) {
                         $description = trans('Address') . ': ' . htmlspecialchars($row['location']);
-                    } else if ((empty($properties) || isset($properties['description'])) && preg_match('~' . $regexSearch . '~i', $row['description'])) {
+                    } else if ((empty($properties) || isset($properties['description'])) && isset($row['description']) && preg_match('~' . $regexSearch . '~i', $row['description'])) {
                         //$description = trans('Description:') . ' ' . htmlspecialchars($row['description']);
                         $description = trans('Description:') . ' &hellip;';
                     }

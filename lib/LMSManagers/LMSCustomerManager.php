@@ -3223,10 +3223,12 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         } elseif (!empty($location_address)) {
             $caddr[$location_address]['default_address'] = true;
             return $location_address;
-        } else {
+        } elseif (isset($billing_address)) {
             $caddr[$billing_address]['default_address'] = true;
             return $billing_address;
         }
+
+        return null;
     }
 
     /**
