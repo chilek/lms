@@ -3933,10 +3933,10 @@ class LMS
         return $manager->checkDocumentPermission($docType, $permission);
     }
 
-    public function checkDivisionDocumentPermission(int|string $docId): bool
+    public function checkUserDocumentPermission(int|string $docId): bool
     {
         $manager = $this->getDocumentManager();
-        return $manager->checkDivisionDocumentPermission($docId);
+        return $manager->checkUserDocumentPermission($docId);
     }
 
     public function isKsefDocument($docid)

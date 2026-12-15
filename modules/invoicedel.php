@@ -47,7 +47,7 @@ foreach ($ids as $id) {
         continue;
     }
 
-    if (!$LMS->checkDivisionDocumentPermission($id)) {
+    if (!$LMS->checkUserDocumentPermission($id)) {
         continue;
     }
 
