@@ -4174,6 +4174,22 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         return !empty($permission);
     }
 
+    public function checkDivisionDocumentPermission(int|string $docId): bool
+    {
+        $userId = Auth::GetCurrentUser();
+
+        return ($this->db->GetOne(
+            'SELECT
+                d.id
+            FROM documents d'
+                . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userId)
+                . ' WHERE d.id = ?',
+                [
+                    $docId,
+                ]
+            ) > 0);
+    }
+
     public function isKsefDocument($docid)
     {
         return $this->db->GetOne(
