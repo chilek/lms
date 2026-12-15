@@ -109,7 +109,7 @@ if (isset($_POST['user'])) {
 $SESSION->save('arvuser', $user);
 
 if (isset($_POST['module'])) {
-    $module = $_POST['module'];
+    $module = preg_replace('/[^a-zA-Z0-9_-]/', '', $_POST['module']);
 } else {
     $SESSION->restore('arvmodule', $module);
 }
@@ -130,7 +130,7 @@ if (isset($_POST['resourceid'])) {
 $SESSION->save('arvrid', $resourceid);
 
 if (isset($_POST['propertyname'])) {
-    $propertyname = $_POST['propertyname'];
+    $propertyname = preg_replace('/[^a-zA-Z0-9_]/', '', $_POST['propertyname']);
 } else {
     $SESSION->restore('arvpn', $propertyname);
 }
