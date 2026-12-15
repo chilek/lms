@@ -40,7 +40,7 @@ if (isset($_GET['oper']) && $_GET['oper'] == 'loadtransactionlist') {
     if ($SYSLOG && ConfigHelper::checkPrivilege('transaction_logs')) {
         $trans = $SYSLOG->GetTransactions(array(
             'userid' => $id,
-            'limit' => 300,
+            'limit' => max(1, intval(ConfigHelper::getConfig('logs.transaction_limit', 100))),
             'details' => true,
         ));
         $SMARTY->assign('transactions', $trans);

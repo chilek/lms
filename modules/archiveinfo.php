@@ -33,7 +33,7 @@ if (isset($_GET['oper']) && $_GET['oper'] == 'loadtransactionlist') {
             array(
                 'key' => SYSLOG::getResourceKey(intval($_GET['type'])),
                 'value' => intval($_GET['id']),
-                'limit' => 300,
+                'limit' => max(1, intval(ConfigHelper::getConfig('logs.transaction_limit', 100))),
                 'details' => true,
             )
         );
