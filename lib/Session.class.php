@@ -120,10 +120,10 @@ class Session
         }
         if (!empty($settings)) {
             if (isset($settings['persistentsettings'])) {
-                $persistentSettings = unserialize($settings['persistentsettings']);
+                $persistentSettings = unserialize($settings['persistentsettings'], array('allowed_classes' => false));
                 $this->_persistent_settings = is_array($persistentSettings) ? $persistentSettings : [];
             }
-            $settings = unserialize($settings['settings']);
+            $settings = unserialize($settings['settings'], array('allowed_classes' => false));
             if (!empty($settings) && (!isset($settings['mtime'])
                 || time() - $settings['mtime'] < $this->settings_timeout || $force_settings_restore)) {
                 $this->_content = array_merge($this->_content, $settings);
@@ -164,7 +164,7 @@ class Session
         $this->DB->LockTables('sessions');
 
         $content = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
-        $content = unserialize($content);
+        $content = unserialize($content, array('allowed_classes' => false));
 
         if (empty($content['session_logname'])
             || !is_string($content['session_logname'])
@@ -412,7 +412,7 @@ class Session
         $row = $this->DB->GetRow('SELECT *, ?NOW? AS tt FROM sessions WHERE id = ?', array($this->SID));
 
         if ($row && serialize($this->makeVData()) == $row['vdata']) {
-            $content = unserialize($row['content']);
+            $content = unserialize($row['content'], array('allowed_classes' => false));
 
             // login timeout specific for current user (hacky code but should work)
             if (!empty($content['session_id'])) {
@@ -476,7 +476,7 @@ class Session
 
             $sid = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
             if (!empty($sid)) {
-                $content = unserialize($sid);
+                $content = unserialize($sid, array('allowed_classes' => false));
             }
             if (is_array($content['tabs']) && (!is_array($session_content['tabs']) || (is_array($content['tabs']) && count($content['tabs']) > count($session_content['tabs'])))) {
                 $session_content['tabs'] = $content['tabs'];
