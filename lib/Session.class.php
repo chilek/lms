@@ -148,6 +148,14 @@ class Session
         return self::$historyEntry;
     }
 
+    private function isValidHistoryEntry(mixed $entry): bool
+    {
+        return is_string($entry)
+            && $entry !== ''
+            && strlen($entry) <= 8192
+            && preg_match('~\A(?:[a-zA-Z0-9._!$&\'()*+,;=:@/?\~\[\]-]|%[0-9a-fA-F]{2})*\z~', $entry) === 1;
+    }
+
     public function historyQuirks(array $params)
     {
         extract($params);
@@ -158,25 +166,35 @@ class Session
         $content = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
         $content = unserialize($content);
 
+        if (empty($content['session_logname'])
+            || !is_string($content['session_logname'])
+            || empty($params['old_history_entry'])
+            || empty($params['history_entry'])
+            || !$this->isValidHistoryEntry($params['old_history_entry'])
+            || !$this->isValidHistoryEntry($params['history_entry'])) {
+            $this->DB->UnlockTables();
+            $this->DB->RollbackTrans();
+
+            return;
+        }
+
         if (!isset($content['tabs'][$params['tab_id']])) {
             $content['tabs'][$params['tab_id']] = array();
         }
 
-        if (isset($params['old_history_entry'], $params['history_entry'])) {
-            if (isset($content['tabs'][$params['old_tab_id']]['history'])) {
-                $old_history_entry = array_pop($content['tabs'][$params['old_tab_id']]['history']);
-                if ($old_history_entry != $params['old_history_entry']) {
-                    array_push($content['tabs'][$params['old_tab_id']]['history'], $params['old_history_entry']);
-                } else {
-                    array_push($content['tabs'][$params['old_tab_id']]['history'], $old_history_entry);
-                }
+        if (isset($content['tabs'][$params['old_tab_id']]['history'])) {
+            $old_history_entry = array_pop($content['tabs'][$params['old_tab_id']]['history']);
+            if ($old_history_entry != $params['old_history_entry']) {
+                array_push($content['tabs'][$params['old_tab_id']]['history'], $params['old_history_entry']);
+            } else {
+                array_push($content['tabs'][$params['old_tab_id']]['history'], $old_history_entry);
             }
-            if (!isset($content['tabs'][$params['tab_id']]['history'])) {
-                $content['tabs'][$params['tab_id']]['history'] = array();
-            }
-            array_pop($content['tabs'][$params['tab_id']]['history']);
-            array_push($content['tabs'][$params['tab_id']]['history'], $params['history_entry']);
         }
+        if (!isset($content['tabs'][$params['tab_id']]['history'])) {
+            $content['tabs'][$params['tab_id']]['history'] = array();
+        }
+        array_pop($content['tabs'][$params['tab_id']]['history']);
+        array_push($content['tabs'][$params['tab_id']]['history'], $params['history_entry']);
 
         $this->DB->Execute('UPDATE sessions SET content = ? WHERE id = ?', array(serialize($content), $this->SID));
 
