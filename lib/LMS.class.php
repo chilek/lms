@@ -1002,6 +1002,12 @@ class LMS
         return $manager->getServiceProviders();
     }
 
+    public function checkUserCustomerPermission(int|string $customerId): bool
+    {
+        $manager = $this->getCustomerManager();
+        return $manager->checkUserCustomerPermission($customerId);
+    }
+
     /*
      * Customer groups
      */

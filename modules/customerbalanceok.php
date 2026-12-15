@@ -26,7 +26,7 @@
 
 $customerid = $_GET['id'];
 
-if ($LMS->CustomerExists($customerid)) {
+if ($LMS->CustomerExists($customerid) && $LMS->checkUserCustomerPermission($customerid)) {
     if ($DB->BeginTrans() === false) {
         $SESSION->redirect_to_history_entry();
         return;

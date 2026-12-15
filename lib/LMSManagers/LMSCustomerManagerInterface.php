@@ -187,4 +187,6 @@ interface LMSCustomerManagerInterface
     public function deleteCustomerExternalID($customerid, $extid, $serviceproviderid);
 
     public function getServiceProviders();
+
+    public function checkUserCustomerPermission(int|string $customerId): bool;
 }
