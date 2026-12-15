@@ -463,12 +463,8 @@ class SYSLOG
         if ($details && !empty($trans)) {
             $tids = Utils::array_column($trans, 'id');
 
-            $messages = $this->DB->GetAll(
-                'SELECT lm.transactionid, lm.id, resource, operation FROM logmessages lm
-                WHERE lm.transactionid IN ?
-                ORDER BY transactionid, lm.id',
-                array($tids)
-            );
+            $messages = $this->getTransactionMessages($tids);
+            $messageids = array_column($messages, 'id');
             $transaction_messages = array();
             if (!empty($messages)) {
                 foreach ($messages as $message) {
@@ -481,12 +477,12 @@ class SYSLOG
                 }
             }
 
-            $keys = $this->DB->GetAll(
+            $keys = empty($messageids) ? null : $this->DB->GetAll(
                 'SELECT m.transactionid, m.id, k.name, k.value FROM logmessagekeys k
                 JOIN logmessages m ON m.id = k.logmessageid
-                WHERE m.transactionid IN ?
+                WHERE m.id IN ?
                 ORDER BY m.transactionid, m.id, k.name',
-                array($tids)
+                array($messageids)
             );
             $transaction_keys = array();
             if (!empty($keys)) {
@@ -499,12 +495,12 @@ class SYSLOG
                 }
             }
 
-            $data = $this->DB->GetAll(
+            $data = empty($messageids) ? null : $this->DB->GetAll(
                 'SELECT m.transactionid, m.id, d.name, d.value FROM logmessagedata d
                 JOIN logmessages m ON m.id = d.logmessageid
-                WHERE m.transactionid IN ?
+                WHERE m.id IN ?
                 ORDER BY m.transactionid, m.id, d.name',
-                array($tids)
+                array($messageids)
             );
             $transaction_data = array();
             if (!empty($data)) {
@@ -520,7 +516,7 @@ class SYSLOG
             foreach ($trans as &$tran) {
                 $this->_decodeTransaction(
                     $tran,
-                    $transaction_messages[$tran['id']] ?? null,
+                    $transaction_messages[$tran['id']] ?? array(),
                     $transaction_keys[$tran['id']] ?? null,
                     $transaction_data[$tran['id']] ?? null
                 );
@@ -529,6 +525,33 @@ class SYSLOG
         }
 
         return $trans;
+    }
+
+    private function getTransactionMessages(array $tids)
+    {
+        $message_limit = intval(ConfigHelper::getConfig('logs.message_limit', 11));
+        if ($message_limit <= 0) {
+            return $this->DB->GetAll(
+                'SELECT transactionid, id, resource, operation FROM logmessages
+                WHERE transactionid IN ? ORDER BY transactionid, id',
+                array($tids)
+            ) ?? array();
+        }
+
+        // Limit each transaction in SQL without requiring window functions.
+        $query = 'SELECT transactionid, id, resource, operation FROM (
+            SELECT transactionid, id, resource, operation FROM logmessages
+            WHERE transactionid = ? ORDER BY id LIMIT ' . $message_limit . '
+            ) limited_messages';
+        $messages = array();
+        foreach (array_chunk($tids, 50) as $ids) {
+            $rows = $this->DB->GetAll(
+                implode(' UNION ALL ', array_fill(0, count($ids), $query)) . ' ORDER BY transactionid, id',
+                $ids
+            );
+            $messages = array_merge($messages, $rows ?? array());
+        }
+        return $messages;
     }
 
     public function DecodeMessageData(&$data)
@@ -621,7 +644,7 @@ class SYSLOG
             $message_limit = intval(ConfigHelper::getConfig('logs.message_limit', 11));
         }
 
-        // PHP code is much faster then LIMIT 11 sql clause
+        // Also preserve the existing behavior for negative message limits.
         $transaction['messages'] = array_reverse(empty($message_limit) ? $messages : array_slice($messages, 0, $message_limit, true), true);
 
         if (!empty($keys)) {
@@ -681,28 +704,30 @@ class SYSLOG
 
     public function DecodeTransaction(&$transaction)
     {
+        $message_limit = intval(ConfigHelper::getConfig('logs.message_limit', 11));
         $messages = $this->DB->GetAllByKey(
             'SELECT id, resource, operation FROM logmessages lm
             WHERE lm.transactionid = ?
-            ORDER BY lm.id',
+            ORDER BY lm.id' . ($message_limit > 0 ? ' LIMIT ' . $message_limit : ''),
             'id',
             array($transaction['id'])
-        );
+        ) ?? array();
+        $messageids = array_keys($messages);
 
-        $keys = $this->DB->GetAll(
+        $keys = empty($messageids) ? null : $this->DB->GetAll(
             'SELECT m.id, k.name, k.value FROM logmessagekeys k
             JOIN logmessages m ON m.id = k.logmessageid
-            WHERE m.transactionid = ?
+            WHERE m.id IN ?
             ORDER BY m.id, k.name',
-            array($transaction['id'])
+            array($messageids)
         );
 
-        $data = $this->DB->GetAll(
+        $data = empty($messageids) ? null : $this->DB->GetAll(
             'SELECT m.id, d.name, d.value FROM logmessagedata d
             JOIN logmessages m ON m.id = d.logmessageid
-            WHERE m.transactionid = ?
+            WHERE m.id IN ?
             ORDER BY m.id, d.name',
-            array($transaction['id'])
+            array($messageids)
         );
 
         $this->_decodeTransaction($transaction, $messages, $keys, $data);
