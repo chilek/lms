@@ -74,7 +74,7 @@ if (!empty($_GET['qr2pay'])) {
             ),
             str_pad($invoice['gross_amount'] * 100, 6, 0, STR_PAD_LEFT),
             preg_replace(
-                '/[^\p{L}\p{N}\s]/u',
+                '/[^\p{L}\p{N}\s\-]/u',
                 '',
                 $invoice['seller_name']
             ),

@@ -1191,7 +1191,7 @@ class LMSTcpdfInvoice extends LMSInvoice
             . '|'
             . mb_substr(
                 preg_replace(
-                    '/[^\p{L}\p{N}\s]/u',
+                    '/[^\p{L}\p{N}\s\-]/u',
                     '',
                     $this->data['division_shortname']
                 ),
