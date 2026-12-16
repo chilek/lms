@@ -1452,6 +1452,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     {
         $error = null;
         $result = array();
+        $requires_currency = false;
 
         $a = $data;
 
@@ -1461,7 +1462,9 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             }
         }
 
-        $period = sprintf('%d', $a['period']);
+        $period = sprintf('%d', $a['period'] ?? DISPOSABLE);
+        $a['at'] ??= '';
+        $at = 0;
 
         switch ($period) {
             case DAILY:
@@ -1598,6 +1601,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             }
         }
 
+        $paytime = null;
         if (isset($a['paytime'])) {
             if (empty($a['paytime'])) {
                 $paytime = 0;
@@ -1638,7 +1642,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             $error['invoice'] = trans('Select document type');
         }
 
-        $a['discount'] = str_replace(',', '.', $a['discount']);
+        $a['discount_type'] ??= null;
+        $a['discount'] = str_replace(',', '.', $a['discount'] ?? '0');
         $a['pdiscount'] = 0;
         $a['vdiscount'] = 0;
         if (preg_match('/^[0-9]+(\.[0-9]+)*$/', $a['discount'])) {
@@ -1705,6 +1710,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
                 // tariffless
                 default:
+                    $requires_currency = true;
+
                     if (!$a['name']) {
                         $error['name'] = trans('Liability name is required!');
                     }
@@ -1750,7 +1757,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             $error['fromdate'] = $error['datefrom'];
         }
 
-        if (!isset($GLOBALS['CURRENCIES'][$a['currency']])) {
+        if (($requires_currency || isset($a['currency'])) && !isset($GLOBALS['CURRENCIES'][$a['currency'] ?? ''])) {
             $error['currency'] = trans('Invalid currency selection!');
         }
 
