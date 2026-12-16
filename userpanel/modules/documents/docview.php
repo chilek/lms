@@ -27,6 +27,8 @@
 global $LMS, $SESSION;
 
 if (!empty($_GET['id'])) {
+    $documentId = intval($_GET['id']);
+
     $allowed_document_types = ConfigHelper::getConfig('userpanel.allowed_document_types');
     if (!empty($allowed_document_types)) {
         $allowed_document_types = Utils::filterIntegers(explode(',', $allowed_document_types));
@@ -54,7 +56,7 @@ if (!empty($_GET['id'])) {
             ) . (ConfigHelper::checkConfig('userpanel.hide_archived_documents') ? ' AND d.archived = 0': '')
             . ($allowed_document_types ? ' AND d.type IN (' . implode(',', $allowed_document_types) . ')' : ''),
         array(
-            intval($_GET['id']),
+            $documentId,
         )
     );
 
@@ -77,7 +79,7 @@ if (!empty($_GET['id'])) {
         ORDER BY type DESC, filename',
         'id',
         array(
-            $_GET['id'],
+            $documentId,
         )
     );
 

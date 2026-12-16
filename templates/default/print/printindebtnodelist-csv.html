@@ -94,7 +94,7 @@ ULIC
 {$node.zip}
 {if !empty($options.description)}
 	|
-	{$node.info|regexp_replace:"/\r?\n/":";"}
+	{$node.info|regex_replace:"/\r?\n/":";"}
 {/if}
 {if !empty($options['gps-coordinates'])}
 	|

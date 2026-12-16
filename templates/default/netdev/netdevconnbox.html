@@ -158,15 +158,15 @@
 										<span>
 											{trans("Link type:")} {$_LINKTYPES[$netdevice.linktype]}
 											<br>
-											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && strlen($netdevice.linecount)}
+											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && isset($netdevice.linecount) && strlen($netdevice.linecount)}
 												{trans("Fiber/line count:")} {$netdevice.linecount}
 												<br>
 											{/if}
-											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && strlen($netdevice.usedlines)}
+											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && isset($netdevice.usedlines) && strlen($netdevice.usedlines)}
 												{trans("Used fibers/lines:")} {$netdevice.usedlines}
 												<br>
 											{/if}
-											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && strlen($netdevice.availablelines)}
+											{if $netdevice.linktype == $smarty.const.LINKTYPE_FIBER && isset($netdevice.availablelines) && strlen($netdevice.availablelines)}
 												{trans("Available fibers/lines:")} {$netdevice.availablelines}
 												<br>
 											{/if}

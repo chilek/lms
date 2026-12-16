@@ -429,9 +429,11 @@ if ($AUTH->islogged) {
     }
 
     if ($module_dir !== null) {
-        $global_allow = !Auth::GetCurrentUser() || (!empty($global_access_regexp) && preg_match('/' . $global_access_regexp . '/i', $module));
+        $authenticated = (int) Auth::GetCurrentUser() > 0;
+        $global_allow = ($AUTH->nousers && $module === 'useradd')
+            || ($authenticated && !empty($global_access_regexp) && preg_match('/' . $global_access_regexp . '/i', $module));
 
-        if (Auth::GetCurrentUser() && ($rights = $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+        if ($authenticated && ($rights = $LMS->GetUserRights(Auth::GetCurrentUser()))) {
             $allow = $access->checkRights($module, $rights, $global_allow);
         }
 
@@ -599,7 +601,7 @@ if ($AUTH->islogged) {
         )));
     } else {
         $SMARTY->assign('error', $AUTH->error);
-        $SMARTY->assign('target', '?'.$_SERVER['QUERY_STRING']);
+        $SMARTY->assign('target', '?' . ($_SERVER['QUERY_STRING'] ?? ''));
         if ($AUTH->authCodeRequired()) {
             $SMARTY->display('twofactorauth/twofactorauthcode.html');
         } else {

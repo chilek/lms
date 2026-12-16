@@ -501,13 +501,13 @@ if (isset($_POST['nodeedit'])) {
     $nodeinfo['ipaddr_pub'] = $nodeinfo['ip_pub'];
 
     if (empty($nodeinfo['netdev'])) {
-        if (!ctype_digit($nodeinfo['linktype'])) {
+        if (!ctype_digit((string) $nodeinfo['linktype'])) {
             $nodeinfo['linktype'] = intval(ConfigHelper::getConfig('phpui.default_linktype', LINKTYPE_WIRE));
         }
-        if (!ctype_digit($nodeinfo['linktechnology'])) {
+        if (!ctype_digit((string) $nodeinfo['linktechnology'])) {
             $nodeinfo['linktechnology'] = intval(ConfigHelper::getConfig('phpui.default_linktechnology', 0));
         }
-        if (!ctype_digit($nodeinfo['linkspeed'])) {
+        if (!ctype_digit((string) $nodeinfo['linkspeed'])) {
             $nodeinfo['linkspeed'] = intval(ConfigHelper::getConfig('phpui.default_linkspeed', 100000));
         }
     }

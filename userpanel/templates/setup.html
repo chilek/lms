@@ -133,9 +133,7 @@
             </td>
             <td>
                 <select name="startupmodule" size="1" form="general-settings-form">
-                    {$menu2 = $menu}
-                    {array_multisort(Utils::array_column($menu2, 'name'), SORT_LOCALE_STRING, $menu2)}
-                    {foreach $menu2 as $m}
+                    {foreach $startup_modules as $m}
                         {if $m.module !== "logout"}
                             <option value="{$m.module}" {if $startupmodule == $m.module}selected{/if}>{$m.name}</option>
                         {/if}
@@ -441,7 +439,7 @@
                         <input type="url" size="50" name="recovery[{$key}]" id="recovery-{$key}"
                             form="userpanel-recovery-settings-form" value="{$setting.value|escape}"
                             {if $setting.disabled}disabled{/if}>
-                        <span>{trans("Used only when the division has no userpanel address.")}</span>
+                        {hint mode="toggle" content="Used only when the division has no userpanel address."}
                     {else}
                         {assign var="maximum" value=$setting.max|default:2147483647}
                         <input type="number" step="1" min="0"{if $setting.value <= $maximum} max="{$maximum}"{/if} required

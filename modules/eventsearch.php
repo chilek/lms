@@ -55,12 +55,12 @@ if (isset($_POST['event'])) {
         $event['ticketid'] = intval($event['ticketid']);
     }
 
-    if ($event['datefrom']) {
+    if (!empty($event['datefrom'])) {
         [$year, $month, $day] = explode('/', $event['datefrom']);
         $event['datefrom'] = mktime(0, 0, 0, $month, $day, $year);
     }
 
-    if ($event['dateto']) {
+    if (!empty($event['dateto'])) {
         [$year, $month, $day] = explode('/', $event['dateto']);
         $event['dateto'] = mktime(0, 0, 0, $month, $day, $year);
     }
@@ -69,7 +69,7 @@ if (isset($_POST['event'])) {
         $event['customerid'] = intval($event['custid']);
     }
 
-    $eventlist = $LMS->EventSearch($event);
+    $eventlist = $LMS->EventSearch($event) ?? array();
     $daylist = array();
 
     if (!empty($eventlist)) {

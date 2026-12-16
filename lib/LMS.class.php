@@ -1002,6 +1002,12 @@ class LMS
         return $manager->getServiceProviders();
     }
 
+    public function checkUserCustomerPermission(int|string $customerId): bool
+    {
+        $manager = $this->getCustomerManager();
+        return $manager->checkUserCustomerPermission($customerId);
+    }
+
     /*
      * Customer groups
      */
@@ -2933,18 +2939,28 @@ class LMS
                     $this->DB->Execute('UPDATE dbinfo SET keyvalue=?NOW? WHERE keytype=?', array('last_check_for_updates_timestamp'));
                 }
 
-                if (!empty($content)) {
-                    $content = unserialize((string) $content);
-                    if (isset($content['regdata'])) {
-                        $content['regdata'] = unserialize((string) $content['regdata']);
+                // A failed update request can return an HTML or text error body.
+                $content = str_starts_with($content, 'a:') ? @unserialize($content, ['allowed_classes' => false]) : false;
+                if (!is_array($content)) {
+                    return false;
+                }
+                if (isset($content['newer_version']) && !is_string($content['newer_version'])) {
+                    unset($content['newer_version']);
+                }
 
-                        if (is_array($content['regdata']) && !empty($content['regdata'])) {
-                            $this->DB->Execute('DELETE FROM dbinfo WHERE keytype LIKE ?', array('regdata_%'));
-
-                            foreach (array('id', 'name', 'url', 'hidden') as $key) {
-                                if (isset($content['regdata'][$key])) {
-                                    $this->DB->Execute('INSERT INTO dbinfo (keytype, keyvalue) VALUES (?, ?)', array('regdata_' . $key, $content['regdata'][$key]));
-                                }
+                if (isset($content['regdata'])) {
+                    $regdata = $content['regdata'];
+                    $content['regdata'] = is_string($regdata) && str_starts_with($regdata, 'a:')
+                        ? @unserialize($regdata, ['allowed_classes' => false]) : false;
+                    if (is_array($content['regdata'])) {
+                        $regdata = array_filter(
+                            array_intersect_key($content['regdata'], array_flip(['id', 'name', 'url', 'hidden'])),
+                            'is_scalar'
+                        );
+                        if ($regdata) {
+                            $this->DB->Execute('DELETE FROM dbinfo WHERE keytype LIKE ?', ['regdata_%']);
+                            foreach ($regdata as $key => $value) {
+                                $this->DB->Execute('INSERT INTO dbinfo (keytype, keyvalue) VALUES (?, ?)', ['regdata_' . $key, $value]);
                             }
                         }
                     }
@@ -3921,6 +3937,12 @@ class LMS
     {
         $manager = $this->getDocumentManager();
         return $manager->checkDocumentPermission($docType, $permission);
+    }
+
+    public function checkUserDocumentPermission(int|string $docId): bool
+    {
+        $manager = $this->getDocumentManager();
+        return $manager->checkUserDocumentPermission($docId);
     }
 
     public function isKsefDocument($docid)

@@ -678,9 +678,9 @@ abstract class LMSDB_common implements LMSDBInterface
                 $inputarray[$k] = $this->_quote_value($v);
             }
 
-            $query = str_replace('%', '[lms_percentage_placeholder]', $query); //escape params like %some_value%
+            // Escape format characters in the query without modifying the parameter values.
+            $query = str_replace('%', '%%', $query);
             $query = vsprintf(str_replace('?', '%s', $query), $inputarray);
-            $query = str_replace('[lms_percentage_placeholder]', '%', $query);
         }
 
         return $query;

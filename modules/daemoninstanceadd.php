@@ -118,7 +118,7 @@ if ($instance) {
 			WHERE id = ?', array(intval($_GET['id'])));
 }
 
-$instance['hostid'] = $instance['hostid'] ?? $_GET['hostid'];
+$instance['hostid'] = $instance['hostid'] ?? $_GET['hostid'] ?? null;
 
 $layout['pagetitle'] = trans('New Instance');
 

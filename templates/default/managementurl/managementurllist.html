@@ -37,6 +37,8 @@
 					<span id="url_{$urlid}"{if $edit} style="display: none;"{/if} class="url-info-field">
 						<a href="{$mgmurl.url|escape}"{if preg_match("/^(https?|ftp):/", $mgmurl.url)} target="_blank"{/if}>
 							{$mgmurl.comment|default:$mgmurl.url|escape}</a>
+						{button icon="clipboard" class="lms-ui-button-clipboard" data_clipboard_text=$mgmurl.url|escape
+							tip="Copy to clipboard" aria_label=trans("Copy to clipboard")|escape}
 					</span>
 					<input type="text" size="80" name="url_edit_{$urlid}" id="url_edit_{$urlid}"
 						value="{if $edit}{$formdata.url}{else}{$mgmurl.url}{/if}"

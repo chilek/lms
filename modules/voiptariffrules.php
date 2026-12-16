@@ -58,15 +58,15 @@ function serializeRuleParams(array $rule)
     $tmp = array();
 
     if (isset($rule['price'])) {
-        $tmp['price'] = str_replace(',', '.', $rule['price']);
+        $tmp['price'] = floatval(str_replace(',', '.', $rule['price']));
     }
 
     if (isset($rule['units'])) {
-        $tmp['units'] = str_replace(',', '.', $rule['units']);
+        $tmp['units'] = floatval(str_replace(',', '.', $rule['units']));
     }
 
     if (isset($rule['unit_size'])) {
-        $tmp['unit_size'] = str_replace(',', '.', $rule['unit_size']);
+        $tmp['unit_size'] = floatval(str_replace(',', '.', $rule['unit_size']));
     }
 
     return serialize($tmp);
@@ -159,10 +159,17 @@ if (isset($_GET['ajax'])) {
     header('Content-type: text/plain');
     $search = urldecode(trim($_GET['what']));
 
-    $candidates = $DB->GetAll('SELECT id, name as item
-                           FROM voip_prefix_groups
-                           WHERE name ?LIKE? ?
-                           LIMIT 20', array('%'.$search.'%'));
+    $candidates = $DB->GetAll(
+        'SELECT
+            id,
+            name AS item
+        FROM voip_prefix_groups
+        WHERE name ?LIKE? ?
+        LIMIT 20',
+        [
+            $DB->Escape("%{$search}%")
+        ]
+    );
 
     $result = array();
     if ($candidates) {

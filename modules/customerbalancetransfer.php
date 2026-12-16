@@ -51,7 +51,7 @@ if (empty($customerid) || empty($old_customerid) || $customerid == $old_customer
     $SESSION->redirect_to_history_entry();
 }
 
-if (!$LMS->CustomerExists($customerid) || !$LMS->CustomerExists($old_customerid)) {
+if (!$LMS->CustomerExists($customerid) || !$LMS->checkUserCustomerPermission($customerid) || !$LMS->CustomerExists($old_customerid) || !$LMS->checkUserCustomerPermission($old_customerid)) {
     $SESSION->redirect_to_history_entry();
 }
 

@@ -3223,10 +3223,12 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         } elseif (!empty($location_address)) {
             $caddr[$location_address]['default_address'] = true;
             return $location_address;
-        } else {
+        } elseif (isset($billing_address)) {
             $caddr[$billing_address]['default_address'] = true;
             return $billing_address;
         }
+
+        return null;
     }
 
     /**
@@ -4616,5 +4618,22 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
     {
         $result = $this->db->GetAllByKey('SELECT * FROM serviceproviders ORDER BY name', 'id');
         return empty($result) ? array() : $result;
+    }
+
+    public function checkUserCustomerPermission(int|string $customerId): bool
+    {
+        $userId = Auth::GetCurrentUser();
+
+        return ($this->db->GetOne(
+            'SELECT
+                COUNT(*)
+            FROM customers c'
+            . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userId . ' LEFT JOIN excludedgroups e ON e.userid = ' . $userId . ' LEFT JOIN vcustomerassignments ca ON ca.customergroupid = e.customergroupid AND ca.customerid = c.id')
+            . ' WHERE c.id = ?'
+            . (empty($userId) ? '' : ' AND e.id IS NULL'),
+            [
+                $customerId,
+            ]
+        ) > 0);
     }
 }

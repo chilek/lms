@@ -911,7 +911,7 @@ function check_date($date)
 
 function date_to_timestamp($date)
 {
-    if (!preg_match('/^(?<year>[0-9]{4})\/(?<month>[0-9]{2})\/(?<day>[0-9]{2})$/', $date, $m)
+    if (!is_string($date) || !preg_match('/^(?<year>[0-9]{4})\/(?<month>[0-9]{2})\/(?<day>[0-9]{2})$/', $date, $m)
         || !checkdate($m['month'], $m['day'], $m['year'])) {
         return null;
     }
