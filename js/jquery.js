@@ -1240,20 +1240,21 @@ function initMultiChecks(selector) {
 		var checkboxes = tbody.parent().find('[type="checkbox"]');
 		var allcheckboxes = checkboxes.filter('.lms-ui-multi-check');
 
+		function getSelectableCheckboxes() {
+			return checkHidden ? allcheckboxes : allcheckboxes.filter(':visible');
+		}
+
 		var checkall = checkboxes.filter('.lms-ui-multi-check-all');
 		if (!checkall.length) {
 			checkall = tbody.siblings('thead,tfoot').filter('.lms-ui-multi-check-all');
 		}
 		if (checkall.length) {
 			checkall.parent().addClass('lms-ui-multi-check-all');
-			$(checkall).click(function() {
-				var checked = $(this).prop('checked');
-				checkall.not(this).each(function() {
-					$(this).prop('checked', checked);
-				});
-				allcheckboxes.filter(checkHidden ? '*' : ':visible').each(function() {
-					this.checked = checked;
-				});
+			checkall.click(function() {
+				var selectable = getSelectableCheckboxes();
+				var checked = selectable.length > 0 && this.checked;
+				checkall.prop('checked', checked);
+				selectable.prop('checked', checked);
 			});
 		} else {
 			checkall = null;
@@ -1271,16 +1272,17 @@ function initMultiChecks(selector) {
 				allcheckboxes = checkboxes.filter('.lms-ui-multi-check');
 			}
 
-			var i = allcheckboxes.index(allcheckboxes.filter('[data-prev-checked]:visible')),
-				j = allcheckboxes.index(checkbox);
-			if (i > -1) {
-				var checked = $(allcheckboxes[i]).attr('data-prev-checked') === 'true';
+			var selectable = getSelectableCheckboxes();
+			var i = selectable.index(selectable.filter('[data-prev-checked]:visible')),
+				j = selectable.index(checkbox);
+			if (i > -1 && j > -1) {
+				var checked = selectable.eq(i).attr('data-prev-checked') === 'true';
 				var start = Math.min(i, j);
 				var stop = Math.max(i, j);
 				for (i = start; i <= stop; i++) {
-					allcheckboxes[i].checked = checked;
+					selectable[i].checked = checked;
 					if (i > start && i < stop) {
-						allcheckboxes.eq(i).trigger('change');
+						selectable.eq(i).trigger('change');
 					}
 				}
 				updateCheckAll();
@@ -1289,7 +1291,8 @@ function initMultiChecks(selector) {
 
 		function updateCheckAll() {
 			if (checkall) {
-				checkall.prop('checked', allcheckboxes.filter(checkHidden ? ':checked' : ':visible:checked').length === allcheckboxes.filter(checkHidden ? '*' : ':visible').length);
+				var selectable = getSelectableCheckboxes();
+				checkall.prop('checked', selectable.length > 0 && selectable.filter(':checked').length === selectable.length);
 			}
 		}
 
@@ -2524,7 +2527,10 @@ $(function() {
 		if (select.closest('#customernodesbox').length) {
 			select.change(function() {
 				rows.each((i, row) => $(row).toggle(matchesCustomerLocation(row, this.value)));
-				rows.closest('.lms-ui-tab-contents').get(0)?.updateCheckAll?.();
+				var contents = rows.closest('.lms-ui-tab-contents').get(0);
+				if (contents && typeof contents.updateCheckAll === 'function') {
+					contents.updateCheckAll();
+				}
 			});
 		}
 	});
