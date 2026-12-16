@@ -126,6 +126,14 @@ class Auth
             $this->authcoderequired = false;
         }
 
+        if ($this->login && !$this->SESSION->hasAuthenticatedUser()) {
+            $this->SESSION->finish();
+            $this->login = null;
+            $this->targetLogin = null;
+            $this->authcoderequired = '';
+            return;
+        }
+
         if ($this->login) {
             $this->islogged = true;
         } elseif (isset($loginform)) {

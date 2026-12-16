@@ -76,7 +76,7 @@ class Session
         }
 
         $formTabId = $_GET['form_tab_id'] ?? null;
-        if (is_string($formTabId) && preg_match('/^[0-9]{1,32}$/D', $formTabId)) {
+        if (self::isValidTabId($formTabId)) {
             $this->tabId = $formTabId;
         } elseif (isset($_COOKIE['tabId'])) {
             $this->tabId = $_COOKIE['tabId'];
@@ -111,19 +111,51 @@ class Session
         return bin2hex(random_bytes(32));
     }
 
+    private static function decodeContent($content): ?array
+    {
+        if (!is_string($content) || $content === '') {
+            return null;
+        }
+
+        $decoded = @unserialize($content, array('allowed_classes' => false));
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private static function isAuthenticatedContent(array $content): bool
+    {
+        $id = $content['session_id'] ?? null;
+        $login = $content['session_login'] ?? null;
+
+        return is_string($login) && $login !== ''
+            && (is_int($id) || is_string($id))
+            && filter_var($id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1))) !== false;
+    }
+
+    public function hasAuthenticatedUser(): bool
+    {
+        return self::isAuthenticatedContent($this->_content);
+    }
+
     public function restore_user_settings($force_settings_restore = false)
     {
-        if (isset($this->_content['session_login'])) {
+        if ($this->hasAuthenticatedUser()) {
             $settings = $this->DB->GetRow('SELECT settings, persistentsettings FROM users WHERE login = ?', array($this->_content['session_login']));
         } else {
             $settings = null;
         }
         if (!empty($settings)) {
             if (isset($settings['persistentsettings'])) {
-                $persistentSettings = unserialize($settings['persistentsettings'], array('allowed_classes' => false));
-                $this->_persistent_settings = is_array($persistentSettings) ? $persistentSettings : [];
+                $this->_persistent_settings = self::decodeContent($settings['persistentsettings']) ?? array();
             }
-            $settings = unserialize($settings['settings'], array('allowed_classes' => false));
+            $settings = self::decodeContent($settings['settings']);
+            // Persisted user preferences must not overwrite authentication state.
+            if ($settings !== null) {
+                foreach (array_keys($settings) as $key) {
+                    if (is_string($key) && str_starts_with($key, 'session_')) {
+                        unset($settings[$key]);
+                    }
+                }
+            }
             if (!empty($settings) && (!isset($settings['mtime'])
                 || time() - $settings['mtime'] < $this->settings_timeout || $force_settings_restore)) {
                 $this->_content = array_merge($this->_content, $settings);
@@ -156,26 +188,37 @@ class Session
             && preg_match('~\A(?:[a-zA-Z0-9._!$&\'()*+,;=:@/?\~\[\]-]|%[0-9a-fA-F]{2})*\z~', $entry) === 1;
     }
 
-    public function historyQuirks(array $params)
+    private static function isValidTabId(mixed $id): bool
     {
-        extract($params);
+        return is_string($id) && preg_match('/^[0-9]{1,32}$/D', $id) === 1;
+    }
+
+    // True means the request was recognized as a tab-history request, not that it wrote to the session.
+    public function historyQuirks(array $params): bool
+    {
+        if (!self::isValidTabId($params['old_tab_id'] ?? null)
+            || !self::isValidTabId($params['tab_id'] ?? null)) {
+            return false;
+        }
+
+        if (!$this->hasAuthenticatedUser()
+            || !$this->isValidHistoryEntry($params['old_history_entry'] ?? null)
+            || !$this->isValidHistoryEntry($params['history_entry'] ?? null)) {
+            return true;
+        }
 
         $this->DB->BeginTrans();
         $this->DB->LockTables('sessions');
 
         $content = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
-        $content = unserialize($content, array('allowed_classes' => false));
+        $content = self::decodeContent($content);
 
-        if (empty($content['session_logname'])
-            || !is_string($content['session_logname'])
-            || empty($params['old_history_entry'])
-            || empty($params['history_entry'])
-            || !$this->isValidHistoryEntry($params['old_history_entry'])
-            || !$this->isValidHistoryEntry($params['history_entry'])) {
-            $this->DB->UnlockTables();
+        if ($content === null || !self::isAuthenticatedContent($content)
+            || empty($content['session_logname']) || !is_string($content['session_logname'])) {
+            $this->DB->UnLockTables();
             $this->DB->RollbackTrans();
 
-            return;
+            return true;
         }
 
         if (!isset($content['tabs'][$params['tab_id']])) {
@@ -200,6 +243,8 @@ class Session
 
         $this->DB->UnLockTables();
         $this->DB->CommitTrans();
+
+        return true;
     }
 
     public function save($variable, $content, $tab = false)
@@ -412,10 +457,15 @@ class Session
         $row = $this->DB->GetRow('SELECT *, ?NOW? AS tt FROM sessions WHERE id = ?', array($this->SID));
 
         if ($row && serialize($this->makeVData()) == $row['vdata']) {
-            $content = unserialize($row['content'], array('allowed_classes' => false));
+            $content = self::decodeContent($row['content']);
+            if ($content === null) {
+                $this->_destroySession();
+                $this->_createSession();
+                return;
+            }
 
             // login timeout specific for current user (hacky code but should work)
-            if (!empty($content['session_id'])) {
+            if (self::isAuthenticatedContent($content)) {
                 $user_timeout = $this->DB->GetOne(
                     'SELECT value FROM uiconfig WHERE section = ? AND var = ? AND userid = ?',
                     array(
@@ -452,10 +502,12 @@ class Session
     public function _saveSession()
     {
         static $session_variables = array('session_id' => true, 'session_login' => true,
-            'session_target_login' => true, 'session_logname' => true, 'session_last' => true,
+            'session_target_login' => true, 'session_logname' => true, 'session_logrname' => true,
+            'session_last' => true,
             'session_lastip' => true, 'session_smsauthenticated' => true, 'backto' => true,
             'history' => true, 'lastmodule' => true, 'session_passwdrequiredchange' => true,
-            'session_authcoderequired' => true, 'session_twofactorauthrequirechange' => true,
+            'session_authcoderequired' => true, 'session_twofactorauthrequiredchange' => true,
+            'session_twofactorauthrequirechange' => true,
             'session_passverified' => true, 'tabs' => true, 'prepared_persistent_filters' => true,
             'session_browser_fingerprint' => true);
 
@@ -476,9 +528,10 @@ class Session
 
             $sid = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
             if (!empty($sid)) {
-                $content = unserialize($sid, array('allowed_classes' => false));
+                $content = self::decodeContent($sid) ?? array();
             }
-            if (is_array($content['tabs']) && (!is_array($session_content['tabs']) || (is_array($content['tabs']) && count($content['tabs']) > count($session_content['tabs'])))) {
+            if (isset($content['tabs']) && is_array($content['tabs'])
+                && (!is_array($session_content['tabs']) || count($content['tabs']) > count($session_content['tabs']))) {
                 $session_content['tabs'] = $content['tabs'];
             }
 
