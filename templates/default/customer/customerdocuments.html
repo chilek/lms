@@ -48,6 +48,8 @@
 							</div>
 							<div class="lms-ui-tab-table-column type">
 								<strong>{trans("Type:")}</strong>
+								<br>
+								{trans("Location:")}
 							</div>
 						</div>
 					</div>
@@ -104,6 +106,10 @@
 							</div>
 							<div class="lms-ui-tab-table-column type">
 								<strong>{assign var=type value=$doc.type}{$_DOCTYPES.$type}</strong>
+								{if !empty($doc.location)}
+									<br>
+									{$doc.location|escape}
+								{/if}
 							</div>
 						</div>
 					</div>

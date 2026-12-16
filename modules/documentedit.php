@@ -55,7 +55,7 @@ $document = $DB->GetRow(
 		type, number, numberplans.template,
 		cdate, sdate, cuserid, numberplanid, title, fromdate, todate, description, divisionid, documents.customerid,
 		r.rights AS docrights,
-		customerid
+		customerid, documents.location_address_id
 	FROM documents
 	JOIN docrights r ON (r.doctype = documents.type)
 	LEFT JOIN documentcontents ON (documents.id = docid)
@@ -283,13 +283,22 @@ if (isset($_POST['document'])) {
             'number' => $documentedit['number'],
             SYSLOG::RES_NUMPLAN => empty($documentedit['numberplanid']) ? null : $documentedit['numberplanid'],
             'fullnumber' => $fullnumber,
+            'location_address_id' => !empty($documentedit['location_address_id'])
+                && ($documentedit['location_address_id'] == $document['location_address_id']
+                    || $DB->GetOne(
+                        'SELECT 1 FROM customer_addresses WHERE customer_id = ? AND address_id = ?',
+                        [$document['customerid'], intval($documentedit['location_address_id'])]
+                    ))
+                ? intval($documentedit['location_address_id'])
+                : null,
             SYSLOG::RES_DOC => $documentedit['id'],
         ];
 
         $DB->Execute(
             'UPDATE documents
             SET type = ?, closed = ?, cdate = ?, sdate = ?, cuserid = ?, confirmdate = ?,
-                archived = ?, adate = ?, auserid = ?, number = ?, numberplanid = ?, fullnumber = ?
+                archived = ?, adate = ?, auserid = ?, number = ?, numberplanid = ?, fullnumber = ?,
+                location_address_id = ?
             WHERE id = ?',
             $args
         );
@@ -363,6 +372,7 @@ if (isset($_POST['document'])) {
         $document['todate'] = $oldtdate;
         $document['confirmdate'] = $documentedit['confirmdate'];
         $document['confirmdatestring'] = $oldconfirmdate;
+        $document['location_address_id'] = $documentedit['location_address_id'] ?? null;
         foreach ($document['attachments'] as $attachmentid => &$attachment) {
             $attachment['deleted'] = $documentedit['attachments'][$attachmentid]['deleted'];
         }
@@ -399,6 +409,11 @@ $numberplans = GetDocumentNumberPlans($document['type'], $document['customerid']
 if (empty($numberplans)) {
     $numberplans = $LMS->getSystemDefaultNumberPlan(array('doctype' => $document['type']));
 }
+$addresses = $LMS->getCustomerAddresses($document['customerid']);
+if (!empty($document['location_address_id']) && !isset($addresses[$document['location_address_id']])) {
+    $addresses[$document['location_address_id']] = $LMS->GetAddress($document['location_address_id']);
+}
+$SMARTY->assign('addresses', $addresses);
 $SMARTY->assign('numberplans', $numberplans);
 $SMARTY->assign('planDocumentType', $document['type']);
 

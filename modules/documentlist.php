@@ -125,6 +125,12 @@ if (!isset($_GET['init'])) {
     } elseif (!isset($filter['archived'])) {
         $filter['archived'] = -1;
     }
+
+    if (isset($_GET['location'])) {
+        $filter['location'] = intval($_GET['location']);
+    } elseif (!isset($filter['location'])) {
+        $filter['location'] = 0;
+    }
 } else {
     $filter = array(
         'status' => -1,
@@ -206,6 +212,10 @@ $SMARTY->assign('users', $LMS->GetUserNames(array('withDeleted' => true)));
 $SMARTY->assign('numberplans', $LMS->GetNumberPlans(array(
     'doctype' => array(DOC_CONTRACT, DOC_ANNEX, DOC_PROTOCOL, DOC_ORDER, DOC_SHEET, -6, -7, -8, -9, -99, DOC_PRICE_LIST, DOC_PROMOTION, DOC_WARRANTY, DOC_REGULATIONS, DOC_OTHER),
 )));
+$SMARTY->assign('locations', $DB->GetAll('SELECT DISTINCT a.id, a.location
+    FROM documents d
+    JOIN vaddresses a ON a.id = d.location_address_id
+    ORDER BY a.location'));
 $SMARTY->assign('documentlist', $documentlist);
 $SMARTY->assign('pagination', $pagination);
 $SMARTY->assign('filter', $filter);

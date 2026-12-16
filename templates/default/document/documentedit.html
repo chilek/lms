@@ -68,6 +68,19 @@
 		</tr>
 		<tr>
 			<td>
+				{icon name="location"}
+			</td>
+			<td class="nobr">
+				<strong>{trans("Location:")}</strong>
+			</td>
+			<td>
+				{$selected_address_id = $document.location_address_id}
+				{include file="customer/customeraddresses.html" id="customer_addresses" name="document[location_address_id]"
+					trigger="location_address_id" selected_address_id=$selected_address_id preselection=false}
+			</td>
+		</tr>
+		<tr>
+			<td>
 				{icon name="id"}
 			</td>
 			<td>
