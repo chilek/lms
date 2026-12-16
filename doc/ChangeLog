@@ -1361,6 +1361,12 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - enhancement: lms-payments.php: removed '--voip-cdr-only' option; use '--only-cost-types=voip-cdr'
+    instead. Added '--only-cost-types' and '--skip-cost-types' options (comma-separated list of cost types:
+    assignments, voip-cdr, fixed). IMPORTANT: update cron jobs which use '--voip-cdr-only' [interduo]
+  - enhancement: lms-payments.php: added '--only-check-invoices' option which only closes paid invoices,
+    debit notes and credit notes (as 'payments.check_invoices'), without charges, fixed costs,
+    VoIP settlements or currency corrections and without the billing lock [interduo]
 
 version 27.0 (2021-08-20):
 

@@ -48,9 +48,12 @@ foreach (array_unique($ids) as $noteid) {
     if (!$document['closed'] && $document['customerid']
         && ConfigHelper::checkConfig('phpui.note_check_payment')) {
         $value = $DB->GetOne('SELECT SUM(value) FROM debitnotecontents WHERE docid = ?', array($noteid));
-        if ($value === false || $value === null) {
+        if ($value === false) {
             $DB->RollbackTrans();
             continue;
+        }
+        if ($value === null) {
+            $value = 0;
         }
         if ($document['currencyvalue'] <= 0 || empty($document['currency'])) {
             $DB->RollbackTrans();
