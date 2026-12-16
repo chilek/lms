@@ -448,7 +448,7 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             $enddate = mktime(0, 0, 0, $month, $day+$forward, $year);
         }
 
-        if ($closed != '') {
+        if (isset($closed) && $closed !== '') {
             $closedfilter = ' AND closed = '.intval($closed);
         } else {
             $closedfilter = '';

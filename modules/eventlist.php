@@ -70,7 +70,9 @@ if (!isset($_POST['loginform']) && !empty($_POST)) {
     $filter['customerid'] = $_POST['u'] ?? null;
     $filter['type'] = $_POST['type'] ?? null;
     $filter['privacy'] = isset($_POST['privacy']) ? intval($_POST['privacy']) : null;
-    $filter['closed'] = $_POST['closed'] ?? null;
+    if (isset($_POST['closed'])) {
+        $filter['closed'] = $_POST['closed'];
+    }
     $filter['netnodeid'] = (isset($_POST['netnodeid']) && $LMS->NetNodeExists(intval($_POST['netnodeid']))) ? intval($_POST['netnodeid']) : null;
     $filter['netdevid'] = (isset($_POST['netdevid']) && $LMS->NetDevExists(intval($_POST['netdevid']))) ? intval($_POST['netdevid']) : null;
     $filter['divisionid'] = isset($_POST['divisionid']) ? Utils::filterIntegers($_POST['divisionid']) : array();
@@ -130,14 +132,14 @@ if (!isset($_POST['loginform']) && !empty($_POST)) {
     }
 
     if (isset($_GET['closed'])) {
-        $filter['closed'] = $_GET['closed'] == 'all' ? '' : $_GET['closed'];
+        $filter['closed'] = $_GET['closed'] === 'all' ? '' : $_GET['closed'];
     } elseif (!isset($filter['closed'])) {
         $allevents = ConfigHelper::checkConfig(
             'timetable.default_show_closed_events',
             ConfigHelper::checkConfig('phpui.default_show_closed_events')
         );
 
-        $filter['closed'] = $allevents ? '' : 0;
+        $filter['closed'] = $allevents ? '' : '0';
     }
 }
 
