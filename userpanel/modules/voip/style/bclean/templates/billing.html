@@ -1,7 +1,6 @@
 {include file="header.html"}
 <style>
-    .voip-billing-date-range .lms-ui-button,
-    .voip-billing-date-range .ui-datepicker-trigger {
+    .voip-billing-date-range .lms-ui-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -14,8 +13,7 @@
         line-height: 1.5;
         cursor: pointer;
     }
-    .voip-billing-date-range .lms-ui-button:hover,
-    .voip-billing-date-range .ui-datepicker-trigger:hover {
+    .voip-billing-date-range .lms-ui-button:hover {
         color: #fff;
         background-color: var(--secondary);
     }
@@ -56,7 +54,7 @@
 					<input type="text" class="form-control" disabled value="&ndash;&ndash;&ndash;">
 				{/if}
 			</div>
-			<div class="form-group voip-billing-date-range lms-ui-date-native-trigger">
+			<div class="form-group voip-billing-date-range lms-ui-date-single-trigger">
 				<label for="exampleInputName2" class="m-2">
 					{trans("Date range:")}
 				</label>
