@@ -804,6 +804,22 @@ class Session
         return true;
     }
 
+    public function invalidateOtherSessions()
+    {
+        if (empty($this->id)) {
+            return false;
+        }
+
+        if (is_string($this->SID) && $this->SID !== '') {
+            return $this->db->Execute(
+                'DELETE FROM up_sessions WHERE customerid = ? AND id <> ?',
+                array($this->id, $this->SID)
+            );
+        }
+
+        return $this->db->Execute('DELETE FROM up_sessions WHERE customerid = ?', array($this->id));
+    }
+
     public function LogOut()
     {
         if ($this->islogged) {
