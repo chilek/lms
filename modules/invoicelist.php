@@ -53,7 +53,7 @@ if (isset($_POST['search'])) {
 if (!isset($s)) {
      $year=date("Y", time());
      $month=date("m", time());
-     $s = $year.'/'.$month;
+     $s = $year . '/' . $month;
 }
 $SESSION->save('ils', $s);
 

@@ -377,17 +377,17 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         LEFT JOIN vaddresses a2 ON d.post_address_id = a2.id
         LEFT JOIN countries cp ON (d.post_address_id IS NOT NULL AND cp.id = a2.country_id) OR (d.post_address_id IS NULL AND cp.id = c.post_countryid)
         WHERE d.' . $dateType . ' >= ? AND d.' . $dateType . ' <= ? AND (d.type = ? OR d.type = ?) AND d.cancelled = 0'
-        .($einvoice ? ' AND d.customerid IN (SELECT id FROM customeraddressview WHERE ' . ($einvoice == 1 ? 'einvoice = 1' : 'einvoice = 0 OR einvoice IS NULL') . ')' : '')
-        .($ctype !=  -1 ? ' AND d.customerid IN (SELECT id FROM customers WHERE type = ' . intval($ctype) .')' : '')
+        . ($einvoice ? ' AND d.customerid IN (SELECT id FROM customeraddressview WHERE ' . ($einvoice == 1 ? 'einvoice = 1' : 'einvoice = 0 OR einvoice IS NULL') . ')' : '')
+        . ($ctype !=  -1 ? ' AND d.customerid IN (SELECT id FROM customers WHERE type = ' . intval($ctype) . ')' : '')
         . (empty($divisionIds) ? '' : ' AND d.divisionid IN (' . implode(',', $divisionIds) . ')')
-        .(!empty($_GET['customerid']) ? ' AND d.customerid = '.intval($_GET['customerid']) : '')
-        .(!empty($_GET['numberplanid']) ? ' AND d.numberplanid' . (is_array($_GET['numberplanid'])
+        . (!empty($_GET['customerid']) ? ' AND d.customerid = ' . intval($_GET['customerid']) : '')
+        . (!empty($_GET['numberplanid']) ? ' AND d.numberplanid' . (is_array($_GET['numberplanid'])
                 ? ' IN (' . implode(',', Utils::filterIntegers($_GET['numberplanid'])) . ')'
                 : ' = ' . intval($_GET['numberplanid']))
             : '')
-        .(!empty($_GET['autoissued']) ? ' AND d.userid IS NULL' : '')
-        .(!empty($_GET['manualissued']) ? ' AND d.userid IS NOT NULL' : '')
-        .(!empty($_GET['groupid']) ?
+        . (!empty($_GET['autoissued']) ? ' AND d.userid IS NULL' : '')
+        . (!empty($_GET['manualissued']) ? ' AND d.userid IS NOT NULL' : '')
+        . (!empty($_GET['groupid']) ?
         ' AND ' . (!empty($_GET['groupexclude']) ? 'NOT' : '') . '
             EXISTS (SELECT 1 FROM vcustomerassignments a
             WHERE a.customerid = d.customerid AND a.customergroupid' . (is_array($_GET['groupid'])
@@ -426,11 +426,11 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
                 )
                 : ''
         )
-        .' AND NOT EXISTS (
+        . ' AND NOT EXISTS (
             SELECT 1 FROM vcustomerassignments a
             JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
             WHERE e.userid = lms_current_user() AND a.customerid = d.customerid)'
-        .' ORDER BY CEIL(d.' . $dateType . ' / 86400), id',
+        . ' ORDER BY CEIL(d.' . $dateType . ' / 86400), id',
         'id',
         [
             [

@@ -123,7 +123,7 @@ if (isset($_POST['assignment'])) {
             if (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                 $d = date('j', time());
                 $m = date('n', time());
-                $a['at'] = $d.'/'.$m;
+                $a['at'] = $d . '/' . $m;
             } elseif (!preg_match('/^[0-9]{2}\/[0-9]{2}$/', $a['at'])) {
                 $error['at'] = trans('Incorrect date format! Enter date in DD/MM format!');
             } else {
@@ -148,7 +148,7 @@ if (isset($_POST['assignment'])) {
             } elseif (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                 $d = date('j', time());
                 $m = date('n', time());
-                $a['at'] = $d.'/'.$m;
+                $a['at'] = $d . '/' . $m;
             } else {
                 [$d, $m] = explode('/', $a['at']);
             }
@@ -169,7 +169,7 @@ if (isset($_POST['assignment'])) {
             if (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                 $d = date('j', time());
                 $m = date('n', time());
-                $a['at'] = $d.'/'.$m;
+                $a['at'] = $d . '/' . $m;
             } elseif (!preg_match('/^[0-9]{2}\/[0-9]{2}$/', $a['at'])) {
                 $error['at'] = trans('Incorrect date format! Enter date in DD/MM format!');
             } else {
@@ -606,7 +606,7 @@ if (isset($_POST['assignment'])) {
     }
 }
 
-$layout['pagetitle'] = trans('Liability Edit: $a', '<A href="?m=customerinfo&id='.$customer['id'].'">'.$customer['name'].'</A>');
+$layout['pagetitle'] = trans('Liability Edit: $a', '<A href="?m=customerinfo&id=' . $customer['id'] . '">' . $customer['name'] . '</A>');
 
 $SESSION->add_history_entry();
 

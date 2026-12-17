@@ -126,7 +126,7 @@ if (!$api) {
 
 $_FORCE_SSL = ConfigHelper::checkConfig('phpui.force_ssl');
 if ($_FORCE_SSL && (!isset($_SERVER['HTTPS']) || $_SERVER['HTTPS'] != 'on')) {
-    header('Location: https://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']);
+    header('Location: https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
     exit(0);
 }
 
@@ -264,7 +264,7 @@ if (!$layout['popup'] && !$api) {
     $SMARTY->assignByRef('newmenu', $menu);
 }
 
-header('X-Powered-By: LMS/'.$layout['lmsv']);
+header('X-Powered-By: LMS/' . $layout['lmsv']);
 
 $modules_dirs = array(MODULES_DIR);
 $modules_dirs = $plugin_manager->executeHook('modules_dir_initialized', $modules_dirs);
@@ -544,7 +544,7 @@ if ($AUTH->islogged) {
             }
 
             $LMS->InitUI();
-            $LMS->executeHook($module.'_on_load');
+            $LMS->executeHook($module . '_on_load');
 
             $serviceproviders = $LMS->getServiceProviders();
             if (!$api) {

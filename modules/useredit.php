@@ -210,7 +210,7 @@ if ($userinfo) {
             );
         }
 
-        $SESSION->redirect('?m=userinfo&id='.$userinfo['id']);
+        $SESSION->redirect('?m=userinfo&id=' . $userinfo['id']);
     } else {
         $SMARTY->assign('selectedusergroups', !empty($userinfo['usergroups']) ? array_flip($userinfo['usergroups']) : array());
 

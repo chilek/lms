@@ -69,7 +69,7 @@ class Sysinfo
                 if ($args_list[$i] == '|') {
                     $cmd = $args_list[$i + 1];
                     $new_cmd = $this->find_program($cmd);
-                    $args = preg_replace('/\| '.preg_quote($cmd, '/').'/', "| $new_cmd", $args);
+                    $args = preg_replace('/\| ' . preg_quote($cmd, '/') . '/', "| $new_cmd", $args);
                 }
             }
         }
@@ -164,7 +164,7 @@ class Sysinfo
                 break;
             case 'Darwin':
                 $result = execute_program('sw_vers', '-productName');
-                $result .= ' '. execute_program('sw_vers', '-productVersion');
+                $result .= ' ' . execute_program('sw_vers', '-productVersion');
                 break;
             default:
                 $result = $this->execute_program('uname', '-s -r');
@@ -173,7 +173,7 @@ class Sysinfo
         if ($result=='') {
             $result = 'N.A.';
         }
-        $result .= ' ('.PHP_OS.')';
+        $result .= ' (' . PHP_OS . ')';
         return $result;
     }
 

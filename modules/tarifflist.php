@@ -92,15 +92,15 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
 				    COUNT(DISTINCT a.customerid) AS customerscount,
 				    SUM((((tt.value * (100 - a.pdiscount)) / 100.0) - a.vdiscount) *
 						(CASE tt.period
-							WHEN '.MONTHLY.' THEN 1
-							WHEN '.QUARTERLY.' THEN 1.0 / 3
-							WHEN '.YEARLY.' THEN 1.0 / 12
-							WHEN '.HALFYEARLY.' THEN 1.0 / 6
+							WHEN ' . MONTHLY . ' THEN 1
+							WHEN ' . QUARTERLY . ' THEN 1.0 / 3
+							WHEN ' . YEARLY . ' THEN 1.0 / 12
+							WHEN ' . HALFYEARLY . ' THEN 1.0 / 6
 							ELSE (CASE a.period
-								WHEN '.MONTHLY.' THEN 1
-								WHEN '.QUARTERLY.' THEN 1.0 / 3
-								WHEN '.YEARLY.' THEN 1.0 / 12
-								WHEN '.HALFYEARLY.' THEN 1.0 / 6
+								WHEN ' . MONTHLY . ' THEN 1
+								WHEN ' . QUARTERLY . ' THEN 1.0 / 3
+								WHEN ' . YEARLY . ' THEN 1.0 / 12
+								WHEN ' . HALFYEARLY . ' THEN 1.0 / 6
 								ELSE 0 END)
 						END) * a.count
 					) AS value
@@ -119,31 +119,31 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
 			WHERE 1=1'
             . ($customergroupid || $promotionid ? ' AND a.tariffid IS NOT NULL' : '')
             . (!empty($tags) ? ' AND t.id IN (SELECT DISTINCT tariffid FROM tariffassignments WHERE tarifftagid IN (' . implode(',', $tags) . '))' : '')
-            .($type ? ' AND t.type = '.intval($type) : '')
+            . ($type ? ' AND t.type = ' . intval($type) : '')
             . ($netflag == 1 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' > 0' : '')
             . ($netflag == 2 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' = 0' : '')
             . (empty($flags) ? '' : ' AND t.flags & ' . intval($flags) . ' > 0')
-            . ($tax ? ' AND taxes.id = '.intval($tax) : '')
-            .($access ? ' AND t.authtype & ' . intval($access) . ' > 0' : '')
-            .($promotionid ? ' AND t.id IN (SELECT pa.tariffid
+            . ($tax ? ' AND taxes.id = ' . intval($tax) : '')
+            . ($access ? ' AND t.authtype & ' . intval($access) . ' > 0' : '')
+            . ($promotionid ? ' AND t.id IN (SELECT pa.tariffid
 				FROM promotionassignments pa
 			JOIN promotionschemas ps ON (ps.id = pa.promotionschemaid)
-			WHERE ps.promotionid = ' .intval($promotionid).')' : '')
-            .($state==1 ? ' AND t.disabled=0 ' : '')
-            .($state==2 ? ' AND t.disabled=1 ' : '')
-            .($sqlord != '' ? $sqlord : ''), 'id')) {
+			WHERE ps.promotionid = ' . intval($promotionid) . ')' : '')
+            . ($state==1 ? ' AND t.disabled=0 ' : '')
+            . ($state==2 ? ' AND t.disabled=1 ' : '')
+            . ($sqlord != '' ? $sqlord : ''), 'id')) {
         $unactive = $DB->GetAllByKey('SELECT tariffid, COUNT(*) AS count,
 				SUM((((x.value * (100 - x.pdiscount)) / 100.0) - x.vdiscount) *
 					(CASE x.period
-						WHEN '.MONTHLY.' THEN 1
-						WHEN '.QUARTERLY.' THEN 1.0 / 3
-						WHEN '.YEARLY.' THEN 1.0 / 12
-						WHEN '.HALFYEARLY.' THEN 1.0 / 6
+						WHEN ' . MONTHLY . ' THEN 1
+						WHEN ' . QUARTERLY . ' THEN 1.0 / 3
+						WHEN ' . YEARLY . ' THEN 1.0 / 12
+						WHEN ' . HALFYEARLY . ' THEN 1.0 / 6
 						ELSE (CASE x.aperiod
-							WHEN '.MONTHLY.' THEN 1
-							WHEN '.QUARTERLY.' THEN 1.0 / 3
-							WHEN '.YEARLY.' THEN 1.0 / 12
-							WHEN '.HALFYEARLY.' THEN 1.0 / 6
+							WHEN ' . MONTHLY . ' THEN 1
+							WHEN ' . QUARTERLY . ' THEN 1.0 / 3
+							WHEN ' . YEARLY . ' THEN 1.0 / 12
+							WHEN ' . HALFYEARLY . ' THEN 1.0 / 6
 							ELSE 0 END)
 					END) * x.count
 				) AS value
@@ -164,16 +164,16 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
 							AND b.datefrom <= ?NOW? AND (b.dateto > ?NOW? OR b.dateto = 0)
 					)
 				)'
-                . ($type ? ' AND t.type = '.intval($type) : '')
+                . ($type ? ' AND t.type = ' . intval($type) : '')
                 . ($netflag == 1 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' > 0' : '')
                 . ($netflag == 2 ? ' AND t.flags & ' . TARIFF_FLAG_NET_ACCOUNT . ' = 0' : '')
-                . ($tax ? ' AND taxes.id = '.intval($tax) : '')
-                . ($customergroupid ? ' AND cc.customergroupid = '.intval($customergroupid) : '')
+                . ($tax ? ' AND taxes.id = ' . intval($tax) : '')
+                . ($customergroupid ? ' AND cc.customergroupid = ' . intval($customergroupid) : '')
                 . ($promotionid ? ' AND t.id IN (SELECT pa.tariffid
 					FROM promotionassignments pa
 				JOIN promotionschemas ps ON (ps.id = pa.promotionschemaid)
-					WHERE ps.promotionid = ' .intval($promotionid).')' : '')
-            .') x GROUP BY tariffid', 'tariffid');
+					WHERE ps.promotionid = ' . intval($promotionid) . ')' : '')
+            . ') x GROUP BY tariffid', 'tariffid');
 
         foreach ($tarifflist as $idx => &$row) {
             // get tariff price variants
@@ -217,7 +217,7 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
 			FROM tariffs t
 			JOIN tariffassignments ta ON (ta.tariffid = t.id)
 			JOIN tarifftags tt ON (ta.tarifftagid = tt.id)'
-            . (!empty($tags) ? ' WHERE tarifftagid IN (' . implode(',', $tags). ')' : ''));
+            . (!empty($tags) ? ' WHERE tarifftagid IN (' . implode(',', $tags) . ')' : ''));
         if (!empty($tarifftags)) {
             foreach ($tarifftags as $tarifftag) {
                 if (isset($tarifflist[$tarifftag['tariff_id']])) {

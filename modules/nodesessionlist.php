@@ -121,7 +121,7 @@ if (!empty($filtertype)) {
             } else {
                 $fixed_mac = strtoupper(preg_replace('/[^0-9a-f]/', '', $filtervalue));
                 if (strlen($fixed_mac) && strlen($fixed_mac) < 12) {
-                    $where[] = 's.mac ?LIKE? ' . $DB->Escape('%'. $filtervalue . '%');
+                    $where[] = 's.mac ?LIKE? ' . $DB->Escape('%' . $filtervalue . '%');
                 } else {
                     $filtervalue = '';
                 }

@@ -101,11 +101,11 @@ if (!empty($_GET['id'])) {
         'template' => $doc['template'],
         'cdate' => $doc['cdate'],
     ));
-    $filename = DOC_DIR. DIRECTORY_SEPARATOR .substr($doc['md5sum'], 0, 2). DIRECTORY_SEPARATOR .$doc['md5sum'];
+    $filename = DOC_DIR . DIRECTORY_SEPARATOR . substr($doc['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $doc['md5sum'];
     if (file_exists($filename)) {
         $cache_pdf = ConfigHelper::checkConfig('documents.cache', ConfigHelper::checkConfig('phpui.cache_documents'));
 
-        $filename_pdf = DOC_DIR . DIRECTORY_SEPARATOR . substr($doc['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $doc['md5sum'].'.pdf';
+        $filename_pdf = DOC_DIR . DIRECTORY_SEPARATOR . substr($doc['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $doc['md5sum'] . '.pdf';
 
         $attachment_filename = ConfigHelper::getConfig('documents.attachment_filename', '%filename');
         $html2pdf_command = ConfigHelper::getConfig('documents.html2pdf_command', '', true);

@@ -37,7 +37,7 @@ class LMSHTML2PDF_parsingCss extends \Spipu\Html2Pdf\Parsing\Css
         $o = ($this->value['font-overline']    ? 'O' : '');
 
         // font style
-        $style = $b.$i;
+        $style = $b . $i;
 
         if ($this->defaultFont) {
             if ($family == 'helvetica' || $family == 'arial') {
@@ -46,7 +46,7 @@ class LMSHTML2PDF_parsingCss extends \Spipu\Html2Pdf\Parsing\Css
                 $style='';
             }
 
-            $fontkey = $family.$style;
+            $fontkey = $family . $style;
             if (!$this->pdf->isLoadedFont($fontkey)) {
                 $family = $this->defaultFont;
             }
@@ -59,7 +59,7 @@ class LMSHTML2PDF_parsingCss extends \Spipu\Html2Pdf\Parsing\Css
         }
 
         // complete style
-        $style.= $u.$d.$o;
+        $style.= $u . $d . $o;
 
         // size : mm => pt
         $size = $this->value['font-size'];

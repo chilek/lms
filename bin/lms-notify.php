@@ -3647,7 +3647,7 @@ if (empty($types) || in_array('events', $types)) {
             AND e.enddate + 86400 >= ?"
         . ($days ? '' : " AND e.begintime <= " . $time . " AND (e.endtime = 0 OR e.endtime >= " . $time . ")")
         . ($customerid ? ' AND e.customerid = ' . $customerid : '')
-        . (empty($notifications['events']['type']) ? '' : ' AND e.type IN (' . implode(', ', $notifications['events']['type']) .')'),
+        . (empty($notifications['events']['type']) ? '' : ' AND e.type IN (' . implode(', ', $notifications['events']['type']) . ')'),
         array(
             $date_start,
             $date_end,

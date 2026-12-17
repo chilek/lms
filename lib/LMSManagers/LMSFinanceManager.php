@@ -1508,7 +1508,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 if (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                     $d = date('j', time());
                     $m = date('n', time());
-                    $a['at'] = $d.'/'.$m;
+                    $a['at'] = $d . '/' . $m;
                 } elseif (!preg_match('/^[0-9]{2}\/[0-9]{2}$/', $a['at'])) {
                     $error['at'] = trans('Incorrect date format! Enter date in DD/MM format!');
                 } else {
@@ -1534,7 +1534,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 } elseif (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                     $d = date('j', time());
                     $m = date('n', time());
-                    $a['at'] = $d.'/'.$m;
+                    $a['at'] = $d . '/' . $m;
                 } else {
                     [$d, $m] = explode('/', $a['at']);
                 }
@@ -1556,7 +1556,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 if (ConfigHelper::checkConfig('phpui.use_current_payday') && !$a['at']) {
                     $d = date('j', time());
                     $m = date('n', time());
-                    $a['at'] = $d.'/'.$m;
+                    $a['at'] = $d . '/' . $m;
                 } elseif (!preg_match('/^[0-9]{2}\/[0-9]{2}$/', $a['at'])) {
                     $error['at'] = trans('Incorrect date format! Enter date in DD/MM format!');
                 } else {
@@ -2205,7 +2205,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         if ($search!='' && $cat) {
             switch ($cat) {
                 case 'number':
-                    $where = ' AND d.number = '.intval($search);
+                    $where = ' AND d.number = ' . intval($search);
                     break;
                 case 'cdate':
                     $where = ' AND d.cdate >= ' . intval($search) . ' AND d.cdate < ' . strtotime('tomorrow', intval($search));
@@ -2332,10 +2332,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     : '') . '
                 WHERE e.customerid IS NULL AND '
                 . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                    : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
+                    : '(d.type = ' . DOC_CNOTE . (empty($cnotes) ? ' OR d.type = ' . DOC_INVOICE : '') . ')')
                 . $where
                 . (!empty($group) ?
-                    ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
+                    ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
 				SELECT 1 FROM vcustomerassignments WHERE customergroupid IN (' . implode(',', $group) . ')
 					AND customerid = d.customerid)' : '')
                 . (empty($sendtoemail) || $sendtoemail != 'notsent' ? '' : ' AND d.senddate = 0 AND i.sendinvoices = 1')
@@ -2351,7 +2351,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         $invoicelist = $this->db->GetAll('SELECT d.id AS id, d.number, d.cdate, d.type,
-            (CASE WHEN d.flags & ' . DOC_FLAG_NET_ACCOUNT .' > 0 THEN 1 ELSE 0 END) AS netflag,
+            (CASE WHEN d.flags & ' . DOC_FLAG_NET_ACCOUNT . ' > 0 THEN 1 ELSE 0 END) AS netflag,
 			d.customerid, d.name, d.address, d.zip, d.city, countries.name AS country, numberplans.template, d.closed,
 			d.cancelled, d.published, d.archived, d.senddate,
 			(CASE WHEN d.type = ' . DOC_INVOICE_PRO . '
@@ -2443,10 +2443,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				) e ON (e.customerid = d.customerid)
 			WHERE e.customerid IS NULL AND '
             . ($proforma ? 'd.type = ' . DOC_INVOICE_PRO
-                : '(d.type = '.DOC_CNOTE.(empty($cnotes) ? ' OR d.type = '.DOC_INVOICE : '').')')
+                : '(d.type = ' . DOC_CNOTE . (empty($cnotes) ? ' OR d.type = ' . DOC_INVOICE : '') . ')')
             . $where
             . (!empty($group) ?
-                ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
+                ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
 			SELECT 1 FROM vcustomerassignments WHERE customergroupid IN (' . implode(',', $group) . ')
 						AND customerid = d.customerid)' : '')
             . (empty($sendtoemail) || $sendtoemail != 'notsent' ? '' : ' AND d.senddate = 0 AND i.sendinvoices = 1')
@@ -2462,7 +2462,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     d.cancelled, d.published, sendinvoices, d.archived, d.senddate, d.currency, d.currencyvalue,
                     kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kc.delay, kc.allconsumers, kc.boundarydate, c.type '
             . ($having ?? '')
-            . $sqlord.' '.$direction
+            . $sqlord . ' ' . $direction
             . (isset($limit) ? ' LIMIT ' . $limit : '')
             . (isset($offset) ? ' OFFSET ' . $offset : ''));
 
@@ -3337,20 +3337,20 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         if ($search!='' && $cat) {
             switch ($cat) {
                 case 'number':
-                    $where = ' AND number = '.intval($search);
+                    $where = ' AND number = ' . intval($search);
                     break;
                 case 'cdate':
-                    $where = ' AND cdate >= '.intval($search).' AND cdate < '.(intval($search)+86400);
+                    $where = ' AND cdate >= ' . intval($search) . ' AND cdate < ' . (intval($search)+86400);
                     break;
                 case 'month':
                     $last = mktime(23, 59, 59, date('n', $search) + 1, 0, date('Y', $search));
-                    $where = ' AND cdate >= '.intval($search).' AND cdate <= '.$last;
+                    $where = ' AND cdate >= ' . intval($search) . ' AND cdate <= ' . $last;
                     break;
                 case 'ten':
                     $where = ' AND ten = ' . $this->db->Escape($search);
                     break;
                 case 'customerid':
-                    $where = ' AND d.customerid = '.intval($search);
+                    $where = ' AND d.customerid = ' . intval($search);
                     break;
                 case 'name':
                     $where = ' AND UPPER(d.name) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
@@ -3359,7 +3359,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     $where = ' AND UPPER(address) ?LIKE? UPPER(' . $this->db->Escape('%' . $search . '%') . ')';
                     break;
                 case 'value':
-                    $having = ' HAVING SUM(n.value) = '.str_replace(',', '.', f_round($search)).' ';
+                    $having = ' HAVING SUM(n.value) = ' . str_replace(',', '.', f_round($search)) . ' ';
                     break;
             }
         }
@@ -3382,15 +3382,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
 				WHERE e.userid = lms_current_user()
 				) e ON (e.customerid = d.customerid)
-			WHERE e.customerid IS NULL AND type = '.DOC_DNOTE
-                .$where
-                .(!empty($group) ?
-                    ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
-						SELECT 1 FROM vcustomerassignments WHERE customergroupid = '.intval($group).'
+			WHERE e.customerid IS NULL AND type = ' . DOC_DNOTE
+                . $where
+                . (!empty($group) ?
+                    ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
+						SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
 						AND customerid = d.customerid)' : '')
-                .' GROUP BY d.id, number, cdate, cancelled, d.customerid,
+                . ' GROUP BY d.id, number, cdate, cancelled, d.customerid,
 			d.name, address, zip, city, d.template, closed, published, c.name '
-                .($having ?? '') . ') a');
+                . ($having ?? '') . ') a');
         }
 
         $result = $this->db->GetAll('SELECT d.id AS id, number, cdate, numberplans.template, closed, published,
@@ -3408,15 +3408,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
 				WHERE e.userid = lms_current_user()
 				) e ON (e.customerid = d.customerid)
-			WHERE e.customerid IS NULL AND type = '.DOC_DNOTE
-            .$where
-            .(!empty($group) ?
-                ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
-			            SELECT 1 FROM vcustomerassignments WHERE customergroupid = '.intval($group).'
+			WHERE e.customerid IS NULL AND type = ' . DOC_DNOTE
+            . $where
+            . (!empty($group) ?
+                ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
+			            SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
 			            AND customerid = d.customerid)' : '')
-            .' GROUP BY d.id, number, cdate, archived, cancelled, d.customerid,
+            . ' GROUP BY d.id, number, cdate, archived, cancelled, d.customerid,
 			d.name, address, zip, city, numberplans.template, closed, published, c.name, d.currency, d.currencyvalue '
-            .($having ?? '')
+            . ($having ?? '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
             . (isset($limit) ? ' LIMIT ' . $limit : '')
             . (isset($offset) ? ' OFFSET ' . $offset : ''));
@@ -4165,10 +4165,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             switch ($cat) {
                 case 'value':
                     $val = intval($search) > 0 ? intval($search) : intval($search)*-1;
-                    $where = ' AND ABS(cash.value) = '.$val;
+                    $where = ' AND ABS(cash.value) = ' . $val;
                     break;
                 case 'number':
-                    $where = ' AND documents.number = '.intval($search);
+                    $where = ' AND documents.number = ' . intval($search);
                     break;
                 case 'cdate':
                     $where = ' AND cash.time >= ' . intval($search) . ' AND cash.time < ' . strtotime('tomorrow', intval($search));
@@ -4183,10 +4183,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     $where = ' AND c.ten = ' . $this->db->Escape($search);
                     break;
                 case 'customerid':
-                    $where = ' AND cash.customerid = '.intval($search);
+                    $where = ' AND cash.customerid = ' . intval($search);
                     break;
                 case 'name':
-                    $where = ' AND ' . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name').' ?LIKE? ' . $this->db->Escape("%$search%");
+                    $where = ' AND ' . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name') . ' ?LIKE? ' . $this->db->Escape("%$search%");
                     break;
                 case 'address':
                     $where = ' AND c.address ?LIKE? ' . $this->db->Escape("%$search%");
@@ -4261,10 +4261,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         if ($from) {
-            $where .= ' AND cash.time >= '.intval($from);
+            $where .= ' AND cash.time >= ' . intval($from);
         }
         if ($to) {
-            $where .= ' AND cash.time <= '.intval($to);
+            $where .= ' AND cash.time <= ' . intval($to);
         }
 
         if ($count) {
@@ -4279,8 +4279,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				WHERE 1=1 '
                 . $where
                 . (!empty($group) ?
-                    ' AND '.(!empty($exclude) ? 'NOT' : '').' EXISTS (
-					SELECT 1 FROM vcustomerassignments WHERE customergroupid = '.intval($group).'
+                    ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
+					SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
 					AND customerid = cash.customerid)' : ''));
             if (empty($summary)) {
                 return array('total' => 0, 'liability' => 0, 'income' => 0, 'expense' => 0, 'after' => 0);
@@ -4305,7 +4305,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 documents.closed AS closed,
                 documents.published,
                 documents.archived, '
-                . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name').' AS customername,
+                . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name') . ' AS customername,
                 COALESCE(cr.balanceexclude, 0) AS balanceexclude,
                 kd.status AS ksefstatus,
                 kd.hash AS ksefhash,
@@ -4325,7 +4325,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 ' AND ' . (!empty($exclude) ? 'NOT' : '') . ' EXISTS (
                     SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
                     AND customerid = cash.customerid)' : '')
-            .' ORDER BY time, cash.id'
+            . ' ORDER BY time, cash.id'
             . (isset($limit) ? ' LIMIT ' . $limit : '')
             . (isset($offset) ? ' OFFSET ' . $offset : '')
         )) {
@@ -4879,13 +4879,13 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     $having = ' HAVING SUM(value) = ' . $this->db->Escape(str_replace(',', '.', $search));
                     break;
                 case 'number':
-                    $where = ' AND number = '.intval($search);
+                    $where = ' AND number = ' . intval($search);
                     break;
                 case 'ten':
                     $where = ' AND ten = ' . $this->db->Escape($search);
                     break;
                 case 'customerid':
-                    $where = ' AND customerid = '.intval($search);
+                    $where = ' AND customerid = ' . intval($search);
                     break;
                 case 'name':
                     $where = ' AND documents.name ?LIKE? ' . $this->db->Escape('%' . $search . '%');
@@ -4900,10 +4900,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         if ($from) {
-            $where .= ' AND cdate >= '.intval($from);
+            $where .= ' AND cdate >= ' . intval($from);
         }
         if ($to) {
-            $where .= ' AND cdate <= '.intval($to);
+            $where .= ' AND cdate <= ' . intval($to);
         }
 
         if ($advances) {
@@ -4929,7 +4929,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     . $having . '
 				) d ON d.id = documents.id
 				WHERE documents.type = ?'
-                .$where,
+                . $where,
                 array($registry, DOC_RECEIPT)
             );
             if (empty($summary)) {
@@ -4947,10 +4947,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 			LEFT JOIN vusers ON (userid = vusers.id)
 			LEFT JOIN receiptcontents ON (documents.id = docid)
 			WHERE regid = ?'
-            .$where
-            .' GROUP BY documents.id, currency, currencyvalue, number, cdate, customerid, documents.name, address, zip, city, numberplans.template,
+            . $where
+            . ' GROUP BY documents.id, currency, currencyvalue, number, cdate, customerid, documents.name, address, zip, city, numberplans.template,
             vusers.rname, extnumber, closed '
-            .$having
+            . $having
             . (empty($sqlord) ? '' : $sqlord)
             . (isset($limit) ? ' LIMIT ' . $limit : '')
             . (isset($offset) ? ' OFFSET ' . $offset : ''),
@@ -4964,7 +4964,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     'ext_num' => $row['extnumber'],
                     'customerid' => $row['customerid'],
                 ));
-                $row['customer'] = $row['customer'].' '.$row['address'].' '.$row['zip'].' '.$row['city'];
+                $row['customer'] = $row['customer'] . ' ' . $row['address'] . ' ' . $row['zip'] . ' ' . $row['city'];
 
                 $row['positions'] = $this->db->GetAll(
                     'SELECT * FROM receiptcontents WHERE docid = ? ORDER BY itemid',

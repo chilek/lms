@@ -238,8 +238,8 @@ switch ($mode) {
         }
 
         if (is_numeric($search)) { // maybe it's customer ID
-            if ($customerid = $DB->GetOne('SELECT id FROM customerview WHERE id = '.$search)) {
-                $target = '?m=customerinfo&id='.$customerid;
+            if ($customerid = $DB->GetOne('SELECT id FROM customerview WHERE id = ' . $search)) {
+                $target = '?m=customerinfo&id=' . $customerid;
                 break;
             }
         }
@@ -617,8 +617,8 @@ switch ($mode) {
         }
 
         if (is_numeric($search) && !strstr($search, '.')) { // maybe it's node ID
-            if ($nodeid = $DB->GetOne('SELECT id FROM vnodes WHERE id = '.$search)) {
-                $target = '?m=nodeinfo&id='.$nodeid;
+            if ($nodeid = $DB->GetOne('SELECT id FROM vnodes WHERE id = ' . $search)) {
+                $target = '?m=nodeinfo&id=' . $nodeid;
                 break;
             }
         }
@@ -961,7 +961,7 @@ switch ($mode) {
         }
 
         if (is_numeric($search) && intval($search)>0) {
-            $target = '?m=rtticketview&id='.intval($search);
+            $target = '?m=rtticketview&id=' . intval($search);
         } else {
             $params = array('operator' => 'OR');
             if (empty($properties) || isset($properties['subject'])) {
@@ -1108,20 +1108,20 @@ switch ($mode) {
         $ac = explode('@', $search);
 
         if (isset($_GET['ajax'])) { // support for AutoSuggest
-            $username = $DB->Escape('%'.$ac[0].'%');
-            $domain   = isset($ac[1]) ? $DB->Escape('%'.$ac[1].'%') : null;
+            $username = $DB->Escape('%' . $ac[0] . '%');
+            $domain   = isset($ac[1]) ? $DB->Escape('%' . $ac[1] . '%') : null;
 
             $candidates = $DB->GetAll("(SELECT p.id, p.login, d.name AS domain, 0 AS type
 					FROM passwd p
 					JOIN domains d ON (p.domainid = d.id)
 					WHERE p.login ?LIKE? LOWER($username)
-					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
+					" . ($domain ? "AND d.name ?LIKE? LOWER($domain)" : '') . ")
 					UNION 
 					(SELECT a.id, a.login, d.name AS domain, 1 AS type 
 					FROM aliases a
 					JOIN domains d ON (a.domainid = d.id)
 					WHERE a.login ?LIKE? LOWER($username)
-					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
+					" . ($domain ? "AND d.name ?LIKE? LOWER($domain)" : '') . ")
 					ORDER BY login, domain
 					LIMIT ?", array(intval(ConfigHelper::getConfig('phpui.quicksearch_limit', 15))));
 

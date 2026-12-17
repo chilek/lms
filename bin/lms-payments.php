@@ -263,7 +263,7 @@ $backward_periods = array(
     DISPOSABLE => Utils::strftime($date_format, mktime(12, 0, 0, $month, $d - 1, $year))
 );
 
-$last_sunday = strtotime('last Sunday '.date("Y-m-d"));
+$last_sunday = strtotime('last Sunday ' . date("Y-m-d"));
 
 $backward_aligned_periods = array(
     DAILY      => $backward_periods[DAILY],
@@ -773,7 +773,7 @@ $query = "SELECT
         . " END))))"
         . ($customergroups ? str_replace('%customerid_alias%', 'c.id', $customergroups) : '')
         . ($tariff_tags ?: '')
-    ." ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
+    . " ORDER BY a.customerid, a.recipient_address_id, a.recipient_address_id2, a.invoice, a.paytime, c.paytime, d.inv_paytime,
         a.paytype, c.paytype, d.inv_paytype, a.numberplanid, a.separatedocument, a.separateitem, currency, netflag, voipcost.value DESC, a.id";
 
 $billings = $DB->GetAll(
@@ -1241,7 +1241,7 @@ if (!empty($assigns)) {
 if (!empty($currencyvalues) && !$quiet) {
     print "Currency quotes:" . PHP_EOL;
     foreach ($currencyvalues as $currency => $value) {
-        print '1 ' . $currency . ' = ' . $value . ' ' . Localisation::getCurrentCurrency(). PHP_EOL;
+        print '1 ' . $currency . ' = ' . $value . ' ' . Localisation::getCurrentCurrency() . PHP_EOL;
     }
 }
 $currencyvalues[Localisation::getCurrentCurrency()] = 1.0;
@@ -1945,7 +1945,7 @@ foreach ($assigns as $assign) {
                         $customer['countryid'] ?: null,
                         $customer['divisionid'],
                         $cid,
-                        $customer['lastname']." ".$customer['name'],
+                        $customer['lastname'] . " " . $customer['name'],
                         ($customer['postoffice'] && $customer['postoffice'] != $customer['city'] && $customer['street']
                             ? $customer['city'] . ', ' : '') . $customer['address'],
                         $customer['zip'] ?: null,
@@ -2408,9 +2408,9 @@ foreach ($assigns as $assign) {
 
         if (!$quiet && (!$prefer_settlement_only || !$assign['settlement'] || !$assign['datefrom'])) {
             if ($assign['invoice']) {
-                echo 'CID:' . $cid . "\tDOCNUMBER:" . $fullnumber . "\tDOCID:" . $invoices[$cid] . "\tVAL:" . $grossvalue . ' ' . $currency. "\tDESC:" . $desc . PHP_EOL;
+                echo 'CID:' . $cid . "\tDOCNUMBER:" . $fullnumber . "\tDOCID:" . $invoices[$cid] . "\tVAL:" . $grossvalue . ' ' . $currency . "\tDESC:" . $desc . PHP_EOL;
             } else {
-                echo 'CID:' . $cid . "\tVAL:" . $grossvalue . ' ' . $currency. "\tDESC:" . $desc . PHP_EOL;
+                echo 'CID:' . $cid . "\tVAL:" . $grossvalue . ' ' . $currency . "\tDESC:" . $desc . PHP_EOL;
             }
         }
 

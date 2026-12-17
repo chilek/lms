@@ -56,7 +56,7 @@ function GetCashLog($order = 'time,asc', $regid = 0)
 			    FROM cashreglog
 			    LEFT JOIN vusers ON (userid = vusers.id)
 			    WHERE regid = ?
-			    '.($sqlord != '' ? $sqlord : ''),
+			    ' . ($sqlord != '' ? $sqlord : ''),
         array($regid)
     );
 
@@ -114,8 +114,8 @@ $SESSION->save('crlp', $page);
 
 $SESSION->add_history_entry();
 
-$layout['pagetitle'] = trans('Cash History of Registry:').
-        ' <A href="?m=receiptlist&regid='.$regid.'">'.$DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid)).'</A>';
+$layout['pagetitle'] = trans('Cash History of Registry:') .
+        ' <A href="?m=receiptlist&regid=' . $regid . '">' . $DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid)) . '</A>';
 
 $SMARTY->assign('pagelimit', $pagelimit);
 $SMARTY->assign('page', $page);

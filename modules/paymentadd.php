@@ -121,7 +121,7 @@ if ($payment) {
     if (!$error) {
         $payment['at'] = $at;
         if (isset($payment['reuse'])) {
-            $SESSION->redirect('?m=paymentlist&id='.$LMS->PaymentAdd($payment));
+            $SESSION->redirect('?m=paymentlist&id=' . $LMS->PaymentAdd($payment));
         } else {
             $LMS->PaymentAdd($payment);
         }

@@ -758,7 +758,7 @@ class Session
     public function redirect($location)
     {
         $this->close();
-        header('Location: '.$location);
+        header('Location: ' . $location);
         die;
     }
 

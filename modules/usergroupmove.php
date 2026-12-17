@@ -42,7 +42,7 @@ if ($LMS->UsergroupExists($from) && $LMS->UsergroupExists($to)) {
         }
     }
 
-    $SESSION->redirect('?m=usergroupinfo&id='.$to);
+    $SESSION->redirect('?m=usergroupinfo&id=' . $to);
 } else {
     $SESSION->redirect_to_history_entry();
 }

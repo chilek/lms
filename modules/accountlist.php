@@ -64,16 +64,16 @@ function GetAccountList($order = 'login,asc', $customer = null, $type = null, $k
     $list = $DB->GetAll('SELECT p.id, p.ownerid, p.login, p.lastlogin, 
 			p.expdate, d.name AS domain, p.type, '
             . implode(', ', $quota_fields) . ', '
-            .$DB->Concat('c.lastname', "' '", 'c.name').' AS customername 
+            . $DB->Concat('c.lastname', "' '", 'c.name') . ' AS customername 
 		FROM passwd p
 		LEFT JOIN customers c ON c.id = p.ownerid 
 		LEFT JOIN domains d ON d.id = p.domainid WHERE 1=1'
-        .($customer != '' ? ' AND p.ownerid = '.intval($customer) : '')
-        .($type ? ' AND p.type & ' . intval($type) . ' = ' . intval($type) : '')
-        .($kind == 1 ? ' AND p.expdate!= 0 AND p.expdate < ?NOW?' : '')
-        .($kind == 2 ? ' AND (p.expdate=0 OR p.expdate > ?NOW?)' : '')
-        .($domain != '' ? ' AND p.domainid = '.intval($domain) : '')
-        .($sqlord != '' ? $sqlord : ''));
+        . ($customer != '' ? ' AND p.ownerid = ' . intval($customer) : '')
+        . ($type ? ' AND p.type & ' . intval($type) . ' = ' . intval($type) : '')
+        . ($kind == 1 ? ' AND p.expdate!= 0 AND p.expdate < ?NOW?' : '')
+        . ($kind == 2 ? ' AND (p.expdate=0 OR p.expdate > ?NOW?)' : '')
+        . ($domain != '' ? ' AND p.domainid = ' . intval($domain) : '')
+        . ($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
     $list['order'] = $order;

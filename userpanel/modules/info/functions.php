@@ -647,7 +647,7 @@ if (defined('USERPANEL_SETUPMODE')) {
                             $confirmed_changes[$changes['customerid']][] = $changes['fieldname'];
 
                             $DB->Execute(
-                                'UPDATE customers SET '.$changes['fieldname'].' = ? WHERE id = ?',
+                                'UPDATE customers SET ' . $changes['fieldname'] . ' = ? WHERE id = ?',
                                 array($changes['fieldvalue'], $changes['customerid'])
                             );
                             $args[$changes['customerid']][$changes['fieldname']] = $changes['fieldvalue'];

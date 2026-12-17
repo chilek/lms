@@ -56,15 +56,15 @@ $submenu['rights'] =
 
 
 // Include userpanel.class
-require_once(USERPANEL_DIR.'/lib/Userpanel.class.php');
+require_once(USERPANEL_DIR . '/lib/Userpanel.class.php');
 $USERPANEL = new USERPANEL($DB, $SESSION);
 
 // Initialize modules
 $dh  = opendir(USERPANEL_MODULES_DIR);
 while (false !== ($filename = readdir($dh))) {
-    if ((preg_match('/^[a-zA-Z0-9]/', $filename)) && (is_dir(USERPANEL_MODULES_DIR.$filename)) && file_exists(USERPANEL_MODULES_DIR.$filename."/configuration.php")) {
+    if ((preg_match('/^[a-zA-Z0-9]/', $filename)) && (is_dir(USERPANEL_MODULES_DIR . $filename)) && file_exists(USERPANEL_MODULES_DIR . $filename . "/configuration.php")) {
         Localisation::appendUiLanguage(USERPANEL_MODULES_DIR . $filename . DIRECTORY_SEPARATOR . 'locale');
-        include(USERPANEL_MODULES_DIR.$filename . DIRECTORY_SEPARATOR . 'configuration.php');
+        include(USERPANEL_MODULES_DIR . $filename . DIRECTORY_SEPARATOR . 'configuration.php');
     }
 }
 

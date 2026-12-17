@@ -63,7 +63,7 @@ if (extension_loaded('zlib') && strstr($_GET['file'], 'sql.gz')) {
 }
 header('Content-Disposition: attachment; filename=lms-backup-' . date('Ymd-His', intval($db_dump_date)) . '-' . intval($db_schema_date) . '.sql' . $suffix);
 header('Pragma: public');
-header('Content-Length: '.filesize($filename));
+header('Content-Length: ' . filesize($filename));
 set_time_limit(0);
 readfile_chunked($filename, false);
 

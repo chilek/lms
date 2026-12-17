@@ -65,7 +65,7 @@ if (isset($_POST['config'])) {
             $SYSLOG->AddMessage(SYSLOG::RES_DAEMONCONF, SYSLOG::OPER_UPDATE, $args);
         }
 
-        $SESSION->redirect('?m=daemoninstanceview&id='.$config['instanceid']);
+        $SESSION->redirect('?m=daemoninstanceview&id=' . $config['instanceid']);
     }
 } elseif (isset($_GET['statuschange'])) {
     if ($SYSLOG) {
@@ -84,7 +84,7 @@ if (isset($_POST['config'])) {
         $DB->Execute('UPDATE daemonconfig SET disabled=1 WHERE id=?', array($config['id']));
     }
 
-    $SESSION->redirect('?m=daemoninstanceview&id='.$config['instanceid']);
+    $SESSION->redirect('?m=daemoninstanceview&id=' . $config['instanceid']);
 }
 
 $instance = $DB->GetRow('SELECT daemoninstances.name AS name, hosts.name AS hostname FROM daemoninstances, hosts WHERE hosts.id=hostid AND daemoninstances.id=?', array($config['instanceid']));

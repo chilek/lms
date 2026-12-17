@@ -3228,10 +3228,10 @@ class LMS
             $this->mail_object->XMailer = self::SOFTWARE_NAME . '-' . self::SOFTWARE_VERSION;
             if (!$hide_sensitive_headers) {
                 if (!empty($_SERVER['REMOTE_ADDR'])) {
-                    $this->mail_object->addCustomHeader('X-Remote-IP: '.$_SERVER['REMOTE_ADDR']);
+                    $this->mail_object->addCustomHeader('X-Remote-IP: ' . $_SERVER['REMOTE_ADDR']);
                 }
                 if (isset($_SERVER['HTTP_USER_AGENT'])) {
-                    $this->mail_object->addCustomHeader('X-HTTP-User-Agent: '.$_SERVER['HTTP_USER_AGENT']);
+                    $this->mail_object->addCustomHeader('X-HTTP-User-Agent: ' . $_SERVER['HTTP_USER_AGENT']);
                 }
             }
 

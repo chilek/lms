@@ -64,7 +64,7 @@ if (isset($_GET['ownerid'])) {
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {
-        $SESSION->redirect('?m=voipaccountinfo&id='.$_GET['ownerid']);
+        $SESSION->redirect('?m=voipaccountinfo&id=' . $_GET['ownerid']);
     }
 }
 
@@ -205,7 +205,7 @@ if (isset($_POST['voipaccountdata'])) {
         }
 
         if (!isset($voipaccountdata['reuse'])) {
-            $SESSION->redirect('?m=voipaccountinfo&id='.$voipaccountid);
+            $SESSION->redirect('?m=voipaccountinfo&id=' . $voipaccountid);
         }
 
         $ownerid = $voipaccountdata['ownerid'];
@@ -221,7 +221,7 @@ $layout['pagetitle'] = trans('New VoIP Account');
 $SMARTY->assign('customers', ConfigHelper::checkConfig('phpui.big_networks') ? array() : $LMS->GetCustomerNames());
 
 if (!empty($voipaccountdata['ownerid']) && $LMS->CustomerExists($voipaccountdata['ownerid']) && ($customerid = $voipaccountdata['ownerid'])) {
-    include(MODULES_DIR.'/customer.inc.php');
+    include(MODULES_DIR . '/customer.inc.php');
 }
 
 $hook_data = $plugin_manager->executeHook(

@@ -56,7 +56,7 @@ if (isset($_POST['usergroup'])) {
 
     if (!$error) {
         $LMS->UsergroupUpdate($usergroupedit);
-        $SESSION->redirect('?m=usergroupinfo&id='.$usergroup['id']);
+        $SESSION->redirect('?m=usergroupinfo&id=' . $usergroup['id']);
     }
 
     $usergroup['description'] = $usergroupedit['description'];

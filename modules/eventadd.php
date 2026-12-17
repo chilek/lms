@@ -294,7 +294,7 @@ if (isset($_POST['event'])) {
                         } elseif ($mailfname == 'user') {
                             $mailfname = $user['name'];
                         }
-                        $mailfname = '"'.$mailfname.'"';
+                        $mailfname = '"' . $mailfname . '"';
                     } else {
                         $mailfname = '';
                     }
@@ -303,7 +303,7 @@ if (isset($_POST['event'])) {
 
                     $ticketdata = $LMS->GetTicketContents($event['ticketid']);
 
-                    $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+                    $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
                     $headers['Reply-To'] = $headers['From'];
                     $headers['Message-ID'] = $LMS->GetLastMessageID();
 

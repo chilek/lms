@@ -136,7 +136,7 @@ if (!isset($_POST['xjxfun'])) {
     $exists = $LMS->CustomerExists($_GET['id']);
 
     if ($exists < 0 && $action != 'recover') {
-        $SESSION->redirect('?m=customerinfo&id='.$_GET['id']);
+        $SESSION->redirect('?m=customerinfo&id=' . $_GET['id']);
     } elseif (!$exists) {
         $SESSION->redirect('?m=customerlist');
     } else {
@@ -592,7 +592,7 @@ if (!isset($_POST['xjxfun'])) {
 
     $customerid = $customerinfo['id'];
 
-    include(MODULES_DIR.'/customer.inc.php');
+    include(MODULES_DIR . '/customer.inc.php');
 
     $customerinfo['default-consents'] = $LMS->getCustomerConsents($_GET['id']);
 }

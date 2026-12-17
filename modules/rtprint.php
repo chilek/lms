@@ -43,10 +43,10 @@ switch ($type) {
         $dateto  = !empty($_GET['dateto']) ? $_GET['dateto'] : $_POST['dateto'];
 
         if ($queue) {
-            $where[] = 'queueid = '.$queue;
+            $where[] = 'queueid = ' . $queue;
         }
         if ($days) {
-            $where[] = 'rttickets.createtime > '.mktime(0, 0, 0, date('n'), date('j')-$days);
+            $where[] = 'rttickets.createtime > ' . mktime(0, 0, 0, date('n'), date('j')-$days);
         }
         $catids = is_array($categories) ? Utils::filterIntegers($categories) : null;
         if (!empty($catids)) {
@@ -71,40 +71,40 @@ switch ($type) {
 
         if (!empty($datefrom)) {
             $datefrom=date_to_timestamp($datefrom);
-            $where[] = 'rttickets.createtime >= '.$datefrom;
+            $where[] = 'rttickets.createtime >= ' . $datefrom;
         } else {
             $datefrom = 0;
         }
 
         if (!empty($dateto)) {
             $dateto=date_to_timestamp($dateto);
-            $where[] = 'rttickets.createtime <= '.$dateto;
+            $where[] = 'rttickets.createtime <= ' . $dateto;
         } else {
             $dateto = 0;
         }
 
         if ($list = $DB->GetAll('SELECT COUNT(DISTINCT rttickets.id) AS total, customerid, '
-                    .$DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name').' AS customername
+                    . $DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name') . ' AS customername
 		               	    FROM rttickets
 		               	    LEFT JOIN rtticketcategories tc ON tc.ticketid = rttickets.id
 				    LEFT JOIN customers ON (customerid = customers.id)
 				    WHERE customerid IS NOT NULL'
-                    .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
-                    .' GROUP BY customerid, customers.lastname, customers.name'
-                    .($times ? ' HAVING COUNT(DISTINCT rttickets.id) > '.$times : '')
-                    .' ORDER BY total DESC')) {
+                    . (isset($where) ? ' AND ' . implode(' AND ', $where) : '')
+                    . ' GROUP BY customerid, customers.lastname, customers.name'
+                    . ($times ? ' HAVING COUNT(DISTINCT rttickets.id) > ' . $times : '')
+                    . ' ORDER BY total DESC')) {
             $customer = $DB->GetAllByKey('SELECT COUNT(DISTINCT rttickets.id) AS total, customerid
 		               	    FROM rttickets 
 		               	    LEFT JOIN rtticketcategories tc ON tc.ticketid = rttickets.id
 				    WHERE cause = 1'
-                .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
-                .' GROUP BY customerid', 'customerid');
+                . (isset($where) ? ' AND ' . implode(' AND ', $where) : '')
+                . ' GROUP BY customerid', 'customerid');
             $company = $DB->GetAllByKey('SELECT COUNT(DISTINCT rttickets.id) AS total, customerid
 		               	    FROM rttickets 
 		               	    LEFT JOIN rtticketcategories tc ON tc.ticketid = rttickets.id
 				    WHERE cause = 2'
-                .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
-                .' GROUP BY customerid', 'customerid');
+                . (isset($where) ? ' AND ' . implode(' AND ', $where) : '')
+                . ' GROUP BY customerid', 'customerid');
 
             foreach ($list as $idx => $row) {
                 $list[$idx]['customer'] = isset($customer[$row['customerid']]) ? $customer[$row['customerid']]['total'] : null;
@@ -138,16 +138,16 @@ switch ($type) {
         $city  = !empty($_GET['city']) ? $_GET['city'] : $_POST['city'];
 
         if ($queue) {
-            $where[] = 't.queueid = '.$queue;
+            $where[] = 't.queueid = ' . $queue;
         }
         if ($customer) {
-            $where[] = 'customerid = '.$customer;
+            $where[] = 'customerid = ' . $customer;
         }
         if ($days) {
-            $where[] = 't.createtime < '.mktime(0, 0, 0, date('n'), date('j')-$days);
+            $where[] = 't.createtime < ' . mktime(0, 0, 0, date('n'), date('j')-$days);
         }
         if ($subject) {
-            $where[] = 't.subject ?LIKE? '.$DB->Escape("%$subject%");
+            $where[] = 't.subject ?LIKE? ' . $DB->Escape("%$subject%");
         }
 
         // category id's
@@ -180,9 +180,9 @@ switch ($type) {
 
         if ($status != '') {
             if ($status == -1) {
-                $where[] = 't.state != '.RT_RESOLVED;
+                $where[] = 't.state != ' . RT_RESOLVED;
             } else {
-                $where[] = 't.state = '.intval($status);
+                $where[] = 't.state = ' . intval($status);
             }
         }
 
@@ -224,25 +224,25 @@ switch ($type) {
 
         $list = $DB->GetAllByKey('SELECT t.id, t.createtime, t.resolvetime, t.deadline, t.customerid, t.subject,
             t.requestor, t.requestor_mail, '
-            .$DB->Concat('UPPER(c.lastname)', "' '", 'c.name').' AS customername '
-            .(!empty($_POST['contacts']) || !empty($_GET['contacts'])
+            . $DB->Concat('UPPER(c.lastname)', "' '", 'c.name') . ' AS customername '
+            . (!empty($_POST['contacts']) || !empty($_GET['contacts'])
                 ? ', COALESCE(va.city, c.city) AS city, COALESCE(va.address, c.address) AS address,
 					(SELECT ' . $DB->GroupConcat('contact', ',', true) . '
-						FROM customercontacts WHERE customerid = c.id AND (customercontacts.type & '. (CONTACT_MOBILE|CONTACT_FAX|CONTACT_LANDLINE) .' > 0 )
+						FROM customercontacts WHERE customerid = c.id AND (customercontacts.type & ' . (CONTACT_MOBILE|CONTACT_FAX|CONTACT_LANDLINE) . ' > 0 )
 						GROUP BY customerid
 					) AS phones,
 					(SELECT ' . $DB->GroupConcat('contact', ',', true) . '
-						FROM customercontacts WHERE customerid = c.id AND (customercontacts.type & ' . CONTACT_EMAIL .' > 0)
+						FROM customercontacts WHERE customerid = c.id AND (customercontacts.type & ' . CONTACT_EMAIL . ' > 0)
 						GROUP BY customerid
 					) AS emails ' : '')
-            .'FROM rttickets t
+            . 'FROM rttickets t
 			JOIN rtrights r ON r.queueid = t.queueid AND r.rights & ' . RT_RIGHT_READ . ' > 0
 			LEFT JOIN rtticketcategories tc ON tc.ticketid = t.id
 			LEFT JOIN customeraddressview c ON (customerid = c.id)
 			LEFT JOIN vaddresses va ON va.id = t.address_id
 			WHERE 1 = 1 '
-            .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
-            .' ORDER BY t.createtime', 'id');
+            . (isset($where) ? ' AND ' . implode(' AND ', $where) : '')
+            . ' ORDER BY t.createtime', 'id');
 
         if ($list && $extended) {
             $tickets = implode(',', array_keys($list));
@@ -307,7 +307,7 @@ switch ($type) {
                             $message['body'] = str_ireplace(
                                 '"CID:' . $attachment['cid'] . '"',
                                 '"' . $url_prefix . '?m=rtmessageview&api=1&cid=' . $attachment['cid']
-                                    . '&tid=' . $attachment['ticketid']. '&mid=' . $attachment['messageid']. '"',
+                                    . '&tid=' . $attachment['ticketid'] . '&mid=' . $attachment['messageid'] . '"',
                                 $message['body']
                             );
                         }
