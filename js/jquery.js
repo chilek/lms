@@ -294,7 +294,9 @@ function init_datepickers(selector) {
 			options.minDate = new Date(maxDate);
 		}
 		$(this).wrap('<div class="lms-ui-date-container"/>');
-		$(this).datepicker(options).attr("autocomplete", 'off')
+		var datepickerOptions = !lmsSettings.openCalendarOnInputClick && $(this).closest('.lms-ui-date-single-trigger').length
+			? $.extend({}, options, {showOn: ''}) : options;
+		$(this).datepicker(datepickerOptions).attr("autocomplete", 'off')
 		if (unix) {
 			//$(this).off('change').removeAttr('onchange');
 			if (dt) {
