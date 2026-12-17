@@ -358,23 +358,67 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
     protected function DeleteFileByMD5SUM($md5sum)
     {
         $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-        if (!$document_manager->DocumentAttachmentExists($md5sum)
-            && $this->FileExists($md5sum) <= 1) {
+        if ((string) $document_manager->DocumentAttachmentExists($md5sum) === '0'
+            && (string) $this->FileExists($md5sum) === '0') {
             @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2)
-                . DIRECTORY_SEPARATOR  . $md5sum);
+                . DIRECTORY_SEPARATOR . $md5sum);
         }
+    }
+
+    public function DeleteFileFromContainer($containerId, $fileId)
+    {
+        if ($this->db->BeginTrans() === false) {
+            return false;
+        }
+
+        $params = [$containerId, $fileId];
+        $md5sum = $this->db->GetOne(
+            'SELECT f.md5sum
+            FROM filecontainers c
+            JOIN files f ON f.containerid = c.id
+            WHERE c.id = ?
+                AND f.id = ?
+            FOR UPDATE',
+            $params
+        );
+
+        if (!$md5sum) {
+            $this->db->RollbackTrans();
+            return false;
+        }
+
+        $deletedFiles = $this->db->Execute(
+            'DELETE FROM files WHERE containerid = ? AND id = ?',
+            $params
+        );
+        if ($deletedFiles !== 1) {
+            $this->db->RollbackTrans();
+            return false;
+        }
+
+        $deletedContainers = $this->db->Execute(
+            'DELETE FROM filecontainers
+            WHERE id = ?
+                AND NOT EXISTS (SELECT 1 FROM files WHERE containerid = filecontainers.id)',
+            [$containerId]
+        );
+        if ($deletedContainers === false) {
+            $this->db->RollbackTrans();
+            return false;
+        }
+
+        if ($this->db->CommitTrans() === false) {
+            return false;
+        }
+
+        $this->DeleteFileByMD5SUM($md5sum);
+
+        return true;
     }
 
     public function DeleteFileContainer($id)
     {
-        $md5sums = $this->db->GetCol('SELECT DISTINCT md5sum FROM files WHERE containerid = ?', array($id));
-        if (!empty($md5sums)) {
-            foreach ($md5sums as $md5sum) {
-                $this->DeleteFileByMD5SUM($md5sum);
-            }
-        }
-
-        return $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($id));
+        return $this->DeleteFileContainers('id', $id);
     }
 
     public function DeleteFileContainers($type, $resourceid)
@@ -388,14 +432,15 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 			FROM files f
 			JOIN filecontainers c ON c.id = f.containerid
 			WHERE c.' . $type . ' = ?', array($resourceid));
-        if (!empty($md5sums)) {
+        $deleted = $this->db->Execute('DELETE FROM filecontainers
+			WHERE ' . $type . ' = ?', array($resourceid));
+        if ($deleted && !empty($md5sums)) {
             foreach ($md5sums as $md5sum) {
                 $this->DeleteFileByMD5SUM($md5sum);
             }
         }
 
-        return $this->db->Execute('DELETE FROM filecontainers
-			WHERE ' . $type . ' = ?', array($resourceid));
+        return $deleted;
     }
 
     public function FileExists($md5sum)

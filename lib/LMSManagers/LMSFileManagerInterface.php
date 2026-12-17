@@ -38,6 +38,8 @@ interface LMSFileManagerInterface
 
     public function UpdateFileContainer(array $params);
 
+    public function DeleteFileFromContainer($containerId, $fileId);
+
     public function DeleteFileContainer($id);
 
     public function DeleteFileContainers($type, $resourceid);

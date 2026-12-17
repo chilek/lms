@@ -5281,6 +5281,11 @@ class LMS
         return $manager->UpdateFileContainer($params);
     }
 
+    public function DeleteFileFromContainer($containerId, $fileId)
+    {
+        return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId);
+    }
+
     public function DeleteFileContainer($id)
     {
         $manager = $this->getFileManager();
