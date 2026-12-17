@@ -405,6 +405,9 @@ $access_table = array(
     'backup_management_forbidden' => array(
         'label' => trans('backup access forbidden'),
         'deny_regexp' => '^db(del|list|new|recover|view)$',
+        'deny_menu_items' => array(
+            'admin' => array('dblist'),
+        ),
     ),
     'user_management_forbidden' => array(
         'label' => trans('users edition and addition forbidden'),
