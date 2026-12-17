@@ -38,7 +38,7 @@ if ($config) {
     $config['instanceid'] = $id;
 
     if ($config['var']=='' && $config['description']=='' && $config['value']=='') {
-        $SESSION->redirect('?m=daemoninstanceview&id='.$config['instanceid']);
+        $SESSION->redirect('?m=daemoninstanceview&id=' . $config['instanceid']);
     }
 
     if ($config['var'] == '') {
@@ -66,7 +66,7 @@ if ($config) {
         }
 
         if (!isset($config['reuse'])) {
-            $SESSION->redirect('?m=daemoninstanceview&id='.$config['instanceid']);
+            $SESSION->redirect('?m=daemoninstanceview&id=' . $config['instanceid']);
         }
 
         unset($config['var']);

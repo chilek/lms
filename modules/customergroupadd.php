@@ -46,7 +46,7 @@ if (isset($_POST['customergroupadd'])) {
     }
 
     if (!$error) {
-        $SESSION->redirect('?m=customergrouplist&id='.$LMS->CustomergroupAdd($customergroupadd));
+        $SESSION->redirect('?m=customergrouplist&id=' . $LMS->CustomergroupAdd($customergroupadd));
     }
 
     $SMARTY->assign('error', $error);

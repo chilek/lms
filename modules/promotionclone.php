@@ -26,7 +26,7 @@
 
 $id = ($_GET['id']);
 $DB->Execute('INSERT INTO promotions (name, description, disabled)
-	SELECT ' . $DB->Concat('name', "' (".trans('copy').")'"). ', description, disabled
+	SELECT ' . $DB->Concat('name', "' (" . trans('copy') . ")'") . ', description, disabled
 	FROM promotions WHERE id = ?', array($id));
 $newid = $DB->GetLastInsertID('promotions');
 $schemas = $DB->GetAll('SELECT * FROM promotionschemas WHERE promotionid = ?', array($id));

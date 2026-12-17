@@ -129,7 +129,7 @@ if (isset($_POST['queue'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtqueueinfo&id='.$id);
+        $SESSION->redirect('?m=rtqueueinfo&id=' . $id);
     }
 } else {
     $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());

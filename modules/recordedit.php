@@ -57,7 +57,7 @@ if (isset($_POST['record'])) {
 
     if (!$error) {
         if (strlen($record['name'])) {
-            $record['name'] = trim($record['name'], '.').'.';
+            $record['name'] = trim($record['name'], '.') . '.';
         }
         $record['name'] .= $record['domainname'];
 
@@ -75,7 +75,7 @@ if (isset($_POST['record'])) {
 
         update_soa_serial($record['domain_id']);
 
-        $SESSION->redirect('?m=recordlist&d='.$record['domain_id']);
+        $SESSION->redirect('?m=recordlist&d=' . $record['domain_id']);
     }
 
     $SMARTY->assign('error', $error);

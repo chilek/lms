@@ -51,20 +51,20 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
     $where = '';
 
     if ($registry) {
-        $where .= ' AND regid = '.intval($registry);
+        $where .= ' AND regid = ' . intval($registry);
     }
     if ($from) {
-        $where .= ' AND cdate >= '.$from;
+        $where .= ' AND cdate >= ' . $from;
     }
     if ($to) {
-        $where .= ' AND cdate <= '.$to;
+        $where .= ' AND cdate <= ' . $to;
     }
     if ($user) {
-        $where .= ' AND userid = '.intval($user);
+        $where .= ' AND userid = ' . intval($user);
     }
 
     header('Content-Type: application/octetstream');
-    header('Content-Disposition: attachment; filename='.$cash_filename);
+    header('Content-Disposition: attachment; filename=' . $cash_filename);
     header('Pragma: public');
 
     if ($list = $DB->GetAll(
@@ -78,7 +78,7 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
 		LEFT JOIN numberplans ON (numberplanid = numberplans.id)
 		LEFT JOIN cashregs ON (cashregs.id = regid)
 		WHERE d.type = ?'
-        .$where.'
+        . $where . '
 			AND NOT EXISTS (
 		    		SELECT 1 FROM vcustomerassignments a
 				JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
@@ -177,11 +177,11 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
                 if (strtoupper($encoding)=='MAZOVIA') {
                     $line = mazovia_to_utf8($line);
                 } else {
-                    $line = iconv('UTF-8', $encoding.'//TRANSLIT', $line);
+                    $line = iconv('UTF-8', $encoding . '//TRANSLIT', $line);
                 }
             }
 
-            print $line.$endln;
+            print $line . $endln;
         }
     }
 
@@ -252,7 +252,7 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
 
     // wysyłamy ...
     header('Content-Type: application/octetstream');
-    header('Content-Disposition: attachment; filename='.$inv_filename);
+    header('Content-Disposition: attachment; filename=' . $inv_filename);
     header('Pragma: public');
 
     if ($items) {
@@ -340,22 +340,22 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
 
                 foreach ($rectax as $id => $tax) {
                     $v++;
-                    $line = str_replace('%VATP'.$v, form_num($taxes[$id]['value']), $line);
-                    $line = str_replace('%TAXED'.$v, form_num($taxes[$id]['taxed']), $line);
-                    $line = str_replace('%VAT'.$v, form_num($tax['tax']), $line);
-                    $line = str_replace('%NETTO'.$v, form_num($tax['val']), $line);
-                    $line = str_replace('%VALUE'.$v, form_num($tax['sum']), $line);
+                    $line = str_replace('%VATP' . $v, form_num($taxes[$id]['value']), $line);
+                    $line = str_replace('%TAXED' . $v, form_num($taxes[$id]['taxed']), $line);
+                    $line = str_replace('%VAT' . $v, form_num($tax['tax']), $line);
+                    $line = str_replace('%NETTO' . $v, form_num($tax['val']), $line);
+                    $line = str_replace('%VALUE' . $v, form_num($tax['sum']), $line);
 
                     $netto_v += $tax['val'];
                     $tax_v += $tax['tax'];
                 }
 
                 for ($x=$v+1; $x<=8; $x++) {
-                    $line = str_replace('%VATP'.$x, '0.00', $line);
-                    $line = str_replace('%VAT'.$x, '0.00', $line);
-                    $line = str_replace('%NETTO'.$x, '0.00', $line);
-                    $line = str_replace('%TAXED'.$x, '0.00', $line);
-                    $line = str_replace('%VALUE'.$x, '0.00', $line);
+                    $line = str_replace('%VATP' . $x, '0.00', $line);
+                    $line = str_replace('%VAT' . $x, '0.00', $line);
+                    $line = str_replace('%NETTO' . $x, '0.00', $line);
+                    $line = str_replace('%TAXED' . $x, '0.00', $line);
+                    $line = str_replace('%VALUE' . $x, '0.00', $line);
                 }
 
                 $line = str_replace('%VAT', form_num($tax_v), $line);
@@ -401,14 +401,14 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
                     if (strtoupper($encoding)=='MAZOVIA') {
                         $line = mazovia_to_utf8($line);
                     } else {
-                        $line = iconv('UTF-8', $encoding.'//TRANSLIT', $line);
+                        $line = iconv('UTF-8', $encoding . '//TRANSLIT', $line);
                     }
                 }
 
                 $line = str_replace('%N', $doc['number'], $line);
                 $line = str_replace('%I', $i, $line);
 
-                print $line.$endln;
+                print $line . $endln;
 
                 unset($rec);
                 unset($rectax);

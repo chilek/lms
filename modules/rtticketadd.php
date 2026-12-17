@@ -345,7 +345,7 @@ if (isset($_POST['ticket'])) {
 
             $ticketdata = $LMS->GetTicketContents($id);
 
-            $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+            $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
             $headers['Reply-To'] = $headers['From'];
             $headers['Message-ID'] = $LMS->GetLastMessageID();
 
@@ -548,7 +548,7 @@ if (isset($_POST['ticket'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtticketview&id='.$id);
+        $SESSION->redirect('?m=rtticketview&id=' . $id);
     }
     $SMARTY->assign('error', $error);
     $SMARTY->assign('warning', $warning);

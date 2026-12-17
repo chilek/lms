@@ -42,7 +42,7 @@ if (isset($_GET['ajax'])) {
 												FROM
 													networks
 												WHERE
-													' . $_GET['mode'] . ' != \'\' AND lower(' .$_GET['mode'] . ') ?LIKE? lower(' . $DB->Escape('%' . $netsearch . '%') . ')
+													' . $_GET['mode'] . ' != \'\' AND lower(' . $_GET['mode'] . ') ?LIKE? lower(' . $DB->Escape('%' . $netsearch . '%') . ')
 												GROUP BY
 													item
 												ORDER BY

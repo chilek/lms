@@ -160,25 +160,25 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
         switch ($order) {
             case 'type':
-                $sqlord = ' ORDER BY d.type '.$direction.', d.name';
+                $sqlord = ' ORDER BY d.type ' . $direction . ', d.name';
                 break;
             case 'title':
-                $sqlord = ' ORDER BY title '.$direction.', d.name';
+                $sqlord = ' ORDER BY title ' . $direction . ', d.name';
                 break;
             case 'customer':
-                $sqlord = ' ORDER BY d.name '.$direction.', title';
+                $sqlord = ' ORDER BY d.name ' . $direction . ', title';
                 break;
             case 'user':
-                $sqlord = ' ORDER BY u.lastname '.$direction.', title';
+                $sqlord = ' ORDER BY u.lastname ' . $direction . ', title';
                 break;
             case 'cuser':
-                $sqlord = ' ORDER BY u2.lastname '.$direction.', title';
+                $sqlord = ' ORDER BY u2.lastname ' . $direction . ', title';
                 break;
             case 'sdate':
-                $sqlord = ' ORDER BY d.sdate '.$direction.', d.name';
+                $sqlord = ' ORDER BY d.sdate ' . $direction . ', d.name';
                 break;
             default:
-                $sqlord = ' ORDER BY d.cdate '.$direction.', d.name';
+                $sqlord = ' ORDER BY d.cdate ' . $direction . ', d.name';
                 break;
         }
 
@@ -270,12 +270,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 					WHERE e.userid = lms_current_user()
 				) e ON (e.customerid = d.customerid)
 				WHERE e.customerid IS NULL '
-                    .($customer ? 'AND d.customerid = '.intval($customer) : '')
-                    .($type ? (is_array($type) ? ' AND d.type IN (' . implode(',', $type) . ')' : ' AND d.type = '.intval($type)) : '')
+                    . ($customer ? 'AND d.customerid = ' . intval($customer) : '')
+                    . ($type ? (is_array($type) ? ' AND d.type IN (' . implode(',', $type) . ')' : ' AND d.type = ' . intval($type)) : '')
                     . ($userid ? ' AND ' . $userfield . (is_array($userid) ? ' IN (' . implode(',', $userid) . ')' : ' = ' . intval($userid)) : '')
                     . ($numberplan ? ' AND d.numberplanid = ' . intval($numberplan) : '')
-                    .($from ? ' AND ' . $datefield . ' >= '.intval($from) : '')
-                    .($to ? ' AND ' . $datefield . ' <= '.intval($to) : '')
+                    . ($from ? ' AND ' . $datefield . ' >= ' . intval($from) : '')
+                    . ($to ? ' AND ' . $datefield . ' <= ' . intval($to) : '')
                     . $status_sql
                     . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived)),
                 array(
@@ -316,15 +316,15 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 				WHERE e.userid = lms_current_user()
 			) e ON (e.customerid = d.customerid)
 			WHERE e.customerid IS NULL '
-            .($customer ? 'AND d.customerid = '.intval($customer) : '')
-            .($type ? (is_array($type) ? ' AND d.type IN (' . implode(',', $type) . ')' : ' AND d.type = '.intval($type)) : '')
+            . ($customer ? 'AND d.customerid = ' . intval($customer) : '')
+            . ($type ? (is_array($type) ? ' AND d.type IN (' . implode(',', $type) . ')' : ' AND d.type = ' . intval($type)) : '')
             . ($userid ? ' AND ' . $userfield . (is_array($userid) ? ' IN (' . implode(',', $userid) . ')' : ' = ' . intval($userid)) : '')
             . ($numberplan ? ' AND d.numberplanid = ' . intval($numberplan) : '')
-            .($from ? ' AND ' . $datefield . ' >= '.intval($from) : '')
-            .($to ? ' AND ' . $datefield . ' <= '.intval($to) : '')
+            . ($from ? ' AND ' . $datefield . ' >= ' . intval($from) : '')
+            . ($to ? ' AND ' . $datefield . ' <= ' . intval($to) : '')
             . $status_sql
             . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived))
-            .$sqlord
+            . $sqlord
             . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
             . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
             array(

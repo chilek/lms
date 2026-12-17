@@ -65,7 +65,7 @@ function write_sql_file($configs_arr)
             . "'" . $elem['value'] . "',"
             . "'" . $elem['description'] . "',"
             . $elem['disabled'] . ","
-            . $elem['type'] . ");". PHP_EOL;
+            . $elem['type'] . ");" . PHP_EOL;
     }
     print $content;
 }

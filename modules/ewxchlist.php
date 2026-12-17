@@ -45,7 +45,7 @@ function GetChannelsList($order = 'name,asc')
         case 'downceil_n':
         case 'upceil_n':
         case 'cid':
-            $sqlord = ' ORDER BY '.$order;
+            $sqlord = ' ORDER BY ' . $order;
             break;
         default:
             $sqlord = ' ORDER BY name';
@@ -53,7 +53,7 @@ function GetChannelsList($order = 'name,asc')
     }
 
     $channels = $DB->GetAll('('
-        .'SELECT c.id, c.name, c.upceil, c.downceil,
+        . 'SELECT c.id, c.name, c.upceil, c.downceil,
 	    c.upceil_n, c.downceil_n, c.halfduplex, c2.id AS cid,
 		(SELECT COUNT(*) FROM netdevices WHERE channelid = c.id) AS devcnt,
 		(SELECT COUNT(*) FROM ewx_stm_nodes n
@@ -64,7 +64,7 @@ function GetChannelsList($order = 'name,asc')
 		)
 		UNION
 		(
-		SELECT 0 AS id, \''.trans('default').'\' AS name,
+		SELECT 0 AS id, \'' . trans('default') . '\' AS name,
 		    ch.upceil, ch.downceil, 0 AS upceil_n, 0 AS downceil_n, 0, ch.id AS cid,
 		    (SELECT COUNT(DISTINCT netdev) FROM vnodes WHERE netdev IS NOT NULL AND id IN (
 		        SELECT nodeid FROM ewx_stm_nodes WHERE channelid = ch.id)) AS devcnt,
@@ -72,7 +72,7 @@ function GetChannelsList($order = 'name,asc')
 		    FROM ewx_stm_channels ch
 		    WHERE ch.cid = 0
 		)'
-        .($sqlord != '' ? $sqlord.' '.$direction : ''));
+        . ($sqlord != '' ? $sqlord . ' ' . $direction : ''));
 
     $channels['total'] = empty($channels) ? 0 : count($channels);
     $channels['order'] = $order;

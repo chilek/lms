@@ -110,7 +110,7 @@ $nodeinfo = $LMS->GetNode($nodeid);
 
 if (isset($_GET['readed'])) {
     $DB->Execute('UPDATE nodes SET warning = 0 WHERE id = ?', array($nodeid));
-    header('Location: '.$_GET['oldurl']);
+    header('Location: ' . $_GET['oldurl']);
 } else {
     $customerinfo = $LMS->GetCustomer($customerid);
     $layout['oldurl'] = $_GET['oldurl'];

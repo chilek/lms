@@ -1832,9 +1832,9 @@ function makemac()
 }
 
 $SMARTY->display('header.html');
-echo '<H1>'.trans('Generating random data').'</H1>';
+echo '<H1>' . trans('Generating random data') . '</H1>';
 if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l']) <= 65000) {
-    echo '<B>'.trans('Clearing database...').'</B>';
+    echo '<B>' . trans('Clearing database...') . '</B>';
     flush();
     $DB->Execute('DELETE FROM nodes');
     $DB->Execute('DELETE FROM userdivisions');
@@ -1911,7 +1911,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     $DB->Execute('INSERT INTO taxes (label, value, taxed) VALUES(?,?,?)', array('23%', 23, 1));
 
     echo ' [OK]<BR>';
-    echo '<B>'.trans('Generating subscriptions...').'</B>';
+    echo '<B>' . trans('Generating subscriptions...') . '</B>';
     flush();
     $tariffdata = array( 'name' => 'Lite', 'description' => 'Lite Tariff',
                 'value' => '30', 'taxid' => '1', 'prodid' => '',
@@ -1957,7 +1957,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     $t3 = $LMS->TariffAdd($tariffdata);
     echo ($t1 && $t2 && $t3) ? ' [OK]<BR>' : ' <span style="color: red;">[FAIL]</span><br>';
 
-    echo '<B>'.trans('Generating payments...').'</B>';
+    echo '<B>' . trans('Generating payments...') . '</B>';
     flush();
     $paymentdata = array( 'name' => 'DSL-2048', 'description' => 'Internet Link subscription', 'value' => '200', 'creditor' => 'Internet Super Provider Ltd.', 'period' => MONTHLY, 'at' => '10');
     $LMS->PaymentAdd($paymentdata);
@@ -1967,7 +1967,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     $LMS->PaymentAdd($paymentdata);
 
     echo ' [OK]<BR>';
-    echo '<B>'.trans('Generating hosts...').'</B>';
+    echo '<B>' . trans('Generating hosts...') . '</B>';
     flush();
     $DB->Execute(
         'INSERT INTO hosts (name, description) VALUES(?, ?)',
@@ -1976,7 +1976,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     $hostid = $DB->GetLastInsertID('hosts');
     echo ($hostid) ? ' [OK]<BR>' : ' <span style="color: red;">[FAIL]</span><br>';
 
-    echo '<B>'.trans('Generating network...').'</B>';
+    echo '<B>' . trans('Generating network...') . '</B>';
     flush();
     $prefix = ($_GET['l']*2>1024) ? 16 : 22;
 
@@ -1997,7 +1997,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     $netid = $LMS->NetworkAdd($netdata);
     echo ($netid) ? ' [OK]<BR>' : ' <span style="color: red;">[FAIL]</span><br>';
 
-    echo '<B>'.trans('Generating customers...').'</B>';
+    echo '<B>' . trans('Generating customers...') . '</B>';
     flush();
     $startip = ip_long('192.168.0.0')+1;
     $cnt = 0;
@@ -2033,7 +2033,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
             $customeradd['addresses'][1]['location_zip']          = generateRandomPostcode();
         }
 
-        $customeradd['email'] = preg_replace('/[^0-9a-z@.]/i', '', strtolower($customeradd['name']).'.'.strtolower($customeradd['lastname']).'@'.$emaildomains[mt_rand(0, $esize-1)]);
+        $customeradd['email'] = preg_replace('/[^0-9a-z@.]/i', '', strtolower($customeradd['name']) . '.' . strtolower($customeradd['lastname']) . '@' . $emaildomains[mt_rand(0, $esize-1)]);
         $customeradd['status'] = 3;
         $customeradd['tariff'] = mt_rand(1, 3);
         $customeradd['payday'] = mt_rand(1, 28);
@@ -2077,7 +2077,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
 
         $nodes = mt_rand(1, 2);
         for ($j = 0; $j < $nodes; $j++) {
-            $nodedata['name'] = $nodenames[mt_rand(0, $nodsize-1)].$i;
+            $nodedata['name'] = $nodenames[mt_rand(0, $nodsize-1)] . $i;
             $cnt++;
             $startip++;
             $nodedata['netid'] = $netid;
@@ -2102,7 +2102,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     }
 
     echo ' [OK]<BR>';
-    echo '<B>'.trans('Generating network hardware and connections...').'</B>';
+    echo '<B>' . trans('Generating network hardware and connections...') . '</B>';
     flush();
     $nodes = $DB->GetOne('SELECT count(id) FROM vnodes');
     $owners = $DB->GetOne('SELECT count(id) FROM customers');
@@ -2113,12 +2113,12 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
         $prod = mt_rand(0, $sprod-1);
         $owner = mt_rand(0, $owners-1);
         $LMS->NetDevAdd(array(
-            'name'         => 'SWITCH_'.$i,
-            'location'     => $streets[mt_rand(0, $ssize-1)].' '.mt_rand(1, 50),
+            'name'         => 'SWITCH_' . $i,
+            'location'     => $streets[mt_rand(0, $ssize-1)] . ' ' . mt_rand(1, 50),
             'description'  => '',
             'producer'     => $producer[$prod],
             'model'        => '10/100 Mbps Switch',
-            'serialnumber' => ($i*1000000+$i*200000).'-'.($i*11111).'-'.($i*33),
+            'serialnumber' => ($i*1000000+$i*200000) . '-' . ($i*11111) . '-' . ($i*33),
             'ports'        => '16',
             'purchasetime' => 0,
             'guaranteeperiod' => null,
@@ -2173,7 +2173,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
             array($numberplanid, $divisionid)
         );
 
-        echo '<B>'.trans('Generating invoices...').'</B>';
+        echo '<B>' . trans('Generating invoices...') . '</B>';
         flush();
 
         if ($_GET['i'] > 100) {
@@ -2191,7 +2191,7 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
         $contents['jm'] = trans(ConfigHelper::getConfig('payments.default_unit_name'));
         $contents['name'] = trans('Subscription');
 
-        $customers = $DB->GetAll('SELECT '.$DB->Concat('UPPER(lastname)', "' '", 'customeraddressview.name').' AS customername,
+        $customers = $DB->GetAll('SELECT ' . $DB->Concat('UPPER(lastname)', "' '", 'customeraddressview.name') . ' AS customername,
 				id, ssn, address, zip, city, ten, divisionid, countryid FROM customeraddressview');
 
         if ($customers) {
@@ -2218,9 +2218,9 @@ if (isset($_GET['l']) && sprintf('%d', $_GET['l']) > 0 && sprintf('%d', $_GET['l
     echo '<form method="get" action="?">';
     echo '<input type="hidden" name="m" value="genfake">';
     echo '<input type="submit" class="hiddenbtn">';
-    echo '<span class="alert bold">'.trans('WARNING! THIS WILL DELETE ALL DATA FROM DATABASE!!!').'</span><p>';
-    echo trans('How many customers? (max.65000):').' <input type="text" name="l" size="5"><br>';
-    echo trans('How many invoices for each customer? (max.100):').' <input type="text" name="i" size="5">';
-    echo '<br><input type="submit" value="'.trans('Generate').'"></p></form>';
+    echo '<span class="alert bold">' . trans('WARNING! THIS WILL DELETE ALL DATA FROM DATABASE!!!') . '</span><p>';
+    echo trans('How many customers? (max.65000):') . ' <input type="text" name="l" size="5"><br>';
+    echo trans('How many invoices for each customer? (max.100):') . ' <input type="text" name="i" size="5">';
+    echo '<br><input type="submit" value="' . trans('Generate') . '"></p></form>';
 }
 $SMARTY->display('footer.html');

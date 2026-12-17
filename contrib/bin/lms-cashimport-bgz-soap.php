@@ -25,7 +25,7 @@
  * ALTER TABLE `sourcefiles` ADD COLUMN `file` BLOB NULL  AFTER `idate` , ADD COLUMN `fileid` INT(11) NULL  AFTER `file` , ADD COLUMN `state` INT NULL  AFTER `fileid` ;
  *
 */
-echo date("Y-m-d H:i:s")." lms-cashimport-bgz.php START " . PHP_EOL;
+echo date("Y-m-d H:i:s") . " lms-cashimport-bgz.php START " . PHP_EOL;
 
 // Wpisz tutaj login, hasło i identyfikator do systemu bankowego
 $pLogin = "login";
@@ -48,9 +48,9 @@ $CONFIG = (array) parse_ini_file($CONFIG_FILE, true);
 
 // Check for configuration vars and set default values
 $CONFIG['directories']['sys_dir'] = (! $CONFIG['directories']['sys_dir'] ? getcwd() : $CONFIG['directories']['sys_dir']);
-$CONFIG['directories']['backup_dir'] = (! $CONFIG['directories']['backup_dir'] ? $CONFIG['directories']['sys_dir'].'/backups' : $CONFIG['directories']['backup_dir']);
-$CONFIG['directories']['lib_dir'] = (! $CONFIG['directories']['lib_dir'] ? $CONFIG['directories']['sys_dir'].'/lib' : $CONFIG['directories']['lib_dir']);
-$CONFIG['directories']['modules_dir'] = (! $CONFIG['directories']['modules_dir'] ? $CONFIG['directories']['sys_dir'].'/modules' : $CONFIG['directories']['modules_dir']);
+$CONFIG['directories']['backup_dir'] = (! $CONFIG['directories']['backup_dir'] ? $CONFIG['directories']['sys_dir'] . '/backups' : $CONFIG['directories']['backup_dir']);
+$CONFIG['directories']['lib_dir'] = (! $CONFIG['directories']['lib_dir'] ? $CONFIG['directories']['sys_dir'] . '/lib' : $CONFIG['directories']['lib_dir']);
+$CONFIG['directories']['modules_dir'] = (! $CONFIG['directories']['modules_dir'] ? $CONFIG['directories']['sys_dir'] . '/modules' : $CONFIG['directories']['modules_dir']);
 
 define('SYS_DIR', $CONFIG['directories']['sys_dir']);
 define('LIB_DIR', $CONFIG['directories']['lib_dir']);
@@ -111,16 +111,16 @@ function mt940Parser($file)
             if (($dwukropek==0)&&($dwukropek!==false)) {
                 $pole=preg_split('/:/', $line);
                 if (isset($pole[4])) {
-                        $wplaty_parser[$i][$pole[1]]=trim($pole[2]).':'.trim($pole[3]).':'.trim($pole[4]);
+                        $wplaty_parser[$i][$pole[1]]=trim($pole[2]) . ':' . trim($pole[3]) . ':' . trim($pole[4]);
                 } elseif (isset($pole[3])) {
-                        $wplaty_parser[$i][$pole[1]]=trim($pole[2]).':'.trim($pole[3]);
+                        $wplaty_parser[$i][$pole[1]]=trim($pole[2]) . ':' . trim($pole[3]);
                 } else {
                     $wplaty_parser[$i][$pole[1]]=trim($pole[2]);
                 }
                 switch ($pole[1]) {
                     case '61':
                         $wplaty_parser[$i]['value']=str_replace(",", ".", trim(substr($pole[2], 11, strpos($pole[2], 'NOTREF')-11)));
-                        $wplaty_parser[$i]['date']=trim('20'.substr($pole[2], 0, 2).'-'.substr($pole[2], 2, 2).'-'.substr($pole[2], 4, 2));
+                        $wplaty_parser[$i]['date']=trim('20' . substr($pole[2], 0, 2) . '-' . substr($pole[2], 2, 2) . '-' . substr($pole[2], 4, 2));
                         break;
                     case '25':
                         $wplaty_parser[$i]['customerid']=(int)trim(substr($pole[2], 14, 26));
@@ -129,8 +129,8 @@ function mt940Parser($file)
                 }
             }
         }
-        $wplaty_parser[$i]['discription']=trim($wplaty_parser[$i][86].' Transaction no.:'.$wplaty_parser[$i]['28C']);
-        $wplaty_parser[$i]['hash']=md5(trim($wplaty_parser[$i]['date'].$wplaty_parser[$i]['value'].$wplaty_parser[$i]['customer'].$wplaty_parser[$i]['28C']));
+        $wplaty_parser[$i]['discription']=trim($wplaty_parser[$i][86] . ' Transaction no.:' . $wplaty_parser[$i]['28C']);
+        $wplaty_parser[$i]['hash']=md5(trim($wplaty_parser[$i]['date'] . $wplaty_parser[$i]['value'] . $wplaty_parser[$i]['customer'] . $wplaty_parser[$i]['28C']));
         $i++; //nastepna wplata
     }
     return $wplaty_parser;
@@ -145,9 +145,9 @@ function insertCashImport($wplaty_parser, $sourceid = '', $sourcefileid = '')
     $i=0;
     foreach ($wplaty_parser as $wplata) {
         if ($select_wplata = $DB->GetAll("SELECT * FROM cashimport WHERE Hash='$wplata[hash]'")) {
-            echo 'Wpłata '.$wplata[customer].',hash:'.$wplata[hash] .' jest już w bazie.'."\n";
+            echo 'Wpłata ' . $wplata[customer] . ',hash:' . $wplata[hash] . ' jest już w bazie.' . "\n";
         } else { //dodac do bazy
-            echo 'Dodaje wpłate '.$wplata[customer].',hash:'.$wplata[hash] .' do bazy.'."\n";
+            echo 'Dodaje wpłate ' . $wplata[customer] . ',hash:' . $wplata[hash] . ' do bazy.' . "\n";
             $query = "Insert into cashimport (Date,Value,Customer,Description,CustomerId,Hash,sourceid, sourcefileid) 
 				values (UNIX_TIMESTAMP('$wplata[date]'),'$wplata[value]','$wplata[customer]','$wplata[discription]',
 				'$wplata[customerid]','$wplata[hash]','$sourceid','$sourcefileid')";
@@ -183,26 +183,26 @@ if ($cfg = $DB->GetAll('SELECT * FROM cashsources WHERE name = "IDEN BGŻ"')) {
 //dla kazdego pliku
     foreach ($bgzDocuments->out->Document as $row) {
         //sprawdzenie czy plik jest zapisany w bazie
-        $query= "SELECT * FROM sourcefiles WHERE fileid = $row->id and name ='$row->name' and idate =UNIX_TIMESTAMP('". substr($row->fileDate, 0, 10)."')";
+        $query= "SELECT * FROM sourcefiles WHERE fileid = $row->id and name ='$row->name' and idate =UNIX_TIMESTAMP('" . substr($row->fileDate, 0, 10) . "')";
         //echo $query;
         if ($sql_plik = $DB->GetAll($query)) {
-            echo "Plik ".$row->name." jest już w bazie.\n";
+            echo "Plik " . $row->name . " jest już w bazie.\n";
         } else {
-            echo "Dodaje plik ".$row->name." do bazy.\n";
+            echo "Dodaje plik " . $row->name . " do bazy.\n";
         //pobranie pliku
             $bgzDocument = $soap_client->getDocument(array('in0'=>$row->id,'in1'=>$pLogin,'in2'=>$pPassword,'in3'=>$pIden));
             $plik=iconv("ISO-8859-2", "UTF-8", $bgzDocument->out);
         //dodanie pliku do bazy danych
             $query= "Insert INTO sourcefiles (name,idate,file,fileid,state)
-		 	values('$row->name',UNIX_TIMESTAMP('". substr($row->fileDate, 0, 10)."'),'".addslashes($plik)."',$row->id,$row->state ) ";
+		 	values('$row->name',UNIX_TIMESTAMP('" . substr($row->fileDate, 0, 10) . "'),'" . addslashes($plik) . "',$row->id,$row->state ) ";
             $DB->Execute($query);
             $sourcefileid=$DB->GetLastInsertID();
         //uruchmienie przetwarzania plikow na wpłaty *******
             $wplaty_parser=mt940Parser($plik);
         //zapis wpłat do tabeli cashimport
             $insert=insertCashImport($wplaty_parser, $sourceid, $sourcefileid);
-            echo 'Ilość zapisanych wpłat:'.$insert."\n";
+            echo 'Ilość zapisanych wpłat:' . $insert . "\n";
         }
     }//koniec dla kazdego pliku
 
-    echo date("Y-m-d H:i:s")." lms-cashimport-bgz.php END \n";
+    echo date("Y-m-d H:i:s") . " lms-cashimport-bgz.php END \n";

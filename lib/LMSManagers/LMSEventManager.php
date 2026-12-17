@@ -449,7 +449,7 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
         }
 
         if ($closed != '') {
-            $closedfilter = ' AND closed = '.intval($closed);
+            $closedfilter = ' AND closed = ' . intval($closed);
         } else {
             $closedfilter = '';
         }
@@ -532,13 +532,13 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
                 events.customerid AS customerid,
                 events.closed,
                 events.type, '
-                . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name').' AS customername,
+                . $this->db->Concat('UPPER(c.lastname)', "' '", 'c.name') . ' AS customername,
                 events.netnodeid,
                 nn.name AS netnode_name,
                 vd.address AS netnode_location,
                 events.userid,
                 vusers.name AS username, '
-                . $this->db->Concat('c.city', "', '", 'c.address').' AS customerlocation,
+                . $this->db->Concat('c.city', "', '", 'c.address') . ' AS customerlocation,
                 events.closeddate,
                 events.address_id,
                 va.location,

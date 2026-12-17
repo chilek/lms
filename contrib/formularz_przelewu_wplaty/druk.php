@@ -89,10 +89,10 @@ $KWOTA_GR = sprintf('%02d', round(($KWOTA_NR - floor($KWOTA_NR))*100));
 
 if ($SHORT_TO_WORDS) {
     $KWOTA_ZL = to_words(floor($KWOTA_NR), 0, '', 1);
-    $KWOTA_X = $KWOTA_ZL .' '. $KWOTA_GR. '/100';
+    $KWOTA_X = $KWOTA_ZL . ' ' . $KWOTA_GR . '/100';
 } else {
     $KWOTA_ZL = to_words(floor($KWOTA_NR));
-    $KWOTA_X = $KWOTA_ZL .' '. $KWOTA_GR. '/100 złotych';
+    $KWOTA_X = $KWOTA_ZL . ' ' . $KWOTA_GR . '/100 złotych';
 }
 
 ?>
@@ -118,38 +118,38 @@ for ($j=0; $j<2; $j++) { // pętla główna
 // teksty na druczku:
 
      $posx=60+$j*$SHIFT;
-     echo('<div style="position: absolute; top: '. $posx .'px; left: 10px"><img src="przelew.png" border=0 alt="wpłata gotówkowa"></div>');
+     echo('<div style="position: absolute; top: ' . $posx . 'px; left: 10px"><img src="przelew.png" border=0 alt="wpłata gotówkowa"></div>');
      $posx=63+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Arial, Helvetica;color: #FF0000;font-size: 6pt;">nazwa odbiorcy</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Arial, Helvetica;color: #FF0000;font-size: 6pt;">nazwa odbiorcy</span>');
      $posx=96+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Arial, Helvetica; color: #FF0000; font-size: 6pt;">nazwa odbiorcy cd.</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Arial, Helvetica; color: #FF0000; font-size: 6pt;">nazwa odbiorcy cd.</span>');
      $posx=131+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Arial, Helvetica;color: #FF0000;font-size: 6pt;">l.k.</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Arial, Helvetica;color: #FF0000;font-size: 6pt;">l.k.</span>');
      $posx=131+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 102px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nr rachunku odbiorcy</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 102px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nr rachunku odbiorcy</span>');
      $posx=163+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 352px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">kwota</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 352px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">kwota</span>');
      $posx=194+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">kwota słownie</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">kwota słownie</span>');
      $posx=222+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nazwa zleceniodawcy</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nazwa zleceniodawcy</span>');
      $posx=253+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nazwa zleceniodawcy cd.</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">nazwa zleceniodawcy cd.</span>');
      $posx=284+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">tytułem</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">tytułem</span>');
      $posx=317+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">tytułem cd.</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 72px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">tytułem cd.</span>');
      $posx=395+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 337px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">Opłata</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 337px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">Opłata</span>');
      $posx=425+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 337px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">Podpis</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 337px; font-family: Arial, Helvetica; color: #FF0000;font-size: 6pt;">Podpis</span>');
 
 // waluta:
 
      $posx=174+$j*$SHIFT;
     for ($i=0; $i<3; $i++) {
          $posy=272+$i*19;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'.$CURR[$i].'</span>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . $CURR[$i] . '</span>');
     }
 
 // nazwa beneficjenta:
@@ -157,13 +157,13 @@ for ($j=0; $j<2; $j++) { // pętla główna
      $posx=75+$j*$SHIFT;
     for ($i=0; $i<27; $i++) {
          $posy=62+$i*19;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'.mb_substr($ISP1_DO, $i, 1).'</span>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($ISP1_DO, $i, 1) . '</span>');
     }
 
      $posx=109+$j*$SHIFT;
     for ($i=0; $i<27; $i++) {
          $posy=62+$i*19;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'.mb_substr($ISP2_DO, $i, 1).'</SpAn>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($ISP2_DO, $i, 1) . '</SpAn>');
     }
 
 // numer konta beneficjenta:
@@ -171,7 +171,7 @@ for ($j=0; $j<2; $j++) { // pętla główna
      $posx=141+$j*$SHIFT;
     for ($i=0; $i<26; $i++) {
          $posy=62+$i*19;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'.$KONTO_DO[$i].'</SpAn>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . $KONTO_DO[$i] . '</SpAn>');
     }
 
 // kwota cyfrowo:
@@ -181,36 +181,36 @@ for ($j=0; $j<2; $j++) { // pętla główna
      $KWOTA_SL = str_replace('.', ',', $KWOTA_SL);
     for ($i=0; $i<12; $i++) {
          $posy=347+$i*19;
-         echo('<SPAN style="position: absolute; top: '. $posx .'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. $KWOTA_SL[$i] .'</SPAN>');
+         echo('<SPAN style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . $KWOTA_SL[$i] . '</SPAN>');
     }
 
 // kwota słownie:
 
      $posx=205+$j*$SHIFT;
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 8pt; font-weight: bold; ";>'.$KWOTA_X.'</span>');
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 8pt; font-weight: bold; ";>' . $KWOTA_X . '</span>');
 
 // dane płatnika:
 
 
     if (mb_strlen($USER_OD)>54) {  // jeżeli nazwa+adres są dłuższe niz 54 znaki _nie_ wpisujemy w kratki
         $posx=235+$j*$SHIFT;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. mb_substr($USER_OD, 0, 50) .'</span>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($USER_OD, 0, 50) . '</span>');
          $posx=265+$j*$SHIFT;
-         echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. mb_substr($USER_OD, 50, 100) .'</span>');
+         echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($USER_OD, 50, 100) . '</span>');
     } else // jeżeli nazwa+adres zmieszczą się w kratkach to wpisujemy w kratkach
      {
          $posx=235+$j*$SHIFT;
         for ($i=0; $i<27; $i++) {
             if ($i < mb_strlen($USER_OD)) {
                 $posy=62+$i*19;
-                echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. mb_substr($USER_OD, $i, 1).'</span>');
+                echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($USER_OD, $i, 1) . '</span>');
             }
         }
          $posx=265+$j*$SHIFT;
         for ($i=27; $i<54; $i++) {
             if ($i < mb_strlen($USER_OD)) {
                 $posy=62+($i-27)*19;
-                echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. mb_substr($USER_OD, $i, 1).'</span>');
+                echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($USER_OD, $i, 1) . '</span>');
             }
         }
     }
@@ -221,14 +221,14 @@ for ($j=0; $j<2; $j++) { // pętla główna
     for ($i=0; $i<27; $i++) {
         if ($i < mb_strlen($USER_TY)) {
             $posy=62+$i*19;
-            echo('<span style="position: absolute; top: '. $posx .'px; left: '. $posy. 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'. mb_substr($USER_TY, $i, 1).'</span>');
+            echo('<span style="position: absolute; top: ' . $posx . 'px; left: ' . $posy . 'px; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">' . mb_substr($USER_TY, $i, 1) . '</span>');
         }
     }
 
 
      //$posx=327+$j*$SHIFT;   // wolna linijka
      $posx=329+$j*$SHIFT;   // wolna linijka
-     echo('<span style="position: absolute; top: '. $posx .'px; left: 62px; height: 15px; background-color: white; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'
+     echo('<span style="position: absolute; top: ' . $posx . 'px; left: 62px; height: 15px; background-color: white; font-family: Courier, Arial, Helvetica; font-size: 12pt; font-weight: bold;">'
         . '<img src="data:image/png;base64,' . $barcode_image . '"></span>');
 } //  koniec pętli głównej
 ?>

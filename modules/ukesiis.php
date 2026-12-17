@@ -1455,7 +1455,7 @@ if ($netnodes) {
 				JOIN netdevices nd ON nd.id = n.netdev
 				WHERE n.ownerid IS NOT NULL AND n.netdev IS NOT NULL AND n.linktype = ? AND n.linktechnology = ? AND addr.city_id = ?
 					AND (addr.street_id = ? OR addr.street_id IS NULL) AND addr.house = ?
-					AND a.suspended = 0 AND a.period IN (".implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)).")
+					AND a.suspended = 0 AND a.period IN (" . implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)) . ")
 					AND (a.datefrom = 0 OR a.datefrom < ?NOW?) AND (a.dateto = 0 OR a.dateto > ?NOW?)
 					AND allsuspended.total IS NULL
 				GROUP BY na.nodeid, c.type, n.invprojectid, nd.id, nd.status",
@@ -1489,7 +1489,7 @@ if ($netnodes) {
 					AS allsuspended ON allsuspended.cid = c.id
 				JOIN netdevices nd ON nd.id = n.netdev
 				WHERE n.id IN (" . implode(',', $uni_link['nodes']) . ")
-					AND a.suspended = 0 AND a.period IN (".implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)).")
+					AND a.suspended = 0 AND a.period IN (" . implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)) . ")
 					AND a.datefrom < ?NOW? AND (a.dateto = 0 OR a.dateto > ?NOW?)
 					AND allsuspended.total IS NULL
 				GROUP BY na.nodeid, c.type",

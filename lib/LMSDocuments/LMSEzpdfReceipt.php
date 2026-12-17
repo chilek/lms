@@ -207,7 +207,7 @@ class LMSEzpdfReceipt extends LMSDocument
         if ($this->data['contents']) {
             foreach ($this->data['contents'] as $item) {
                 $i++;
-                $this->backend->text_align_left($x+2, $y, $font_size-2, '<b>'.$i.'.</b>');
+                $this->backend->text_align_left($x+2, $y, $font_size-2, '<b>' . $i . '.</b>');
                 $y = $this->backend->text_wrap($x+15, $y, 270, $font_size-2, $item['description'], '');
                 $this->backend->text_align_right($x+345, $y+$font_size, $font_size-2, moneyf($item['value'], $this->data['currency']));
             }

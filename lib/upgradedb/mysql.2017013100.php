@@ -448,42 +448,42 @@ if ($customers_loc) {
         $any_to_up = false;
 
         if ($v['post_name']) {
-            $post_name = "'".$v['post_name']."'";
+            $post_name = "'" . $v['post_name'] . "'";
             $any_to_up = true;
         } else {
             $post_name = 'null';
         }
 
         if ($v['post_street']) {
-            $post_street = "'".$v['post_street']."'";
+            $post_street = "'" . $v['post_street'] . "'";
             $any_to_up = true;
         } else {
             $post_street = 'null';
         }
 
         if ($v['post_building']) {
-            $post_building = "'".$v['post_building']."'";
+            $post_building = "'" . $v['post_building'] . "'";
             $any_to_up = true;
         } else {
             $post_building = 'null';
         }
 
         if ($v['post_apartment']) {
-            $post_apartment = "'".$v['post_apartment']."'";
+            $post_apartment = "'" . $v['post_apartment'] . "'";
             $any_to_up = true;
         } else {
             $post_apartment = 'null';
         }
 
         if ($v['post_zip']) {
-            $post_zip = "'".$v['post_zip']."'";
+            $post_zip = "'" . $v['post_zip'] . "'";
             $any_to_up = true;
         } else {
             $post_zip = 'null';
         }
 
         if ($v['post_city']) {
-            $post_city = "'".$v['post_city']."'";
+            $post_city = "'" . $v['post_city'] . "'";
             $any_to_up = true;
         } else {
             $post_city = 'null';
@@ -507,35 +507,35 @@ if ($customers_loc) {
         $any_to_up = false;
 
         if ($v['street']) {
-            $street = "'".$v['street']."'";
+            $street = "'" . $v['street'] . "'";
             $any_to_up = true;
         } else {
             $street = 'null';
         }
 
         if ($v['building']) {
-            $building = "'".$v['building']."'";
+            $building = "'" . $v['building'] . "'";
             $any_to_up = true;
         } else {
             $building = 'null';
         }
 
         if ($v['apartment']) {
-            $apartment = "'".$v['apartment']."'";
+            $apartment = "'" . $v['apartment'] . "'";
             $any_to_up = true;
         } else {
             $apartment = 'null';
         }
 
         if ($v['zip']) {
-            $zip = "'".$v['zip']."'";
+            $zip = "'" . $v['zip'] . "'";
             $any_to_up = true;
         } else {
             $zip = 'null';
         }
 
         if ($v['city']) {
-            $city = "'".$v['city']."'";
+            $city = "'" . $v['city'] . "'";
             $any_to_up = true;
         } else {
             $city = 'null';

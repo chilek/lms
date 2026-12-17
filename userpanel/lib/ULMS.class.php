@@ -186,7 +186,7 @@ class ULMS extends LMS
 
         $ticket = $this->DB->GetRow('SELECT rttickets.id, rttickets.id AS ticketid, queueid, rtqueues.name AS queuename,
 				    requestor, state, owner, customerid, cause, source, priority, '
-                    .$this->DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name').' AS customername,
+                    . $this->DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name') . ' AS customername,
 				    vusers.name AS ownername, createtime, resolvetime, subject
 				FROM rttickets
 				LEFT JOIN rtqueues ON (queueid = rtqueues.id)
@@ -207,7 +207,7 @@ class ULMS extends LMS
         }, $ticket['categories']);
 
         $ticket['messages'] = $this->DB->GetAll('SELECT rtmessages.id AS id, mailfrom, subject, body, createtime, '
-                    .$this->DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name').' AS customername,
+                    . $this->DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name') . ' AS customername,
 				    userid, vusers.name AS username, customerid, contenttype
 				FROM rtmessages
 				LEFT JOIN customers ON (customers.id = customerid)

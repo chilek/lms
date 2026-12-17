@@ -50,13 +50,13 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
     if ($search!='' && $cat) {
         switch ($cat) {
             case 'customerid':
-                $where[] = ' i.customerid = '.intval($search);
+                $where[] = ' i.customerid = ' . intval($search);
                 break;
             case 'destination':
                 $where[] = ' UPPER(REPLACE(i.destination, \' \', \'\')) ?LIKE? UPPER(' . $DB->Escape('%' . str_replace(' ', '', $search) . '%') . ')';
                 break;
             case 'name':
-                $where[] = ' UPPER(c.lastname) ?LIKE? UPPER('.$DB->Escape('%'.$search.'%').')';
+                $where[] = ' UPPER(c.lastname) ?LIKE? UPPER(' . $DB->Escape('%' . $search . '%') . ')';
                 break;
         }
     }
@@ -70,13 +70,13 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
             case MSG_CANCELLED:
             case MSG_DRAFT:
             case MSG_BOUNCED:
-                $where[] = 'i.status = '.$status;
+                $where[] = 'i.status = ' . $status;
                 break;
         }
     }
 
     if (!empty($where)) {
-        $where = ' AND '.implode(' AND ', $where);
+        $where = ' AND ' . implode(' AND ', $where);
     }
 
     $userid = Auth::GetCurrentUser();
@@ -173,12 +173,12 @@ if (!empty($message['startdate']) && isset($_GET['action']) && $_GET['action'] =
             );
         }
     }
-    $SESSION->redirect('?m=messageinfo&id='. $_GET['id']);
+    $SESSION->redirect('?m=messageinfo&id=' . $_GET['id']);
 }
 
 
 if (mb_strlen($message['subject']) > 25) {
-    $subject = mb_substr($message['subject'], 0, 25).'...';
+    $subject = mb_substr($message['subject'], 0, 25) . '...';
 } else {
     $subject = $message['subject'];
 }

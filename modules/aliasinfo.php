@@ -49,7 +49,7 @@ if (!empty($mailforwards) && count($mailforwards)) {
     }
 }
 
-$layout['pagetitle'] = trans('Alias Info: $a', $alias['login'] .'@'. $alias['domain']);
+$layout['pagetitle'] = trans('Alias Info: $a', $alias['login'] . '@' . $alias['domain']);
 
 $SESSION->add_history_entry();
 

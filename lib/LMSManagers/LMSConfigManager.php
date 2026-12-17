@@ -1659,7 +1659,7 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
 
                 if (!empty($relatedConfigs)) {
                     $relatedConfigsIds = implode(',', array_keys($relatedConfigs));
-                    $this->db->Execute('UPDATE uiconfig SET disabled = ? WHERE id IN ('. $relatedConfigsIds .')', array($newdisabled));
+                    $this->db->Execute('UPDATE uiconfig SET disabled = ? WHERE id IN (' . $relatedConfigsIds . ')', array($newdisabled));
 
                     if ($this->syslog) {
                         foreach ($relatedConfigs as $idx => $relatedConfig) {

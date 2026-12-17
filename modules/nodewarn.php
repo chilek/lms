@@ -146,7 +146,7 @@ if ($backid && $LMS->NodeExists($backid)) {
     }
 
     if (!empty($_GET['shortlist'])) {
-        header('Location: ?m=nodelistshort&id='.$LMS->GetNodeOwner($backid));
+        header('Location: ?m=nodelistshort&id=' . $LMS->GetNodeOwner($backid));
         die;
     } else {
         $SESSION->redirect('?' . $SESSION->remove_history_entry() . '#' . $backid);

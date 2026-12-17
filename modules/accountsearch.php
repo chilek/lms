@@ -54,19 +54,19 @@ function GetAccountList($search, $customer = null, $type = null, $kind = null, $
     }
 
     if (!empty($search['login'])) {
-        $where[] = 'p.login ?LIKE? '.$DB->Escape('%'.$search['login'].'%');
+        $where[] = 'p.login ?LIKE? ' . $DB->Escape('%' . $search['login'] . '%');
     }
     if (!empty($search['domain'])) {
-        $where[] = 'd.name ?LIKE? '.$DB->Escape('%'.$search['domain'].'%');
+        $where[] = 'd.name ?LIKE? ' . $DB->Escape('%' . $search['domain'] . '%');
     }
     if (!empty($search['realname'])) {
-        $where[] = 'p.realname ?LIKE? '.$DB->Escape('%'.$search['realname'].'%');
+        $where[] = 'p.realname ?LIKE? ' . $DB->Escape('%' . $search['realname'] . '%');
     }
     if (!empty($search['description'])) {
-        $where[] = 'p.description ?LIKE? '.$DB->Escape('%'.$search['description'].'%');
+        $where[] = 'p.description ?LIKE? ' . $DB->Escape('%' . $search['description'] . '%');
     }
     if ($customer != '') {
-        $where[] = 'p.ownerid = '.intval($customer);
+        $where[] = 'p.ownerid = ' . intval($customer);
     }
     if ($type) {
         $where[] = 'p.type & ' . intval($type) . ' = ' . intval($type);
@@ -77,10 +77,10 @@ function GetAccountList($search, $customer = null, $type = null, $kind = null, $
         $where[] = '(p.expdate = 0 OR p.expdate > ?NOW?)';
     }
     if ($domain) {
-        $where[] = 'p.domainid = '.intval($domain);
+        $where[] = 'p.domainid = ' . intval($domain);
     }
 
-    $where = isset($where) ? 'WHERE '.implode(' AND ', $where) : '';
+    $where = isset($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
     $quota_fields = array();
     foreach ($ACCOUNTTYPES as $typeidx => $atype) {
@@ -88,12 +88,12 @@ function GetAccountList($search, $customer = null, $type = null, $kind = null, $
     }
     $list = $DB->GetAll('SELECT p.id, p.ownerid, p.login, p.lastlogin,
 			p.expdate, d.name AS domain, p.type, ' . implode(', ', $quota_fields) . ', '
-            .$DB->Concat('c.lastname', "' '", 'c.name').' AS customername 
+            . $DB->Concat('c.lastname', "' '", 'c.name') . ' AS customername 
 		FROM passwd p
 		LEFT JOIN customers c ON (c.id = p.ownerid)
 		LEFT JOIN domains d ON (d.id = p.domainid) '
-        .$where
-        .($sqlord != '' ? $sqlord : ''));
+        . $where
+        . ($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
     $list['order'] = $order;
