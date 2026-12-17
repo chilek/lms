@@ -159,7 +159,7 @@ class AccessRights
                         unset($menuitem);
                     }
                 }
-            } else {
+            } elseif (!empty($menuperms['deny_menu_items'])) {
                 $effective_menus = array_diff_key(
                     $effective_menus,
                     array_filter(
