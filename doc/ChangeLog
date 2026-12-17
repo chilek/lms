@@ -1363,6 +1363,9 @@ version 28-git (????-??-??):
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
   - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
     sessions, the current session stays logged in [interduo]
+  - enhancement: added 'CONFIG_TYPE_SECRET' configuration variable type; values of variables of this type
+    are hidden on the configuration list and can be copied with a button; existing secret variables
+    (passwords, API keys and tokens) with 'auto' or 'none' type are migrated to this type [interduo]
 
 version 27.0 (2021-08-20):
 
