@@ -153,19 +153,29 @@ class AccessRights
                 if ($menuperms['deny_menu_items'] == Permission::MENU_ALL) {
                     $effective_menus = array_diff_key($effective_menus, $all_menus);
                     if (!empty($effective_menus)) {
-                        foreach ($effective_menus as $menukey => $menuitem) {
-                            $effective_menus[$menukey] = array_diff_key($menuitem, $all_menus[$menukey]);
+                        foreach ($effective_menus as $menukey => &$menuitem) {
+                            $menuitem = array_diff_key($menuitem, $all_menus[$menukey]);
                         }
+                        unset($menuitem);
                     }
                 }
             } else {
-                $effective_menus = array_diff_key($effective_menus, $menuperms['deny_menu_items']);
+                $effective_menus = array_diff_key(
+                    $effective_menus,
+                    array_filter(
+                        $menuperms['deny_menu_items'],
+                        function ($menuitem) {
+                            return is_int($menuitem) && $menuitem == Permission::MENU_ALL;
+                        }
+                    )
+                );
                 if (!empty($effective_menus)) {
-                    foreach ($effective_menus as $menukey => $menuitem) {
+                    foreach ($effective_menus as $menukey => &$menuitem) {
                         if (isset($menuperms['deny_menu_items'][$menukey])) {
-                            $effective_menus[$menukey] = array_diff_key($menuitem, $menuperms['deny_menu_items'][$menukey]);
+                            $effective_menus[$menukey] = array_diff($menuitem, $menuperms['deny_menu_items'][$menukey]);
                         }
                     }
+                    unset($menuitem);
                 }
             }
         }
