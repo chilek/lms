@@ -185,7 +185,7 @@
 						<div class="schema-attachment">
 							<div class="schemaattachrow{if $schemaattach.type <= 0} schemaattach{if $schema.attachments[$schemaattach.id].deleted} blend crossed{/if}{/if}">
 								<a href="#">
-									<i class="fa-fw lms-ui-icon-{if $schema.attachments[$schemaattach.id].deleted}cancel{else}delete{/if}"
+									<i class="lms-ui-icon-{if $schema.attachments[$schemaattach.id].deleted}cancel{else}delete{/if}"
 										{if $schemaattach.type == 1} style="visibility: hidden;"{/if}></i>
 								</a>
 								{$class = ""}

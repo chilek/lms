@@ -947,8 +947,8 @@
 								{$invoice.invoice_type_name}&nbsp;{$invoice.invoice_number}
 							{/strip}{/capture}
 							{$document_type_number}
-							{*icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$document_type_number*}
-							{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.invoice_number}
+							{*icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$document_type_number*}
+							{icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$invoice.invoice_number}
 						</span>
 						<pre class="nobr">{$invoice.ksef_number}</pre>
 						<span class="ksef-invoice-tags">{strip}
@@ -962,7 +962,7 @@
 					</td>
 					<td class="seller">
 						<strong>{$invoice.seller_name|escape}</strong>
-						{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.seller_name|escape}
+						{icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$invoice.seller_name|escape}
 						<br>
 						{$invoice.seller_ten}
 					</td>
@@ -980,10 +980,10 @@
 					<td class="text-right nobr values">
 						{moneyf($invoice.net_amount, $invoice.currency)}
 						<br>
-						{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.vat_amount|string_format:"%.02f"}
+						{icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$invoice.vat_amount|string_format:"%.02f"}
 						{moneyf($invoice.vat_amount, $invoice.currency)}
 						<br>
-						{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.gross_amount|string_format:"%.02f"}
+						{icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$invoice.gross_amount|string_format:"%.02f"}
 						{moneyf($invoice.gross_amount, $invoice.currency)}
 					</td>
 					<td class="bank-account">
@@ -997,7 +997,7 @@
 							—
 						{else}
 							{$bank_account = preg_replace('/[^0-9]/', '', $invoice.bank_account)}
-							{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$bank_account}
+							{icon name="copy" class="lms-ui-button-clipboard" data_clipboard_text=$bank_account}
 							{format_bankaccount($bank_account)}
 						{/if}
 					</td>

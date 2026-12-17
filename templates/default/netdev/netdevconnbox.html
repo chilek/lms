@@ -24,7 +24,7 @@
 						<div class="lms-ui-tab-table-wrapper name-netnode-location col-3">
 							<div class="lms-ui-tab-table-column name">
 								<a class="order-toggle" data-sort-property="name" data-sort-property-type="string">
-									{icon name="netdev" class="fa-fw"}
+									{icon name="netdev"}
 									<strong>{trans("Name")}</strong>
 									<i class="lms-ui-icon-dunno order-icon"></i>
 								</a>
@@ -34,11 +34,11 @@
 								</strong>
 							</div>
 							<div class="lms-ui-tab-table-column netnode">
-								{icon name="netnode" class="fa-fw"}
+								{icon name="netnode"}
 								{trans("Network node")}
 							</div>
 							<div class="lms-ui-tab-table-column location">
-								{icon name="location" class="fa-fw"}
+								{icon name="location"}
 								{trans("Location")}
 							</div>
 						</div>
@@ -88,7 +88,7 @@
 					<div class="lms-ui-tab-table-wrapper name-netnode-location-link col-5">
 						<div class="lms-ui-tab-table-wrapper name-netnode-location col-3">
 							<div class="lms-ui-tab-table-column name" data-target-url="?m=netdevinfo&id={$netdevice.id}">
-								{icon name="netdev" class="fa-fw"}
+								{icon name="netdev"}
 								<a name="{$netdevice.id}">
 									<strong>
 										{$netdevice.name|escape}
@@ -100,7 +100,7 @@
 										{/if}
 									</strong>
 									<br>
-									{icon name="empty" class="fa-fw"}
+									{icon name="empty"}
 									{if !empty($netdevice.devtypename)}{strip}
 										(
 										{trans($netdevice.devtypename)}
@@ -112,7 +112,7 @@
 							</div>
 							<div class="lms-ui-tab-table-column netnode" data-target-url="?m=netnodeinfo&id={$netdevice.netnodeid}">
 								{if $netdevice.netnodename|size > 0}
-									{icon name="netnode" class="fa-fw"}
+									{icon name="netnode"}
 									<a name="{$netdevice.netnodeid}">
 										<strong>
 											{$netdevice.netnodename}
@@ -123,7 +123,7 @@
 							<div class="lms-ui-tab-table-column location" data-target-url="?m=netdevinfo&id={$netdevice.id}">
 								{if $netdevice.location}
 									{$netdevice.location}
-									{icon name="location" class="fa-fw"}
+									{icon name="location"}
 									{if $netdevice.borough_name}
 										({$netdevice.state_name} / {$netdevice.district_name} / {$_BOROUGHTYPES[$netdevice.borough_type]} {$netdevice.borough_name})
 									{/if}
