@@ -99,7 +99,7 @@
 						<label>
 							<span>{trans("Property Value")}</span>
 							<input type="text" size="20" name="propertyvalue" form="filter" data-default-value=""
-								value="{if $listdata.propertyvalue}{$listdata.propertyvalue}{/if}"
+								value="{if $listdata.propertyvalue}{$listdata.propertyvalue|escape}{/if}"
 								{tip text="Enter property value (empty means any value)" trigger="propertyvalue"}>
 						</label>
 					</div>
@@ -158,7 +158,7 @@
 					{foreach $tr.messages as $messageid => $message}
 						<strong>{SYSLOG::getResourceName($message.resource)}: <span style="{SYSLOG::getOperationStyle($message.operation)}">{SYSLOG::getOperationName($message.operation)}</span></strong>
 						{foreach $message.keys as $key => $msgkey}{$key}: {if $msgkey.value}<a href="?m=archiveinfo&type={$msgkey.type}&id={$msgkey.value}&amp;date={$tr.time}">{/if}{$msgkey.value}{if $msgkey.value}</a>{/if}{if !$msgkey@last}, {/if}{/foreach}
-						{foreach $message.data as $key => $value}{$key}: {$value.value}{if !$value@last}, {/if}{/foreach}
+						{foreach $message.data as $key => $value}{$key}: {$value.value|escape}{if !$value@last}, {/if}{/foreach}
 						{if !$message@last}<br>{/if}
 					{/foreach}
 				{/if}
@@ -199,9 +199,9 @@
 					html = '<select size="1" name="propertyvalue" form="filter" data-default-value="">' +
 						'<option value="">{trans('— all —')}</option>';
 						$.each(data, function(index, elem) {
-							html += '<option value="' + elem.value + '"' +
-								(propertyValue.length && propertyValue == elem.value ? ' selected' : '') + '>' +
-								elem.label + '</option>';
+							html += '<option value="' + escapeHtml(elem.value) + '"' +
+								(propertyValue.length && propertyValue === elem.value ? ' selected' : '') + '>' +
+								escapeHtml(elem.label) + '</option>';
 						});
 					html += '</select>';
 				}

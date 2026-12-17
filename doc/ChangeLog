@@ -1361,6 +1361,8 @@ version 28-git (????-??-??):
     switching between plain text and visual editor (variables: phpui.invoice_send_dialog and
     phpui.document_send_dialog, default: true; false restores previous confirmation and direct send) [interduo]
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
+  - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
+    sessions, the current session stays logged in [interduo]
   - enhancement: support multiple SYSLOG providers; configure 'logs.file' to append operation
     audit records and authentication diagnostics as JSON lines to an existing file (0600 or 0640).
     Set 'logs.file' only in lms.ini ([logs], file = /absolute/path/outside/webroot); UI configuration

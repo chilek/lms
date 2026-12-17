@@ -116,6 +116,8 @@ interface LMSDocumentManagerInterface
 
     public function checkDocumentPermission($docType, $permission);
 
+    public function checkUserDocumentPermission(int|string $docId): bool;
+
     public function isKsefDocument($docid);
 
     public function isKsefDocumentByCashId($cashid);

@@ -9,6 +9,18 @@
         color: inherit;
     }
 
+    /* Weekday names differ in length. Stack every name in one grid so column 1 is the same width each day. */
+    table.event-day-table > thead > tr > td:first-child .event-day-first-col {
+        display: inline-grid;
+    }
+    table.event-day-table > thead > tr > td:first-child .event-day-first-col > span {
+        grid-area: 1 / 1;
+        white-space: nowrap;
+    }
+    table.event-day-table > thead > tr > td:first-child .event-day-first-col-sizer {
+        visibility: hidden;
+    }
+
 </style>
 {foreach $daylist as $day}
 <TABLE id="event-day-{$day}" class="lmsbox lms-ui-background-cycle event-day-table">
@@ -22,8 +34,17 @@
     </COLGROUP>
     <THEAD>
         <TR{if $day == $today} class="superdark"{/if}>
-            <TD class="bold nobr">
-                {icon name="timetable" label="{t a=trans($day|date_format:"l") b=$day|date_format:"Y-m-d"}<!date-format>\$a (\$b){/t}"}
+            <TD class="bold">
+                <div class="event-day-first-col">
+                    <span>{icon name="timetable" label="{t a=trans($day|date_format:"l") b=$day|date_format:"Y-m-d"}<!date-format>\$a (\$b){/t}"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Monday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Tuesday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Wednesday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Thursday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Friday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Saturday")} (0000-00-00)"}</span>
+                    <span class="event-day-first-col-sizer" aria-hidden="true">{icon name="timetable" label="{trans("Sunday")} (0000-00-00)"}</span>
+                </div>
             </TD>
             <TD colspan="3">
                 {if isset($getHolidays[$day]) && $getHolidays[$day]}

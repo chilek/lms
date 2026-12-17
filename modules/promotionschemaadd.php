@@ -153,7 +153,7 @@ if ($schema) {
         $schema['reuse'] = '1';
     }
 } else {
-    $schema['promotionid'] = $_GET['id'];
+    $schema['promotionid'] = intval($_GET['id'] ?? 0);
     $schema['promotionname'] = $LMS->GetPromotionNameByID($schema['promotionid']);
     $schema['periods'] = array(0);
 }

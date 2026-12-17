@@ -243,7 +243,7 @@ $access_table = array(
     ),
     'configuration' => array(
         'label' => trans('configuration'),
-        'allow_regexp' => '^(((host|config|numberplan|taxrate|state|division|cashsource)(list|edit|add|del|load|clone))|((promotion|promotionschema)(list|edit|add|del|set|info|clone|attachmentview)))$',
+        'allow_regexp' => '^(((host|config|numberplan|taxrate|state|division|cashsource)(list|edit|add|del|load|clone))|((promotion|promotionschema)(list|edit|add|del|set|info|clone|attachmentview))|configimport)$',
         'allow_menu_items' => array(
             'config' => array('settings', 'configimport', 'configadd', 'taxratelist', 'numberplanlist', 'statelist', 'divisionlist', 'hostlist', 'cashsourcelist', 'promotionlist'),
         ),
@@ -405,6 +405,9 @@ $access_table = array(
     'backup_management_forbidden' => array(
         'label' => trans('backup access forbidden'),
         'deny_regexp' => '^db(del|list|new|recover|view)$',
+        'deny_menu_items' => array(
+            'admin' => array('dblist'),
+        ),
     ),
     'user_management_forbidden' => array(
         'label' => trans('users edition and addition forbidden'),

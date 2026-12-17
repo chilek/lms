@@ -40,7 +40,7 @@
 					<input type="hidden" name="csrf_token" value="{$csrf_token}">
 					<div class="form-group">
 						<label for="oldpin"><strong>{trans("Current PIN")}:</strong></label>
-						<input id="oldpin" type="password" class="form-control" name="userdata[oldpin]" placeholder="{trans("Enter current PIN")}">
+						<input id="oldpin" type="password" class="form-control" name="userdata[oldpin]" required placeholder="{trans("Enter current PIN")}">
 					</div>
 					{include file="pin-fields.html" pin_layout="bootstrap" pin_group="userdata" pin_tip=Session::getPinRestrictionDescription()}
 				</form>

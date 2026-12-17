@@ -301,6 +301,7 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
             }
 
             $result['mac'] = empty($result['mac']) ? [] : preg_split('/,/', $result['mac']);
+            $result['macs'] = [];
             foreach ($result['mac'] as $mac) {
                 $result['macs'][] = array('mac' => $mac, 'producer' => get_producer($mac));
             }

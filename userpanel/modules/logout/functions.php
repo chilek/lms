@@ -26,17 +26,22 @@
 
 function module_main()
 {
-    global $SESSION, $LMS;
-    
+    global $SESSION, $LMS, $DB;
+
+    $divisionUrl = $DB->GetOne(
+        'SELECT userpanel_url FROM divisions WHERE id = ?',
+        [$LMS->GetCustomerDivision($SESSION->id)]
+    );
     $SESSION->LogOut();
 
     $logoutUrl = (string) ConfigHelper::getConfig('userpanel.logout_url');
     $logoutPattern = '#\A(https?://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[A-Za-z0-9._~:/?&=%+\-]*)?|/(?!/)[A-Za-z0-9._~:/?&=%+\-]*|\?[A-Za-z0-9._~:/?&=%+\-]*)\z#';
     if (preg_match($logoutPattern, $logoutUrl, $logoutMatch)) {
         header('Location: ' . $logoutMatch[1]);
-    } else {
-        header('Location: ?m=');
+        die;
     }
+
+    header('Location: ' . ($SESSION->getPinResetBaseUrl($divisionUrl) ?? '?m='));
     die;
 }
 

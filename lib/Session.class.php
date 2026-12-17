@@ -120,9 +120,10 @@ class Session
         }
         if (!empty($settings)) {
             if (isset($settings['persistentsettings'])) {
-                $this->_persistent_settings = unserialize($settings['persistentsettings']);
+                $persistentSettings = unserialize($settings['persistentsettings'], array('allowed_classes' => false));
+                $this->_persistent_settings = is_array($persistentSettings) ? $persistentSettings : [];
             }
-            $settings = unserialize($settings['settings']);
+            $settings = unserialize($settings['settings'], array('allowed_classes' => false));
             if (!empty($settings) && (!isset($settings['mtime'])
                 || time() - $settings['mtime'] < $this->settings_timeout || $force_settings_restore)) {
                 $this->_content = array_merge($this->_content, $settings);
@@ -147,6 +148,14 @@ class Session
         return self::$historyEntry;
     }
 
+    private function isValidHistoryEntry(mixed $entry): bool
+    {
+        return is_string($entry)
+            && $entry !== ''
+            && strlen($entry) <= 8192
+            && preg_match('~\A(?:[a-zA-Z0-9._!$&\'()*+,;=:@/?\~\[\]-]|%[0-9a-fA-F]{2})*\z~', $entry) === 1;
+    }
+
     public function historyQuirks(array $params)
     {
         extract($params);
@@ -155,27 +164,37 @@ class Session
         $this->DB->LockTables('sessions');
 
         $content = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
-        $content = unserialize($content);
+        $content = unserialize($content, array('allowed_classes' => false));
+
+        if (empty($content['session_logname'])
+            || !is_string($content['session_logname'])
+            || empty($params['old_history_entry'])
+            || empty($params['history_entry'])
+            || !$this->isValidHistoryEntry($params['old_history_entry'])
+            || !$this->isValidHistoryEntry($params['history_entry'])) {
+            $this->DB->UnlockTables();
+            $this->DB->RollbackTrans();
+
+            return;
+        }
 
         if (!isset($content['tabs'][$params['tab_id']])) {
             $content['tabs'][$params['tab_id']] = array();
         }
 
-        if (isset($params['old_history_entry'], $params['history_entry'])) {
-            if (isset($content['tabs'][$params['old_tab_id']]['history'])) {
-                $old_history_entry = array_pop($content['tabs'][$params['old_tab_id']]['history']);
-                if ($old_history_entry != $params['old_history_entry']) {
-                    array_push($content['tabs'][$params['old_tab_id']]['history'], $params['old_history_entry']);
-                } else {
-                    array_push($content['tabs'][$params['old_tab_id']]['history'], $old_history_entry);
-                }
+        if (isset($content['tabs'][$params['old_tab_id']]['history'])) {
+            $old_history_entry = array_pop($content['tabs'][$params['old_tab_id']]['history']);
+            if ($old_history_entry != $params['old_history_entry']) {
+                array_push($content['tabs'][$params['old_tab_id']]['history'], $params['old_history_entry']);
+            } else {
+                array_push($content['tabs'][$params['old_tab_id']]['history'], $old_history_entry);
             }
-            if (!isset($content['tabs'][$params['tab_id']]['history'])) {
-                $content['tabs'][$params['tab_id']]['history'] = array();
-            }
-            array_pop($content['tabs'][$params['tab_id']]['history']);
-            array_push($content['tabs'][$params['tab_id']]['history'], $params['history_entry']);
         }
+        if (!isset($content['tabs'][$params['tab_id']]['history'])) {
+            $content['tabs'][$params['tab_id']]['history'] = array();
+        }
+        array_pop($content['tabs'][$params['tab_id']]['history']);
+        array_push($content['tabs'][$params['tab_id']]['history'], $params['history_entry']);
 
         $this->DB->Execute('UPDATE sessions SET content = ? WHERE id = ?', array(serialize($content), $this->SID));
 
@@ -393,7 +412,7 @@ class Session
         $row = $this->DB->GetRow('SELECT *, ?NOW? AS tt FROM sessions WHERE id = ?', array($this->SID));
 
         if ($row && serialize($this->makeVData()) == $row['vdata']) {
-            $content = unserialize($row['content']);
+            $content = unserialize($row['content'], array('allowed_classes' => false));
 
             // login timeout specific for current user (hacky code but should work)
             if (!empty($content['session_id'])) {
@@ -457,7 +476,7 @@ class Session
 
             $sid = $this->DB->GetOne('SELECT content FROM sessions WHERE id = ?', array($this->SID));
             if (!empty($sid)) {
-                $content = unserialize($sid);
+                $content = unserialize($sid, array('allowed_classes' => false));
             }
             if (is_array($content['tabs']) && (!is_array($session_content['tabs']) || (is_array($content['tabs']) && count($content['tabs']) > count($session_content['tabs'])))) {
                 $session_content['tabs'] = $content['tabs'];

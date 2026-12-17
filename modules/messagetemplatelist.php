@@ -53,6 +53,11 @@ if (isset($_GET['action'])) {
                 && !empty($fileupload[$_GET['action'] . '-template-attachments'])) {
                 $attachments = $fileupload[$_GET['action'] . '-template-attachments'];
                 foreach ($attachments as &$attachment) {
+                    if (preg_match('/(\/\.\.|^\.\.$|\.\.\/|\/)/', $attachment['name'])) {
+                        continue;
+                    }
+
+                    $attachment['name'] = preg_replace('/^[\.]+/', '', $attachment['name']);
                     $attachment['tmpname'] = $tmppath . DIRECTORY_SEPARATOR . $attachment['name'];
                 }
                 unset($attachment);

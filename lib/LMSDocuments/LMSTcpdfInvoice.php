@@ -1162,15 +1162,19 @@ class LMSTcpdfInvoice extends LMSInvoice
 
         $payment_title = $this->getKsefPaymentTitle($use_customer_balance);
         if ($payment_title === null) {
-            $payment_title = str_replace(
-                '%number',
-                $docnumber,
-                preg_replace_callback(
-                    '/%(\d*)cid/',
-                    function ($m) use ($customerid) {
-                        return sprintf('%0' . $m[1] . 'd', $customerid);
-                    },
-                    $qr2pay_comment
+            $payment_title = preg_replace(
+                '/[^\p{L}\p{N}\s]/u',
+                '',
+                str_replace(
+                    '%number',
+                    $docnumber,
+                    preg_replace_callback(
+                        '/%(\d*)cid/',
+                        function ($m) use ($customerid) {
+                            return sprintf('%0' . $m[1] . 'd', $customerid);
+                        },
+                        $qr2pay_comment
+                    )
                 )
             );
         }
@@ -1185,7 +1189,15 @@ class LMSTcpdfInvoice extends LMSInvoice
             . '|'
             . str_pad(($payment_value < 0 ? 0 : $payment_value) * 100, 6, 0, STR_PAD_LEFT)
             . '|'
-            . mb_substr($this->data['division_shortname'], 0, 20)
+            . mb_substr(
+                preg_replace(
+                    '/[^\p{L}\p{N}\s\-]/u',
+                    '',
+                    $this->data['division_shortname']
+                ),
+                0,
+                20
+            )
             . '|'
             . $payment_title
             . '|||';

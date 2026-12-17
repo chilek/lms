@@ -24,7 +24,7 @@
  *  $Id$
  */
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('FORCE_BACKEND_SCRIPT_RUN')) {
     http_response_code(403);
     exit('This script can only be run from the command line.' . PHP_EOL);
 }
