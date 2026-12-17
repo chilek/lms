@@ -190,14 +190,12 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'session_status') {
 // so we have to be careful and handle 'backto' session variable in special way and
 // correct this variable when new tab id has been determined before the moment
 if (isset($_GET['old_tab_id'], $_GET['tab_id'], $_POST['old_history_entry'], $_POST['history_entry'])
-    && preg_match('/^[0-9]+$/', $_GET['old_tab_id'])
-    && preg_match('/^[0-9]+$/', $_GET['tab_id'])) {
-    $SESSION->historyQuirks(array(
+    && $SESSION->historyQuirks([
         'old_tab_id' => $_GET['old_tab_id'],
-        'old_history_entry' => $_POST['old_history_entry'] ?? null,
+        'old_history_entry' => $_POST['old_history_entry'],
         'tab_id' => $_GET['tab_id'],
-        'history_entry' => $_POST['history_entry'] ?? null,
-    ));
+        'history_entry' => $_POST['history_entry'],
+    ])) {
     //$SESSION->close();
     header('Content-Type: application/json');
     die('[]');
