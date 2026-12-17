@@ -427,7 +427,7 @@ if (isset($options['tariff-tags'])) {
 }
 if (!empty($tariff_tags)) {
     $ORs = preg_split("/([\s]+|[\s]*,[\s]*)/", mb_strtoupper($tariff_tags), -1, PREG_SPLIT_NO_EMPTY);
-    $tariff_tags_ORs = array();
+    $tariff_tag_ORs = array();
     foreach ($ORs as $OR) {
         $ANDs = preg_split("/([\s]*\+[\s]*)/", $OR, -1, PREG_SPLIT_NO_EMPTY);
         $tariff_tag_ANDs_regular = array();

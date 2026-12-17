@@ -169,7 +169,7 @@
 										{if ($nodeinfo.ownership>= $smarty.const.NET_ELEMENT_OWNERSHIP_SHARED)}
 											({strip}
 											{if empty($foreign_entity)}
-												{$nodeninfo.coowner}
+												{$nodeinfo.coowner}
 											{else}
 												{$foreign_entity.name}
 												{if !empty($foreign_entity.type)}, {trans("TEN")} {$foreign_entity.id}{/if}

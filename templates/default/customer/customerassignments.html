@@ -631,7 +631,7 @@
 		var separateDocument = getStorageItem('{$tab_id}_separate_document_{$customerinfo.id}');
 		var selected_period = getStorageItem('{$tab_id}_period_{$customerinfo.id}');
 		var expired_checked = getStorageItem('{$tab_id}_expired_{$customerinfo.id}');
-		var commited_checked = getStorageItem('{$tab_id}_commited_{$customerinfo.id}');
+		var committed_checked = getStorageItem('{$tab_id}_commited_{$customerinfo.id}');
 
 		if (selected_period === null && default_period) {
 			selected_period = default_period;
@@ -673,7 +673,7 @@
 			tab_elem.find('.period-filter').hide();
 		}
 		tab_elem.find('.expired').prop('checked', expired_checked === null ? {if $expired}true{else}false{/if} : parseInt(expired_checked) == 1);
-		tab_elem.find('.commited').prop('checked', commited_checked === null ? {if $commited}true{else}false{/if} : parseInt(commited_checked) == 1);
+		tab_elem.find('.commited').prop('checked', committed_checked === null ? {if $commited}true{else}false{/if} : parseInt(committed_checked) == 1);
 
 		/*
             if (assignment_types.length <= 1 && documents.length <= 1) {
@@ -687,7 +687,7 @@
 			var selectedSeparateDocument = tab_elem.find('.separate-document').val();
 			var selected_period = tab_elem.find('.period-selection').val();
 			var expired_checked = tab_elem.find('.expired').prop('checked');
-			var commited_checked = tab_elem.find('.commited').prop('checked');
+			var committed_checked = tab_elem.find('.commited').prop('checked');
 			var selector = '';
 			if (selected_type.length) {
 				selector += '[data-tariff-type="' + selected_type + '"]';
@@ -704,7 +704,7 @@
 			if (!expired_checked) {
 				selector += '[data-expired="0"]';
 			}
-			if (commited_checked) {
+			if (committed_checked) {
 				selector += '[data-commited="1"]';
 			}
 			if (!selector.length) {
@@ -816,7 +816,7 @@
 			setStorageItem('{$tab_id}_separate_document_{$customerinfo.id}', selectedSeparateDocument);
 			setStorageItem('{$tab_id}_period_{$customerinfo.id}', selected_period);
 			setStorageItem('{$tab_id}_expired_{$customerinfo.id}', expired_checked ? 1 : 0);
-			setStorageItem('{$tab_id}_commited_{$customerinfo.id}', commited_checked ? 1 : 0);
+			setStorageItem('{$tab_id}_commited_{$customerinfo.id}', committed_checked ? 1 : 0);
 		}
 
 		// don't allow to trigger click event on title bar

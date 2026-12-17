@@ -125,7 +125,7 @@
 						</td>
 					</tr>
 				{/if}
-				{if $ticcket.customerid || $ticket.requestor}
+				{if $ticket.customerid || $ticket.requestor}
 					<tr>
 						<td>
 							{trans("Requestor:")}
@@ -188,7 +188,7 @@
 															{icon name="sms"}
 														{/if}
 														{$item.customername} (#{$item.customerid})
-													{elseif $mitem.userid}
+													{elseif $item.userid}
 														{icon name="user"}
 														{$item.username|escape}
 													{elseif $item.mailfrom}
