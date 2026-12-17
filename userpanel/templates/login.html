@@ -210,12 +210,13 @@
 							<input type="text" name="remindform[phone]" class="form-control" style="width: 120pt;" />
 						</td>
 					</tr>
+					{$reminder_type=ConfigHelper::getConfig('userpanel.reminder_type', $smarty.const.USERPANEL_REMINDER_TYPE_SSNTEN)}
 					<tr>
 						<td class="text-right bold nobr">
-							{trans("SSN or TEN")}
+							{$_USERPANEL_REMINDER_TYPES[$reminder_type].label}
 						</td>
 						<td class="text-left">
-							<input type="text" name="remindform[ten]" class="form-control" style="width: 120pt;" />
+							<input type="text" name="remindform[{$_USERPANEL_REMINDER_TYPES[$reminder_type].input}]" class="form-control" style="width: 120pt;" />
 						</td>
 					</tr>
 					{if !empty($google_recaptcha_sitekey)}
