@@ -302,33 +302,10 @@
 									{/if}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type == $smarty.const.BILLING_ADDRESS}
+										{if $v.location_address_type == $smarty.const.BILLING_ADDRESS && $v.location}
 											<tr>
-												<td>
-													{icon name="home" tip="billing address"}
-												</td>
-												<td>
-													<span title="{trans('billing address')}">
-														{if $v.location_name}{$v.location_name|escape}, {/if}
-														{if $v.teryt}
-															{if $show_numeric_identifiers}
-																{capture assign="teryt_comment"}{strip}
-																	{if empty($v.location_street)}
-																		{t a=$v.terc b=$v.simc}TERC: $a, SIMC: $b{/t}
-																	{else}
-																		{t a=$v.terc b=$v.simc c=$v.ulic}TERC: $a, SIMC: $b, ULIC: $c{/t}
-																	{/if}
-																{/strip}{/capture}
-																{t a=$v.location|default:""|escape b=$teryt_comment}$a ($b){/t}
-															{else}
-																{t a=$v.location|default:""|escape}$a (TERYT){/t}
-															{/if}
-														{else}
-															{$v.location|default:""|escape}
-														{/if}
-													</span>
-													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+												<td colspan="2">
+													{location_address address=$v.location name=$v.location_name icon="home" teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="billing address"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -372,34 +349,10 @@
 									{/foreach}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type == $smarty.const.POSTAL_ADDRESS}
+										{if $v.location_address_type == $smarty.const.POSTAL_ADDRESS && $v.location}
 											<tr>
-												<td>
-													{icon name="message" tip="postal address"}
-												</td>
-												<td>
-													<span title="{trans('postal address')}">
-														{if $v.location_name}{$v.location_name|escape}, {/if}
-														{if !empty($v.location_ten)}{trans("TEN")} {$v.location_ten|escape}, {/if}
-														{if $v.teryt}
-															{if $show_numeric_identifiers}
-																{capture assign="teryt_comment"}{strip}
-																	{if empty($v.location_street)}
-																		{t a=$v.terc b=$v.simc}<span class="nobr">TERC: $a,</span> <span class="nobr">SIMC: $b</span>{/t}
-																	{else}
-																		{t a=$v.terc b=$v.simc c=$v.ulic}<span class="nobr">TERC: $a,</span> <span class="nobr">SIMC: $b,</span> <span class="nobr">ULIC: $c</span>{/t}
-																	{/if}
-																{/strip}{/capture}
-																{t a=$v.location|default:""|escape b=$teryt_comment}$a ($b){/t}
-															{else}
-																{t a=$v.location|default:""|escape}$a (TERYT){/t}
-															{/if}
-														{else}
-															{$v.location|escape}
-														{/if}
-													</span>
-													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+												<td colspan="2">
+													{location_address address=$v.location name=$v.location_name ten=$v.location_ten icon="message" teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title="postal address"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -443,42 +396,17 @@
 									{/foreach}
 
 									{foreach $customerinfo.addresses as $v}
-										{if $v.location_address_type != $smarty.const.BILLING_ADDRESS && $v.location_address_type != $smarty.const.POSTAL_ADDRESS}
+										{if $v.location_address_type != $smarty.const.BILLING_ADDRESS && $v.location_address_type != $smarty.const.POSTAL_ADDRESS && $v.location}
 											<tr>
-												{if $v.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
-													{$icon  = 'lms-ui-icon-default-customer-location fa-fw'}
-													{$title = trans('default location address')}
-												{else}
-													{$icon  = 'lms-ui-icon-customer-location fa-fw'}
-													{$title = trans('location/recipient address')}
-												{/if}
-
-												<td>
-													{icon class=$icon tip=$title}
-												</td>
-												<td>
-													<span title="{$title}">
-														{if $v.location_name}{$v.location_name|escape}, {/if}
-														{if !empty($v.location_ten)}{trans("TEN")} {$v.location_ten|escape}, {/if}
-														{if $v.teryt}
-															{if $show_numeric_identifiers}
-																{capture assign="teryt_comment"}{strip}
-																	{if empty($v.location_street)}
-																		{t a=$v.terc b=$v.simc}TERC: $a, SIMC: $b{/t}
-																	{else}
-																		{t a=$v.terc b=$v.simc c=$v.ulic}TERC: $a, SIMC: $b, ULIC: $c{/t}
-																	{/if}
-																{/strip}{/capture}
-																{t a=$v.location|default:""|escape b=$teryt_comment}$a ($b){/t}
-															{else}
-																{t a=$v.location|default:""|escape}$a (TERYT){/t}
-															{/if}
-														{else}
-															{$v.location|default:""|escape}
-														{/if}
-													</span>
-													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+												<td colspan="2">
+													{if $v.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
+														{$address_title = "default location address"}
+														{$address_icon = "default-customer-location"}
+													{else}
+														{$address_title = "location/recipient address"}
+														{$address_icon = "customer-location"}
+													{/if}
+													{location_address address=$v.location name=$v.location_name ten=$v.location_ten icon=$address_icon teryt=$v.teryt terc=$v.terc simc=$v.simc ulic=$v.ulic street=$v.location_street show_numeric_identifiers=$show_numeric_identifiers title=$address_title}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',

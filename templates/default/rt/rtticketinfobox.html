@@ -552,12 +552,13 @@
 				<a href="?m=customerinfo&amp;id={$ticket.customerid}">{icon name="customer" class="lms-ui-sortable-handle" label=$customerinfo.customername}</a>
 			</TD>
 			<TD style="width: 1%;" class="dark nobr">
-				{icon name="home"} {$customerinfo.address} &nbsp;{$customerinfo.zip} {$customerinfo.city}
+				{location_address address=$customerinfo.full_address}
 				{if $customerinfo.phone}
 					<a class="phone_number" href="tel:{$customerinfo.phone|escape}">
 						{icon name="phone"}
 						{$customerinfo.phone|escape}
 					</a>
+					{icon name="clipboard" class="lms-ui-button-clipboard" data_clipboard_text=$customerinfo.phone|escape tip="Copy to clipboard"}
 					{Utils::createCallPhoneUrl($customerinfo.phone)}
 				{/if}
 				{icon name="money"} {if $customerinfo.balance < 0}<span class="red">{/if}{$customerinfo.balance|money_format}{if $customerinfo.balance < 0}</span>{/if}
