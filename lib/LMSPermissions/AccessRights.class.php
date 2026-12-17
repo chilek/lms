@@ -172,7 +172,7 @@ class AccessRights
                 if (!empty($effective_menus)) {
                     foreach ($effective_menus as $menukey => &$menuitem) {
                         if (isset($menuperms['deny_menu_items'][$menukey])) {
-                            $effective_menus[$menukey] = array_diff($menuitem, $menuperms['deny_menu_items'][$menukey]);
+                            $menuitem = array_diff($menuitem, $menuperms['deny_menu_items'][$menukey]);
                         }
                     }
                     unset($menuitem);
