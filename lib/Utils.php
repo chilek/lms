@@ -156,72 +156,43 @@ class Utils
         return $random;
     }
 
-    public static function isAllowedIP(string $ip, ?string $allowedList, bool $default = true): bool
+    public static function isAllowedIP(string $ip, ?string $allowedList, bool $default = true, bool $allowUnrestricted = true): bool
     {
         if (empty($allowedList)) {
             return $default;
         }
 
-        $ip = @inet_pton($ip);
-
-        if ($ip === false) {
+        $ip = self::normalizedIpBytes($ip);
+        if ($ip === null) {
             return false;
         }
 
-        if (strlen($ip) === 16
-            && substr($ip, 0, 12) === str_repeat("\x00", 10) . "\xff\xff"
-        ) {
-            $ip = substr($ip, 12);
-        }
-
-        $length = strlen($ip);
-        $bits = $length * 8;
-
-        $allowedList = preg_split(
-            '/[\s,]+/',
-            $allowedList,
-            -1,
-            PREG_SPLIT_NO_EMPTY
-        );
-
-        foreach ($allowedList as $value) {
+        foreach (preg_split('/[\s,]+/', $allowedList, -1, PREG_SPLIT_NO_EMPTY) as $value) {
             $parts = explode('/', $value, 2);
-
-            $net = @inet_pton($parts[0]);
-
-            if ($net === false || strlen($net) !== $length) {
+            $net = self::ipBytes($parts[0]);
+            if ($net === null) {
                 continue;
             }
 
-            $mask = $parts[1] ?? '';
-
-            if ($mask === '') {
-                $mask = str_repeat("\xff", $length);
-            } elseif (ctype_digit($mask)) {
-                $prefix = (int) $mask;
-
-                if ($prefix > $bits) {
-                    continue;
-                }
-
-                $bytes = intdiv($prefix, 8);
-                $remaining = $prefix % 8;
-
-                $mask = str_repeat("\xff", $bytes);
-
-                if ($remaining) {
-                    $mask .= chr((0xff << (8 - $remaining)) & 0xff);
-                }
-
-                $mask = str_pad($mask, $length, "\x00");
-            } else {
-                $mask = @inet_pton($mask);
-
-                if ($mask === false || strlen($mask) !== $length) {
-                    continue;
-                }
+            $mask = self::networkMask($parts[1] ?? null, strlen($net));
+            if ($mask === null) {
+                continue;
             }
 
+            if (self::isIpv4Mapped($net)) {
+                if (!str_starts_with($mask, str_repeat("\xff", 12))) {
+                    continue;
+                }
+                $net = substr($net, 12);
+                $mask = substr($mask, 12);
+            }
+
+            if (strlen($ip) !== strlen($net)) {
+                continue;
+            }
+            if (!$allowUnrestricted && (!self::isContiguousMask($mask) || $mask === str_repeat("\0", strlen($mask)))) {
+                continue;
+            }
             if (($ip & $mask) === ($net & $mask)) {
                 return true;
             }
@@ -230,6 +201,149 @@ class Utils
         return false;
     }
 
+    private static function networkMask(?string $value, int $length): ?string
+    {
+        if ($value === null) {
+            return str_repeat("\xff", $length);
+        }
+        if (!ctype_digit($value)) {
+            $mask = self::ipBytes($value);
+            return $mask !== null && strlen($mask) === $length ? $mask : null;
+        }
+
+        $prefix = (int) $value;
+        if ($prefix > $length * 8) {
+            return null;
+        }
+
+        $mask = str_repeat("\xff", intdiv($prefix, 8));
+        if ($prefix % 8) {
+            $mask .= chr((0xff << (8 - $prefix % 8)) & 0xff);
+        }
+        return str_pad($mask, $length, "\0");
+    }
+
+    private static function isContiguousMask(string $mask): bool
+    {
+        $tail = ltrim($mask, "\xff");
+        return $tail === '' || (in_array(ord($tail[0]), [0, 128, 192, 224, 240, 248, 252, 254], true)
+            && trim(substr($tail, 1), "\0") === '');
+    }
+
+    public static function getPeerIp(): string
+    {
+        static $cachedInput = null;
+        static $cachedIp = '';
+
+        $input = $_SERVER['REMOTE_ADDR'] ?? '';
+        if ($input !== $cachedInput) {
+            $cachedIp = self::normalizeClientIp($input);
+            $cachedInput = $input;
+        }
+
+        return $cachedIp;
+    }
+
+    public static function getClientIp(): string
+    {
+        static $cachedInput = null;
+        static $cachedIp = '';
+
+        $peer = self::getPeerIp();
+        if ($peer === '') {
+            return '';
+        }
+
+        $proxies = ConfigHelper::getConfig('phpui.trusted_proxies', '');
+        $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+
+        $input = [$peer, $proxies, $forwarded];
+        if ($input !== $cachedInput) {
+            $cachedIp = self::resolveClientIp($peer, $proxies, $forwarded);
+            $cachedInput = $input;
+        }
+
+        return $cachedIp;
+    }
+
+    private static function resolveClientIp(string $peer, ?string $proxies, $forwarded): string
+    {
+        if (!self::isAllowedIP($peer, $proxies, false, false)) {
+            return $peer;
+        }
+
+        if (!is_string($forwarded) || $forwarded === '') {
+            return '';
+        }
+
+        foreach (array_reverse(explode(',', $forwarded)) as $forwardedIp) {
+            $ip = self::normalizeForwardedIp(trim($forwardedIp));
+            if ($ip === '') {
+                return '';
+            }
+            if (!self::isAllowedIP($ip, $proxies, false, false)) {
+                return $ip;
+            }
+        }
+
+        return '';
+    }
+
+    private static function normalizeForwardedIp(string $value): string
+    {
+        $ip = self::normalizeClientIp($value);
+        if ($ip !== '') {
+            return $ip;
+        }
+
+        if (preg_match('/^([0-9.]+):([0-9]{1,5})$/D', $value, $parts)) {
+            if (!filter_var($parts[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                return '';
+            }
+        } elseif (preg_match('/^\[([^\]]+)\]:([0-9]{1,5})$/D', $value, $parts)) {
+            if (!filter_var($parts[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+                return '';
+            }
+        } else {
+            return '';
+        }
+
+        $port = (int) $parts[2];
+        return $port > 0 && $port <= 65535 ? self::normalizeClientIp($parts[1]) : '';
+    }
+
+    private static function normalizeClientIp($ip): string
+    {
+        $bytes = self::normalizedIpBytes($ip);
+        return $bytes === null ? '' : inet_ntop($bytes);
+    }
+
+    private static function ipBytes($ip): ?string
+    {
+        return is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) ? inet_pton($ip) : null;
+    }
+
+    private static function isIpv4Mapped(string $ip): bool
+    {
+        return strlen($ip) === 16 && str_starts_with($ip, str_repeat("\0", 10) . "\xff\xff");
+    }
+
+    private static function normalizedIpBytes($ip): ?string
+    {
+        $bytes = self::ipBytes($ip);
+        return $bytes !== null && self::isIpv4Mapped($bytes) ? substr($bytes, 12) : $bytes;
+    }
+
+    public static function getSessionVData(?string $clientIp = null): array
+    {
+        $data = ['REMOTE_ADDR' => $clientIp ?? self::getClientIp()];
+        foreach (['HTTP_USER_AGENT', 'SERVER_NAME', 'SERVER_PORT'] as $key) {
+            if (isset($_SERVER[$key])) {
+                $data[$key] = $_SERVER[$key];
+            }
+        }
+        return $data;
+    }
 
     public static function docEntityCount($entities)
     {
