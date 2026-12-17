@@ -544,10 +544,10 @@ class LMS
         return $manager->DeleteCustomer($id);
     }
 
-    public function DeleteCustomerPermanent($id, $transacton = true)
+    public function DeleteCustomerPermanent($id, $transaction = true)
     {
         $manager = $this->getCustomerManager();
-        return $manager->deleteCustomerPermanent($id, $transacton);
+        return $manager->deleteCustomerPermanent($id, $transaction);
     }
 
     public function restoreCustomer($id)

@@ -610,14 +610,14 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
                                         'configid' => $globalOptionExists
                                     );
                                     $divArgs = array_merge($sourceArgs, $divTargetArgs);
-                                    $addedDivisiononfig = $this->addConfigOption($divArgs);
+                                    $addedDivisionConfig = $this->addConfigOption($divArgs);
 
-                                    if (!empty($addedDivisiononfig)) {
+                                    if (!empty($addedDivisionConfig)) {
                                         $userTargetArgs = array(
                                             'section' => $variableinfo['section'],
                                             'userid' => $targetUser,
                                             'divisionid' => $targetDivision,
-                                            'configid' => $addedDivisiononfig
+                                            'configid' => $addedDivisionConfig
                                         );
                                         $userArgs = array_merge($sourceArgs, $userTargetArgs);
                                         $this->addConfigOption($userArgs);
@@ -706,14 +706,14 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
                                     'configid' => $optionExist
                                 );
                                 $divArgs = array_merge($sourceArgs, $divTargetArgs);
-                                $addedDivisiononfig = $this->addConfigOption($divArgs);
+                                $addedDivisionConfig = $this->addConfigOption($divArgs);
 
-                                if (!empty($addedDivisiononfig)) {
+                                if (!empty($addedDivisionConfig)) {
                                     $userTargetArgs = array(
                                         'section' => $targetSection,
                                         'userid' => $targetUser,
                                         'divisionid' => $targetDivision,
-                                        'configid' => $addedDivisiononfig
+                                        'configid' => $addedDivisionConfig
                                     );
                                     $userArgs = array_merge($sourceArgs, $userTargetArgs);
                                     $this->addConfigOption($userArgs);
@@ -742,15 +742,15 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
                                     'configid' => $addedGlobalConfig
                                 );
                                 $divArgs = array_merge($sourceArgs, $divTargetArgs);
-                                $addedDivisiononfig = $this->addConfigOption($divArgs);
+                                $addedDivisionConfig = $this->addConfigOption($divArgs);
                             }
 
-                            if (!empty($addedDivisiononfig)) {
+                            if (!empty($addedDivisionConfig)) {
                                 $userTargetArgs = array(
                                     'section' => $targetSection,
                                     'userid' => $targetUser,
                                     'divisionid' => $targetDivision,
-                                    'configid' => $addedDivisiononfig
+                                    'configid' => $addedDivisionConfig
                                 );
                                 $userArgs = array_merge($sourceArgs, $userTargetArgs);
                                 $this->addConfigOption($userArgs);

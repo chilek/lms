@@ -418,7 +418,7 @@ $complete_breakdown_points = isset($_POST['complete-breakdown-points']);
 $detect_loops = isset($_POST['detectloops']);
 $report_elements_outside_network_infrastructure = isset($_POST['report-elements-outside-network-infrastructure']);
 $report_cable_lines_shorter_than_1m = isset($_POST['report-cable-lines-shorter-than-1m']);
-$verify_feeding_netnodes_of_flexibility_points = isset($POST['uke-pit-verify-feeding-netnodes-of-flexibility-points']);
+$verify_feeding_netnodes_of_flexibility_points = isset($_POST['uke-pit-verify-feeding-netnodes-of-flexibility-points']);
 
 $pit_ethernet_technologies = array();
 
@@ -875,7 +875,7 @@ if ($report_type == 'full') {
                                     && $access_port['customertype'] == $uni_link['customertype']) {
                                     $processed_access_link = true;
                                     if (!empty($uni_link['radiosectorid'])) {
-                                        if (empty($access_ports['radiosectors'])) {
+                                        if (empty($access_port['radiosectors'])) {
                                             $access_port['radiosectors'] = $uni_link['radiosectorid'];
                                         } else {
                                             $access_port['radiosectors'] .= ',' . $uni_link['radiosectorid'];
@@ -2326,25 +2326,25 @@ if ($report_type == 'full') {
 
 $stop = false;
 
-foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-points') as $errorous_resource) {
-    if (!empty($errors[$errorous_resource])) {
-        foreach ($errors[$errorous_resource] as $error) {
-            if ($errorous_resource == 'netnodes') {
+foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-points') as $erroneous_resource) {
+    if (!empty($errors[$erroneous_resource])) {
+        foreach ($errors[$erroneous_resource] as $error) {
+            if ($erroneous_resource == 'netnodes') {
                 if (!isset($processed_netnodes[$error['name']])) {
                     continue;
                 }
                 $error_message = '<!uke-pit>Network node "$a" (#$b) has missed properties: $c';
                 $url_prefix = '?m=netnodeinfo&id=';
-            } elseif ($errorous_resource == 'netdevices') {
+            } elseif ($erroneous_resource == 'netdevices') {
                 if (empty($error['customerid']) && !isset($processed_netnodes[$netdevs[$error['id']]])) {
                     continue;
                 }
                 $error_message = '<!uke-pit>Network device "$a" (#$b) has missed properties: $c';
                 $url_prefix = '?m=netdevinfo&id=';
-            } elseif ($errorous_resource == 'nodes') {
+            } elseif ($erroneous_resource == 'nodes') {
                 $error_message = '<!uke-pit>Node "$a" (#$b) has missed properties: $c';
                 $url_prefix = '?m=nodeinfo&id=';
-            } elseif ($errorous_resource == 'netlinks') {
+            } elseif ($erroneous_resource == 'netlinks') {
                 $error_message = '<!uke-pit>Wireless link can connect only network nodes, but it connects network device "$a" (#$b) located in $c "$d" with network device "$e" (#$f) located in $g "$h"';
 
                 $srcnetnode = $error['srcnetnode'];
@@ -2369,7 +2369,7 @@ foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-point
                 $stop = true;
 
                 continue;
-            } elseif ($errorous_resource == 'flexibility-points') {
+            } elseif ($erroneous_resource == 'flexibility-points') {
                 $error_message = '<!uke-pit>Flexibility point \'$a\' with location \'$b\' does not have defined feeding network node!';
 
                 echo trans(
@@ -2382,7 +2382,7 @@ foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-point
             }
             $missed_properties = array();
             if ($validate_teryt) {
-                if (($errorous_resource == 'nodes' || $errorous_resource == 'netdevices') && !empty($error['address_id'])) {
+                if (($erroneous_resource == 'nodes' || $erroneous_resource == 'netdevices') && !empty($error['address_id'])) {
                     $missed_properties[] = trans('<!uke-pit>explicitly assigned address');
                 } else {
                     if (isset($error['terc'])) {
@@ -2400,7 +2400,7 @@ foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-point
                 $missed_properties[] = trans('<!uke-pit>GPS coordinates');
             }
 
-            switch ($errorous_resource) {
+            switch ($erroneous_resource) {
                 case 'netnodes':
                     if (isset($error['type'])) {
                         $missed_properties[] = trans('<!uke-pit>network node type out of allowed values');
