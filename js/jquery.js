@@ -3260,7 +3260,7 @@ $(function() {
 
 	$('a[data-confirmation-text], button[data-confirmation-text]').click(function() {
 		var btn = $(this);
-		confirmDialog($(this).attr('data-confirmation-text')).done(function() {
+		confirmDialog(escapeHtml($(this).attr('data-confirmation-text'))).done(function() {
 			location.href = btn.attr('data-href');
 		});
 		return false;
