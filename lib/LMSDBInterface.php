@@ -82,6 +82,14 @@ interface LMSDBInterface
 
     public function RollbackTrans();
 
+    public function InTransaction(): bool;
+
+    public function AcquireAttachmentLocks(array $md5sums): bool;
+
+    public function ReleaseAttachmentLocks(array $md5sums);
+
+    public function ScheduleAttachmentCleanup($md5sum, bool $document = false);
+
     /** Defer balance updates until commit in the current transaction, if supported. */
     public function DeferCustomerBalanceUpdates(): bool;
 

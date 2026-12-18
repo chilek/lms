@@ -276,66 +276,147 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
     public function AddFileContainer(array $params)
     {
         if (!isset($params['type'], $params['resourceid'], FILE_CONTAINER_TYPE_PRIVILEGES[$params['type']])
-            || !preg_match('/^[0-9]+$/', $params['resourceid'])) {
+            || !preg_match('/^[0-9]+$/', $params['resourceid']) || empty($params['files'])) {
             return null;
         }
 
-        $this->db->Execute(
-            'INSERT INTO filecontainers (' . $params['type'] . ', creationdate, creatorid,
-			description) VALUES (?, ?NOW?, ?, ?)',
-            array($params['resourceid'], Auth::GetCurrentUser(), $params['description'])
-        );
-        $containerid = $this->db->GetLastInsertID('filecontainers');
-        if (empty($containerid)) {
+        $files = $params['files'];
+        foreach ($files as &$file) {
+            $file['md5sum'] = isset($file['data']) ? md5($file['data']) : @md5_file($file['name']);
+        }
+        unset($file);
+
+        $md5sums = array_column($files, 'md5sum');
+        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+            die(trans('Cannot lock attachment files!'));
+        }
+
+        $ownTransaction = !$this->db->InTransaction();
+        if ($ownTransaction && $this->db->BeginTrans() === false) {
+            $this->db->ReleaseAttachmentLocks($md5sums);
+            return false;
+        }
+
+        $error = null;
+        try {
+            if ($this->db->Execute(
+                'INSERT INTO filecontainers (' . $params['type'] . ', creationdate, creatorid,
+                description) VALUES (?, ?NOW?, ?, ?)',
+                [$params['resourceid'], Auth::GetCurrentUser(), $params['description']]
+            ) !== 1) {
+                throw new RuntimeException(trans('Cannot save file container!'));
+            }
+
+            $containerid = $this->db->GetLastInsertID('filecontainers');
+            if (empty($containerid)) {
+                throw new RuntimeException(trans('Cannot save file container!'));
+            }
+
+            $stored = [];
+            foreach ($files as $file) {
+                $md5sum = $file['md5sum'];
+                $error = $this->StoreAttachmentFile($md5sum, $file['name'], $file['data'] ?? null);
+                if ($error !== null) {
+                    throw new RuntimeException($error);
+                }
+
+                // The container has a unique key on (containerid, md5sum).
+                if (isset($stored[$md5sum])) {
+                    continue;
+                }
+
+                if ($this->db->Execute(
+                    'INSERT INTO files (containerid, filename, contenttype, md5sum) VALUES (?, ?, ?, ?)',
+                    [$containerid, basename($file['name']), $file['type'], $md5sum]
+                ) !== 1) {
+                    throw new RuntimeException(trans('Cannot save file container!'));
+                }
+                $stored[$md5sum] = true;
+            }
+
+            if ($ownTransaction && $this->db->CommitTrans() === false) {
+                throw new RuntimeException(trans('Cannot save file container!'));
+            }
+        } catch (RuntimeException $e) {
+            if ($ownTransaction && $this->db->InTransaction()) {
+                $this->db->RollbackTrans();
+            }
+            $error = $e->getMessage();
+        } finally {
+            $this->db->ReleaseAttachmentLocks($md5sums);
+        }
+
+        if ($error !== null) {
+            // Existing callers expect upload errors to abort the request.
+            die($error);
+        }
+    }
+
+    /**
+     * The caller must hold the digest lock until the reference is committed.
+     * Never overwrite a shared blob. Verify size and SHA-256 even for an
+     * existing orphan, and publish new contents by an atomic same-directory
+     * rename, so a failed copy cannot leave a partial canonical file.
+     */
+    public function StoreAttachmentFile($md5sum, $source, $data = null)
+    {
+        $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
+        $name = $path . DIRECTORY_SEPARATOR . $md5sum;
+        $error = trans('Can\'t save file in "$a" directory!', $path);
+
+        if ($data === null) {
+            clearstatcache(true, $source);
+            $size = @filesize($source);
+            $sha256sum = @hash_file('sha256', $source);
+            $sourceMd5 = @md5_file($source);
+        } else {
+            $size = strlen($data);
+            $sha256sum = hash('sha256', $data);
+            $sourceMd5 = md5($data);
+        }
+
+        if ($size === false || $sha256sum === false || $sourceMd5 !== $md5sum) {
+            return $error;
+        }
+
+        clearstatcache(true, $name);
+        if (file_exists($name)) {
+            if (@filesize($name) !== $size || @hash_file('sha256', $name) !== $sha256sum) {
+                return trans('Specified file exists in database!');
+            }
+
             return null;
         }
 
-        $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+        if (!is_dir($path) && !@mkdir($path, 0700) && !is_dir($path)) {
+            return $error;
+        }
 
-        foreach ($params['files'] as $file) {
-            if (isset($file['data'])) {
-                $md5sum = md5($file['data']);
+        $temporary = @tempnam($path, '.lms-attachment-');
+        if ($temporary === false) {
+            return $error;
+        }
+
+        try {
+            if ($data === null) {
+                $saved = @copy($source, $temporary);
             } else {
-                $md5sum = md5_file($file['name']);
-            }
-            $filename = basename($file['name']);
-
-            $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
-            $name = $path . DIRECTORY_SEPARATOR . $md5sum;
-
-            if ($document_manager->DocumentAttachmentExists($md5sum)
-                || $this->FileExists($md5sum)) {
-                if (isset($file['data'])) {
-                    $filesize = strlen($file['data']);
-                    $sha256sum = hash('sha256', $file['data']);
-                } else {
-                    $filesize = filesize($file['name']);
-                    $sha256sum = hash_file('sha256', $file['name']);
-                }
-                if (filesize($name) != $filesize
-                    || hash_file('sha256', $name) != $sha256sum) {
-                    $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
-                    die(trans('Specified file exists in database!'));
-                    break;
-                }
+                $saved = @file_put_contents($temporary, $data) === $size;
             }
 
-            $this->db->Execute('INSERT INTO files (containerid, filename, contenttype, md5sum)
-				VALUES(?, ?, ?, ?)', array($containerid, $filename, $file['type'], $md5sum));
-
-            @mkdir($path, 0700);
-            if (!file_exists($name)) {
-                if (isset($file['data'])) {
-                    if (file_put_contents($name, $file['data']) === false) {
-                        $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
-                        die(trans('Can\'t save file in "$a" directory!', $path));
-                    }
-                } elseif (!@rename($file['name'], $name)) {
-                    $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
-                    die(trans('Can\'t save file in "$a" directory!', $path));
-                }
+            clearstatcache(true, $temporary);
+            if (!$saved || @filesize($temporary) !== $size
+                || @hash_file('sha256', $temporary) !== $sha256sum
+                || !@rename($temporary, $name)) {
+                return $error;
+            }
+        } finally {
+            if (file_exists($temporary)) {
+                @unlink($temporary);
             }
         }
+
+        return null;
     }
 
     /**
@@ -357,17 +438,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 
     protected function DeleteFileByMD5SUM($md5sum)
     {
-        $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-        if ((string) $document_manager->DocumentAttachmentExists($md5sum) === '0'
-            && (string) $this->FileExists($md5sum) === '0') {
-            @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2)
-                . DIRECTORY_SEPARATOR . $md5sum);
-        }
+        $this->db->ScheduleAttachmentCleanup($md5sum);
     }
 
     public function DeleteFileFromContainer($containerId, $fileId)
     {
-        if ($this->db->BeginTrans() === false) {
+        $ownTransaction = !$this->db->InTransaction();
+        if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }
 
@@ -383,7 +460,9 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         );
 
         if (!$md5sum) {
-            $this->db->RollbackTrans();
+            if ($ownTransaction) {
+                $this->db->RollbackTrans();
+            }
             return false;
         }
 
@@ -392,9 +471,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $params
         );
         if ($deletedFiles !== 1) {
-            $this->db->RollbackTrans();
+            if ($ownTransaction) {
+                $this->db->RollbackTrans();
+            }
             return false;
         }
+
+        $this->DeleteFileByMD5SUM($md5sum);
 
         $deletedContainers = $this->db->Execute(
             'DELETE FROM filecontainers
@@ -403,15 +486,16 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$containerId]
         );
         if ($deletedContainers === false) {
+            if ($ownTransaction) {
+                $this->db->RollbackTrans();
+            }
+            return false;
+        }
+
+        if ($ownTransaction && $this->db->CommitTrans() === false) {
             $this->db->RollbackTrans();
             return false;
         }
-
-        if ($this->db->CommitTrans() === false) {
-            return false;
-        }
-
-        $this->DeleteFileByMD5SUM($md5sum);
 
         return true;
     }
@@ -428,16 +512,50 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return null;
         }
 
-        $md5sums = $this->db->GetCol('SELECT DISTINCT md5sum
-			FROM files f
-			JOIN filecontainers c ON c.id = f.containerid
-			WHERE c.' . $type . ' = ?', array($resourceid));
-        $deleted = $this->db->Execute('DELETE FROM filecontainers
-			WHERE ' . $type . ' = ?', array($resourceid));
-        if ($deleted && !empty($md5sums)) {
-            foreach ($md5sums as $md5sum) {
+        $ownTransaction = !$this->db->InTransaction();
+        if ($ownTransaction && $this->db->BeginTrans() === false) {
+            return false;
+        }
+
+        // Lock the selected containers before collecting their file digests.
+        // Delete those same containers, not containers added after the scan.
+        if ($this->db->Execute(
+            'SELECT id FROM filecontainers WHERE ' . $type . ' = ? ORDER BY id FOR UPDATE',
+            [$resourceid]
+        ) === false) {
+            if ($ownTransaction) {
+                $this->db->RollbackTrans();
+            }
+            return false;
+        }
+
+        $ids = $this->db->GetCol();
+        $deleted = 0;
+        if (!empty($ids)) {
+            if ($this->db->Execute('SELECT md5sum FROM files WHERE containerid IN ? FOR UPDATE', [$ids]) === false) {
+                if ($ownTransaction) {
+                    $this->db->RollbackTrans();
+                }
+                return false;
+            }
+
+            $md5sums = $this->db->GetCol() ?: [];
+            $deleted = $this->db->Execute('DELETE FROM filecontainers WHERE id IN ?', [$ids]);
+            if ($deleted === false) {
+                if ($ownTransaction) {
+                    $this->db->RollbackTrans();
+                }
+                return false;
+            }
+
+            foreach (array_unique($md5sums) as $md5sum) {
                 $this->DeleteFileByMD5SUM($md5sum);
             }
+        }
+
+        if ($ownTransaction && $this->db->CommitTrans() === false) {
+            $this->db->RollbackTrans();
+            return false;
         }
 
         return $deleted;

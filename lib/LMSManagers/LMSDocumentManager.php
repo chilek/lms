@@ -2460,46 +2460,27 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
     public function AddArchiveDocument($docid, $file)
     {
-        $error = null;
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-
-        $file['md5sum'] = md5($file['data']);
-        $file['path'] = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2);
-        $file['newfile'] = $file['path'] . DIRECTORY_SEPARATOR . $file['md5sum'];
-
-        // If we have a file with specified md5sum, we assume
-        // it's here because of some error. We can replace it with
-        // the new document file
-        // why? document attachment can be shared between different documents.
-        // we should rather use the other message digest in such case!
-        if (($this->DocumentAttachmentExists($file['md5sum'])
-                || $file_manager->FileExists($file['md5sum']))
-            && (filesize($file['newfile']) != strlen($file['data'])
-                || hash_file('sha256', $file['newfile']) != hash('sha256', $file['data']))) {
-            $error = trans('Specified file exists in database!');
+        $md5sum = md5($file['data']);
+        if (!$this->db->AcquireAttachmentLocks([$md5sum])) {
+            return trans('Cannot lock attachment files!');
         }
 
-        if (empty($error)) {
-            @mkdir($file['path'], 0700);
-            $fh = fopen($file['newfile'], 'w');
-            if (!empty($fh)) {
-                fwrite($fh, $file['data']);
-                fclose($fh);
-            } else {
-                $error = trans('Cannot write new archived document!');
+        try {
+            $error = $file_manager->StoreAttachmentFile($md5sum, null, $file['data']);
+            if ($error === null
+                && !$this->db->Execute(
+                    'INSERT INTO documentattachments (docid, filename, contenttype, md5sum, type, cdate)
+                    VALUES (?, ?, ?, ?, ?, ?NOW?)',
+                    [$docid, $file['filename'], $file['content-type'], $md5sum, 1]
+                )) {
+                $error = trans('Cannot create database record for archived document!');
             }
-        }
 
-        if (empty($error)
-            && !$this->db->Execute(
-                'INSERT INTO documentattachments (docid, filename, contenttype, md5sum, type, cdate)
-				VALUES (?, ?, ?, ?, ?, ?NOW?)',
-                array($docid, $file['filename'], $file['content-type'], $file['md5sum'], 1)
-            )) {
-            $error = trans('Cannot create database record for archived document!');
+            return $error;
+        } finally {
+            $this->db->ReleaseAttachmentLocks([$md5sum]);
         }
-
-        return $error;
     }
 
     public function GetArchiveDocument($docid)
@@ -2533,53 +2514,49 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
     public function AddDocumentFileAttachments(array $files)
     {
-        $error = array();
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-
-        $stat = stat(DOC_DIR);
-
-        foreach ($files as &$file) {
-            $file['path'] = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2);
-            $file['newfile'] = $file['path'] . DIRECTORY_SEPARATOR . $file['md5sum'];
-
-            // If we have a file with specified md5sum, we assume
-            // it's here because of some error. We can replace it with
-            // the new document file
-            // why? document attachment can be shared between different documents.
-            // we should rather use the other message digest in such case!
-            $filename = empty($file['tmpname']) ? $file['name'] : $file['tmpname'];
-            if (($this->DocumentAttachmentExists($file['md5sum'])
-                    || $file_manager->FileExists($file['md5sum']))
-                && (filesize($file['newfile']) != filesize($filename)
-                    || hash_file('sha256', $file['newfile']) != hash_file('sha256', $filename))) {
-                $error['files'] = trans('Specified file exists in database!');
-                break;
-            }
+        $md5sums = array_column($files, 'md5sum');
+        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+            return ['files' => trans('Cannot lock attachment files!')];
         }
-        unset($file);
 
-        if (empty($error)) {
+        // Keep these locks across the separate AddDocumentAttachments call.
+        // If a transaction is already running, its commit/rollback owns them.
+        $error = [];
+        $stat = stat(DOC_DIR);
+        try {
             foreach ($files as $file) {
-                if (!is_dir($file['path']) && !file_exists($file['path'])) {
-                    @mkdir($file['path'], 0700);
-                }
-                chown($file['path'], $stat['uid']);
-                chgrp($file['path'], $stat['gid']);
-                if (empty($file['tmpname'])) {
-                    if (!@copy($file['name'], $file['newfile'])) {
-                        $error['files'] = trans('Can\'t save file in "$a" directory!', $file['path']);
-                        break;
-                    }
-                } elseif (!file_exists($file['newfile']) && !@rename($file['tmpname'], $file['newfile'])) {
-                    $error['files'] = trans('Can\'t save file in "$a" directory!', $file['path']);
+                $source = empty($file['tmpname']) ? $file['name'] : $file['tmpname'];
+                $message = $file_manager->StoreAttachmentFile($file['md5sum'], $source);
+                if ($message !== null) {
+                    $error['files'] = $message;
                     break;
                 }
-                if (!empty($file['tmpname']) && file_exists($file['tmpname'])) {
-                    @unlink($file['tmpname']);
+
+                $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2);
+                $name = $path . DIRECTORY_SEPARATOR . $file['md5sum'];
+                if ($stat !== false) {
+                    chown($path, $stat['uid']);
+                    chgrp($path, $stat['gid']);
+                    chown($name, $stat['uid']);
+                    chgrp($name, $stat['gid']);
                 }
-                chown($file['newfile'], $stat['uid']);
-                chgrp($file['newfile'], $stat['gid']);
             }
+
+            if (empty($error)) {
+                foreach ($files as $file) {
+                    if (!empty($file['tmpname']) && empty($file['keep_tmpname'])) {
+                        @unlink($file['tmpname']);
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            $this->db->ReleaseAttachmentLocks($md5sums);
+            throw $e;
+        }
+
+        if (!empty($error)) {
+            $this->db->ReleaseAttachmentLocks($md5sums);
         }
 
         return $error;
@@ -2587,41 +2564,56 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
     public function AddDocumentAttachments($documentid, array $files)
     {
-        $attachmentIds = array();
+        $attachmentIds = [];
+        $md5sums = array_column($files, 'md5sum');
+        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+            throw new RuntimeException(trans('Cannot lock attachment files!'));
+        }
 
-        foreach ($files as $file) {
-            if (!$this->db->GetOne(
-                'SELECT id FROM documentattachments WHERE docid = ? AND md5sum = ?',
-                array($documentid, $file['md5sum'])
-            )) {
-                $args = [
-                    SYSLOG::RES_DOC => $documentid,
-                    'filename' => $file['filename'],
-                    'contenttype' => $file['type'],
-                    'md5sum' => $file['md5sum'],
-                    'type' => $file['attachmenttype'] ?? 0,
-                    'cdate' => time(),
-                ];
+        try {
+            foreach ($files as $file) {
+                $md5sum = $file['md5sum'];
+                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
+                clearstatcache(true, $name);
+                if (!is_file($name)) {
+                    throw new RuntimeException(trans('Can\'t save file in "$a" directory!', dirname($name)));
+                }
 
-                if ($this->db->Execute(
-                    'INSERT INTO documentattachments (docid, filename, contenttype, md5sum, type, cdate)
-                    VALUES (?, ?, ?, ?, ?, ?)',
-                    $args
+                if (!$this->db->GetOne(
+                    'SELECT id FROM documentattachments WHERE docid = ? AND md5sum = ?',
+                    array($documentid, $file['md5sum'])
                 )) {
-                    $attachmentId = $this->db->GetLastInsertID('documentattachments');
+                    $args = [
+                        SYSLOG::RES_DOC => $documentid,
+                        'filename' => $file['filename'],
+                        'contenttype' => $file['type'],
+                        'md5sum' => $file['md5sum'],
+                        'type' => $file['attachmenttype'] ?? 0,
+                        'cdate' => time(),
+                    ];
 
-                    $attachmentIds[] = $attachmentId;
+                    if ($this->db->Execute(
+                        'INSERT INTO documentattachments (docid, filename, contenttype, md5sum, type, cdate)
+                        VALUES (?, ?, ?, ?, ?, ?)',
+                        $args
+                    )) {
+                        $attachmentId = $this->db->GetLastInsertID('documentattachments');
 
-                    if ($this->syslog) {
-                        $args[SYSLOG::RES_DOCATTACH] = $attachmentId;
+                        $attachmentIds[] = $attachmentId;
 
-                        $this->syslog->AddMessage(SYSLOG::RES_DOCATTACH, SYSLOG::OPER_ADD, $args);
+                        if ($this->syslog) {
+                            $args[SYSLOG::RES_DOCATTACH] = $attachmentId;
+
+                            $this->syslog->AddMessage(SYSLOG::RES_DOCATTACH, SYSLOG::OPER_ADD, $args);
+                        }
                     }
                 }
             }
-        }
 
-        return $attachmentIds;
+            return $attachmentIds;
+        } finally {
+            $this->db->ReleaseAttachmentLocks($md5sums);
+        }
     }
 
     public function AddDocumentScans($documentid, array $files)
@@ -3828,17 +3820,15 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
     public function deleteDocumentAttachments($docid, array $attachmentIds = [])
     {
-        $attachments = $this->db->GetAll(
-            'SELECT
-                id,
-                md5sum
-            FROM documentattachments
-            WHERE docid = ?',
-            array($docid)
-        );
+        if ($this->db->Execute(
+            'SELECT id, md5sum FROM documentattachments WHERE docid = ?',
+            [$docid]
+        ) === false) {
+            throw new RuntimeException(trans('Cannot delete file!'));
+        }
 
+        $attachments = $this->db->GetAll() ?: [];
         $deletedAttachments = 0;
-
         $attachmentIds = array_flip($attachmentIds);
 
         foreach ($attachments as $attachment) {
@@ -3846,29 +3836,23 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 continue;
             }
 
-            $deletedAttachments++;
-
-            $md5sum = $attachment['md5sum'];
-            if ($this->db->GetOne('SELECT COUNT(*) FROM documentattachments WHERE md5sum = ?', array((string)$md5sum)) == 1) {
-                $filename_pdf = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum . '.pdf';
-                if (file_exists($filename_pdf)) {
-                    @unlink($filename_pdf);
-                }
-
-                if (!isset($file_manager)) {
-                    $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-                }
-                if (!$file_manager->FileExists($md5sum)) {
-                    @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum);
-                }
+            $deleted = $this->db->Execute(
+                'DELETE FROM documentattachments WHERE docid = ? AND id = ?',
+                [$docid, $attachment['id']]
+            );
+            if ($deleted === false) {
+                throw new RuntimeException(trans('Cannot delete file!'));
             }
 
-            if ($this->syslog) {
-                $args = array(
+            $deletedAttachments++;
+            $this->db->ScheduleAttachmentCleanup($attachment['md5sum'], true);
+
+            if ($deleted && $this->syslog) {
+                $args = [
                     SYSLOG::RES_DOCATTACH => $attachment['id'],
                     SYSLOG::RES_DOC => $docid,
                     'md5sum' => $attachment['md5sum'],
-                );
+                ];
                 $this->syslog->AddMessage(SYSLOG::RES_DOCATTACH, SYSLOG::OPER_DELETE, $args);
             }
         }
@@ -3898,41 +3882,37 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             return false;
         }
 
-        $documentDelete = $this->deleteDocumentAttachments($docid, $attachmentIds);
+        $ownTransaction = !$this->db->InTransaction();
+        if ($ownTransaction && $this->db->BeginTrans() === false) {
+            return false;
+        }
 
-        if ($documentDelete) {
-            $this->db->Execute('DELETE FROM documents WHERE id = ?', array($docid));
+        try {
+            $documentDelete = $this->deleteDocumentAttachments($docid, $attachmentIds);
+            if ($documentDelete) {
+                if ($this->db->Execute('DELETE FROM documents WHERE id = ?', [$docid]) === false) {
+                    throw new RuntimeException(trans('Cannot delete file!'));
+                }
 
-            if ($this->syslog) {
-                $args = array(
-                    SYSLOG::RES_DOC => $docid,
-                    SYSLOG::RES_CUST => $document['customerid'],
-                    'type' => $document['type'],
-                );
-
-                $this->syslog->AddMessage(SYSLOG::RES_DOC, SYSLOG::OPER_DELETE, $args);
-            }
-        } elseif (!empty($attachmentIds)) {
-            $this->db->Execute(
-                'DELETE FROM documentattachments
-                WHERE docid = ?
-                    AND id IN ?',
-                array(
-                    $docid,
-                    $attachmentIds,
-                )
-            );
-
-            if ($this->syslog) {
-                foreach ($attachmentIds as $attachmentId) {
+                if ($this->syslog) {
                     $args = [
                         SYSLOG::RES_DOC => $docid,
-                        SYSLOG::RES_DOCATTACH => $attachmentId,
+                        SYSLOG::RES_CUST => $document['customerid'],
+                        'type' => $document['type'],
                     ];
-
-                    $this->syslog->AddMessage(SYSLOG::RES_DOCATTACH, SYSLOG::OPER_DELETE, $args);
+                    $this->syslog->AddMessage(SYSLOG::RES_DOC, SYSLOG::OPER_DELETE, $args);
                 }
             }
+
+            if ($ownTransaction && $this->db->CommitTrans() === false) {
+                $this->db->RollbackTrans();
+                return false;
+            }
+        } catch (Throwable $e) {
+            if ($ownTransaction) {
+                $this->db->RollbackTrans();
+            }
+            throw $e;
         }
 
         return true;
