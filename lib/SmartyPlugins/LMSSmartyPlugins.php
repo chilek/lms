@@ -533,7 +533,7 @@ class LMSSmartyPlugins
             $input_name_def_address = $p . '[' . $input_name_def_address . ']';
             $input_name_address_id  = $p . '[' . $input_name_address_id  . ']';
 
-            unset($prefix);
+            unset($p);
         }
 
         echo '<div class="location-box"';
@@ -1630,7 +1630,7 @@ class LMSSmartyPlugins
             . (empty($params['id']) ? '' : ' id="' . $params['id'] . '"')
             . ($mode == self::HINT_TYPE_TOGGLE && !empty($params['tip']) ? ' title="' . trans($params['tip']) . '"' : '')
             . '><i class="lms-ui-icon-' . ($params['icon'] ?? 'hint') . ' fa-fw"></i>'
-            . (empty($params['label']) ? '' : ' <span class="lms-ui-label">' . trans($params['label']) . '</label>')
+            . (empty($params['label']) ? '' : ' <span class="lms-ui-label">' . trans($params['label']) . '</span>')
             . '</a>';
     }
 
