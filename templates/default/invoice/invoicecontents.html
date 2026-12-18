@@ -247,7 +247,7 @@
                                 </fieldset>
 
                             {/capture}
-                            {hint text=$price_variants_hint method="rollover" icon="options"}
+                            {hint text=$price_variants_hint mode="rollover" icon="options"}
                         {/if}
                         {if isset($item.name_custom_contents)}
                             {$item.name_custom_contents}
@@ -412,7 +412,7 @@
                             {$item.s_valuebrutto_custom_contents}
                         {/if}
                     </td>
-                    <td class="text-right nobr" class="invoice-contents-buttons">
+                    <td class="text-right nobr invoice-contents-buttons">
                         <input type="hidden" class="invoice-contents-posuid" name="invoice-contents[{$posuid}][posuid]" value="{$posuid}">
                         {if !$invoice.closed}
                             {button type="link" icon="edit" tip="Edit this item" onclick="editItem({$posuid});"

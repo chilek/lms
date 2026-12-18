@@ -386,7 +386,7 @@
 			<IMG SRC="img/info2.gif" ALT="">&nbsp;<B>{trans("Total:")}</B>
 		</TD>
 		<TD class="text-right nobr">
-			<B>{$listdata.totalcustomerscount}({$listdata.totalcount},{$listdata.totalactivecount})</B>
+			<B>{$listdata.totalcustomers}({$listdata.totalcount},{$listdata.totalactivecount})</B>
 		</TD>
 		<TD class="text-right nobr">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_summaries')}

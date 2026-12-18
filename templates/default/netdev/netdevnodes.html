@@ -229,7 +229,7 @@
 							<OPTION value="{$linktechnologyidx}"{if $linktechnologyidx == $nodelinktechnology} selected{/if}>{$linktechnology}</OPTION>
 						{/foreach}
 					</SELECT>
-					<SELECT NAME="linkspeed" id="devnodeslinkspeed" {tip trigger="devnodeslinkspeed" test="Select link speed"}
+					<SELECT NAME="linkspeed" id="devnodeslinkspeed" {tip trigger="devnodeslinkspeed" text="Select link speed"}
 							form="connectnode-form">
 						{foreach $_LINKSPEEDS as $key => $item}
 							<OPTION value="{$key}"{if $key==$nodelinkspeed || (!$nodelinkspeed && $key==100000)} selected{/if}>{$item}</OPTION>

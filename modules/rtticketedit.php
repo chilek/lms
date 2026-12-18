@@ -752,7 +752,7 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticketedit['customcreatetime'])) {
         $customcreatetime = datetime_to_timestamp($ticketedit['customcreatetime']);
         if (!isset($customcreatetime)) {
-            $error['customcreatetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.');
+            $error['customcreatetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.', $ticketedit['customcreatetime']);
         }
     } else {
         $customcreatetime = null;
@@ -761,7 +761,7 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticketedit['customresolvetime'])) {
         $customresolvetime = datetime_to_timestamp($ticketedit['customresolvetime']);
         if (!isset($customresolvetime)) {
-            $error['customresolvetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.');
+            $error['customresolvetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.', $ticketedit['customresolvetime']);
         }
     } else {
         $customresolvetime = null;
