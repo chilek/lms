@@ -23,9 +23,11 @@
  */
 
 $(function() {
-	$('.delete-ticket').click(function() {
-		confirmDialog($t('Are You sure, you want to delete this ticket?'), this).done(function () {
-			location.href = $(this).attr('href');
+	$('#customertickets').find('.delete-ticket, .remove-ticket').click(function() {
+		var button = $(this);
+		var message = button.is('.remove-ticket') ? $t('Delete permanently') : $t('Delete');
+		confirmDialog(message + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
+			location.href = button.attr('href');
 		});
 		return false;
 	});

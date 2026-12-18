@@ -505,12 +505,12 @@
 					}
 					{button id="remove-rtticket" icon="delete" label="Delete permanently" tip="Delete permanently"
 						data_href="?m=rtticketdel&id={$ticket.ticketid}&taction=delperm"
-						data_confirmation_text=trans('Are you sure, you want to permanently remove ticket $a?', $ticket.ticketid)
+						data_confirmation_text=trans("Delete permanently")|cat:"?" data_delete_label="#{$ticket.ticketid} — {$ticket.subject|escape}"
 					}
 				{else}
 					{button id="delete-rtticket" icon="delete" label="Delete" tip="Delete"
 						data_href="?m=rtticketdel&id={$ticket.ticketid}&taction=delete"
-						data_confirmation_text=trans('Are you sure, you want to remove ticket $a?', $ticket.ticketid)
+						data_confirmation_text=trans("Delete")|cat:"?" data_delete_label="#{$ticket.ticketid} — {$ticket.subject|escape}"
 					}
 				{/if}
 				{button icon="link" class="lms-ui-button-clipboard" label="Copy link" data_clipboard_text=$ticketinfo_clipboard_text tip="Copy link"}

@@ -134,6 +134,12 @@ function alertDialog(message, context) {
 	);
 }
 
+function confirmationResourceList(labels) {
+	return '<ul><li>' + labels.map(function(label) {
+		return escapeHtml(label);
+	}).join('</li><li>') + '</li></ul>';
+}
+
 function confirmDialog(message, context) {
 	var deferred = $.Deferred();
 

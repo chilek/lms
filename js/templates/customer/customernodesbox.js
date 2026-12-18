@@ -46,9 +46,10 @@ function setgroup(act) {
 }
 
 $(function() {
-	$('.delete-node').click(function() {
-		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", $(this).prev().val()), this).done(function () {
-			location.href = $(this).attr('href');
+	$('.delete-node[data-delete-label]').click(function() {
+		var button = $(this);
+		confirmDialog($t('Delete') + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
+			location.href = button.attr('href');
 		});
 		return false;
 	});
