@@ -1995,7 +1995,7 @@ class LMSSmartyPlugins
         if ($show_text) {
             return '<div style="display: flex; flex-direction: column; padding-top: 0.2cm; padding-bottom: 0.2cm; font-size: 12pt; justify-content: center; align-items: center; font-weight: bold;">'
                 . $img_element
-                . '<span style="widht: 100%; text-align: center;">' . $text . '</span></div>';
+                . '<span style="width: 100%; text-align: center;">' . $text . '</span></div>';
         } else {
             return $img_element;
         }

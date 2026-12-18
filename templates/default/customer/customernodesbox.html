@@ -82,7 +82,7 @@
 									{if ($smarty.now-$node.lastonline) > $lastonline_limit}
 										{button icon="nodeoff" type="link" class="lms-ui-ignore-target-url"
 											onclick="ping_popup('{$node.ip}')" label=$node.name
-											tip="{trans("Last online:")} {$node.lastonline_date}"}
+											tip="{trans("Last online:")} {$node.lastonlinedate}"}
 									{else}
 										{button icon="nodeon" type="link" class="lms-ui-ignore-target-url"
 											onclick="ping_popup('{$node.ip}')" label=$node.name tip="online"}

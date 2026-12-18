@@ -1154,7 +1154,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 							mappopup.groupDiv.style.width = 'auto';
 							mappopup.groupDiv.style.height = 'auto';
 							mappopup.contentDiv.style.width = 'auto';
-							mappopup.contentDiv.style.heigh = 'auto';
+							mappopup.contentDiv.style.height = 'auto';
 							//mappopup.updateSize();
 
 							// workaround popup positioning error manually moving popup to correct position
@@ -1350,7 +1350,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 					featurepopup.groupDiv.style.width = 'auto';
 					featurepopup.groupDiv.style.height = 'auto';
 					featurepopup.contentDiv.style.width = 'auto';
-					featurepopup.contentDiv.style.heigh = 'auto';
+					featurepopup.contentDiv.style.height = 'auto';
 					featurepopup.feature = feature;
 					//featurepopup.updateSize();
 					feature.popup = featurepopup;
@@ -1454,7 +1454,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 						pingpopup.groupDiv.style.width = 'auto';
 						pingpopup.groupDiv.style.height = 'auto';
 						pingpopup.contentDiv.style.width = 'auto';
-						pingpopup.contentDiv.style.heigh = 'auto';
+						pingpopup.contentDiv.style.height = 'auto';
 						//pingpopup.updateSize();
 						document.forms[pingpopup.id + '_ipform'].ip.focus();
 						break;

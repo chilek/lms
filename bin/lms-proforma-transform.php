@@ -30,7 +30,7 @@ $script_parameters = array(
 );
 
 $script_help = <<<EOF
-    --customerid=<id>           limit assignments to specifed customer
+    --customerid=<id>           limit assignments to specified customer
 EOF;
 
 require_once('script-options.php');

@@ -537,7 +537,7 @@ switch ($action) {
 
             $fullnumber = docnumber(array(
                 'number' => $receipt['number'],
-                'template' => empty($receipt['nnumberplanid'])
+                'template' => empty($receipt['numberplanid'])
                     ? null : $DB->GetOne('SELECT template FROM numberplans WHERE id = ?', array($receipt['numberplanid'])),
                 'cdate' => $receipt['cdate'],
             ));

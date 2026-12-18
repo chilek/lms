@@ -34,7 +34,7 @@ $script_parameters = array(
 $script_help = <<<EOF
 -f, --from=<YYYY/MM/DD>         time period start;
 -t, --to=<YYYY/MM/DD>           time period end;
-    --customerid=<id>           narrow assigned to specifed customer
+    --customerid=<id>           narrow assigned to specified customer
 EOF;
 
 require_once('script-options.php');
@@ -75,7 +75,7 @@ if (empty($docids)) {
     if ($quiet) {
         die;
     } else {
-        die('No doucments to archive!' . PHP_EOL);
+        die('No documents to archive!' . PHP_EOL);
     }
 }
 

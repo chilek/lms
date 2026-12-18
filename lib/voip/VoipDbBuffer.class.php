@@ -395,7 +395,7 @@ class VoipDbBuffer
             return BILLING_RECORD_STATUS_SERVER_FAILED;
         }
 
-        return 'incorect';
+        return 'incorrect';
     }
 
     /*!
@@ -479,7 +479,7 @@ class VoipDbBuffer
         if (!isset($r['billedtime'])) {
             return "Billedtime isn't set.";
         } else if (!is_numeric($r['billedtime'])) {
-            return "Billedtime has incorract format.";
+            return "Billedtime has incorrect format.";
         }
 
         if (empty($r['uniqueid'])) {

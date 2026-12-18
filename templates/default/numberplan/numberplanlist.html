@@ -99,7 +99,7 @@
 	</thead>
 	<tbody>
 		{foreach $numberplanlist as $plan}
-		<tr class="highlight {if (!empty($plan.datofrom) && $plan.datefrom > $smarty.now) || (!empty($plan.dateto) && $plan.dateto < $smarty.now)} blend{/if}" data-name="{$plan.template}">
+		<tr class="highlight {if (!empty($plan.datefrom) && $plan.datefrom > $smarty.now) || (!empty($plan.dateto) && $plan.dateto < $smarty.now)} blend{/if}" data-name="{$plan.template}">
 			<td class="nobr" data-target-url="?m=numberplanedit&id={$plan.id}">
 				<strong>
 					{icon name="id"}

@@ -91,7 +91,7 @@
 			<input type="text" name="newtransferformcustomvalue" pattern="[0-9]+(\.[0-9]{literal}{1,2}{/literal})?" size="5" style="display: none;" form="addbalance-form">
 			{if ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
 				<a id="newdocanchor" class="lms-ui-button" {if $customerinfo.deleted} disabled{/if}
-					ref="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("New document")}</a>
+					href="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("New document")}</a>
 				<select name="newdocument" onchange="javascript:new_doc_type_changed(this.options[this.selectedIndex].value)" form="addbalance-form"
 					{if $customerinfo.deleted} disabled{/if}>
 					<option value="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("invoice")}</option>

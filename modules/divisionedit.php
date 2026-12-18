@@ -270,7 +270,7 @@ if (!empty($_POST['division'])) {
                 $m
             );
             $olddiv['city'] = $m['city'];
-            $oldciv['address'] = $m['address'];
+            $olddiv['address'] = $m['address'];
         }
     }
 
@@ -305,7 +305,7 @@ if (!empty($_POST['division'])) {
                 $m
             );
             $olddiv['office_address']['city'] = $m['city'];
-            $oldciv['office_address']['address'] = $m['address'];
+            $olddiv['office_address']['address'] = $m['address'];
         }
     }
 }
