@@ -773,7 +773,7 @@ class Session
         }
 
         if (!function_exists('curl_init')) {
-            die('PHP cURL exension is not installed!');
+            die('PHP cURL extension is not installed!');
         }
 
         $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');

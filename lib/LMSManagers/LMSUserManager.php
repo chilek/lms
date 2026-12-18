@@ -487,7 +487,7 @@ class LMSUserManager extends LMSManager implements LMSUserManagerInterface
             if ($userinfo['accessto']) {
                 $userinfo['accessto'] = date('Y/m/d', $userinfo['accessto']);
             } else {
-                $userinfo['accessot'] = '';
+                $userinfo['accessto'] = '';
             }
 
             if ($userinfo['lastlogindate']) {

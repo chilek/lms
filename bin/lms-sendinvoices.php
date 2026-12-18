@@ -74,7 +74,7 @@ $script_help = <<<EOF
     --output-file=/file/name    all invoices, credit notes, pro formas, debit notes and other documents
                                 are merged to single file with specified name
 -n, --no-attachments            dont attach documents
-    --customerid=<id>           limit invoices to specifed customer
+    --customerid=<id>           limit invoices to specified customer
     --division=<shortname>
                                 limit assignments to customers which belong to specified
                                 division

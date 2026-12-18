@@ -321,7 +321,7 @@
 					{if !$balance.published || ConfigHelper::checkPrivilege('published_document_modification')}
 						{button type="link" icon="view" class="lms-ui-hint-rollover"
 							href="?m=note&id={$balance.docid}&dontpublish=1"
-							data_url="?mumber&id={$balance.docid}"
+							data_url="?m=number&id={$balance.docid}"
 							external=true
 							icon_tip="View"}
 					{/if}

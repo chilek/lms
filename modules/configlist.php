@@ -88,7 +88,7 @@ function GetConfigList()
             'default_taxrate' => 'Value of tax rate which will be selected by default on tax rates lists. Default: 22.0',
             'default_prodid' => 'Value of product ID. Default: empty',
             'helpdesk_reply_body' => 'Adds body of message in ticket reply. Default: false',
-            'big_networks' => 'Support for big ISPs e.g. hidding long customers selection dropdowns. Default: false',
+            'big_networks' => 'Support for big ISPs e.g. hiding long customers selection dropdowns. Default: false',
             'short_pagescroller' => 'Enables page scroller designed for lists with very big number of pages. Default: false',
             'ewx_support' => 'Support for EtherWerX devices. Default: false',
             'helpdesk_stats' => 'Adds helpdesk requests causes stats on ticket view and print pages. Default: true',

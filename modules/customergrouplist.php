@@ -29,7 +29,7 @@ $layout['pagetitle'] = trans('Customer Groups List');
 $customergrouplist = $LMS->CustomergroupGetList();
 
 if (empty($customergrouplist)) {
-    $listdata['total'] = $listdata['totalacount'] = 0;
+    $listdata['total'] = $listdata['totalcount'] = 0;
 } else {
     $listdata['total'] = $customergrouplist['total'];
     $listdata['totalcount'] = $customergrouplist['totalcount'];

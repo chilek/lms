@@ -35,7 +35,7 @@
 		<TD WIDTH="54%" class="sdr valign-top">
 			<B>{trans("Note drawer:")}</B><BR>
 			{if !ConfigHelper::checkConfig('invoices.show_only_alternative_accounts')
-				|| empty($note.bankccounts)}
+				|| empty($note.bankaccounts)}
 				{$accounts = array(bankaccount($note.customerid, $note.account))}
 			{else}
 				{$accounts = array()}
