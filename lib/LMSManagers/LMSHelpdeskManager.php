@@ -2296,6 +2296,20 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         }
     }
 
+    private function getTicketChangeMessages(array $messages, $messageId)
+    {
+        if (empty($messageId)) {
+            return null;
+        }
+        $userid = Auth::GetCurrentUser();
+        $changes = array_filter(
+            $messages,
+            static fn($message) => !$message['deleted'] && $message['userid'] == $userid
+                && $message['type'] > RTMESSAGE_NOTE && $message['id'] > $messageId
+        );
+        return implode("\n", array_column($changes, 'body'));
+    }
+
     private function ticketNoteNotify(array $params)
     {
         global $LMS, $RT_PRIORITIES, $RT_MAIL_PRIORITIES;
@@ -2307,6 +2321,11 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         $attachments = $params['attachments'] ?? null;
 
         $ticket = $this->GetTicketContents($ticketId);
+
+        $changes = $this->getTicketChangeMessages($ticket['messages'], $messageId);
+        if (!empty($changes)) {
+            $noteBody .= "\n\n" . $changes;
+        }
 
         $divisionId = LMSDivisionManager::getCurrentDivision();
         $ticketDivisionId = $this->getDivisionIdByTicketId($ticketId);
@@ -2581,6 +2600,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         if ($notifyUsers) {
             $contentType = $params['contenttype'] ?? 'text/plain';
+            $changes = $this->getTicketChangeMessages($ticket['messages'], $params['messageid'] ?? null);
+            $body = $params['body'];
+            if (!empty($changes)) {
+                $body .= $contentType == 'text/html'
+                    ? '<br><br>' . nl2br(htmlspecialchars($changes), false)
+                    : "\n\n" . $changes;
+            }
             $notificationParams = [
                 'id' => $ticketId,
                 'author' => Auth::GetCurrentUserName(),
@@ -2594,7 +2620,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     : trans('undefined'),
                 'deadline' => $ticket['deadline'],
                 'subject' => $this->cleanupTicketSubject($params['subject']),
-                'body' => $params['body'],
+                'body' => $body,
                 'attachments' => $attachments,
             ];
             if ($ticket['priority']) {
@@ -2618,6 +2644,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
             if ($contentType == 'text/html') {
                 $notificationParams['body'] = trans('(HTML content has been omitted)');
+                if (!empty($changes)) {
+                    $notificationParams['body'] .= "\n\n" . $changes;
+                }
                 $headers['X-LMS-Format'] = 'html';
             }
 
