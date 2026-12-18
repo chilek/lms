@@ -1640,6 +1640,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         $this->db->Execute('UPDATE rttickets SET parentid = ? WHERE id = ?', array($parentid, $ticketid));
     }
 
+    /** Set return_message_id to get the ID of this ticket's change message, if created. */
     public function TicketChange($ticketid, array $props)
     {
         global $LMS, $RT_STATES, $RT_CAUSE, $RT_SOURCES, $RT_PRIORITIES, $SERVICETYPES, $RT_TYPES;
@@ -2129,7 +2130,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 )
             );
             if (!empty($note)) {
-                $this->db->Execute(
+                $inserted = $this->db->Execute(
                     'INSERT INTO rtmessages (userid, ticketid, type, body, createtime)
                     VALUES(?, ?, ?, ?, ?)',
                     array(
@@ -2140,6 +2141,10 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                         $modtime
                     )
                 );
+                if ($inserted > 0 && !empty($props['return_message_id'])) {
+                    // Updating related tickets below can insert more messages.
+                    $changeMessageId = $this->db->GetLastInsertID('rtmessages');
+                }
             }
         }
 
@@ -2180,6 +2185,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 }
             }
         }
+
+        return $changeMessageId ?? null;
     }
 
     public function GetQueueCategories($queueid)
@@ -2296,18 +2303,26 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         }
     }
 
-    private function getTicketChangeMessages(array $messages, $messageId)
+    private static function getTicketChangeMessage(?array $messages, ?int $changeMessageId): string
     {
-        if (empty($messageId)) {
-            return null;
+        if (!$changeMessageId) {
+            return '';
         }
-        $userid = Auth::GetCurrentUser();
-        $changes = array_filter(
-            $messages,
-            static fn($message) => !$message['deleted'] && $message['userid'] == $userid
-                && $message['type'] > RTMESSAGE_NOTE && $message['id'] > $messageId
-        );
-        return implode("\n", array_column($changes, 'body'));
+        foreach ($messages ?? [] as $message) {
+            if ($message['id'] == $changeMessageId && !$message['deleted']
+                && $message['type'] > RTMESSAGE_NOTE && $message['userid'] == Auth::GetCurrentUser()) {
+                return $message['body'];
+            }
+        }
+        return '';
+    }
+
+    public static function getChangeNotificationBody(?array $messages, ?int $changeMessageId): string
+    {
+        if (ConfigHelper::checkConfig('rt.use_first_message_on_ticket_change', false)) {
+            return str_replace('<br>', "\n", $messages[0]['body'] ?? '');
+        }
+        return self::getTicketChangeMessage($messages, $changeMessageId);
     }
 
     private function ticketNoteNotify(array $params)
@@ -2322,7 +2337,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $ticket = $this->GetTicketContents($ticketId);
 
-        $changes = $this->getTicketChangeMessages($ticket['messages'], $messageId);
+        $changes = self::getTicketChangeMessage($ticket['messages'], $params['changeMessageId'] ?? null);
         if (!empty($changes)) {
             $noteBody .= "\n\n" . $changes;
         }
@@ -2600,7 +2615,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         if ($notifyUsers) {
             $contentType = $params['contenttype'] ?? 'text/plain';
-            $changes = $this->getTicketChangeMessages($ticket['messages'], $params['messageid'] ?? null);
+            $changes = self::getTicketChangeMessage($ticket['messages'], $params['changeMessageId'] ?? null);
             $body = $params['body'];
             if (!empty($changes)) {
                 $body .= $contentType == 'text/html'

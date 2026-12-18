@@ -55,21 +55,6 @@ if (is_array($id)) {
     access_denied();
 }
 
-// GetTicketContents() orders messages by creation time, so the last ID need not be the highest.
-$getMaxMessageId = static fn(?array $messages): int => empty($messages) ? 0 : max(array_column($messages, 'id'));
-
-$getChangeNotificationBody = static function ($messages, $lastMessageId) use ($userid) {
-    if (ConfigHelper::checkConfig('rt.use_first_message_on_ticket_change', false)) {
-        return str_replace('<br>', "\n", $messages[0]['body'] ?? '');
-    }
-    $changes = array_filter(
-        $messages ?? [],
-        static fn($message) => !$message['deleted'] && $message['userid'] == $userid
-            && $message['type'] > RTMESSAGE_NOTE && $message['id'] > $lastMessageId
-    );
-    return implode("\n", array_column($changes, 'body'));
-};
-
 if ($id && !isset($_POST['ticket'])) {
     if (isset($action)) {
         switch ($action) {
@@ -79,8 +64,7 @@ if ($id && !isset($_POST['ticket'])) {
                     access_denied();
                 }
                 $ticket = $LMS->GetTicketContents($id);
-                $lastMessageId = $getMaxMessageId($ticket['messages']);
-                $LMS->TicketChange($id, ['queueid' => $dstqueue]);
+                $changeMessageId = $LMS->TicketChange($id, ['queueid' => $dstqueue, 'return_message_id' => true]);
                 if ($ticket['queueid'] != $dstqueue) {
                     $oldqueue = $ticket['queueid'];
 
@@ -180,7 +164,7 @@ if ($id && !isset($_POST['ticket'])) {
                             'service' => $ticket['service'],
                             'type' => $ticket['type'],
                             'subject' => $LMS->cleanupTicketSubject($ticket['subject']),
-                            'body' => $getChangeNotificationBody($ticket['messages'], $lastMessageId),
+                            'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
                         ];
                         $headers['Subject'] = $LMS->ReplaceNotificationSymbols($notification_mail_subject, $params);
                         $params['customerinfo'] = $mail_customerinfo ?? null;
@@ -237,8 +221,11 @@ if ($id && !isset($_POST['ticket'])) {
                     extract($notification_options_by_division_ids[$ticket_divisionid]);
                 }
 
-                $lastMessageId = $getMaxMessageId($ticket['messages']);
-                $LMS->TicketChange($id, array('state' => RT_VERIFIED, 'verifier_rtime' => time()));
+                $changeMessageId = $LMS->TicketChange($id, [
+                    'state' => RT_VERIFIED,
+                    'verifier_rtime' => time(),
+                    'return_message_id' => true,
+                ]);
                 $ticket = $LMS->GetTicketContents($id);
 
                 $queue = $LMS->GetQueueByTicketId($id);
@@ -302,7 +289,7 @@ if ($id && !isset($_POST['ticket'])) {
                     'id' => $id,
                     'queue' => $queue['name'],
                     'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
-                    'body' => $getChangeNotificationBody($ticket['messages'], $lastMessageId),
+                    'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
                     'verifierid' => $ticket['verifierid'],
                     'customerid' => $ticket['customerid'],
                     'status' => $ticket['status'],
@@ -495,8 +482,10 @@ if ($id && !isset($_POST['ticket'])) {
                         die(trans("Ticket has open assigned events!"));
                     } else {
                         if ($ticket['state'] != RT_RESOLVED) {
-                            $lastMessageId = $getMaxMessageId($ticket['messages']);
-                            $LMS->TicketChange($ticketid, array('state' => RT_RESOLVED));
+                            $changeMessageId = $LMS->TicketChange($ticketid, [
+                                'state' => RT_RESOLVED,
+                                'return_message_id' => true,
+                            ]);
                         } else {
                             $SESSION->redirect('?m=rtqueueview'
                                 . ($SESSION->is_set('backid') ? '#' . $SESSION->get('backid') : ''));
@@ -670,7 +659,7 @@ if ($id && !isset($_POST['ticket'])) {
                             'service' => $ticket['service'],
                             'type' => $ticket['type'],
                             'subject' => $LMS->cleanupTicketSubject($ticket['subject']),
-                            'body' => $getChangeNotificationBody($ticket['messages'], $lastMessageId),
+                            'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
                         );
                         $headers['Subject'] = $LMS->ReplaceNotificationSymbols($notification_mail_subject, $params);
                         $params['customerinfo'] = $mail_customerinfo ?? null;
@@ -966,9 +955,9 @@ if (isset($_POST['ticket'])) {
             'relatedtickets' => $ticketedit['relatedtickets'] ?? array(),
             'customcreatetime' => isset($customcreatetime) ? $customcreatetime : null,
             'customresolvetime' => isset($customresolvetime) ? $customresolvetime : null,
+            'return_message_id' => true,
         );
-        $lastMessageId = $getMaxMessageId($ticket['messages']);
-        $LMS->TicketChange($ticketedit['ticketid'], $props);
+        $changeMessageId = $LMS->TicketChange($ticketedit['ticketid'], $props);
 
         $hook_data = $LMS->executeHook(
             'ticketedit_after_submit',
@@ -1065,7 +1054,7 @@ if (isset($_POST['ticket'])) {
                 'status' => $ticketdata['status'],
                 'categories' => $ticketdata['categorynames'],
                 'subject' => $LMS->cleanupTicketSubject($ticketdata['subject']),
-                'body' => $getChangeNotificationBody($ticketdata['messages'], $lastMessageId),
+                'body' => LMSHelpdeskManager::getChangeNotificationBody($ticketdata['messages'], $changeMessageId),
                 'priority' => isset($ticketdata['priority']) && is_numeric($ticketdata['priority']) ? $RT_PRIORITIES[$ticketdata['priority']] : trans('undefined'),
                 'deadline' => $ticketdata['deadline'],
                 'service' => $ticketdata['service'],

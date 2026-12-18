@@ -466,7 +466,7 @@ if (isset($_POST['message'])) {
                 $props['categories'] = isset($message['categories']) ? array_keys($message['categories']) : array();
             }
 
-            $LMS->TicketChange($ticketid, $props);
+            $changeMessageId = $LMS->TicketChange($ticketid, $props + ['return_message_id' => true]);
 
             $LMS->prepareMessageTemplates(empty($newConfigSectionName) ? 'rt' : $newConfigSectionName);
 
@@ -537,6 +537,7 @@ if (isset($_POST['message'])) {
                     'body' => $message['body'],
                     'subject' => $message['subject'],
                     'messageid' => $msgid ?? null,
+                    'changeMessageId' => $changeMessageId,
                     'notify' => $message['notify'] ?? false,
                     'notifyUsers' => isset($message['notify']),
                     'verifierid' => $message['verifierid'] ?? null,
