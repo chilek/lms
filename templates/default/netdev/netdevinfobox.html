@@ -460,7 +460,7 @@
 						{button icon="clone" id="clone-netdev" onclick="location.href = '?m=netdevadd&id={$netdev.id}&clone=1';" label="Clone"}
 						{button icon="edit" id="edit-netdev" onclick="location.href = '?m=netdevedit&id={$netdev.id}';" label="Edit" accesskey="E"}
 						{button icon="delete" id="delete-netdev" label="Delete" data_href="?m=netdevdel&id={$netdev.id}&is_sure=1"
-							data_delete_label="#{$netdev.id} — {$netdev.name|escape}"}
+							data_confirmation_text=trans("Delete?") data_delete_label="#{$netdev.id} — {$netdev.name|escape}"}
 					{/block}
 				</div>
 				{if !empty($targetnetdevs)}
@@ -492,14 +492,6 @@
 <script>
 
 	$(function() {
-
-		$('#delete-netdev').click(function() {
-			var button = $(this);
-			confirmDialog($t('Delete') + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
-				location.href = button.attr('data-href');
-			});
-			return false;
-		});
 
 		$('#replace-netdev').click(function() {
 			var targetNetDev = parseInt($('#target-netdev').val());

@@ -230,7 +230,7 @@
 			{/foreach}
 			{buttons}
 				{button type="link" icon="delete" class="delete-netdev" tip="Delete" href="?m=netdevdel&id={$netdev.id}&is_sure=1"
-					data_delete_label="#{$netdev.id} — {$netdev.name|escape}"}
+					data_confirmation_text=trans("Delete?") data_delete_label="#{$netdev.id} — {$netdev.name|escape}"}
 				{button type="link" icon="edit" tip="Edit" href="?m=netdevedit&id={$netdev.id}"}
 				{button type="link" icon="clone" tip="Clone" href="?m=netdevadd&id={$netdev.id}&clone=1"}
 				{button type="link" icon="info" tip="Info" href="?m=netdevinfo&id={$netdev.id}"}
@@ -263,14 +263,6 @@
 </TABLE>
 </FORM>
 <script>
-
-	$('.delete-netdev').click(function() {
-		var button = $(this);
-		confirmDialog($t('Delete') + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
-			location.href = button.attr('href');
-		});
-		return false;
-	});
 
 	$(function () {
 		$('.models-toggle-file-list').click(function () {

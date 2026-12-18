@@ -44,13 +44,3 @@ function setgroup(act) {
 	document.custnodeslist.action = '?m=nodegroup&action=' + act + '&groupid=' + $('#groupselect').val();
 	document.custnodeslist.submit();
 }
-
-$(function() {
-	$('.delete-node[data-delete-label]').click(function() {
-		var button = $(this);
-		confirmDialog($t('Delete') + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
-			location.href = button.attr('href');
-		});
-		return false;
-	});
-});

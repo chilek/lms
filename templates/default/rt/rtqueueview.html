@@ -108,28 +108,31 @@
 			form.submit();
 		});
 
-		$('.group-action-delete').click(function() {
-			var selected = $(this).closest('table.lms-ui-multi-check').find('[name="ticketid[]"]:checked');
+		function deleteSelectedTickets(permanent, button) {
+			var selected = $(button).closest('table.lms-ui-multi-check').find('[name="ticketid[]"]:checked');
+			if (permanent) {
+				selected = selected.filter('[data-deleted="1"]');
+			}
 			if (!selected.length) {
 				return;
 			}
 			var ticketIds = selected.map(function() { return this.value; }).get();
 			var labels = selected.map(function() { return $(this).closest('tr').attr('data-delete-label'); }).get();
-			confirmDialog($t('Are you sure, you want to remove all selected tickets?') + confirmationResourceList(labels), this).done(function() {
-				location.href = '?m=rtticketdel&taction=delete&id[]=' + ticketIds.join('&id[]=');
+			var message = permanent
+				? $t('Are you sure, you want to permanently remove all selected tickets?')
+				: $t('Are you sure, you want to remove all selected tickets?');
+			confirmDialog(message + confirmationResourceList(labels), button).done(function() {
+				location.href = '?m=rtticketdel&taction=' + (permanent ? 'delperm' : 'delete')
+					+ '&id[]=' + ticketIds.join('&id[]=');
 			});
+		}
+
+		$('.group-action-delete').click(function () {
+			deleteSelectedTickets(false, this);
 		});
 
-		$('.group-action-delete-permanently').click(function() {
-			var selected = $(this).closest('table.lms-ui-multi-check').find('[name="ticketid[]"]:checked[data-deleted="1"]');
-			if (!selected.length) {
-				return;
-			}
-			var ticketIds = selected.map(function() { return this.value; }).get();
-			var labels = selected.map(function() { return $(this).closest('tr').attr('data-delete-label'); }).get();
-			confirmDialog($t('Are you sure, you want to permanently remove all selected tickets?') + confirmationResourceList(labels), this).done(function() {
-				location.href = '?m=rtticketdel&taction=delperm&id[]=' + ticketIds.join('&id[]=');
-			});
+		$('.group-action-delete-permanently').click(function () {
+			deleteSelectedTickets(true, this);
 		});
 
 		$('.group-action-mark-as-read').click(function () {

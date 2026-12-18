@@ -634,7 +634,10 @@
 					{button type="link-button" id="clone-button" icon="clone" label="Clone"
 						href="?m=nodeadd&ownerid={$nodeinfo.ownerid}&premac[]={implode('&premac[]=', $macs)}&prename={t a=$nodeinfo.name}$a_clone{/t}{if $nodeinfo.address_id}&pre_address_id={$nodeinfo.address_id}{/if}"}
 					{button type="link-button" id="edit-button" icon="edit" label="Edit" href="?m=nodeedit&id={$nodeinfo.id}"}
-					{button id="delete-node" icon="delete" label="Delete" data_href="?m=nodedel&id={$nodeinfo.id}" data_delete_label="#{$nodeinfo.id} — {$nodeinfo.name|escape}"}
+					{button id="delete-node" icon="delete" label="Delete"
+						data_href="?m=nodedel&id={$nodeinfo.id}"
+						data_confirmation_text=trans("Delete?")
+						data_delete_label="#{$nodeinfo.id} — {$nodeinfo.name|escape}"}
 				{/block}
 			</td>
 		</tr>
@@ -781,13 +784,5 @@
 	}
 
 	xajax_getRadioSectors({$nodeinfo.netdev}, {$nodeinfo.linktechnology});
-
-	$('#delete-node').click(function() {
-		var button = $(this);
-		confirmDialog($t('Delete') + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
-			location.href = button.attr('data-href');
-		});
-		return false;
-	});
 
 </script>

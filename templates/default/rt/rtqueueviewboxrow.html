@@ -152,10 +152,10 @@
 			{if $ticket.deleted == 1 && $ticket.deltime != 0 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operation'))}
 				{button type="link" icon="reload" href="?m=rtrestore&id={$ticket.id}&taction=restore" tip="Restore<!RT>" class="restore-ticket"}
 				{button type="link" icon="delete" href="?m=rtremove&id={$ticket.id}&taction=delperm" tip="Delete permanently" class="remove-ticket"
-					data_confirmation_text=trans("Delete permanently")|cat:"?" data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
+					data_confirmation_text=trans("Delete permanently?") data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
 			{else}
 				{button type="link" icon="delete" href="?m=rtticketdel&id={$ticket.id}&taction=delete" tip="Delete" class="delete-ticket"
-					data_confirmation_text=trans("Delete")|cat:"?" data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
+					data_confirmation_text=trans("Delete?") data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
 			{/if}
 		{/buttons}
 		<input type="checkbox" class="lms-ui-multi-check" name="ticketid[]" value="{$ticket.id}"

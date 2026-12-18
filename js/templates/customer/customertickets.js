@@ -23,17 +23,6 @@
  */
 
 $(function() {
-	$('#customertickets').find('.delete-ticket, .remove-ticket').click(function() {
-		var button = $(this);
-		var message = button.is('.remove-ticket') ? $t('Delete permanently') : $t('Delete');
-		confirmDialog(message + '?' + confirmationResourceList([button.attr('data-delete-label')])).done(function() {
-			location.href = button.attr('href');
-		});
-		return false;
-	});
-});
-
-$(function() {
 	$('.ticket-image-gallery').click(function () {
 		var btn = this;
 		$.ajax({
