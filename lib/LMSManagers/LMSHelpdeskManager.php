@@ -2456,7 +2456,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $notificationParams = [
             'id' => $ticketId,
-            'author' => Auth::GetCurrentUserName(),
+            'author' => Auth::GetCurrentUserName() ?: ($noteUser['name'] ?? ''),
             'queue' => $noteQueue['name'],
             'messageid' => $messageId,
             'customerid' => $ticket['customerid'],
@@ -2609,7 +2609,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             }
             $notificationParams = [
                 'id' => $ticketId,
-                'author' => Auth::GetCurrentUserName(),
+                'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                 'queue' => $queue['name'],
                 'messageid' => $params['messageid'] ?? null,
                 'customerid' => empty($params['customerid']) ? $ticket['customerid'] : $params['customerid'],

@@ -171,6 +171,7 @@ if ($id && !isset($_POST['ticket'])) {
                         $params = [
                             'id' => $id,
                             'queue' => $queue['name'],
+                            'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                             'customerid' => $ticket['customerid'],
                             'status' => $ticket['status'],
                             'categories' => $ticket['categorynames'],
@@ -300,7 +301,7 @@ if ($id && !isset($_POST['ticket'])) {
                 $params = array(
                     'id' => $id,
                     'queue' => $queue['name'],
-                    'author' => Auth::GetCurrentUserName(),
+                    'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                     'body' => $getChangeNotificationBody($ticket['messages'], $lastMessageId),
                     'verifierid' => $ticket['verifierid'],
                     'customerid' => $ticket['customerid'],
@@ -660,6 +661,7 @@ if ($id && !isset($_POST['ticket'])) {
                         $params = array(
                             'id' => $ticketid,
                             'queue' => $queue['name'],
+                            'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                             'customerid' => $ticket['customerid'],
                             'status' => $ticket['status'],
                             'categories' => $ticket['categorynames'],
@@ -1058,6 +1060,7 @@ if (isset($_POST['ticket'])) {
             $params = array(
                 'id' => $ticket['ticketid'],
                 'queue' => $queue['name'],
+                'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                 'customerid' => $ticketedit['customerid'],
                 'status' => $ticketdata['status'],
                 'categories' => $ticketdata['categorynames'],
