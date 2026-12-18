@@ -82,7 +82,8 @@
 		<TD class="nobr">
 			<a href="?m=nodeset&amp;id={$nodelist[nodelist].id}"><img src="img/{if ! $nodelist[nodelist].access}no{/if}access.gif" ALT="{if ! $nodelist[nodelist].access}{trans("Disconnect")}{else}{trans("Connect")}{/if}"></A>
 			<a href="?m=nodewarn&amp;id={$nodelist[nodelist].id}"><img src="img/warning{if ! $nodelist[nodelist].warning}off{else}on{/if}.gif" ALT="{if ! $nodelist[nodelist].warning}{trans("Enable notices")}{else}{trans("Disable notices")}{/if}"></A>
-			<a class="delete-node" href="?m=nodedel&id={$nodelist[nodelist].id}" data-confirmation-text="{trans("Delete?")|escape}" data-delete-label="#{$nodelist[nodelist].id} — {$nodelist[nodelist].name|escape}"><img src="img/delete.gif" alt="{trans("Delete")}" title="{trans("Delete")}"></A>
+			{button type="link" class="delete-node" href="?m=nodedel&id={$nodelist[nodelist].id}" icon="delete" tip="Delete"
+				data_confirmation_text=trans("Delete?") data_delete_label="#{$nodelist[nodelist].id} — {$nodelist[nodelist].name|escape}"}
 			<a href="?m=nodeedit&amp;id={$nodelist[nodelist].id}"><img src="img/edit.gif" ALT="{trans("Edit")}"></A>
 			<a href="?m=nodeinfo&amp;id={$nodelist[nodelist].id}"><img src="img/info.gif" ALT="{trans("Info")}"></A>
 		</TD>

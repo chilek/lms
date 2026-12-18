@@ -110,7 +110,8 @@
 			<IMG src="img/serialnumber.gif" ALT=""> {$netdev.serialnumber}
 		</TD>
 		<TD class="text-right nobr">
-			<a class="delete-netdev" href="?m=netdevdel&id={$netdev.id}&is_sure=1" data-confirmation-text="{trans("Delete?")|escape}" data-delete-label="#{$netdev.id} — {$netdev.name|escape}"><IMG src="img/delete.gif" alt="{trans("Delete")}" title="{trans("Delete")}"></A>
+			{button type="link" class="delete-netdev" href="?m=netdevdel&id={$netdev.id}&is_sure=1" icon="delete" tip="Delete"
+				data_confirmation_text=trans("Delete?") data_delete_label="#{$netdev.id} — {$netdev.name|escape}"}
 			<a href="?m=netdevedit&id={$netdev.id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>
 			<a href="?m=netdevadd&id={$netdev.id}"><IMG src="img/clone.gif" alt="{trans("Clone")}" title="{trans("Clone")}"></A>
 			<a href="?m=netdevinfo&id={$netdev.id}"><IMG src="img/info.gif" alt="{trans("Info")}" title="{trans("Info")}"></A>
