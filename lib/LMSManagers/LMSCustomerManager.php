@@ -197,13 +197,13 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 } else {
                     $n++;
                 }
+            }
 
-                if ($y && !$n) {
-                    return true;
-                }
-                if ($n && !$y) {
-                    return false;
-                }
+            if ($y && !$n) {
+                return true;
+            }
+            if ($n && !$y) {
+                return false;
             }
         }
         if ($this->db->GetOne('SELECT COUNT(*) FROM vnodes WHERE ownerid=?', array($id))) {
