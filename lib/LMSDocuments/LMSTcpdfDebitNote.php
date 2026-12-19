@@ -33,7 +33,7 @@ class LMSTcpdfDebitNote extends LMSTcpdfInvoice
 
     public function __construct($title, $pagesize = 'A4', $orientation = 'portrait')
     {
-        parent::__construct('LMSTcpdfBackend', $title, $pagesize, $orientation);
+        parent::__construct($title, $pagesize, $orientation);
 
         $this->backend->setPDFVersion(ConfigHelper::getConfig('invoices.pdf_version', '1.7'));
 
