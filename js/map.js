@@ -1042,7 +1042,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 					callback: function (response) {
 						if (response.status == 200) {
 							try {
-								data = JSON.parse(response.responseText);
+								JSON.parse(response.responseText);
 							} catch (e) {
 								alertDialog($t('Network link update failed!'));
 							}

@@ -717,8 +717,8 @@ function generate_random_string(length, characters) {
 		length = 10;
 	if (typeof characters === 'undefined')
 		characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-	charactersLength = characters.length;
-	randomString = '';
+	var charactersLength = characters.length;
+	var randomString = '';
 	for (var i = 0; i < length; i++)
 		randomString += characters[Math.floor(Math.random() * charactersLength)];
 	return randomString;
