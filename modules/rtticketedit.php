@@ -63,7 +63,126 @@ if ($id && !isset($_POST['ticket'])) {
                 if (!($LMS->GetUserRightsRT($userid, $dstqueue) & RT_RIGHT_WRITE)) {
                     access_denied();
                 }
-                $LMS->TicketChange($id, array('queueid' => $dstqueue));
+                $ticket = $LMS->GetTicketContents($id);
+                $changeMessageId = $LMS->TicketChange($id, ['queueid' => $dstqueue, 'return_message_id' => true]);
+                if ($ticket['queueid'] != $dstqueue) {
+                    $oldqueue = $ticket['queueid'];
+
+                    if (ConfigHelper::checkConfig('rt.new_ticket_notify', ConfigHelper::checkConfig('phpui.newticket_notify', true))) {
+                        $divisionid = LMSDivisionManager::getCurrentDivision();
+                        $smtp_options = $LMS->GetRTSmtpOptions();
+                        $ticket_divisionid = $LMS->getDivisionIdByTicketId($id);
+                        if (!empty($ticket_divisionid) && $ticket_divisionid != $divisionid) {
+                            ConfigHelper::setFilter($ticket_divisionid, Auth::GetCurrentUser());
+                            $smtp_options = $LMS->GetRTSmtpOptions();
+                        }
+
+                        $notification_sender_name = ConfigHelper::getConfig('rt.sender_name', ConfigHelper::getConfig('phpui.helpdesk_sender_name'));
+                        $notification_customerinfo = ConfigHelper::checkConfig(
+                            'rt.notification_customerinfo',
+                            ConfigHelper::checkConfig('phpui.helpdesk_customerinfo')
+                        );
+                        $notification_mail_body_customerinfo_format = ConfigHelper::getConfig(
+                            'rt.notification_mail_body_customerinfo_format',
+                            ConfigHelper::getConfig('phpui.helpdesk_customerinfo_mail_body')
+                        );
+                        $notification_sms_body_customerinfo_format = ConfigHelper::getConfig(
+                            'rt.notification_sms_body_customerinfo_format',
+                            ConfigHelper::getConfig('phpui.helpdesk_customerinfo_sms_body')
+                        );
+                        $notification_mail_subject = ConfigHelper::getConfig('rt.notification_mail_subject', ConfigHelper::getConfig('phpui.helpdesk_notification_mail_subject'));
+                        $notification_mail_body = ConfigHelper::getConfig('rt.notification_mail_body', ConfigHelper::getConfig('phpui.helpdesk_notification_mail_body'));
+                        $notification_sms_body = ConfigHelper::getConfig('rt.notification_sms_body', ConfigHelper::getConfig('phpui.helpdesk_notification_sms_body'));
+
+                        $ticket = $LMS->GetTicketContents($id);
+                        $queue = $LMS->GetQueueByTicketId($id);
+                        $user = $LMS->GetUserInfo($userid);
+
+                        $mailfname = '';
+                        if (!empty($notification_sender_name)) {
+                            $mailfname = $notification_sender_name;
+                            if ($mailfname == 'queue') {
+                                $mailfname = $queue['name'];
+                            } elseif ($mailfname == 'user') {
+                                $mailfname = $user['name'];
+                            }
+                            $mailfname = '"' . $mailfname . '"';
+                        }
+                        $mailfrom = $LMS->DetermineSenderEmail($user['email'], $queue['email'], $ticket['requestor_mail']);
+                        $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
+                        $headers['Reply-To'] = $headers['From'];
+
+                        if ($notification_customerinfo) {
+                            if ($ticket['customerid']) {
+                                $info = $LMS->GetCustomer($ticket['customerid'], true);
+                                $emails = array_map(
+                                    function ($contact) {
+                                        return $contact['fullname'];
+                                    },
+                                    array_filter(
+                                        $LMS->GetCustomerContacts($ticket['customerid'], CONTACT_EMAIL),
+                                        function ($contact) {
+                                            return ($contact['type'] & (CONTACT_HELPDESK_NOTIFICATIONS | CONTACT_DISABLED)) == CONTACT_HELPDESK_NOTIFICATIONS;
+                                        }
+                                    )
+                                );
+                                $phones = array_map(
+                                    function ($contact) {
+                                        return $contact['fullname'];
+                                    },
+                                    array_filter(
+                                        $LMS->GetCustomerContacts($ticket['customerid'], CONTACT_LANDLINE | CONTACT_MOBILE),
+                                        function ($contact) {
+                                            return $contact['type'] & CONTACT_HELPDESK_NOTIFICATIONS;
+                                        }
+                                    )
+                                );
+                                $params = [
+                                    'id' => $id,
+                                    'customerid' => $ticket['customerid'],
+                                    'customer' => $info,
+                                    'emails' => $emails,
+                                    'phones' => $phones,
+                                ];
+                                $mail_customerinfo = $LMS->ReplaceNotificationCustomerSymbols($notification_mail_body_customerinfo_format, $params);
+                                $sms_customerinfo = $LMS->ReplaceNotificationCustomerSymbols($notification_sms_body_customerinfo_format, $params);
+                            } else {
+                                $mail_customerinfo = "\n\n-- \n" . trans('Customer:') . ' ' . $ticket['requestor'];
+                                $sms_customerinfo = "\n" . trans('Customer:') . ' ' . $ticket['requestor'];
+                            }
+                        }
+
+                        $params = [
+                            'id' => $id,
+                            'queue' => $queue['name'],
+                            'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
+                            'customerid' => $ticket['customerid'],
+                            'status' => $ticket['status'],
+                            'categories' => $ticket['categorynames'],
+                            'priority' => isset($ticket['priority']) && is_numeric($ticket['priority']) ? $RT_PRIORITIES[$ticket['priority']] : trans('undefined'),
+                            'deadline' => $ticket['deadline'],
+                            'service' => $ticket['service'],
+                            'type' => $ticket['type'],
+                            'subject' => $LMS->cleanupTicketSubject($ticket['subject']),
+                            'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
+                        ];
+                        $headers['Subject'] = $LMS->ReplaceNotificationSymbols($notification_mail_subject, $params);
+                        $params['customerinfo'] = $mail_customerinfo ?? null;
+                        $body = $LMS->ReplaceNotificationSymbols($notification_mail_body, $params);
+                        $params['customerinfo'] = $sms_customerinfo ?? null;
+                        $sms_body = $LMS->ReplaceNotificationSymbols($notification_sms_body, $params);
+
+                        $LMS->NotifyUsers([
+                            'queue' => $queue['id'],
+                            'oldqueue' => $oldqueue,
+                            'ticketid' => $id,
+                            'mail_headers' => $headers,
+                            'mail_body' => $body,
+                            'sms_body' => $sms_body,
+                            'smtp_options' => $smtp_options,
+                        ]);
+                    }
+                }
                 $SESSION->redirect('?m=rtticketview&id=' . $id);
                 break;
             case 'verify':
@@ -102,7 +221,12 @@ if ($id && !isset($_POST['ticket'])) {
                     extract($notification_options_by_division_ids[$ticket_divisionid]);
                 }
 
-                $LMS->TicketChange($id, array('state' => RT_VERIFIED, 'verifier_rtime' => time()));
+                $changeMessageId = $LMS->TicketChange($id, [
+                    'state' => RT_VERIFIED,
+                    'verifier_rtime' => time(),
+                    'return_message_id' => true,
+                ]);
+                $ticket = $LMS->GetTicketContents($id);
 
                 $queue = $LMS->GetQueueByTicketId($id);
                 $user = $LMS->GetUserInfo($userid);
@@ -164,7 +288,8 @@ if ($id && !isset($_POST['ticket'])) {
                 $params = array(
                     'id' => $id,
                     'queue' => $queue['name'],
-                    'author' => Auth::GetCurrentUserName(),
+                    'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
+                    'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
                     'verifierid' => $ticket['verifierid'],
                     'customerid' => $ticket['customerid'],
                     'status' => $ticket['status'],
@@ -357,7 +482,10 @@ if ($id && !isset($_POST['ticket'])) {
                         die(trans("Ticket has open assigned events!"));
                     } else {
                         if ($ticket['state'] != RT_RESOLVED) {
-                            $LMS->TicketChange($ticketid, array('state' => RT_RESOLVED));
+                            $changeMessageId = $LMS->TicketChange($ticketid, [
+                                'state' => RT_RESOLVED,
+                                'return_message_id' => true,
+                            ]);
                         } else {
                             $SESSION->redirect('?m=rtqueueview'
                                 . ($SESSION->is_set('backid') ? '#' . $SESSION->get('backid') : ''));
@@ -517,12 +645,12 @@ if ($id && !isset($_POST['ticket'])) {
                             }
                         }
 
-                        $message = end($ticket['messages']);
-                        $message['body'] = str_replace('<br>', "\n", $message['body']);
+                        $ticket = $LMS->GetTicketContents($ticketid);
 
                         $params = array(
                             'id' => $ticketid,
                             'queue' => $queue['name'],
+                            'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                             'customerid' => $ticket['customerid'],
                             'status' => $ticket['status'],
                             'categories' => $ticket['categorynames'],
@@ -531,7 +659,7 @@ if ($id && !isset($_POST['ticket'])) {
                             'service' => $ticket['service'],
                             'type' => $ticket['type'],
                             'subject' => $LMS->cleanupTicketSubject($ticket['subject']),
-                            'body' => $message['body'],
+                            'body' => LMSHelpdeskManager::getChangeNotificationBody($ticket['messages'], $changeMessageId),
                         );
                         $headers['Subject'] = $LMS->ReplaceNotificationSymbols($notification_mail_subject, $params);
                         $params['customerinfo'] = $mail_customerinfo ?? null;
@@ -827,8 +955,9 @@ if (isset($_POST['ticket'])) {
             'relatedtickets' => $ticketedit['relatedtickets'] ?? array(),
             'customcreatetime' => isset($customcreatetime) ? $customcreatetime : null,
             'customresolvetime' => isset($customresolvetime) ? $customresolvetime : null,
+            'return_message_id' => true,
         );
-        $LMS->TicketChange($ticketedit['ticketid'], $props);
+        $changeMessageId = $LMS->TicketChange($ticketedit['ticketid'], $props);
 
         $hook_data = $LMS->executeHook(
             'ticketedit_after_submit',
@@ -917,22 +1046,15 @@ if (isset($_POST['ticket'])) {
                 }
             }
 
-            if ($ticket['queueid'] == $ticketedit['queue']) {
-                $ticket = $LMS->GetTicketContents($id);
-                $message = end($ticket['messages']);
-                $message['body'] = str_replace('<br>', "\n", $message['body']);
-            } else {
-                $message = reset($ticket['messages']);
-            }
-
             $params = array(
                 'id' => $ticket['ticketid'],
                 'queue' => $queue['name'],
+                'author' => Auth::GetCurrentUserName() ?: ($user['name'] ?? ''),
                 'customerid' => $ticketedit['customerid'],
                 'status' => $ticketdata['status'],
                 'categories' => $ticketdata['categorynames'],
-                'subject' => $LMS->cleanupTicketSubject($ticket['subject']),
-                'body' => $message['body'],
+                'subject' => $LMS->cleanupTicketSubject($ticketdata['subject']),
+                'body' => LMSHelpdeskManager::getChangeNotificationBody($ticketdata['messages'], $changeMessageId),
                 'priority' => isset($ticketdata['priority']) && is_numeric($ticketdata['priority']) ? $RT_PRIORITIES[$ticketdata['priority']] : trans('undefined'),
                 'deadline' => $ticketdata['deadline'],
                 'service' => $ticketdata['service'],

@@ -1363,6 +1363,10 @@ version 28-git (????-??-??):
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
   - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
     sessions, the current session stays logged in [interduo]
+  - bugfix: helpdesk: send latest ticket change details in RT notifications (including technical changes
+    appended to note and message notifications and notifications on queue change via favorite queue buttons;
+    variable: rt.use_first_message_on_ticket_change, default: false; true restores sending the first ticket
+    message on ticket changes) [interduo]
 
 version 27.0 (2021-08-20):
 
