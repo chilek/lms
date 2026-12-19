@@ -4819,12 +4819,6 @@ class LMS
         $this->finance_manager = $manager;
     }
 
-    /** @deprecated Use setFinanceManager(). */
-    public function setFinanaceManager(LMSFinanceManagerInterface $manager)
-    {
-        $this->setFinanceManager($manager);
-    }
-
     /**
      * Sets event manager
      *

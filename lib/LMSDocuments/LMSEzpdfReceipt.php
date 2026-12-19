@@ -158,7 +158,7 @@ class LMSEzpdfReceipt extends LMSDocument
         $this->backend->line($x, $y, $xmax, $y);
 
         if ($this->data['type'] == 'out') {
-            $this->backend->text_align_center($x+315, $y-8, $font_size, trans('payed out'));
+            $this->backend->text_align_center($x+315, $y-8, $font_size, trans('paid out'));
             $y -= $this->backend->text_align_center($x+385, $y-8, $font_size, trans('received'));
             $y -= 34;
         } else {

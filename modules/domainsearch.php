@@ -99,7 +99,7 @@ if (isset($_GET['c'])) {
 }
 $SESSION->save('dsc', $c);
 
-if ($SESSION->is_set('dsp') && !isset($_GET['page']) && !isset($search)) {
+if ($SESSION->is_set('dsp') && !isset($_GET['page']) && empty($search)) {
     $SESSION->restore('dsp', $_GET['page']);
 }
 

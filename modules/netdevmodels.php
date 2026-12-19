@@ -298,9 +298,9 @@ function edit_model($id)
     );
     $SMARTY->assign('filecontainers', $filecontainers);
     $SMARTY->assign('attachment_support_already_loaded', true);
-    $obj->assign('netdevmodel-attachements', "innerHTML", $SMARTY->fetch('attachments.html'));
-    $obj->call('init_titlebars', '#netdevmodel-attachements .lmsbox-titlebar');
-    $obj->call('init_attachment_lists', '#netdevmodel-attachements');
+    $obj->assign('netdevmodel-attachments', "innerHTML", $SMARTY->fetch('attachments.html'));
+    $obj->call('init_titlebars', '#netdevmodel-attachments .lmsbox-titlebar');
+    $obj->call('init_attachment_lists', '#netdevmodel-attachments');
     $obj->script('new lmsFileUpload("files-netdevmodelid", "upload-form-netdevmodelid")');
     $obj->script("$('#attachmentpanel-netdevmodelid').show();");
 

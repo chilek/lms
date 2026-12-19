@@ -859,7 +859,7 @@ $MESSAGESTATUSES = array(
     ),
     MSG_ERROR => array(
         'class' => 'lms-ui-message-error',
-        'label' => trans('errornous<!plural>'),
+        'label' => trans('erroneous<!plural>'),
     ),
     MSG_DRAFT => array(
         'class' => 'lms-ui-message-draft',

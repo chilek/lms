@@ -833,17 +833,18 @@ switch ($type) {
                     $reportlist = empty($tmplist) ? array() : $tmplist;
                     break;
                 default:
+                    $table = [];
                     foreach ($reportlist as $idx => $row) {
                         $table['idx'][] = $idx;
-                        $table['value'][] = $row['value'];
+                        $table['value'][] = array_sum(array_column($row['values'], 'value'));
                     }
-                    if (is_array($table)) {
+                    if (!empty($table)) {
                         array_multisort($table['value'], ($direction == 'desc' ? SORT_DESC : SORT_ASC), $table['idx']);
                         foreach ($table['idx'] as $idx) {
                             $tmplist[] = $reportlist[$idx];
                         }
                     }
-                    $reportlist = $tmplist;
+                    $reportlist = empty($tmplist) ? [] : $tmplist;
                     break;
             }
 

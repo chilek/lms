@@ -27,9 +27,9 @@
 $USERPANEL->AddModule(
     trans('Info'),    // Display name
     'info',         // Module name - must be the same as directory name
-    trans('Show basic informations about you'), // Tip
+    trans('Show basic information about you'), // Tip
     10,         // Priority
-    trans('This module is for showing basic informations about current logged customer'),   // Description
+    trans('This module is for showing basic information about current logged customer'),   // Description
     array(      // Array of submenus in LMS
         'changeaffirmation' => array(
             'name' => trans('Changes affirmation'),

@@ -95,7 +95,7 @@ class OfficeDocument
         }
 
         $this->za = new \ZipArchive();
-        if ($this->za->open($this->fileName) === false) {
+        if ($this->za->open($this->fileName) !== true) {
             throw new \Exception('Could not open archived office file!');
         }
 
