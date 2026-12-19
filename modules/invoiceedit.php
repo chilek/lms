@@ -493,7 +493,7 @@ switch ($action) {
         if (($invoice['numberplanid'] && !$LMS->checkNumberPlanAccess($invoice['numberplanid']))
             || ($invoice['oldnumberplanid'] && !$LMS->checkNumberPlanAccess($invoice['oldnumberplanid']))) {
             $invoice['numberplanid'] = $invoice['oldnumberplanid'];
-            $error['numberplanid'] = trans('Persmission denied!');
+            $error['numberplanid'] = trans('Permission denied!');
         }
 
         $args = array(

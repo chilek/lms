@@ -91,7 +91,7 @@ if ($action == 'tariff' && !empty($_POST['form'])) {
                     if (empty($pvalue)) {
                         $data[$pkey]['period'] = $pvalue;
                     } elseif (!isset($mons[$pvalue])) {
-                        $error['form' . $assignment_part . '[period][' . $pkey . ']'] = trans('Incorrent value!');
+                        $error['form' . $assignment_part . '[period][' . $pkey . ']'] = trans('Incorrect value!');
                     } elseif (isset($schema[$skey]) && !empty($schema[$skey]) && $schema[$skey] % $mons[$pvalue]) {
                         $error['form' . $assignment_part . '[period][' . $pkey . ']'] = trans('Not possible to use this period here!');
                     } else {

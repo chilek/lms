@@ -418,7 +418,7 @@
 					<option value="{$smarty.const.MSG_DRAFT}"{if $listdata.status == $smarty.const.MSG_DRAFT} selected{/if}>{trans("drafts")}</OPTION>
 					*}
 					<option value="{$smarty.const.MSG_SENT}"{if $listdata.status == $smarty.const.MSG_SENT} selected{/if}>{trans("sent<!plural>")}</option>
-					<option value="{$smarty.const.MSG_ERROR}"{if $listdata.status == $smarty.const.MSG_ERROR} selected{/if}>{trans("errornous<!plural>")}</option>
+					<option value="{$smarty.const.MSG_ERROR}"{if $listdata.status == $smarty.const.MSG_ERROR} selected{/if}>{trans("erroneous<!plural>")}</option>
 					<option value="{$smarty.const.MSG_DELIVERED}"{if $listdata.status == $smarty.const.MSG_DELIVERED} selected{/if}>{trans("delivered<!plural>")}</option>
 					<option value="{$smarty.const.MSG_CANCELLED}"{if $listdata.status == $smarty.const.MSG_CANCELLED} selected{/if}>{trans("cancelled<!plural>")}</option>
 					<option value="{$smarty.const.MSG_BOUNCED}"{if $listdata.status == $smarty.const.MSG_BOUNCED} selected{/if}>{trans("bounced<!plural>")}</option>
@@ -464,7 +464,7 @@
 						{trans("sent")}
 						{if $item.error} ({$item.error|escape}){/if}
 					{elseif $item.status == $smarty.const.MSG_ERROR}
-						{trans("errornous")}
+						{trans("erroneous")}
 						{if $item.error} ({$item.error|escape}){/if}
 					{elseif $item.status == $smarty.const.MSG_DELIVERED}
 						{trans("delivered")}

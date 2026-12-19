@@ -166,7 +166,7 @@ switch ($action) {
         if (($note['numberplanid'] && !$LMS->checkNumberPlanAccess($note['numberplanid']))
             || ($note['oldnumberplanid'] && !$LMS->checkNumberPlanAccess($note['oldnumberplanid']))) {
             $note['numberplanid'] = $note['oldnumberplanid'];
-            $error['numberplanid'] = trans('Persmission denied!');
+            $error['numberplanid'] = trans('Permission denied!');
         }
 
         $args = array(

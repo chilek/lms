@@ -580,7 +580,7 @@ switch ($action) {
         if (($cnote['numberplanid'] && !$LMS->checkNumberPlanAccess($cnote['numberplanid']))
             || ($cnote['oldnumberplanid'] && !$LMS->checkNumberPlanAccess($cnote['oldnumberplanid']))) {
             $cnote['numberplanid'] = $cnote['oldnumberplanid'];
-            $error['numberplanid'] = trans('Persmission denied!');
+            $error['numberplanid'] = trans('Permission denied!');
         }
 
         $use_current_customer_data = isset($cnote['use_current_customer_data']);
