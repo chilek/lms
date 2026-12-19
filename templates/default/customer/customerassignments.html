@@ -90,11 +90,12 @@
 						{trans("New Liability")}
 						{icon name="next" class="fa-fw"}
 					</a>
-					<input type="hidden" value="{$customerinfo.id}">
-					<a class="delete-all-assignments" href="#">
-						{trans("Delete all")}
-						{icon name="next" class="fa-fw"}
-					</a>
+					{if $assignments}
+						<a class="delete-all-assignments" href="#">
+							{trans("Delete all")}
+							{icon name="next" class="fa-fw"}
+						</a>
+					{/if}
 				{/if}
 			{/if}
 		{/tab_header_cell}
@@ -467,11 +468,14 @@
 							{button type="link" icon="wait" href="?m=customerassignmentedit&action=suspend&id={$a.id}"
 								tip="{if $a.suspended}Enable{else}Disable{/if} accounting of selected liability"}
 						{/if}
+						{capture assign="assignment_delete_label"}#{$a.id} — {if $a.tariffid || $a.liabilityid}{$a.name|escape}{else}{trans("Suspending of all liabilities")|escape}{/if}{/capture}
 						{button type="link" icon="delete" class="delete-assignment" href="?m=customerassignmentdel&id={$a.id}"
-							tip="Delete customer's liability"}
+							tip="Delete customer's liability"
+							data_confirmation_text=trans("Are you sure, you want to delete this liability?")
+							data_delete_label=$assignment_delete_label}
 						{button type="link" icon="edit" href="?m=customerassignmentedit&id={$a.id}" tip="Edit"}
 						<input type="checkbox" name="{$tab_id}[{$a.id}]" form="{$tab_id}-form"
-							value="{$a.id}" class="lms-ui-multi-check">
+							value="{$a.id}" class="lms-ui-multi-check" data-delete-label="{$assignment_delete_label}">
 					{/if}
 				</div>
 			</div>
@@ -849,26 +853,27 @@
 			return false;
 		});
 
-		tab_elem.find('.delete-assignment').click(function() {
-			confirmDialog($t('Are you sure, you want to delete this liability?'), this).done(function() {
-				location.href = $(this).attr('href');
+		function confirmAssignmentDeletion(targets, message, button) {
+			if (!targets.length) {
+				return;
+			}
+			var ids = targets.map(function() { return this.value; }).get();
+			var labels = targets.map(function() { return $(this).attr('data-delete-label'); }).get();
+			confirmDialog(message + confirmationResourceList(labels), button).done(function() {
+				var form = $('<form>', { method: 'post', action: '?m=customerassignmentdel' });
+				$('<input>', { type: 'hidden', name: 'customerassignments', value: ids.join(',') }).appendTo(form);
+				form.appendTo('body').submit();
 			});
-			return false;
-		});
+		}
 
 		tab_elem.find('.delete-assignments').click(function() {
-			if ($(this).closest('.lms-ui-tab-contents.lms-ui-multi-check').find('input:checked').length) {
-				confirmDialog($t("Are you sure, you want to delete selected liabilities?"), this).done(function () {
-					$('#{$tab_id}-form').attr('action', '?m=customerassignmentdel').submit();
-				});
-			}
+			var targets = tab_elem.find('input.lms-ui-multi-check[data-delete-label]:checked');
+			confirmAssignmentDeletion(targets, $t("Are you sure, you want to delete selected liabilities?"), this);
 		});
 
 		tab_elem.find('.delete-all-assignments').click(function() {
-			confirmDialog($t("Are you sure, you want to delete all liabilities?"), this)
-					.done(function () {
-						location.href = '?m=customerassignmentdel&cid=' + $(this).prev().val();
-					});
+			var targets = tab_elem.find('input.lms-ui-multi-check[data-delete-label]');
+			confirmAssignmentDeletion(targets, $t("Are you sure, you want to delete all liabilities?"), this);
 			return false;
 		});
 

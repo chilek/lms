@@ -94,6 +94,10 @@ class LMSSmartyPlugins
                 case 'disabled':
                     ${$name} = !empty($value);
                     break;
+                case 'data_confirmation_text':
+                    $other_attributes .= ' data-confirmation-text="'
+                        . htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+                    break;
                 default:
                     $other_attributes .= ' ' . str_replace('_', '-', $name) . '="' . $value . '"';
                     break;

@@ -634,7 +634,10 @@
 					{button type="link-button" id="clone-button" icon="clone" label="Clone"
 						href="?m=nodeadd&ownerid={$nodeinfo.ownerid}&premac[]={implode('&premac[]=', $macs)}&prename={t a=$nodeinfo.name}$a_clone{/t}{if $nodeinfo.address_id}&pre_address_id={$nodeinfo.address_id}{/if}"}
 					{button type="link-button" id="edit-button" icon="edit" label="Edit" href="?m=nodeedit&id={$nodeinfo.id}"}
-					{button id="delete-node" icon="delete" label="Delete" onclick="javascript:delete_node('{$nodeinfo.id}', '{$nodeinfo.name}');"}
+					{button id="delete-node" icon="delete" label="Delete"
+						data_href="?m=nodedel&id={$nodeinfo.id}"
+						data_confirmation_text=trans("Delete?")
+						data_delete_label="#{$nodeinfo.id} — {$nodeinfo.name|escape}"}
 				{/block}
 			</td>
 		</tr>
@@ -781,12 +784,5 @@
 	}
 
 	xajax_getRadioSectors({$nodeinfo.netdev}, {$nodeinfo.linktechnology});
-
-	function delete_node(nodeid, nodename) {
-		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", nodename), $('#delete-node')).done(function() {
-			location.href = '?m=nodedel&id='+nodeid;
-		});
-		return false;
-	}
 
 </script>

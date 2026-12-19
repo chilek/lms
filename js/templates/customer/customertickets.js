@@ -23,15 +23,6 @@
  */
 
 $(function() {
-	$('.delete-ticket').click(function() {
-		confirmDialog($t('Are You sure, you want to delete this ticket?'), this).done(function () {
-			location.href = $(this).attr('href');
-		});
-		return false;
-	});
-});
-
-$(function() {
 	$('.ticket-image-gallery').click(function () {
 		var btn = this;
 		$.ajax({

@@ -108,24 +108,31 @@
 			form.submit();
 		});
 
-		$('.group-action-delete').click(function () {
-			confirmDialog($t('Are you sure, you want to remove all selected tickets?'), this).done(function() {
-				var ticketid = [];
-				$('[name="ticketid[]"]:checked').each(function () {
-					ticketid.push($(this).val());
-				});
-				location.href = '?m=rtticketdel&taction=delete&id[]=' + ticketid.join('&id[]=');
+		function deleteSelectedTickets(permanent, button) {
+			var selected = $(button).closest('table.lms-ui-multi-check').find('[name="ticketid[]"]:checked');
+			if (permanent) {
+				selected = selected.filter('[data-deleted="1"]');
+			}
+			if (!selected.length) {
+				return;
+			}
+			var ticketIds = selected.map(function() { return this.value; }).get();
+			var labels = selected.map(function() { return $(this).closest('tr').attr('data-delete-label'); }).get();
+			var message = permanent
+				? $t('Are you sure, you want to permanently remove all selected tickets?')
+				: $t('Are you sure, you want to remove all selected tickets?');
+			confirmDialog(message + confirmationResourceList(labels), button).done(function() {
+				location.href = '?m=rtticketdel&taction=' + (permanent ? 'delperm' : 'delete')
+					+ '&id[]=' + ticketIds.join('&id[]=');
 			});
+		}
+
+		$('.group-action-delete').click(function () {
+			deleteSelectedTickets(false, this);
 		});
 
 		$('.group-action-delete-permanently').click(function () {
-			confirmDialog($t('Are you sure, you want to permanently remove all selected tickets?'), this).done(function() {
-				var ticketid = [];
-				$('[name="ticketid[]"]:checked[data-deleted="1"]').each(function () {
-					ticketid.push($(this).val());
-				});
-				location.href = '?m=rtticketdel&taction=delperm&id[]=' + ticketid.join('&id[]=');
-			});
+			deleteSelectedTickets(true, this);
 		});
 
 		$('.group-action-mark-as-read').click(function () {
@@ -136,14 +143,9 @@
 			location.href = '?m=rtticketedit&action=read&id[]=' + ticketid.join('&id[]=');
 		});
 
-		$('.delete-ticket').click(function() {
+		$('.delete-ticket, .remove-ticket').each(function() {
 			var link = $(this).attr('href');
-			var fulllink = link + get_backid(this);
-			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove ticket $a?", name), this).done(function() {
-				location.href = fulllink;
-			});
-			return false;
+			$(this).attr('data-href', link + get_backid(this));
 		});
 
 		$('.restore-ticket').click(function() {
@@ -151,16 +153,6 @@
 			var fulllink = link + get_backid(this);
 			var name = $(this).closest('tr').attr('data-name');
 			confirmDialog($t("Are you sure, you want to restore ticket $a?", name), this).done(function() {
-				location.href = fulllink;
-			});
-			return false;
-		});
-
-		$('.remove-ticket').click(function() {
-			var link = $(this).attr('href');
-			var fulllink = link + get_backid(this);
-			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to permanently remove ticket $a?", name), this).done(function() {
 				location.href = fulllink;
 			});
 			return false;
