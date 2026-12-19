@@ -157,7 +157,7 @@ if (isset($_GET['d'])) {
 }
 $SESSION->save('asd', $d);
 
-if ($SESSION->is_set('asp') && !isset($_GET['page']) && !isset($search)) {
+if ($SESSION->is_set('asp') && !isset($_GET['page']) && empty($search)) {
     $SESSION->restore('asp', $_GET['page']);
 }
 

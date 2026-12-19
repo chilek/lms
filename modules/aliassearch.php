@@ -114,7 +114,7 @@ if (isset($_GET['d'])) {
 }
 $SESSION->save('alsd', $d);
 
-if ($SESSION->is_set('alsp') && !isset($_GET['page']) && !isset($search)) {
+if ($SESSION->is_set('alsp') && !isset($_GET['page']) && empty($search)) {
     $SESSION->restore('alsp', $_GET['page']);
 }
 
