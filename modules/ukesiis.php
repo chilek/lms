@@ -1324,6 +1324,7 @@ if ($netnodes) {
                                         }
                                     }
                                     $netintid++;
+                                    $idx++;
                                 }
                             }
                         }
