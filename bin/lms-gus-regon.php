@@ -183,7 +183,7 @@ foreach ($customers as $customer) {
                 break;
             case Utils::GUS_REGON_API_RESULT_AMBIGUOUS:
                 if (!$quiet) {
-                    echo 'Ambigous data in REGON database!' . PHP_EOL;
+                    echo 'Ambiguous data in REGON database!' . PHP_EOL;
                 }
                 break;
         }

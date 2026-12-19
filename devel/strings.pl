@@ -150,14 +150,14 @@ foreach my $module (sort readdir(HANDLE))
 {
     if ( $module =~ /(.+\.php$)/)
     {
-        print "Analizing: $1\n";
+        print "Analyzing: $1\n";
         &parse_module ('../modules', $1, @list);
     }
 }
 
 # okay lets analize global strings
 
-print "Analizing globals\n";
+print "Analyzing globals\n";
 
 my $global_list;
 $global_list = &parse_html ('header.html', $global_list, 1);

@@ -38,7 +38,7 @@ class WelcomeHandler
      */
     public function welcomeOnLoad($hook_data)
     {
-        error_log('welcome on load hook trigered');
+        error_log('welcome on load hook triggered');
         return $hook_data;
     }
 }

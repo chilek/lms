@@ -63,11 +63,11 @@ function addManagementCustomerExtid() {
     });
 }
 
-function updateManagementCustomerExtid(seviceProviderId, extId) {
-    let extIdElem = $('#extid-edit-' + seviceProviderId + extId);
-    let serviceProviderElem = $('#extid-providerid-' + seviceProviderId + extId);
-    let oldserviceProviderVal = $('#extid-providerid-' + seviceProviderId + extId).attr('data-old-providerid');
-    let oldExtidVal = $('#extid-edit-' + seviceProviderId + extId).attr('data-old-extid');
+function updateManagementCustomerExtid(serviceProviderId, extId) {
+    let extIdElem = $('#extid-edit-' + serviceProviderId + extId);
+    let serviceProviderElem = $('#extid-providerid-' + serviceProviderId + extId);
+    let oldserviceProviderVal = $('#extid-providerid-' + serviceProviderId + extId).attr('data-old-providerid');
+    let oldExtidVal = $('#extid-edit-' + serviceProviderId + extId).attr('data-old-extid');
 
     $.ajax({
         url: extidAction + '&api=1&oper=edit',
@@ -96,7 +96,7 @@ function updateManagementCustomerExtid(seviceProviderId, extId) {
     });
 }
 
-function delManagementCustomerExtid(seviceProviderId, extId) {
+function delManagementCustomerExtid(serviceProviderId, extId) {
     $.ajax({
         url: extidAction + '&api=1&oper=del',
         async: true,
@@ -105,7 +105,7 @@ function delManagementCustomerExtid(seviceProviderId, extId) {
         data: {
             customer_id: customerId,
             ext_id: extId,
-            service_provider_id: seviceProviderId
+            service_provider_id: serviceProviderId
         }
     }).done(function () {
         getCustomerExtids();
