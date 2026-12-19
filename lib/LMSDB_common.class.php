@@ -83,6 +83,10 @@ abstract class LMSDB_common implements LMSDBInterface
 
     protected $sqlQueryTime = 0;
 
+    private $transactionActive = false;
+    private $attachmentLocks = [];
+    private $attachmentCleanup = [];
+
     /**
      * Connects to database.
      *
@@ -393,7 +397,17 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function BeginTrans()
     {
-        return $this->_driver_begintrans();
+        $result = $this->_driver_begintrans();
+        if ($result !== false) {
+            $this->transactionActive = true;
+        }
+
+        return $result;
+    }
+
+    public function InTransaction(): bool
+    {
+        return $this->transactionActive;
     }
 
     /**
@@ -403,7 +417,13 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function CommitTrans()
     {
-        return $this->_driver_committrans();
+        $result = $this->_driver_committrans();
+        if ($result !== false) {
+            $this->transactionActive = false;
+            $this->ReleaseAttachmentLocks(array_keys($this->attachmentLocks));
+        }
+
+        return $result;
     }
 
     /**
@@ -413,7 +433,172 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function RollbackTrans()
     {
-        return $this->_driver_rollbacktrans();
+        $result = $this->_driver_rollbacktrans();
+        if ($result !== false) {
+            $this->transactionActive = false;
+            $this->attachmentCleanup = [];
+            $this->ReleaseAttachmentLocks(array_keys($this->attachmentLocks));
+        }
+
+        return $result;
+    }
+
+    /**
+     * Session locks, rather than row locks, also protect a digest without any
+     * references. Hold writer locks until the actual database transaction ends.
+     * PostgreSQL uses the two-integer advisory-lock namespace; MySQL lock names
+     * include the database name. Bound waits, including lock-order inversions
+     * between batches in an existing transaction.
+     */
+    protected function lockAttachmentDigest($md5sum): bool
+    {
+        if ($this->_dbtype == LMSDB::MYSQLI) {
+            $name = hash('sha256', $this->_dbname . ':lms-attachment:' . $md5sum);
+
+            return (string) $this->GetOne('SELECT GET_LOCK(?, 5)', [$name]) === '1';
+        }
+
+        if ($this->_dbtype == LMSDB::POSTGRESQL) {
+            $key = $this->attachmentLockKey($md5sum);
+            $deadline = microtime(true) + 5;
+            do {
+                $locked = $this->GetOne(
+                    'SELECT CASE WHEN pg_try_advisory_lock(CAST(? AS integer), CAST(? AS integer)) THEN 1 ELSE 0 END',
+                    $key
+                );
+                if ((string) $locked === '1') {
+                    return true;
+                }
+                if ((string) $locked !== '0') {
+                    return false;
+                }
+                usleep(50000);
+            } while (microtime(true) < $deadline);
+        }
+
+        return false;
+    }
+
+    private function attachmentLockKey($md5sum): array
+    {
+        $digest = md5('lms-attachment:' . $md5sum);
+        $key = [];
+        foreach ([0, 8] as $offset) {
+            $value = hexdec(substr($digest, $offset, 8));
+            $key[] = $value > 2147483647 ? $value - 4294967296 : $value;
+        }
+
+        return $key;
+    }
+
+    protected function unlockAttachmentDigest($md5sum)
+    {
+        if ($this->_dbtype == LMSDB::MYSQLI) {
+            $name = hash('sha256', $this->_dbname . ':lms-attachment:' . $md5sum);
+            $this->GetOne('SELECT RELEASE_LOCK(?)', [$name]);
+        } elseif ($this->_dbtype == LMSDB::POSTGRESQL) {
+            $this->GetOne(
+                'SELECT pg_advisory_unlock(CAST(? AS integer), CAST(? AS integer))',
+                $this->attachmentLockKey($md5sum)
+            );
+        }
+    }
+
+    public function AcquireAttachmentLocks(array $md5sums): bool
+    {
+        $md5sums = array_unique($md5sums);
+        sort($md5sums, SORT_STRING);
+        foreach ($md5sums as $md5sum) {
+            if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+                return false;
+            }
+        }
+
+        $acquired = [];
+        foreach ($md5sums as $md5sum) {
+            if (isset($this->attachmentLocks[$md5sum])) {
+                continue;
+            }
+
+            if (!$this->lockAttachmentDigest($md5sum)) {
+                // In an aborted PostgreSQL transaction, unlock must wait
+                // for rollback. Keep track of all acquired session locks.
+                if (!$this->transactionActive) {
+                    $this->ReleaseAttachmentLocks($acquired);
+                }
+                return false;
+            }
+
+            $this->attachmentLocks[$md5sum] = true;
+            $acquired[] = $md5sum;
+        }
+
+        return true;
+    }
+
+    public function ReleaseAttachmentLocks(array $md5sums)
+    {
+        if ($this->transactionActive) {
+            return;
+        }
+
+        foreach ($md5sums as $md5sum) {
+            if (isset($this->attachmentLocks[$md5sum])) {
+                $this->unlockAttachmentDigest($md5sum);
+                unset($this->attachmentLocks[$md5sum]);
+            }
+        }
+
+        $this->flushAttachmentCleanup();
+    }
+
+    /**
+     * Only queue digests after their database references have been removed.
+     * On rollback, discard the queue. After commit, check committed references
+     * again while holding the same lock as all attachment writers.
+     */
+    public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
+    {
+        if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+            return;
+        }
+
+        $this->attachmentCleanup[$md5sum] = $document || !empty($this->attachmentCleanup[$md5sum]);
+        $this->flushAttachmentCleanup();
+    }
+
+    private function flushAttachmentCleanup()
+    {
+        if ($this->transactionActive || !empty($this->attachmentLocks)) {
+            return;
+        }
+
+        $pending = $this->attachmentCleanup;
+        $this->attachmentCleanup = [];
+        foreach ($pending as $md5sum => $document) {
+            $md5sum = (string) $md5sum;
+            if (!$this->lockAttachmentDigest($md5sum)) {
+                // An orphan is preferable to unlinking a referenced file.
+                error_log('LMS: cannot lock attachment for cleanup: ' . $md5sum);
+                continue;
+            }
+
+            try {
+                $documents = $this->GetOne('SELECT COUNT(*) FROM documentattachments WHERE md5sum = ?', [$md5sum]);
+                $files = $this->GetOne('SELECT COUNT(*) FROM files WHERE md5sum = ?', [$md5sum]);
+                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
+                if ((string) $documents === '0') {
+                    if ($document) {
+                        @unlink($name . '.pdf');
+                    }
+                    if ((string) $files === '0') {
+                        @unlink($name);
+                    }
+                }
+            } finally {
+                $this->unlockAttachmentDigest($md5sum);
+            }
+        }
     }
 
     public function DeferCustomerBalanceUpdates(): bool

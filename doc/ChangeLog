@@ -1363,6 +1363,7 @@ version 28-git (????-??-??):
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
   - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
     sessions, the current session stays logged in [interduo]
+  - improvement: allow deleting individual files from attachment containers [interduo]
 
 version 27.0 (2021-08-20):
 

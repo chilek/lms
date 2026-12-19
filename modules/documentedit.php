@@ -323,10 +323,17 @@ if (isset($_POST['document'])) {
             foreach ($documentedit['attachments'] as $attachmentid => $attachment) {
                 if ($attachment['deleted'] && $document['attachments'][$attachmentid]['type'] < 1) {
                     $md5sum = $document['attachments'][$attachmentid]['md5sum'];
-                    if ($DB->GetOne('SELECT COUNT(*) FROM documentattachments WHERE md5sum = ?', array($md5sum)) <= 1) {
-                        @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum);
+                    $deleted = $DB->Execute(
+                        'DELETE FROM documentattachments WHERE id = ? AND docid = ?',
+                        [$attachmentid, $documentedit['id']]
+                    );
+                    if ($deleted === false) {
+                        $DB->RollbackTrans();
+                        die(trans('Cannot delete file!'));
                     }
-                    $DB->Execute('DELETE FROM documentattachments WHERE id = ?', array($attachmentid));
+                    if ($deleted) {
+                        $DB->ScheduleAttachmentCleanup($md5sum, true);
+                    }
 
                     if ($SYSLOG) {
                         $SYSLOG->AddMessage(

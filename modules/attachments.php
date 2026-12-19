@@ -72,6 +72,19 @@ if (isset($_GET['attachmentaction'])) {
 
             $LMS->DeleteFileContainer($containerId);
             break;
+        case 'deletefile':
+            $fileId = intval($_POST['fileid'] ?? 0);
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+                || empty($_GET['id'])
+                || empty($fileId)
+                || !$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)) {
+                access_denied();
+            }
+
+            if (!$LMS->DeleteFileFromContainer($containerId, $fileId)) {
+                die(trans('Cannot delete file!'));
+            }
+            break;
         case 'viewfile':
             $fileId = intval($_GET['fileid']);
             if (!$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)) {
