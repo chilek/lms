@@ -1363,6 +1363,9 @@ version 28-git (????-??-??):
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
   - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
     sessions, the current session stays logged in [interduo]
+  - enhancement: document location selected during document creation is stored and shown
+    on document list and in customer documents panel, document list can be filtered by
+    location, document location can be changed on document edit form [interduo]
 
 version 27.0 (2021-08-20):
 

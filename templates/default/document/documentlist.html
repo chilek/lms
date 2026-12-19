@@ -213,6 +213,18 @@
 						</SELECT>
 					</label>
 
+					{if !empty($locations)}
+					<label>
+						{trans("Location:")}
+						<select name="location" {tip text="Select document location"}>
+							<option value="0">{trans("— all —")}</option>
+							{foreach $locations as $location}
+								<option value="{$location.id}"{if $filter.location == $location.id} selected{/if}>{$location.location|escape}</option>
+							{/foreach}
+						</select>
+					</label>
+					{/if}
+
 					<A href="javascript:applyFilter();">&raquo;&raquo;&raquo;</A>
                     </form>
 				</div>
@@ -281,7 +293,7 @@
             {block name="documentlistpluginreference"}
             {/block}
 		</TD>
-		<TD class="nobr"><A href="?m=customerinfo&amp;id={$doc.customerid}">{$doc.name|truncate:40:"&hellip;":true}</A></TD>
+		<TD class="nobr"><A href="?m=customerinfo&amp;id={$doc.customerid}">{$doc.name|truncate:40:"&hellip;":true}</A>{if !empty($doc.location)}<br>{$doc.location|escape}{/if}</TD>
 		<TD class="lms-ui-buttons text-right nobr">
 			{buttons}
 				{if $doc.senddocuments && empty($doc.cancelled)}

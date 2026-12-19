@@ -213,6 +213,17 @@ if (isset($_POST['document'])) {
 
     $files = array();
 
+    if (!empty($document['assignment']['location_address_id'])
+        && (intval($document['assignment']['location_address_id']) <= 0
+            || empty($document['customerid'])
+            || !$DB->GetOne(
+                'SELECT 1 FROM customer_addresses WHERE customer_id = ? AND address_id = ?',
+                [$document['customerid'], intval($document['assignment']['location_address_id'])]
+            ))
+    ) {
+        $document['assignment']['location_address_id'] = null;
+    }
+
     if (!isset($_GET['ajax'])) {
         if (isset($document['reference']) && $document['reference']) {
             $document['reference'] = $DB->GetRow(
@@ -573,6 +584,9 @@ if (isset($_POST['document'])) {
             'reference' => empty($document['reference']) ? null : $document['reference']['id'],
             'template' => empty($document['templ']) ? null : $document['templ'],
             'commitflags' => $commit_flags,
+            'location_address_id' => !empty($document['assignment']['location_address_id'])
+                ? intval($document['assignment']['location_address_id'])
+                : null,
         ];
 
         $DB->Execute(
@@ -580,8 +594,8 @@ if (isset($_POST['document'])) {
             customerid, userid, name, address, zip, city, ten, ssn, divisionid,
             div_name, div_shortname, div_address, div_city, div_zip, div_countryid, div_ten, div_regon,
             div_account, div_inv_header, div_inv_footer, div_inv_author, div_inv_cplace, closed, fullnumber,
-            reference, template, commitflags)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            reference, template, commitflags, location_address_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             $args
         );
 

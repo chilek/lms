@@ -51,8 +51,10 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 				d.archived, d.adate, u3.name AS ausername, d.senddate,
 				d.cancelled,
 				d.cdate, u.name AS username, d.sdate, d.cuserid, u2.name AS cusername,
-				d.type AS doctype, d.template AS doctemplate, reference
+				d.type AS doctype, d.template AS doctemplate, reference,
+				d.location_address_id, la.location AS location
 			FROM documents d
+			LEFT JOIN vaddresses la ON la.id = d.location_address_id
 			LEFT JOIN documentcontents c ON c.docid = d.id
 			LEFT JOIN docrights r ON (d.type = r.doctype AND r.userid = ? AND (r.rights & ?) > 0)
 			LEFT JOIN vusers u ON u.id = d.userid
@@ -135,6 +137,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         $to = $params['to'] ?? 0;
         $status = $params['status'] ?? -1;
         $archived = $params['archived'] ?? -1;
+        $location = $params['location'] ?? 0;
         $limit = $params['limit'] ?? null;
         $offset = $params['offset'] ?? null;
         $count = isset($params['count']) && $params['count'];
@@ -277,7 +280,8 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                     .($from ? ' AND ' . $datefield . ' >= '.intval($from) : '')
                     .($to ? ' AND ' . $datefield . ' <= '.intval($to) : '')
                     . $status_sql
-                    . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived)),
+                    . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived))
+                    . ($location ? ' AND d.location_address_id = ' . intval($location) : ''),
                 array(
                     Auth::GetCurrentUser(),
                     DOCRIGHT_VIEW,
@@ -292,7 +296,8 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 				d.cancelled,
 				d.archived, d.adate, d.auserid, u3.name AS ausername,
 				d.name, d.customerid, d.sdate, d.cuserid, u2.name AS cusername,
-				u2.lastname AS clastname, d.reference, i.senddocuments
+				u2.lastname AS clastname, d.reference, i.senddocuments,
+				d.location_address_id, la.location AS location
 			FROM documentcontents
 			JOIN documents d ON (d.id = documentcontents.docid)
 			JOIN docrights r ON (d.type = r.doctype AND r.userid = ? AND (r.rights & ?) > 0)
@@ -300,6 +305,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 			LEFT JOIN vusers u2 ON u2.id = d.cuserid
 			LEFT JOIN vusers u3 ON u3.id = d.auserid
 			LEFT JOIN numberplans ON (d.numberplanid = numberplans.id)
+			LEFT JOIN vaddresses la ON la.id = d.location_address_id
 			LEFT JOIN (
 				SELECT DISTINCT c.id AS customerid, 1 AS senddocuments FROM customers c
 				JOIN customercontacts cc ON cc.customerid = c.id
@@ -324,6 +330,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             .($to ? ' AND ' . $datefield . ' <= '.intval($to) : '')
             . $status_sql
             . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived))
+            . ($location ? ' AND d.location_address_id = ' . intval($location) : '')
             .$sqlord
             . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
             . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
