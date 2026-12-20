@@ -24,13 +24,174 @@
  *  $Id$
  */
 
-if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation') && !ConfigHelper::checkPrivilege('reports')) {
+if (!ConfigHelper::checkPrivileges('helpdesk_advanced_operation', 'reports')) {
     access_denied();
 }
 
 $type = $_GET['type'] ?? '';
+// The report privileges grant access to user statistics, not to legacy reports.
+$canPrintLegacyReports = $type !== 'users'
+    && $access->checkRights('rtprint', array_diff($rights, ['helpdesk_advanced_operation', 'reports']), $global_allow);
+if ($type !== '' && $type !== 'users' && !$canPrintLegacyReports) {
+    access_denied();
+}
+
+if ($type === 'users' || $type === '') {
+    $queueList = $LMS->GetQueueList(['stats' => false]) ?: [];
+    $userQueues = [];
+    foreach ($queueList as $row) {
+        if ($LMS->GetUserRightsRT(Auth::GetCurrentUser(), $row['id']) & RT_RIGHT_READ) {
+            $userQueues[$row['id']] = $row['name'];
+        }
+    }
+}
 
 switch ($type) {
+    case 'users':
+        $layout['pagetitle'] = trans('User ticket statistics');
+        $requested = $_GET['queue'] ?? [];
+        $selected = [];
+        if ($requested !== '0' && $requested !== 0) {
+            foreach ((array) $requested as $value) {
+                $id = filter_var($value, FILTER_VALIDATE_INT);
+                if ($id === false || !isset($userQueues[$id])) {
+                    access_denied();
+                }
+                $selected[$id] = $id;
+            }
+        }
+        $queues = $selected ? array_intersect_key($userQueues, $selected) : $userQueues;
+        $detailQueue = filter_var($_GET['detailqueue'] ?? 0, FILTER_VALIDATE_INT);
+        if ($detailQueue === false || ($detailQueue && !isset($queues[$detailQueue]))) {
+            access_denied();
+        }
+        $from = $_GET['datefrom'] ?? date('Y/m/01');
+        $to = $_GET['dateto'] ?? date('Y/m/d');
+        $start = is_string($from) ? date_to_timestamp($from) : null;
+        $end = is_string($to) ? date_to_timestamp($to) : null;
+        $valid = $start !== null && $end !== null && $start <= $end;
+        $metrics = [
+            'closed' => trans('Closed in period'),
+            'owner' => trans('Owner of active tickets'),
+            'verifier' => trans('Verifier of active tickets'),
+            'new' => trans('New tickets'),
+            'open' => trans('Open tickets'),
+            'overdue' => trans('Past deadline'),
+            'expired' => trans('Expired status'),
+        ];
+        $queueMetrics = ['new' => $metrics['new'], 'open' => $metrics['open'],
+            'urgent' => trans('Urgent tickets'), 'unscheduled' => trans('Expired without a scheduled event')];
+        $users = $details = $queueTotals = $userGroups = $userNames = [];
+        $user = filter_input(INPUT_GET, 'user', FILTER_VALIDATE_INT);
+        $metric = $_GET['metric'] ?? '';
+        $queueDetail = ($_GET['scope'] ?? '') === 'queues';
+        $groupDetail = ($_GET['scope'] ?? '') === 'group';
+        $groupId = filter_var($_GET['group'] ?? null, FILTER_VALIDATE_INT);
+        $detail = is_string($metric) && ($queueDetail ? isset($queueMetrics[$metric])
+            : ($groupDetail || $user) && isset($metrics[$metric]));
+        if ($valid && $queues) {
+            $userGroups = $LMS->getAllUserGroups();
+            $userGroups[0] = ['name' => trans('without group')];
+            if ($groupDetail && ($groupId === false || !isset($userGroups[$groupId]))) {
+                access_denied();
+            }
+            $memberships = [];
+            foreach ($DB->GetAll('SELECT userid, usergroupid FROM userassignments') ?: [] as $assignment) {
+                if (isset($userGroups[$assignment['usergroupid']])) {
+                    $memberships[$assignment['userid']][] = (int) $assignment['usergroupid'];
+                }
+            }
+            $groupTickets = [];
+            $userNames = array_column($LMS->GetUserNames(['withDeleted' => true]) ?: [], 'name', 'id');
+            $record = function (
+                $userid,
+                $qid,
+                $role,
+                $ticket
+            ) use (
+                &$users,
+                &$details,
+                &$queueTotals,
+                &$groupTickets,
+                $memberships,
+                $userNames,
+                $queues,
+                $detailQueue,
+                $user,
+                $metric,
+                $detail,
+                $queueDetail,
+                $groupDetail,
+                $groupId
+            ) {
+                if (!$userid || !isset($queues[$qid]) || ($detailQueue && $detailQueue != $qid)) {
+                    return;
+                }
+                $summary = $userid === 'queues';
+                $groups = $summary ? [] : ($memberships[$userid] ?? [0]);
+                if ($detail) {
+                    $matches = $groupDetail ? in_array($groupId, $groups, true)
+                        : ($queueDetail ? $summary : !$summary && $userid == $user);
+                    if ($role == $metric && $matches) {
+                        $details[$ticket['id']] = ['subject' => $ticket['subject'], 'queue' => $queues[$qid]];
+                    }
+                    return;
+                }
+                if ($summary) {
+                    $queueTotals[$role] = ($queueTotals[$role] ?? 0) + 1;
+                    return;
+                }
+                foreach ($groups as $gid) {
+                    $groupTickets[$gid][$role][$ticket['id']] = true;
+                }
+                if (!isset($users[$userid])) {
+                    $users[$userid] = ['name' => $userNames[$userid] ?? '#' . $userid, 'total' => [], 'queues' => []];
+                }
+                $row = &$users[$userid];
+                $row['total'][$role] = ($row['total'][$role] ?? 0) + 1;
+                $row['queues'][$qid][$role] = ($row['queues'][$qid][$role] ?? 0) + 1;
+            };
+            $LMS->collectUserTicketStatistics(
+                $userQueues,
+                $start,
+                strtotime('+1 day', $end),
+                $record,
+                !$detail
+            );
+            uasort($users, function ($a, $b) {
+                return strnatcasecmp($a['name'], $b['name']);
+            });
+            if (!$detail) {
+                foreach (array_keys($users) as $uid) {
+                    foreach ($memberships[$uid] ?? [0] as $gid) {
+                        $userGroups[$gid]['members'][] = $uid;
+                    }
+                }
+                $userGroups = array_filter($userGroups, function ($group) {
+                    return !empty($group['members']);
+                });
+                foreach ($userGroups as $gid => $group) {
+                    $userGroups[$gid]['total'] = array_map('count', $groupTickets[$gid]);
+                }
+            }
+        }
+        $reportUrl = '?m=rtprint&type=users&' . http_build_query([
+            'datefrom' => is_string($from) ? $from : '', 'dateto' => is_string($to) ? $to : '',
+            'queue' => array_values($selected),
+        ]);
+        $SMARTY->assign([
+            'queues' => $queues, 'datefrom' => is_string($from) ? $from : '',
+            'dateto' => is_string($to) ? $to : '', 'valid' => $valid, 'users' => $users,
+            'metrics' => $metrics, 'details' => $details, 'detail' => $detail, 'reportUrl' => $reportUrl,
+            'queueMetrics' => $queueMetrics, 'queueTotals' => $queueTotals, 'userGroups' => $userGroups,
+            'canViewTicket' => $detail && $access->checkRights('rtticketview', $rights),
+            'detailTitle' => !$detail ? '' : ($queueDetail ? $queueMetrics[$metric]
+                : ($groupDetail ? ($userGroups[$groupId]['name'] ?? '') : ($userNames[$user] ?? '#' . $user))
+                    . ' — ' . $metrics[$metric]),
+        ]);
+        $SMARTY->display('rt/rtprintusers.html');
+        break;
+
     case 'stats':
         /******************************************/
 
@@ -325,15 +486,17 @@ switch ($type) {
         break;
 
     default:
-        $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());
-
         $layout['pagetitle'] = trans('Reports');
 
-        if (!ConfigHelper::checkConfig('phpui.big_networks')) {
-            $SMARTY->assign('customers', $LMS->GetCustomerNames());
+        if ($canPrintLegacyReports) {
+            if (!ConfigHelper::checkConfig('phpui.big_networks')) {
+                $SMARTY->assign('customers', $LMS->GetCustomerNames());
+            }
+            $SMARTY->assign('queues', $queueList ?? $LMS->GetQueueList(['stats' => false]));
+            $SMARTY->assign('categories', $LMS->GetUserCategories(Auth::GetCurrentUser()));
         }
-        $SMARTY->assign('queues', $LMS->GetQueueList(array('stats' => false)));
-        $SMARTY->assign('categories', $categories);
+        $SMARTY->assign('userQueues', $userQueues ?? []);
+        $SMARTY->assign('canPrintLegacyReports', $canPrintLegacyReports);
         $SMARTY->display('rt/rtprintindex.html');
         break;
 }
