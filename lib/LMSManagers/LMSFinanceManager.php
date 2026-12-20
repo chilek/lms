@@ -1994,18 +1994,9 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
     public function DeleteArchiveTradeDocument($id)
     {
-        $md5sum = $this->db->GetOne('SELECT md5sum FROM documentattachments WHERE docid = ?', array($id));
-        if (!empty($md5sum)) {
-            $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-            if ($document_manager->DocumentAttachmentExists($md5sum) <= 1
-                && !$file_manager->FileExists($md5sum)) {
-                @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2)
-                    . DIRECTORY_SEPARATOR . $md5sum);
-            }
-        }
+        $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+        $document_manager->deleteDocumentAttachments($id);
 
-        $this->db->Execute('DELETE FROM documentattachments WHERE docid = ?', array($id));
         $this->db->Execute('UPDATE documents SET archived = 0, adate = 0, auserid = NULL
 			WHERE id = ?', array($id));
     }

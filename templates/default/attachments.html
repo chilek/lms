@@ -83,18 +83,22 @@
                     <a href="#" class="toggle-file-list" data-container-id="{$container.id}" title="{trans("Show file list")}">
                         <img src="img/asc_order.gif">
                     </a>
-                    <div id="files-{$container.id}" style="display: none;" class="files">
+                    <form id="files-{$container.id}" style="display: none;" class="files" method="post"
+                            action="?m=attachments&attachmentaction=deletefile&type={$attachmenttype}&id={$container.id}{if isset($restore)}&restore=1&resourceid={$attachmentresourceid}{/if}">
+                        <input type="hidden" name="fileid">
                         {foreach $container.files as $file}
                             {documentview
                                 id="{$container.id}-{$file.id}"
                                 type=$file.contenttype
-                                name=$file.filename
+                                name=$file.filename|escape
                                 url="?m=attachments&attachmentaction=viewfile&type={$attachmenttype}&id={$container.id}&fileid={$file.id}"
                                 external=true
                             }
+                            {button class="container-file-del" icon="delete" tip="Delete file"
+                                value=$file.id data_filename=$file.filename|escape}
                             <br>
                         {/foreach}
-                    </div>
+                    </form>
                 </div>
             </div>
             {foreachelse}
