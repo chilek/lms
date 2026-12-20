@@ -632,7 +632,7 @@ if (isset($options['update'])) {
 
     if ($tmp_terc_data) {
         foreach ($tmp_terc_data as $k => $v) {
-            $key = $v['woj'].':'.$v['pow'].':'.$v['gmi'].':'.$v['rodz'];
+            $key = $v['woj'] . ':' . $v['pow'] . ':' . $v['gmi'] . ':' . $v['rodz'];
 
             $terc[ $key ] = array(
                 'id'    => $v['id'],
@@ -835,7 +835,7 @@ if (isset($options['update'])) {
     //==============================================================================
 
     if (!$quiet) {
-        echo 'TERC inserted/updated/deleted = '.$terc_insert.'/'.$terc_update.'/'.$terc_delete . PHP_EOL;
+        echo 'TERC inserted/updated/deleted = ' . $terc_insert . '/' . $terc_update . '/' . $terc_delete . PHP_EOL;
         echo '---' . PHP_EOL;
     }
 
@@ -967,7 +967,7 @@ if (isset($options['update'])) {
         foreach ($tmp_simc_data as $k => $v) {
             $simc[$v['sym']] = array(
                 'id'     => $v['id'],
-                'key'    => $v['woj'].':'.$v['pow'].':'.$v['gmi'].':'.$v['rodz_gmi'],
+                'key'    => $v['woj'] . ':' . $v['pow'] . ':' . $v['gmi'] . ':' . $v['rodz_gmi'],
                 'nazwa'  => $v['nazwa'],
                 'rodz_mi' => $v['rodz_mi'],
                 'sym'    => $v['sym'],
@@ -1015,7 +1015,7 @@ if (isset($options['update'])) {
             continue;
         }
 
-        $key   = $row['woj'].':'.$row['pow'].':'.$row['gmi'].':'.$row['rodz_gmi'];
+        $key   = $row['woj'] . ':' . $row['pow'] . ':' . $row['gmi'] . ':' . $row['rodz_gmi'];
         $rodz_mi = $row['rm'];
         $id    = $row['sym'];
         $data  = $simc[$id] ?? null;
@@ -1135,7 +1135,7 @@ if (isset($options['update'])) {
     //==============================================================================
 
     if (!$quiet) {
-        echo 'SIMC inserted/updated/deleted = '.$simc_insert.'/'.$simc_update.'/'.$simc_delete . PHP_EOL;
+        echo 'SIMC inserted/updated/deleted = ' . $simc_insert . '/' . $simc_update . '/' . $simc_delete . PHP_EOL;
         echo '---' . PHP_EOL;
     }
 
@@ -1202,7 +1202,7 @@ if (isset($options['update'])) {
 
         $row['nazwa_1'] = trim($row['nazwa_1']);
         $row['nazwa_2'] = trim($row['nazwa_2']);
-        $key    = $row['sym_ul'].':'.$row['sym'];
+        $key    = $row['sym_ul'] . ':' . $row['sym'];
         $data   = $ulic[$key] ?? null;
         $row['cecha'] = mb_strtolower($row['cecha']);
 
@@ -1262,7 +1262,7 @@ if (isset($options['update'])) {
     //==============================================================================
 
     if (!$quiet) {
-        echo 'ULIC inserted/updated/deleted = '.$ulic_insert.'/'.$ulic_update.'/'.$ulic_delete . PHP_EOL;
+        echo 'ULIC inserted/updated/deleted = ' . $ulic_insert . '/' . $ulic_update . '/' . $ulic_delete . PHP_EOL;
         echo '---' . PHP_EOL;
     }
 

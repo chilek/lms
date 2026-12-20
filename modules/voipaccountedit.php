@@ -183,7 +183,7 @@ if (isset($_POST['voipaccountedit'])) {
 
     if (!$error && !$warning) {
         $LMS->VoipAccountUpdate($voipaccountedit);
-        $SESSION->redirect('?m=voipaccountinfo&id='.$voipaccountedit['id']);
+        $SESSION->redirect('?m=voipaccountinfo&id=' . $voipaccountedit['id']);
         die;
     }
 }

@@ -48,24 +48,24 @@ function GetDomainList($search, $customer = '', $order = 'name,asc')
     }
 
     if (!empty($search['domain'])) {
-        $where[] = 'd.name ?LIKE? '.$DB->Escape('%'.$search['domain'].'%');
+        $where[] = 'd.name ?LIKE? ' . $DB->Escape('%' . $search['domain'] . '%');
     }
     if (!empty($search['description'])) {
-        $where[] = 'd.description ?LIKE? '.$DB->Escape('%'.$search['description'].'%');
+        $where[] = 'd.description ?LIKE? ' . $DB->Escape('%' . $search['description'] . '%');
     }
     if ($customer != '') {
-        $where[] = 'd.ownerid = '.intval($customer);
+        $where[] = 'd.ownerid = ' . intval($customer);
     }
 
-    $where = isset($where) ? 'WHERE '.implode(' AND ', $where) : '';
+    $where = isset($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
         $list = $DB->GetAll('SELECT d.id AS id, d.name AS name, d.description,
 	                d.ownerid, (SELECT COUNT(*) FROM passwd WHERE domainid = d.id) AS cnt, '
-            .$DB->Concat('lastname', "' '", 'c.name').' AS customername
+            . $DB->Concat('lastname', "' '", 'c.name') . ' AS customername
 			FROM domains d
 			LEFT JOIN customers c ON (d.ownerid = c.id) '
-            .$where
-            .($sqlord != '' ? $sqlord : ''));
+            . $where
+            . ($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
     $list['order'] = $order;

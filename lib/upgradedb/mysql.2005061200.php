@@ -57,7 +57,7 @@ if ($taxes = $this->GetCol("SELECT taxvalue FROM temp_union GROUP BY taxvalue"))
             $this->Execute("UPDATE tariffs SET taxid=? WHERE taxvalue IS NULL", array($i));
             $this->Execute("UPDATE invoicecontents SET taxid=? WHERE taxvalue IS NULL", array($i));
         } else {
-            $this->Execute("INSERT INTO taxes (value, taxed, label) VALUES(?,1,?)", array($tax, $tax.' %'));
+            $this->Execute("INSERT INTO taxes (value, taxed, label) VALUES(?,1,?)", array($tax, $tax . ' %'));
             $this->Execute("UPDATE cash SET taxid=? WHERE taxvalue=?", array($i, $tax));
             $this->Execute("UPDATE tariffs SET taxid=? WHERE taxvalue=?", array($i, $tax));
             $this->Execute("UPDATE invoicecontents SET taxid=? WHERE taxvalue=?", array($i, $tax));

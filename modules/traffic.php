@@ -39,8 +39,8 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
         $params = $LMS->GetNetworkParams($net);
         $params['address']++;
         $params['broadcast']--;
-        $net = ' AND (( ipaddr > '.$params['address'].' AND ipaddr < '.$params['broadcast'].')
-			OR ( ipaddr_pub > '.$params['address'].' AND ipaddr_pub < '.$params['broadcast'].')) ';
+        $net = ' AND (( ipaddr > ' . $params['address'] . ' AND ipaddr < ' . $params['broadcast'] . ')
+			OR ( ipaddr_pub > ' . $params['address'] . ' AND ipaddr_pub < ' . $params['broadcast'] . ')) ';
     } else {
         $net = '';
     }
@@ -67,7 +67,7 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
 
     // limits
     if ($limit > 0) {
-        $limit = ' LIMIT '.intval($limit);
+        $limit = ' LIMIT ' . intval($limit);
     } else {
         $limit = '';
     }
@@ -78,11 +78,11 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
 		    FROM stats 
 		    LEFT JOIN nodes ON stats.nodeid = nodes.id 
 		    WHERE '
-            .$dt
-            .$net
-            .($customerid ? ' AND ownerid = '.intval($customerid) : '')
-            .' GROUP BY nodeid, name, ipaddr'
-            .$order.$limit;
+            . $dt
+            . $net
+            . ($customerid ? ' AND ownerid = ' . intval($customerid) : '')
+            . ' GROUP BY nodeid, name, ipaddr'
+            . $order . $limit;
 
     // get results
     if ($traffic = $DB->GetAll($query)) {
@@ -94,8 +94,8 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
             $traffic['download']['data'][] = $row['download'];
             $traffic['upload']['avg'][] = $row['upload']*8/($delta*1000);
             $traffic['download']['avg'][] = $row['download']*8/($delta*1000);
-            $traffic['upload']['name'][] = ($row['name'] ?: trans('unknown').' (ID: '.$row['nodeid'].')');
-            $traffic['download']['name'][] = ($row['name'] ?: trans('unknown').' (ID: '.$row['nodeid'].')');
+            $traffic['upload']['name'][] = ($row['name'] ?: trans('unknown') . ' (ID: ' . $row['nodeid'] . ')');
+            $traffic['download']['name'][] = ($row['name'] ?: trans('unknown') . ' (ID: ' . $row['nodeid'] . ')');
             $traffic['upload']['ipaddr'][] = $row['ip'];
             $traffic['download']['nodeid'][] = $row['nodeid'];
             $traffic['upload']['nodeid'][] = $row['nodeid'];

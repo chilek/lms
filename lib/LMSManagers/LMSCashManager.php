@@ -590,7 +590,7 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
             foreach (array('srcaccount', 'dstaccount', 'customername', 'cid', 'extid') as $replace_symbol) {
                 $variable = ${$replace_symbol};
                 $variable = isset($variable) && strlen($variable) ? $variable : trans('none');
-                $comment = str_replace('%'. $replace_symbol . '%', $variable, $comment);
+                $comment = str_replace('%' . $replace_symbol . '%', $variable, $comment);
             }
 
             // insert optional string here (for now?) so we can easily see it in GUI

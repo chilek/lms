@@ -102,10 +102,10 @@ if (isset($_POST['domainadd'])) {
                 'INSERT INTO records(domain_id,name,ttl,type,prio,content)
 				VALUES (?, ?, ?, \'SOA\', 0, ?)',
                 array($lid, $domainadd['name'], ConfigHelper::getConfig('zones.default_ttl'),
-                    ConfigHelper::getConfig('zones.master_dns').' '.ConfigHelper::getConfig('zones.hostmaster_mail').' '
-                    .date('Ymd').'00 '.ConfigHelper::getConfig('zones.ttl_refresh').' '
-                    .ConfigHelper::getConfig('zones.ttl_retry').' '.ConfigHelper::getConfig('zones.ttl_expire').' '
-                    .ConfigHelper::getConfig('zones.ttl_minimum'))
+                    ConfigHelper::getConfig('zones.master_dns') . ' ' . ConfigHelper::getConfig('zones.hostmaster_mail') . ' '
+                    . date('Ymd') . '00 ' . ConfigHelper::getConfig('zones.ttl_refresh') . ' '
+                    . ConfigHelper::getConfig('zones.ttl_retry') . ' ' . ConfigHelper::getConfig('zones.ttl_expire') . ' '
+                    . ConfigHelper::getConfig('zones.ttl_minimum'))
             );
 
             $DB->Execute(
@@ -122,7 +122,7 @@ if (isset($_POST['domainadd'])) {
                     ConfigHelper::getConfig('zones.slave_dns'))
             );
 
-            if ($tlds[count($tlds)-2].$tlds[count($tlds)-1] != 'in-addrarpa') {
+            if ($tlds[count($tlds)-2] . $tlds[count($tlds)-1] != 'in-addrarpa') {
                 $DB->Execute(
                     'INSERT INTO records(domain_id,name,ttl,type,prio,content)
 					VALUES (?, ?, ?, \'A\', 0, ?)',
@@ -132,13 +132,13 @@ if (isset($_POST['domainadd'])) {
                 $DB->Execute(
                     'INSERT INTO records(domain_id,name,ttl,type,prio,content)
 					VALUES (?, ?, ?, \'A\', 0, ?)',
-                    array($lid,'www.'.$domainadd['name'], ConfigHelper::getConfig('zones.default_ttl'),
+                    array($lid,'www.' . $domainadd['name'], ConfigHelper::getConfig('zones.default_ttl'),
                         $domainadd['ipwebserver'])
                 );
                 $DB->Execute(
                     'INSERT INTO records(domain_id,name,ttl,type,prio,content)
 					VALUES (?, ?, ?, \'A\', 0, ?)',
-                    array($lid, 'mail.'.$domainadd['name'], ConfigHelper::getConfig('zones.default_ttl'),
+                    array($lid, 'mail.' . $domainadd['name'], ConfigHelper::getConfig('zones.default_ttl'),
                         $domainadd['ipmailserver'])
                 );
                 $DB->Execute(

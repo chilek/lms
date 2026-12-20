@@ -66,7 +66,7 @@ if (isset($_POST['nodegroupadd'])) {
             if (isset($nodegroupadd['reuse'])) {
                 $nodegroupadd = array('reuse' => 1);
             } else {
-                $SESSION->redirect('?m=nodegrouplist&id='.$id);
+                $SESSION->redirect('?m=nodegrouplist&id=' . $id);
             }
         }
     }

@@ -31,7 +31,7 @@ if ($schema) {
         'INSERT INTO promotionschemas (name, description, data, length, promotionid, datefrom, dateto, disabled)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         array(
-            $schema['name'] . ' ('.trans('copy').')',
+            $schema['name'] . ' (' . trans('copy') . ')',
             $schema['description'],
             $schema['data'],
             $schema['length'],

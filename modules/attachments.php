@@ -88,7 +88,7 @@ if (isset($_GET['attachmentaction'])) {
                 if (!isset($_GET['save'])) {
                     if ($pdf) {
                         header('Content-Type: ' . $file['contenttype']);
-                        header('Content-Disposition: inline; filename="'.$file['filename'] . '"');
+                        header('Content-Disposition: inline; filename="' . $file['filename'] . '"');
                         header('Content-Transfer-Encoding: binary');
                         header('Content-Length: ' . filesize($file['filepath']));
                     } else {

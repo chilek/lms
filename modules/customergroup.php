@@ -157,8 +157,8 @@ if ($action == 'delete') {
         }
     } elseif ($oper=='2' || $oper=='3') {
         $SESSION->redirect('?' . preg_replace('/&[a-z]*id=[0-9]+/i', '', $SESSION->remove_history_entry()) . '&id=' . $_GET['id']
-            .(isset($customerassignments['membersnetid']) && $customerassignments['membersnetid'] != '0' ? '&membersnetid='.$customerassignments['membersnetid'] : '')
-            .(isset($customerassignments['othersnetid']) && $customerassignments['othersnetid'] != '0' ? '&othersnetid='.$customerassignments['othersnetid'] : ''));
+            . (isset($customerassignments['membersnetid']) && $customerassignments['membersnetid'] != '0' ? '&membersnetid=' . $customerassignments['membersnetid'] : '')
+            . (isset($customerassignments['othersnetid']) && $customerassignments['othersnetid'] != '0' ? '&othersnetid=' . $customerassignments['othersnetid'] : ''));
     }
 }
 

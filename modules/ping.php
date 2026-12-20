@@ -106,7 +106,7 @@ function refresh($params)
                         $oldreceived + $matches[2],
                         $matches[3],
                         $matches[4]
-                    ).'<br>';
+                    ) . '<br>';
                     $times[] = $matches[4];
                 } elseif ($type == 2) {
                     $output .= trans(
@@ -114,13 +114,13 @@ function refresh($params)
                         $ipaddr,
                         $matches[1],
                         $matches[2]
-                    ).'<br>';
+                    ) . '<br>';
                     $times[] = $matches[2];
                 }
             }
         }
     } else {
-        $output = trans('Destination Host Unreachable').'<br>';
+        $output = trans('Destination Host Unreachable') . '<br>';
     }
     if (empty($received)) {
         $received = '0';

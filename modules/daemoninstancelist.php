@@ -28,12 +28,12 @@ function GetInstanceList($hostid)
 {
     global $DB;
 
-    $where = $hostid ? 'WHERE hostid = '.intval($hostid) : '';
+    $where = $hostid ? 'WHERE hostid = ' . intval($hostid) : '';
 
     return $DB->GetAll('SELECT daemoninstances.id AS id, daemoninstances.name AS name, daemoninstances.description AS description, 
 			module, crontab, priority, disabled, hosts.name AS hostname
 			FROM daemoninstances LEFT JOIN hosts ON hosts.id = hostid '
-            .$where.
+            . $where .
             ' ORDER BY hostname, priority, name');
 }
 

@@ -182,7 +182,7 @@ class LMSPluginManager extends Subject implements SubjectInterface
      */
     public function enablePlugin($name, $enable)
     {
-        $this->executeHook(($enable ? 'enable' : 'disable') .'_plugin', $name);
+        $this->executeHook(($enable ? 'enable' : 'disable') . '_plugin', $name);
         if (in_array($name, $this->new_style_plugins)) {
             $this->new_style_plugins[$name]['enabled'] = $enable;
         } else {

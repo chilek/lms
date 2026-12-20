@@ -98,7 +98,7 @@ if (array_key_exists('config-file', $options)) {
 }
 
 if (!$quiet) {
-    echo "Using file ".$CONFIG_FILE." as config." . PHP_EOL;
+    echo "Using file " . $CONFIG_FILE . " as config." . PHP_EOL;
 }
 define('CONFIG_FILE', $CONFIG_FILE);
 
@@ -110,14 +110,14 @@ $info = (array_key_exists('info', $options) ? $options['info'] : null);
 $group = (array_key_exists('group', $options) ? $options['group'] : null);
 
 if (!is_readable($CONFIG_FILE)) {
-    die("Unable to read configuration file [".$CONFIG_FILE."]!" . PHP_EOL);
+    die("Unable to read configuration file [" . $CONFIG_FILE . "]!" . PHP_EOL);
 }
 
 $CONFIG = (array) parse_ini_file($CONFIG_FILE, true);
 
 // Check for configuration vars and set default values
 $CONFIG['directories']['sys_dir'] = (!isset($CONFIG['directories']['sys_dir']) ? getcwd() : $CONFIG['directories']['sys_dir']);
-$CONFIG['directories']['lib_dir'] = (!isset($CONFIG['directories']['lib_dir']) ? $CONFIG['directories']['sys_dir'].'/lib' : $CONFIG['directories']['lib_dir']);
+$CONFIG['directories']['lib_dir'] = (!isset($CONFIG['directories']['lib_dir']) ? $CONFIG['directories']['sys_dir'] . '/lib' : $CONFIG['directories']['lib_dir']);
 
 define('SYS_DIR', $CONFIG['directories']['sys_dir']);
 define('LIB_DIR', $CONFIG['directories']['lib_dir']);
@@ -193,7 +193,7 @@ function parse_data($id, $tresc, $customer)
             foreach ($last10_array as $r) {
                     $last10 .= date("Y/m/d | ", $r['time']);
                     $last10 .= sprintf("%20s | ", sprintf(Localisation::getCurrentMoneyFormat(), $r['value']));
-                    $last10 .= $r['comment']."\n";
+                    $last10 .= $r['comment'] . "\n";
             }
         }
             $tresc = str_replace('%last_10_in_a_table', $last10, $tresc);
@@ -232,7 +232,7 @@ function send_email($msgid, $cid, $rmail, $rname, $subject, $body)
     'Subject' => $subject, 'X-msgid' => $DB->GetLastInsertID('messageitems'),
     'X-customerid' => $cid, 'Return-receipt-to' => $mail_from);
     if ($footer!='') {
-        $body.="\n\n".$footer."\n";
+        $body.="\n\n" . $footer . "\n";
     }
     $result = $LMS->SendMail($rmail, $headers, $body);
 
@@ -308,7 +308,7 @@ function send_message($mode, $id, $message, $msgid, $oplata = 0)
         $sms=0;
         if (!is_array($customer['contacts'])) {
             if ($test) {
-                return($message." Brak nr telefonów!\n");
+                return($message . " Brak nr telefonów!\n");
             }
         }
         foreach ($customer['contacts'] as $contact) {
@@ -317,7 +317,7 @@ function send_message($mode, $id, $message, $msgid, $oplata = 0)
                 if (!$test) {
                     $result=send_sms($msgid, $customer['id'], $contact['phone'], $data);
                 }
-                $message.=' '.$contact['phone'];
+                $message.=' ' . $contact['phone'];
                 if ($oplata) {
                     if (!$test) {
                         $add=array(
@@ -351,7 +351,7 @@ function send_message($mode, $id, $message, $msgid, $oplata = 0)
             foreach ($groups as $group) {
                 if ($group['name']=='SILENT') {
                     //return(''); #opcja:
-                    return("S ".$message."\n");
+                    return("S " . $message . "\n");
                 }
             }
         }
@@ -365,10 +365,10 @@ function send_message($mode, $id, $message, $msgid, $oplata = 0)
         }
         if (!$access) {
             //return(''); #opcja:
-            $message="! ".$message."\n";
+            $message="! " . $message . "\n";
         } elseif ($warning and !$force) {
             //return(''); #opcja:
-            $message="* ".$message."\n";
+            $message="* " . $message . "\n";
         } else {
             if (!$test) {
                 $DB->Execute(
@@ -382,12 +382,12 @@ function send_message($mode, $id, $message, $msgid, $oplata = 0)
             }
             if ($force) {
                 if ($warning) {
-                    $message="F ".$message."\n";
+                    $message="F " . $message . "\n";
                 } else {
-                    $message="  ".$message."\n";
+                    $message="  " . $message . "\n";
                 }
             } else {
-                $message="  ".$message."\n";
+                $message="  " . $message . "\n";
             }
         }
     }
@@ -433,7 +433,7 @@ if (isset($group)) {
         echo "Grupa $group nie istnieje!\n";
         exit(0);
     }
-    echo "Wysyłanie powiadomień do grupy '$group' [".$groups[0]['id']."]\n";
+    echo "Wysyłanie powiadomień do grupy '$group' [" . $groups[0]['id'] . "]\n";
     $customers=$DB->GetAll(
         "SELECT * FROM vcustomerassignments WHERE customergroupid = ?",
         [
@@ -476,7 +476,7 @@ if (isset($group)) {
                     } else {
                         $covenant+=$assignment['discounted_value'];
                     }
-                    if (preg_match('/'.ConfigHelper::getConfig('finances.tariff_regexp').'/i', $assignment['name'])) {
+                    if (preg_match('/' . ConfigHelper::getConfig('finances.tariff_regexp') . '/i', $assignment['name'])) {
                         $oplata=1;
                     }
                 }
@@ -485,17 +485,17 @@ if (isset($group)) {
         if ($covenant>0 and $balance<0 and $balance<=-$covenant*$divisor) {
             $ilosc++;
             $razem+=$balance;
-            $message=sprintf("%4d %-50s saldo:%8.2f (abo:%8.2f) ", $customer['id'], $customer['lastname'].' '.$customer['name'], $balance, $covenant);
+            $message=sprintf("%4d %-50s saldo:%8.2f (abo:%8.2f) ", $customer['id'], $customer['lastname'] . ' ' . $customer['name'], $balance, $covenant);
             $tresc.=send_message($mode, $customer['id'], $message, $msgid, $oplata);
         }
     }
-    $tresc=sprintf("Łącznie %d klientów na kwotę %2.2f:", $ilosc, -$razem)."\n".$tresc;
-    $tytul=ucfirst($mode).' o zadłużeniu: ';
+    $tresc=sprintf("Łącznie %d klientów na kwotę %2.2f:", $ilosc, -$razem) . "\n" . $tresc;
+    $tytul=ucfirst($mode) . ' o zadłużeniu: ';
     //if ($divisor>0)
     $tytul.=sprintf('%3d%%|%4d|%9.2f', $divisor*100, $ilosc, -$razem);
     if ($test) {
-        echo $tytul."\n".$tresc;
-        $tytul='TEST: '.$tytul;
+        echo $tytul . "\n" . $tresc;
+        $tytul='TEST: ' . $tytul;
     }
     if (!$test) {
         $to=$mail_to;

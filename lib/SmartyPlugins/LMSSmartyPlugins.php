@@ -143,7 +143,7 @@ class LMSSmartyPlugins
 
         if (function_exists('get_currency_value') && !$locked) {
             $result = '<select class="' . (!$selected ? 'lms-ui-warning' : '')
-                .'" name="' . $elementname . '" ' . $elemid
+                . '" name="' . $elementname . '" ' . $elemid
                 . self::tipFunction(array('text' => !$selected ? 'Select currency and save' : 'Select currency'), $template)
                 . (isset($params['form']) ? ' form="' . $params['form'] . '"' : '') . '>';
             foreach ($currencies as $currency) {
@@ -706,9 +706,9 @@ class LMSSmartyPlugins
 
             foreach ($countries as $v) {
                 if (isset($params['location_country_id']) && $v['id'] == $params['location_country_id']) {
-                    echo '<option value="'.$v['id'].'" data-ccode="' . $v['ccode'] . '" selected>' . trans($v['name']) . '</option>' ;
+                    echo '<option value="' . $v['id'] . '" data-ccode="' . $v['ccode'] . '" selected>' . trans($v['name']) . '</option>' ;
                 } else {
-                    echo '<option value="'.$v['id'].'" data-ccode="' . $v['ccode'] . '">' . trans($v['name']) . '</option>' ;
+                    echo '<option value="' . $v['id'] . '" data-ccode="' . $v['ccode'] . '">' . trans($v['name']) . '</option>' ;
                 }
             }
 
@@ -935,7 +935,7 @@ class LMSSmartyPlugins
         if (isset($params['popup']) && $popup = $params['popup']) {
             if (is_array($params)) {
                 foreach ($params as $paramid => $paramval) {
-                    $popup = str_replace('$'.$paramid, $paramval ?? '', $popup);
+                    $popup = str_replace('$' . $paramid, $paramval ?? '', $popup);
                 }
             }
 
@@ -1671,8 +1671,8 @@ class LMSSmartyPlugins
                 . (isset($params['customer_selector']) ? ' data-customer-selector="' . $params['customer_selector'] . '"' : '')
                 . (isset($params['cdate_selector']) ? ' data-cdate-selector="' . $params['cdate_selector'] . '"' : '')
                 . (isset($params['reference_selector']) ? ' data-reference-selector="' . $params['reference_selector'] . '"' : '')
-                . ' data-plan-document-type="'. $params['planDocumentType'] .'"'
-                . ' data-plan-customer-id="'. $params['customer_id'] .'"'
+                . ' data-plan-document-type="' . $params['planDocumentType'] . '"'
+                . ' data-plan-customer-id="' . $params['customer_id'] . '"'
                 . '>' . PHP_EOL;
 
         //<editor-fold desc="number">
@@ -1815,9 +1815,9 @@ class LMSSmartyPlugins
         $name = isset($params['name']) ? ' name="' . $params['name'] . '"' : null;
         $selected = $params['selected'] ?? $default_taxid;
         $value = empty($selected) ? null : ' value="' . $selected . '"';
-        $class = isset($params['class']) ? ' class="'. $params['class'] . '"' : null;
-        $customonchange = isset($params['customonchange']) ? ' onchange="'. $params['customonchange'] . '"' : null;
-        $form = isset($params['form']) ? ' form="'. $params['form'] . '"' : null;
+        $class = isset($params['class']) ? ' class="' . $params['class'] . '"' : null;
+        $customonchange = isset($params['customonchange']) ? ' onchange="' . $params['customonchange'] . '"' : null;
+        $form = isset($params['form']) ? ' form="' . $params['form'] . '"' : null;
         $trigger = $params['trigger'] ?? null;
         $tip = $params['tip'] ?? '— select tax rate —';
         $tip_text = self::tipFunction(

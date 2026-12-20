@@ -85,9 +85,9 @@ if ($query = $_POST['query']) {
         while ($row = $DB->_driver_fetchrow_assoc()) {
             $i++;
             if ($i > $start && $i < ($start+$pagelimit+1)) {
-                $result .= '<TR CLASS="'.$classes[$i%2].'"><TD CLASS="BLEND">'.$i.'</TD>';
+                $result .= '<TR CLASS="' . $classes[$i%2] . '"><TD CLASS="BLEND">' . $i . '</TD>';
                 foreach ($colnames as $column) {
-                    $result .= '<TD>'.nl2br(htmlspecialchars($row[$column])).'</TD>';
+                    $result .= '<TD>' . nl2br(htmlspecialchars($row[$column])) . '</TD>';
                 }
                 $result .= '</TR>';
             }

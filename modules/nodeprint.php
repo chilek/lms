@@ -74,23 +74,23 @@ switch ($type) {
         switch ($_POST['filter']) {
             case 0:
                 $layout['pagetitle'] = trans('Nodes List');
-                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'].','.$_POST['direction'],
+                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'] . ',' . $_POST['direction'],
                     'network' => $_POST['network'], 'customergroup' => $_POST['customergroup']));
                 break;
             case 1:
                 $layout['pagetitle'] = trans('List of Connected Nodes');
-                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'].','.$_POST['direction'],
+                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'] . ',' . $_POST['direction'],
                     'network' => $_POST['network'], 'status' => 1, 'customergroup' => $_POST['customergroup']));
                 break;
             case 2:
                 $layout['pagetitle'] = trans('List of Disconnected Nodes');
-                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'].','.$_POST['direction'],
+                $nodelist = $LMS->GetNodeList(array('order' => $_POST['order'] . ',' . $_POST['direction'],
                     'network' => $_POST['network'], 'status' => 2, 'customergroup' => $_POST['customergroup']));
                 break;
             case 3:
                 $layout['pagetitle'] = trans('Nodes List for Customers In Debt');
 
-                $order=$_POST['order'].','.$_POST['direction'];
+                $order=$_POST['order'] . ',' . $_POST['direction'];
                 if ($order=='') {
                     $order='name,asc';
                 }

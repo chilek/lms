@@ -44,7 +44,7 @@ if (isset($_POST['reglog'])) {
     }
 
     if ($reglog['value']=='' && $reglog['description']=='' && $reglog['time']=='') {
-        $SESSION->redirect('?m=cashreglogview&regid='.$regid);
+        $SESSION->redirect('?m=cashreglogview&regid=' . $regid);
     }
 
     $reglog['value'] = str_replace(',', '.', $reglog['value']);
@@ -87,7 +87,7 @@ if (isset($_POST['reglog'])) {
             $SYSLOG->AddMessage(SYSLOG::RES_CASHREGHIST, SYSLOG::OPER_ADD, $args);
         }
 
-        $SESSION->redirect('?m=cashreglogview&regid='.$regid);
+        $SESSION->redirect('?m=cashreglogview&regid=' . $regid);
     }
 }
 

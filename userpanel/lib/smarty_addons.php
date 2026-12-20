@@ -37,8 +37,8 @@ function _smarty_block_box($params, $content, $template, &$repeat)
 
         $style = ConfigHelper::getConfig('userpanel.style', 'default');
 
-        if (file_exists('style/'.$style.'/box.html')) {
-            $file = 'style/'.$style.'/box.html';
+        if (file_exists('style/' . $style . '/box.html')) {
+            $file = 'style/' . $style . '/box.html';
         } elseif (file_exists('style/default/box.html')) {
             $file = 'style/default/box.html';
         }
@@ -54,8 +54,8 @@ function _smarty_function_stylefile($params, $template)
 {
     $style = ConfigHelper::getConfig('userpanel.style', 'default');
 
-    if (file_exists('style/'.$style.'/style.css')) {
-        return 'style/'.$style.'/style.css';
+    if (file_exists('style/' . $style . '/style.css')) {
+        return 'style/' . $style . '/style.css';
     }
 
     if (file_exists('style/default/style.css')) {
@@ -67,8 +67,8 @@ function _smarty_function_body($params, $template)
 {
     $style = ConfigHelper::getConfig('userpanel.style', 'default');
 
-    if (file_exists('style/'.$style.'/body.html')) {
-        $file = 'style/'.$style.'/body.html';
+    if (file_exists('style/' . $style . '/body.html')) {
+        $file = 'style/' . $style . '/body.html';
     } elseif (file_exists('style/default/body.html')) {
         $file = 'style/default/body.html';
     }
@@ -138,14 +138,14 @@ function _smarty_function_img($params, $template)
 
     $style = ConfigHelper::getConfig('userpanel.style', 'default');
 
-    if (file_exists('modules/'.$_GET['m'].'/style/'.$style.'/'.$params['src'])) {
-        $file = 'modules/'.$_GET['m'].'/style/'.$style.'/'.$params['src'];
-    } elseif (file_exists('modules/'.$_GET['m'].'/style/default/'.$params['src'])) {
-            $file = 'modules/'.$_GET['m'].'/style/default/'.$params['src'];
-    } elseif (file_exists('style/'.$style.'/'.$params['src'])) {
-        $file = 'style/'.$style.'/'.$params['src'];
-    } elseif (file_exists('style/default/'.$params['src'])) {
-            $file = 'style/default/'.$params['src'];
+    if (file_exists('modules/' . $_GET['m'] . '/style/' . $style . '/' . $params['src'])) {
+        $file = 'modules/' . $_GET['m'] . '/style/' . $style . '/' . $params['src'];
+    } elseif (file_exists('modules/' . $_GET['m'] . '/style/default/' . $params['src'])) {
+            $file = 'modules/' . $_GET['m'] . '/style/default/' . $params['src'];
+    } elseif (file_exists('style/' . $style . '/' . $params['src'])) {
+        $file = 'style/' . $style . '/' . $params['src'];
+    } elseif (file_exists('style/default/' . $params['src'])) {
+            $file = 'style/default/' . $params['src'];
     } elseif (preg_match('/^https?:\/\//i', $params['src'])) {
         $file = $params['src'];
     } else {
@@ -153,7 +153,7 @@ function _smarty_function_img($params, $template)
     }
 
     $result  = '<img ';
-    $result .= 'src="'.$file.'" ';
+    $result .= 'src="' . $file . '" ';
 
     $repeat = false;
     if (isset($params['alt'])) {
@@ -178,23 +178,23 @@ function _smarty_function_img($params, $template)
 
         if (ConfigHelper::getConfig('userpanel.hint')=='classic') {
             if ($tpl[$params['trigger']]) {
-                $result .= 'onmouseover="return overlib(\'<b><font color=red>'.$error.'</font></b>\',HAUTO,VAUTO,OFFSETX,15,OFFSETY,15);" onmouseout="nd();" ';
+                $result .= 'onmouseover="return overlib(\'<b><font color=red>' . $error . '</font></b>\',HAUTO,VAUTO,OFFSETX,15,OFFSETY,15);" onmouseout="nd();" ';
             } elseif ($params['text'] != '') {
-                $result .= 'onmouseover="return overlib(\''.$text.'\',HAUTO,VAUTO,OFFSETX,15,OFFSETY,15);" onmouseout="nd();" ';
+                $result .= 'onmouseover="return overlib(\'' . $text . '\',HAUTO,VAUTO,OFFSETX,15,OFFSETY,15);" onmouseout="nd();" ';
             }
             $result .= ($tpl[$params['trigger']] ? ($params['bold'] ? ' class="alert bold" ' : ' class="alert" ') : ($params['bold'] ? ' class="bold" ' : ''));
         } elseif (ConfigHelper::getConfig('userpanel.hint')=='none') {
             $result .= ' ';
         } else {
-            $result .= "onmouseover=\"javascript:displayhint('".$text."')\" onmouseout=\"javascript:hidehint()\" ";
+            $result .= "onmouseover=\"javascript:displayhint('" . $text . "')\" onmouseout=\"javascript:hidehint()\" ";
         }
     }
 
     if ($params['width']) {
-        $result .= 'width="'.$params['width'].'" ';
+        $result .= 'width="' . $params['width'] . '" ';
     }
     if ($params['height']) {
-        $result .= 'height="'.$params['height'].'" ';
+        $result .= 'height="' . $params['height'] . '" ';
     }
     if (isset($params['style'])) {
         $result .= 'style="' . $params['style'] . '" ';

@@ -57,7 +57,7 @@ $a = $DB->GetRow(
 );
 
 if (!empty($a['template'])) {
-    $a['numberplan'] = $a['template'].' ('.$NUM_PERIODS[$a['period']].')';
+    $a['numberplan'] = $a['template'] . ' (' . $NUM_PERIODS[$a['period']] . ')';
 }
 
 if (!empty($a['docnumber'])) {

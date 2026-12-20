@@ -27,7 +27,7 @@
 $channelid = intval($_GET['id']);
 
 if ($channelid) {
-    $where = 'WHERE d.channelid = '.$channelid;
+    $where = 'WHERE d.channelid = ' . $channelid;
 } else { // default channel
     $where = 'WHERE d.id IN (SELECT netdev
         FROM nodes
@@ -40,7 +40,7 @@ if ($channelid) {
 
 $devices = $DB->GetAll('SELECT d.id, d.name, d.producer,
         d.model, d.location
-    FROM netdevices d '.$where);
+    FROM netdevices d ' . $where);
 
 $SMARTY->assign('devices', $devices);
 $SMARTY->display('netdev/netdevlistshort.html');

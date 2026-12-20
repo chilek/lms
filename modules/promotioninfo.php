@@ -71,7 +71,7 @@ if (!empty($promotion['schemas'])) {
         FROM tariffs t
         WHERE t.id IN (SELECT DISTINCT tariffid
             FROM promotionassignments
-            WHERE promotionschemaid IN ('.$schemas.')
+            WHERE promotionschemaid IN (' . $schemas . ')
         )
         ORDER BY t.name, t.value, t.netvalue DESC'
     );

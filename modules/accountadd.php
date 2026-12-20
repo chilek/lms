@@ -173,7 +173,7 @@ if (isset($_POST['account'])) {
         $DB->CommitTrans();
 
         if (!isset($account['reuse'])) {
-            $SESSION->redirect('?m=accountinfo&id='.$id);
+            $SESSION->redirect('?m=accountinfo&id=' . $id);
         }
 
         unset($account['login']);

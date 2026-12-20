@@ -45,8 +45,8 @@ if (isset($_GET['live'])) {
     }
 }
 
-include(MODULES_DIR.'/map.inc.php');
+include(MODULES_DIR . '/map.inc.php');
 
 header('Content-Type: text/plain');
 
-echo '{"devices":'.json_encode($devices).',"nodes":'.json_encode($nodes).'}';
+echo '{"devices":' . json_encode($devices) . ',"nodes":' . json_encode($nodes) . '}';

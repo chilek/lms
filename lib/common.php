@@ -33,15 +33,15 @@
 
 function bsd_grab_key($key)
 {
-    return execute_program('sysctl', '-n '.$key);
+    return execute_program('sysctl', '-n ' . $key);
 }
 
 function find_program($program)
 {
     $path = array('/bin', '/sbin', '/usr/bin', '/usr/sbin', '/usr/local/bin', '/usr/local/sbin');
     while ($this_path = current($path)) {
-        if (is_executable($this_path.'/'.$program)) {
-            return $this_path.'/'.$program;
+        if (is_executable($this_path . '/' . $program)) {
+            return $this_path . '/' . $program;
         }
         next($path);
     }
@@ -64,14 +64,14 @@ function execute_program($program, $args = '')
             if ($args_list[$i] == '|') {
                 $cmd = $args_list[$i + 1];
                 $new_cmd = find_program($cmd);
-                $args = preg_replace('/\| '.preg_quote($cmd, '/').'/', '| '.$new_cmd, $args);
+                $args = preg_replace('/\| ' . preg_quote($cmd, '/') . '/', '| ' . $new_cmd, $args);
             }
         }
     }
 
     // we've finally got a good cmd line.. execute it
 
-    if ($fp = popen($program.' '.$args, 'r')) {
+    if ($fp = popen($program . ' ' . $args, 'r')) {
         while (!feof($fp)) {
             $buffer .= fgets($fp, 4096);
         }
@@ -277,12 +277,12 @@ function check_mac(&$macaddr)
         // mac address is valid, return nice mac address that LMS
         // uses.
 
-        $macaddr = $macaddr[0].$macaddr[1].':'.
-            $macaddr[2].$macaddr[3].':'.
-            $macaddr[4].$macaddr[5].':'.
-            $macaddr[6].$macaddr[7].':'.
-            $macaddr[8].$macaddr[9].':'.
-            $macaddr[10].$macaddr[11];
+        $macaddr = $macaddr[0] . $macaddr[1] . ':' .
+            $macaddr[2] . $macaddr[3] . ':' .
+            $macaddr[4] . $macaddr[5] . ':' .
+            $macaddr[6] . $macaddr[7] . ':' .
+            $macaddr[8] . $macaddr[9] . ':' .
+            $macaddr[10] . $macaddr[11];
         return true;
     }
 }
@@ -543,7 +543,7 @@ function moneyf($value, $currency = null, $precision = 2)
     if (empty($currency)) {
         $currency = Localisation::getCurrentCurrency();
     }
-    return sprintf('%01.'.$precision.'f %s', $value, $currency);
+    return sprintf('%01.' . $precision . 'f %s', $value, $currency);
 }
 
 function moneyf_in_words($value, $currency = null)
@@ -566,7 +566,7 @@ if (!function_exists('bcmod')) {
         $take = 5;
         $mod = '';
         do {
-            $a = (int)$mod.substr($x, 0, $take);
+            $a = (int)$mod . substr($x, 0, $take);
             $x = substr($x, $take);
             $mod = $a % $y;
         } while (strlen($x));
@@ -648,7 +648,7 @@ function fetch_url($url)
         $port = 80;
     }
     if ($url_parsed['query'] != '') {
-        $path .= '?'.$url_parsed['query'];
+        $path .= '?' . $url_parsed['query'];
     }
 
     $request = "GET $path HTTP/1.0\r\nHost: $host\r\n\r\n";
@@ -710,7 +710,7 @@ function qp_encode($string)
     // replace spaces with _
     $encoded = str_replace(' ', '_', $encoded);
 
-    return '=?UTF-8?Q?'.$encoded.'?=';
+    return '=?UTF-8?Q?' . $encoded . '?=';
 }
 
 // escape quotes and backslashes, newlines, etc.
@@ -982,7 +982,7 @@ function iban_check_account($country, $length, $account)
     if (strlen($account) != $length) {
         return false;
     }
-    $checkaccount = substr($account, 2, $length - 2) . $country. '00';
+    $checkaccount = substr($account, 2, $length - 2) . $country . '00';
     $numericaccount = '';
     for ($i = 0; $i < strlen($checkaccount); $i++) {
         $ch = strtoupper($checkaccount[$i]);
