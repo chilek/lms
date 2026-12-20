@@ -140,6 +140,7 @@ $_LANG['Net price:'] = 'Cena netto:';
 $_LANG['Gross price:'] = 'Cena brutto:';
 
 $_LANG['comma separated emails'] = 'adresy e-mail oddzielone przecinkami';
+$_LANG['secret'] = 'sekret';
 
 $_LANG['related documents'] = 'powiązane dokumenty';
 $_LANG['Are you sure, you want to also remove related documents?'] = 'Czy jesteś pewien, że chcesz usunąć również powiązane dokumenty?';
