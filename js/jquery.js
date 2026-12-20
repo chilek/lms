@@ -1067,8 +1067,8 @@ function init_attachment_lists(selector) {
 
 	$(selector + ' .container-file-del').click(function() {
 		var filename = escapeHtml($(this).attr('data-filename')).replace(/\$/g, '&#36;');
-		var message = $(this.form).find('.container-file-del').length === 1
-			? $t("Delete the last file '$a' and its container?", filename)
+		var message = $(this.form).find('.container-file-del').length === 1 ?
+			$t("Delete the last file '$a' and its container?", filename)
 			: $t("Delete file '$a' from this container?", filename);
 		confirmDialog(message, this).done(function() {
 			this.form.elements.fileid.value = this.value;
