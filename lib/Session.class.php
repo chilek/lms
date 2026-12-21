@@ -423,7 +423,7 @@ class Session
         $this->_content['tabs'] = $this->_tab_content;
         $this->DB->Execute(
             'INSERT INTO sessions (id, ctime, mtime, atime, vdata, content) VALUES (?, ?NOW?, ?NOW?, ?NOW?, ?, ?)',
-            array($this->SID, serialize($this->makeVData()), serialize($this->_content))
+            array($this->SID, serialize(Utils::getSessionVData()), serialize($this->_content))
         );
         $this->_setSIDCookie();
     }
@@ -456,7 +456,7 @@ class Session
 
         $row = $this->DB->GetRow('SELECT *, ?NOW? AS tt FROM sessions WHERE id = ?', array($this->SID));
 
-        if ($row && serialize($this->makeVData()) == $row['vdata']) {
+        if ($row && serialize(Utils::getSessionVData()) == $row['vdata']) {
             $content = self::decodeContent($row['content']);
             if ($content === null) {
                 $this->_destroySession();
@@ -796,16 +796,6 @@ class Session
         // deleting sessions with timeout exceeded
         $this->DB->Execute('DELETE FROM sessions WHERE atime < ?NOW? - ? AND mtime < ?NOW? - ?', array($this->timeout, $this->timeout));
         return true;
-    }
-
-    public function makeVData()
-    {
-        foreach (array('REMOTE_ADDR', 'REMOTE_HOST', 'HTTP_USER_AGENT', 'HTTP_VIA', 'HTTP_X_FORWARDED_FOR', 'SERVER_NAME', 'SERVER_PORT') as $vkey) {
-            if (isset($_SERVER[$vkey])) {
-                $vdata[$vkey] = $_SERVER[$vkey];
-            }
-        }
-        return $vdata ?? null;
     }
 
     public function redirect($location)
