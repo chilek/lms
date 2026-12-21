@@ -1385,6 +1385,20 @@ version 28-git (????-??-??):
     to grant full access [chilan]
   - bugfix/security: (CVE-2026-156643) local privilege escalation - privileged import executes a worker-selected
     parser [chilan]
+  - enhancement: support multiple SYSLOG providers; configure 'logs.file' to append operation
+    audit records as JSON lines to an existing file (0600 or 0640). Set 'logs.file' only in
+    lms.ini ([logs], file = /absolute/path/outside/webroot); UI configuration values are ignored.
+    Database history remains available with 'logs.enabled' [interduo]
+  - security: redact credential fields and configuration values in the 'logs.file' audit log;
+    report provider failures only once per provider type per request [interduo]
+  - security: resolve client IP via 'phpui.trusted_proxies' in LMS and userpanel, including
+    'phpui.allow_from', writesyslog(), userpanel sessions and SMS limits; requests from trusted
+    proxies without a valid client address in X-Forwarded-For are denied; stop logging submitted
+    authentication codes in LMS syslog [interduo]
+  - bugfix: userpanel logs the reason of denied logins, authentication code requests and
+    verifications (including customer status not allowed, SMS limits and reCAPTCHA failures),
+    session errors and idle timeouts; a login is denied when its session cannot be created in
+    the database or the session cookie cannot be set [interduo]
 
 version 27.0 (2021-08-20):
 
