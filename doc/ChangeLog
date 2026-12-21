@@ -1363,6 +1363,28 @@ version 28-git (????-??-??):
   - security: invoice preview and sending are restricted to customers accessible to current user [interduo]
   - bugfix: userpanel: changing the PIN by a logged-in customer logs out the customer's other
     sessions, the current session stays logged in [interduo]
+  - bugfix/security: (CVE-2026-156632) authentication bypass - user enrollment through tab history [chilan/interduo]
+  - bugfix/security: (CVE-2026-156633) insecure deserialization - unauthenticated remote command execution through
+    tab history [chilan/interduo]
+  - bugfix/security: (CVE-2026-156634) userpanel: broken object-level authorization - docview returns a
+    different customer document content [chilan]
+  - bugfix/security: (CVE-2026-156635) contrib: missing login throttling - viewer PIN guessing grants main
+    access (removed buggy component) [chilan]
+  - bugfix/security: (CVE-2026-156636) stored cross-site scripting - User-Agent filter in the transaction
+    archive [chilan]
+  - bugfix/security: (CVE-2026-156637) userpanel: insecure deserialization - authenticated remote command
+    execution through [chilan]
+  - bugfix/security: (CVE-2026-156638) broken object-level authorization - cross-division invoice deletion [chilan]
+  - bugfix/security: (CVE-2026-156639) broken object-level authorization - cross-division receipt transfer
+    and debt settle [chilan]
+  - bugfix/security: (CVE-2026-156640) SQL injection and unsafe deserialization - VoIP tariff editor allows
+    to add user with full access permission [chilan]
+  - bugfix/security: (CVE-2026-156641) path traversal - mail template attachment exposes the active database
+    credentials [chilan]
+  - bugfix/security: (CVE-2026-156642) unsafe deserialization - restored log filters allow a viewer
+    to grant full access [chilan]
+  - bugfix/security: (CVE-2026-156643) local privilege escalation - privileged import executes a worker-selected
+    parser [chilan]
 
 version 27.0 (2021-08-20):
 
