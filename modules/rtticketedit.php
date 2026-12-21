@@ -63,7 +63,17 @@ if ($id && !isset($_POST['ticket'])) {
                 if (!($LMS->GetUserRightsRT($userid, $dstqueue) & RT_RIGHT_WRITE)) {
                     access_denied();
                 }
-                $LMS->TicketChange($id, array('queueid' => $dstqueue));
+                $ticket = $LMS->GetTicketContents($id);
+                $changeMessageId = $LMS->TicketChange($id, ['queueid' => $dstqueue, 'return_message_id' => true]);
+                if ($ticket['queueid'] != $dstqueue
+                    && ConfigHelper::checkConfig('rt.new_ticket_notify', ConfigHelper::checkConfig('phpui.newticket_notify', true))) {
+                    $LMS->TicketNotifyUsers([
+                        'type' => 'change',
+                        'ticketid' => $id,
+                        'oldqueue' => $ticket['queueid'],
+                        'changeMessageId' => $changeMessageId,
+                    ]);
+                }
                 $SESSION->redirect('?m=rtticketview&id=' . $id);
                 break;
             case 'verify':

@@ -2299,46 +2299,16 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (($params['type'] ?? '') === 'message') {
             return $this->ticketMessageNotify($params);
         }
+
+        if (($params['type'] ?? '') === 'change') {
+            $this->ticketChangeNotify($params);
+            return;
+        }
     }
 
-    private static function getTicketChangeMessage(?array $messages, ?int $changeMessageId): string
+    private function prepareTicketNotification(int $ticketId, array $ticket): array
     {
-        if (!$changeMessageId) {
-            return '';
-        }
-        foreach ($messages ?? [] as $message) {
-            if ($message['id'] == $changeMessageId && !$message['deleted']
-                && $message['type'] > RTMESSAGE_NOTE && $message['userid'] == Auth::GetCurrentUser()) {
-                return $message['body'];
-            }
-        }
-        return '';
-    }
-
-    public static function getChangeNotificationBody(?array $messages, ?int $changeMessageId): string
-    {
-        if (ConfigHelper::checkConfig('rt.use_first_message_on_ticket_change', false)) {
-            return str_replace('<br>', "\n", $messages[0]['body'] ?? '');
-        }
-        return self::getTicketChangeMessage($messages, $changeMessageId);
-    }
-
-    private function ticketNoteNotify(array $params)
-    {
-        global $LMS, $RT_PRIORITIES, $RT_MAIL_PRIORITIES;
-
-        $ticketId = $params['ticketid'];
-        $noteBody = $params['body'];
-        $messageId = $params['messageid'] ?? null;
-        $notify = $params['notify'] ?? false;
-        $attachments = $params['attachments'] ?? null;
-
-        $ticket = $this->GetTicketContents($ticketId);
-
-        $changes = self::getTicketChangeMessage($ticket['messages'], $params['changeMessageId'] ?? null);
-        if (!empty($changes)) {
-            $noteBody .= "\n\n" . $changes;
-        }
+        global $LMS;
 
         $divisionId = LMSDivisionManager::getCurrentDivision();
         $ticketDivisionId = $this->getDivisionIdByTicketId($ticketId);
@@ -2376,48 +2346,31 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             'rt.notification_sms_body',
             ConfigHelper::getConfig('phpui.helpdesk_notification_sms_body')
         );
-        $noteSendReInSubject = ConfigHelper::checkConfig('rt.note_send_re_in_subject');
         $smtpOptions = $this->GetRTSmtpOptions();
 
-        $noteUser = $LMS->GetUserInfo(Auth::GetCurrentUser());
-        $noteQueue = $this->GetQueueByTicketId($ticketId);
+        $user = $LMS->GetUserInfo(Auth::GetCurrentUser());
+        $queue = $this->GetQueueByTicketId($ticketId);
 
         $mailFromName = '';
         if (!empty($senderName)) {
             $mailFromName = $senderName;
             if ($mailFromName == 'queue') {
-                $mailFromName = $noteQueue['name'];
+                $mailFromName = $queue['name'];
             } elseif ($mailFromName == 'user') {
-                $mailFromName = $noteUser['name'];
+                $mailFromName = $user['name'];
             }
             $mailFromName = '"' . $mailFromName . '"';
         }
 
         $mailFrom = $this->DetermineSenderEmail(
-            $noteUser['email'],
-            $noteQueue['email'],
+            $user['email'],
+            $queue['email'],
             $ticket['requestor_mail']
         );
 
         $mailHeaders = [];
         $mailHeaders['From'] = $mailFromName . ' <' . $mailFrom . '>';
         $mailHeaders['Reply-To'] = $mailHeaders['From'];
-
-        if (array_key_exists('references', $params)) {
-            $references = $params['references'];
-        } else {
-            $firstMessage = $this->GetFirstMessage($ticketId);
-            $references = '';
-            if (!empty($firstMessage) && !empty($firstMessage['references'])) {
-                $references = implode(' ', $firstMessage['references']);
-            }
-        }
-        if ($references) {
-            $referenceList = explode(' ', $references);
-            $mailHeaders['References'] = $referenceList;
-            $inReplyTo = $referenceList;
-            $mailHeaders['In-Reply-To'] = array_pop($inReplyTo);
-        }
 
         $mailCustomerInfo = null;
         $smsCustomerInfo = null;
@@ -2465,6 +2418,137 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 $mailCustomerInfo = "\n\n-- \n" . trans('Customer:') . ' ' . $ticket['requestor'];
                 $smsCustomerInfo = "\n" . trans('Customer:') . ' ' . $ticket['requestor'];
             }
+        }
+
+        return [
+            'divisionId' => $divisionId,
+            'divisionChanged' => $divisionChanged,
+            'mailSubjectTemplate' => $mailSubjectTemplate,
+            'mailBodyTemplate' => $mailBodyTemplate,
+            'smsBodyTemplate' => $smsBodyTemplate,
+            'smtpOptions' => $smtpOptions,
+            'user' => $user,
+            'queue' => $queue,
+            'mailHeaders' => $mailHeaders,
+            'mailCustomerInfo' => $mailCustomerInfo,
+            'smsCustomerInfo' => $smsCustomerInfo,
+        ];
+    }
+
+    private function ticketChangeNotify(array $params)
+    {
+        global $RT_PRIORITIES;
+
+        $ticketId = $params['ticketid'];
+        $ticket = $this->GetTicketContents($ticketId);
+        $context = $this->prepareTicketNotification($ticketId, $ticket);
+
+        $notificationParams = [
+            'id' => $ticketId,
+            'author' => Auth::GetCurrentUserName() ?: ($context['user']['name'] ?? ''),
+            'queue' => $context['queue']['name'],
+            'customerid' => $ticket['customerid'],
+            'status' => $ticket['status'],
+            'categories' => $ticket['categorynames'],
+            'priority' => isset($ticket['priority']) && is_numeric($ticket['priority'])
+                ? $RT_PRIORITIES[$ticket['priority']]
+                : trans('undefined'),
+            'deadline' => $ticket['deadline'],
+            'service' => $ticket['service'],
+            'type' => $ticket['type'],
+            'subject' => $this->cleanupTicketSubject($ticket['subject']),
+            'body' => self::getChangeNotificationBody($ticket['messages'], $params['changeMessageId'] ?? null),
+        ];
+
+        $mailHeaders = $context['mailHeaders'];
+        $mailHeaders['Subject'] = $this->ReplaceNotificationSymbols($context['mailSubjectTemplate'], $notificationParams);
+        $notificationParams['customerinfo'] = $context['mailCustomerInfo'];
+        $mailBody = $this->ReplaceNotificationSymbols($context['mailBodyTemplate'], $notificationParams);
+        $notificationParams['customerinfo'] = $context['smsCustomerInfo'];
+        $smsBody = $this->ReplaceNotificationSymbols($context['smsBodyTemplate'], $notificationParams);
+
+        $this->NotifyUsers([
+            'queue' => $context['queue']['id'],
+            'oldqueue' => $params['oldqueue'] ?? null,
+            'ticketid' => $ticketId,
+            'mail_headers' => $mailHeaders,
+            'mail_body' => $mailBody,
+            'sms_body' => $smsBody,
+            'smtp_options' => $context['smtpOptions'],
+        ]);
+
+        if ($context['divisionChanged']) {
+            ConfigHelper::setFilter($context['divisionId'], Auth::GetCurrentUser());
+        }
+    }
+
+    private static function getTicketChangeMessage(?array $messages, ?int $changeMessageId): string
+    {
+        if (!$changeMessageId) {
+            return '';
+        }
+        foreach ($messages ?? [] as $message) {
+            if ($message['id'] == $changeMessageId && !$message['deleted']
+                && $message['type'] > RTMESSAGE_NOTE && $message['userid'] == Auth::GetCurrentUser()) {
+                return $message['body'];
+            }
+        }
+        return '';
+    }
+
+    public static function getChangeNotificationBody(?array $messages, ?int $changeMessageId): string
+    {
+        if (ConfigHelper::checkConfig('rt.use_first_message_on_ticket_change', false)) {
+            return str_replace('<br>', "\n", $messages[0]['body'] ?? '');
+        }
+        return self::getTicketChangeMessage($messages, $changeMessageId);
+    }
+
+    private function ticketNoteNotify(array $params)
+    {
+        global $LMS, $RT_PRIORITIES, $RT_MAIL_PRIORITIES;
+
+        $ticketId = $params['ticketid'];
+        $noteBody = $params['body'];
+        $messageId = $params['messageid'] ?? null;
+        $notify = $params['notify'] ?? false;
+        $attachments = $params['attachments'] ?? null;
+
+        $ticket = $this->GetTicketContents($ticketId);
+
+        $changes = self::getTicketChangeMessage($ticket['messages'], $params['changeMessageId'] ?? null);
+        if (!empty($changes)) {
+            $noteBody .= "\n\n" . $changes;
+        }
+
+        $context = $this->prepareTicketNotification($ticketId, $ticket);
+        $divisionId = $context['divisionId'];
+        $divisionChanged = $context['divisionChanged'];
+        $mailSubjectTemplate = $context['mailSubjectTemplate'];
+        $mailBodyTemplate = $context['mailBodyTemplate'];
+        $smsBodyTemplate = $context['smsBodyTemplate'];
+        $smtpOptions = $context['smtpOptions'];
+        $noteUser = $context['user'];
+        $noteQueue = $context['queue'];
+        $mailHeaders = $context['mailHeaders'];
+        $mailCustomerInfo = $context['mailCustomerInfo'];
+        $smsCustomerInfo = $context['smsCustomerInfo'];
+        $noteSendReInSubject = ConfigHelper::checkConfig('rt.note_send_re_in_subject');
+
+        if (array_key_exists('references', $params)) {
+            $references = $params['references'];
+        } else {
+            $firstMessage = $this->GetFirstMessage($ticketId);
+            $references = '';
+            if (!empty($firstMessage) && !empty($firstMessage['references'])) {
+                $references = implode(' ', $firstMessage['references']);
+            }
+        }
+        if ($references) {
+            $referenceList = explode(' ', $references);
+            $mailHeaders['References'] = $referenceList;
+            $inReplyTo = $referenceList;
+            $mailHeaders['In-Reply-To'] = array_pop($inReplyTo);
         }
 
         $notificationParams = [
