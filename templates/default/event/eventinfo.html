@@ -234,11 +234,12 @@
 					{if $event.customername}
 						{button icon='customer' href="?m=customerinfo&amp;id={$event.customerid}" label="{$event.customername|trunescape:30}"}<br>
 						{if !empty($event.address_id)}
-							{icon name='location' label=$event.location}
+							{location_address address=$event.location}
 						{elseif !empty($event.nodeid)}
-							{button type='link' icon='node' href="?m=nodeinfo&id={$event.nodeid}" label=$event.nodelocation}
+							{button type='link' icon='node' href="?m=nodeinfo&id={$event.nodeid}"}
+							{location_address address=$event.nodelocation}
 						{else}
-							{icon name='location' label=$event.customerlocation}
+							{location_address address=$event.customerlocation}
 						{/if}
 					{/if}
 				{/if}
