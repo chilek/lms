@@ -38,7 +38,7 @@ interface LMSDBInterface
 
     public function Destroy();
 
-    public function Execute($query, ?array $inputarray = null);
+    public function Execute($query, ?array $inputarray = null, bool $sensitive = false);
 
     public function MultiExecute($query, ?array $inputarray = null);
 

@@ -102,7 +102,7 @@
                 <div class="col">
                     {if $error}
                         <div aria-live="polite" aria-atomic="true" class="d-flex justify-content-center align-items-center">
-                            <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-delay="10000">
+                            <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-delay="60000">
                                 <div class="toast-header bg-light">
                                     <span class="badge badge-warning mr-1">&nbsp;</span>
                                     <strong class="mr-auto">{trans("Warning")}</strong>
@@ -128,19 +128,6 @@
                             </div>
                         </div>
                     {/if}
-                    {if !empty($authcode_required) && !$error && !$info}
-                        <div aria-live="polite" aria-atomic="true" class="d-flex justify-content-center align-items-center">
-                            <div class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-delay="10000" style="display: none;">
-                                <div class="toast-header bg-light">
-                                    <span class="badge badge-info mr-1">&nbsp;</span>
-                                    <strong class="mr-auto">{trans("Information")}</strong>
-                                    {button class="ml-2 mb-1 close" data-dismiss="toast" text="&times;"}
-                                </div>
-                                <div class="toast-body">
-                                </div>
-                            </div>
-                        </div>
-                    {/if}
                     <div class="alert alert-warning text-center sms-wait-info" role="alert" style="display: none;">
                         {trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
                     </div>
@@ -162,44 +149,58 @@
                             <button class="btn btn-lg btn-primary btn-block{if $google_recaptcha_sitekey} disabled{/if}" name="loginform[submit]" type="submit"{if $google_recaptcha_sitekey} disabled{/if}>{trans('Login')}</button>
                             {if ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
                                 || ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
-                                <a href="javascript:switch_form('remind');">{trans("Remind credentials")}</a>
+                                <a href="javascript:switch_form('remind');">{trans("Forgot password?")}</a>
                             {/if}
                         </form>
                     {else}
                         <form id="login" class="form-signin" method="post" action="{$target|escape}">
                             <input type="submit" hidden>
-                            <fieldset class="form-group phone-number-ui-control"{if empty($phone_numbers)} style="display: none;"{/if}>
-                                <label for="phone-number">
-                                    {trans("Select phone number to which one-time password will be sent.")}
-                                </label>
-                                <select name="loginform[phone-number]" id="phone-number" class="form-control"
-                                    required
-                                    {if empty($phone_numbers)} disabled{/if}>
-                                    <option value="">-</option>
-                                    {foreach $phone_numbers as $phone_number}
-                                        {$masked_phone_number = Utils::maskPhoneNumber($phone_number)}
-                                        <option value="{$masked_phone_number}">{$masked_phone_number}</option>
-                                    {/foreach}
-                                </select>
-                            </fieldset>
-                            <button class="btn btn-lg btn-primary btn-block phone-number-ui-control" id="phone-number-submit"
-                                {if empty($phone_numbers)} style="display: none;"{/if}
-                                >{trans("Send one-time password")}</button>
-                            <fieldset class="form-group auth-code-ui-control"{if !empty($phone_numbers)} style="display: none;"{/if}>
-                                <label for="authcode">{trans("One-time password")}</label>
-                                <input type="text"  name="loginform[authcode]" id="authcode" class="form-control"
-                                    pattern="{literal}[0-9]{6}{/literal}"
-                                    required
-                                    {if !empty($phone_numbers)} disabled{/if}>
-                            </fieldset>
-                            <button class="btn btn-lg btn-primary btn-block auth-code-ui-control" name="loginform[authcode-submit]" type="submit"
-                                {if !empty($phone_numbers)} style="display: none;"{/if}
-                                >{trans("Continue")}</button>
+                            {if $login_contact_prompt}
+                                <fieldset class="form-group">
+                                    <label for="login-contact">
+                                        {if $login_contact_prompt == 'both'}
+                                            {trans("Enter an email address or mobile number saved on your account.")}
+                                        {elseif $login_contact_prompt == 'email'}
+                                            {trans("Enter an email address saved on your account.")}
+                                        {else}
+                                            {trans("Enter a mobile number saved on your account.")}
+                                        {/if}
+                                    </label>
+                                    <input type="{if $login_contact_prompt == 'email'}email{elseif $login_contact_prompt == 'sms'}tel{else}text{/if}"
+                                        id="login-contact" name="loginform[contact]" class="form-control" maxlength="255" required autofocus
+                                        autocomplete="off" autocapitalize="off" spellcheck="false">
+                                    <input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+                                </fieldset>
+                                <button class="btn btn-lg btn-primary btn-block" id="login-contact-submit" type="submit">{trans("Send one-time password")}</button>
+                            {elseif $login_app || $login_code_sent}
+                                <fieldset class="form-group">
+                                    <label for="authcode">{if $login_app}{trans("Code from your authenticator app")}{else}{trans("One-time password")}{/if}</label>
+                                    <input type="text" name="loginform[authcode]" id="authcode" class="form-control"
+                                        pattern="{literal}[0-9]{6}{/literal}" required inputmode="numeric" autocomplete="one-time-code"{if $login_app} autofocus{/if}>
+                                </fieldset>
+                                {if $login_app}
+                                    <input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+                                {/if}
+                                <button class="btn btn-lg btn-primary btn-block" type="submit">{trans("Continue")}</button>
+                                {if $login_app_email}
+                                    <button class="btn btn-link" type="submit" form="login-code-delivery" name="loginform[use_email]" value="1">{trans("Send a code by email instead")}</button>
+                                {/if}
+                                {if $login_app_sms}
+                                    <button class="btn btn-link" type="submit" form="login-code-delivery" name="loginform[use_sms]" value="1">{trans("Send a code by SMS instead")}</button>
+                                {/if}
+                            {/if}
                             <p>
-                                <input type="hidden" name="loginform[backtologinform]" value="1" disabled>
-                                <a href="#" id="authcode-to-login-form-button">{trans("Login form")}</a>
+                                <button class="btn btn-link" type="submit" form="back-to-login">{trans("Login form")}</button>
                             </p>
                         </form>
+                        <form id="back-to-login" method="post" action="?">
+                            <input type="hidden" name="loginform[backtologinform]" value="1">
+                        </form>
+                        {if $login_app_email || $login_app_sms}
+                            <form id="login-code-delivery" method="post" action="?">
+                                <input type="hidden" name="csrf_token" value="{$csrf_token|escape}">
+                            </form>
+                        {/if}
                     {/if}
                     {if empty($authcode_required) &&
                         (ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
@@ -211,7 +212,6 @@
                             {else}
                                 <input type="hidden" name="remindform[type]" id="remindType" value="1">
                             {/if}
-                            {$sms_service = ConfigHelper::getConfig('sms.service', '', true)}
                             {if !empty($sms_service) && ConfigHelper::checkConfig('userpanel.sms_credential_reminders')
                                 && ConfigHelper::checkConfig('userpanel.mail_credential_reminders')}
                                 <ul class="nav nav-tabs">
@@ -297,36 +297,6 @@
             }
 
             $(function() {
-                $("#authcode-to-login-form-button").click(function() {
-                    $('[name="loginform[backtologinform]"]').prop('disabled', false);
-                    $("#login").submit();
-                });
-
-                $("#phone-number-submit").click(function() {
-                    $(".auth-code-ui-control").show().find('.form-control').prop('disabled', false);
-                    $(".phone-number-ui-control").hide().prop('disabled', true);
-                    $.ajax({
-                        url: $("#login").attr("action"),
-                        method: "POST",
-                        dataType: 'json',
-                        data: {
-                            loginform: {
-                                "phone-number": $("#phone-number").val()
-                            }
-                        },
-                        success: function(data) {
-                            if (data.hasOwnProperty("info")) {
-                                $(".toast-body").text(data.info);
-                                $(".toast").show().toast('show');
-                            }
-                            if (data.hasOwnProperty("wait")) {
-                                $(".phone-number-ui-control").show().prop('disabled', false);
-                                smsWaitCountdown(data.wait, $("#phone-number-submit"));
-                            }
-                        }
-                    });
-                });
-
                 {if $sms_wait}
                     {if empty($authcode_required)}
                         switch_form('remind');
@@ -335,7 +305,7 @@
                         }
                         smsWaitCountdown({$sms_wait}, $('[name="remindform[submit]"]'));
                     {else}
-                        smsWaitCountdown({$sms_wait}, $("#phone-number-submit"));
+                        smsWaitCountdown({$sms_wait}, $("#login-contact-submit"));
                     {/if}
                 {/if}
             });

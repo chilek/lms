@@ -30,6 +30,65 @@ use \Lms\KSeF\KSeF;
 // Extending LMS class for Userpanel-specific functions
 class ULMS extends LMS
 {
+    public function SendMail(
+        $recipients,
+        $headers,
+        $body,
+        $files = null,
+        $persist = null,
+        #[\SensitiveParameter] $smtp_options = null
+    ) {
+        $smtp_options = $smtp_options ?? [];
+        foreach ([
+            'host' => 'smtp_host',
+            'user' => 'smtp_username',
+            'pass' => 'smtp_password',
+            'auth' => 'smtp_auth_type',
+            'secure' => 'smtp_secure',
+            'from_name' => 'mail_sender_name',
+        ] as $option => $key) {
+            if (!isset($smtp_options[$option])) {
+                $value = $option === 'pass' ? $this->DB->GetOne(
+                    'SELECT keyvalue FROM dbinfo WHERE keytype = ?',
+                    [self::USERPANEL_SMTP_PASSWORD_KEY]
+                ) : null;
+                if ($value === null || $value === false || $value === '') {
+                    $value = ConfigHelper::getConfig('userpanel.' . $key);
+                }
+                if ($value !== null && $value !== '') {
+                    $smtp_options[$option] = $option === 'auth' && $value === 'true' ? true : $value;
+                }
+            }
+        }
+        return parent::SendMail($recipients, $headers, $body, $files, $persist, $smtp_options);
+    }
+
+    private function getUserpanelSMSService(): string
+    {
+        return (string) ConfigHelper::getConfig('userpanel.sms_service', '');
+    }
+
+    public function getSMSService(): string
+    {
+        $service = $this->getUserpanelSMSService();
+        return $service !== '' ? $service : parent::getSMSService();
+    }
+
+    public function getCustomerSMSOptions()
+    {
+        $options = parent::getCustomerSMSOptions();
+        $service = $this->getUserpanelSMSService();
+        if ($service !== '') {
+            $options['service'] = $service;
+        }
+        return $options;
+    }
+
+    public function getCustomerSMSService(): string
+    {
+        return (string) ($this->getCustomerSMSOptions()['service'] ?? $this->getSMSService());
+    }
+
     public function docnumber($id)
     {
         if ($doc = $this->DB->GetRow('SELECT number, cdate, numberplans.template
@@ -111,7 +170,7 @@ class ULMS extends LMS
         }
     }
 
-    public function UpdateCustomerPIN($id, $pin, bool $updateSession = true)
+    public function UpdateCustomerPIN($id, #[\SensitiveParameter] $pin, bool $updateSession = true)
     {
         $unsecure_pin_validity = intval(ConfigHelper::getConfig(
             'customers.unsecure_pin_validity',
@@ -125,22 +184,24 @@ class ULMS extends LMS
 
         $newpin = $unsecure_pin_validity ? password_hash($pin, PASSWORD_DEFAULT) : $pin;
 
-        $res = $this->DB->Execute(
-            'UPDATE customers
-                SET pin = ?, pinlastchange = ?NOW?
-            WHERE id = ?',
-            array(
-                $newpin,
-                $id,
-            )
-        );
+        try {
+            $res = $this->DB->Execute(
+                'UPDATE customers
+                    SET pin = ?, pinlastchange = ?NOW?
+                WHERE id = ?',
+                [$newpin, $id],
+                sensitive: true
+            );
+        } catch (mysqli_sql_exception $e) {
+            // Do not expose a driver's exception for a credential write.
+            return false;
+        }
 
-        if ($res !== false) {
-            if ($updateSession) {
-                $_SESSION['session_passwd'] = $pin;
-            }
-
-            $this->DB->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$id]);
+        if ($res !== 1) {
+            return false;
+        }
+        if ($updateSession) {
+            $_SESSION['session_passwd'] = $pin;
         }
 
         return $res;

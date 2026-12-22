@@ -32,19 +32,31 @@
             <div class="row">
                 <div class="col">
                     <div class="form-signin">
-                        {if !$pinreset.customerid}
+                        {if !empty($pinreset.unavailable)}
+                            <div class="alert alert-danger" role="alert">{$pinreset.unavailable|escape}</div>
+                        {elseif empty($pinreset.app) && !$pinreset.customerid}
                             <div class="alert alert-danger" role="alert">{trans("PIN reset link is invalid or has expired!")}</div>
                         {elseif $pinreset.done}
-                            <div class="alert alert-success" role="alert">{trans("PIN has been changed. You can log in now.")}</div>
+                            <div class="alert alert-success" role="alert">{trans("PIN has been changed. You will return to the login form in 10 seconds.")}</div>
                         {else}
                             {if $pinreset.error}
                                 <div class="alert alert-danger" role="alert">{$pinreset.error|escape}</div>
                             {/if}
-                            <form id="pinreset" method="post" action="?pinreset={$smarty.get.pinreset|escape:'url'}">
-                                <fieldset class="form-group">
-                                    <label>{trans("Customer ID")}</label>
-                                    <input type="text" class="form-control" value="{$pinreset.customerid}" readonly>
-                                </fieldset>
+                            {if !empty($pinreset.app)}
+                                <p>{trans("Enter the six-digit code from your authenticator app.")}</p>
+                                <p>{trans("The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the next code from the app.")}</p>
+                            {/if}
+                            <form id="pinreset" method="post" action="?pinreset={if !empty($pinreset.app)}app{else}{$smarty.get.pinreset|escape:'url'}{/if}">
+                                {if !empty($pinreset.app)}
+                                    <fieldset class="form-group">
+                                        <label for="pinreset-customer">{trans("Customer ID")}</label>
+                                        <input id="pinreset-customer" type="text" class="form-control" name="pinreset[customerid]" inputmode="numeric" maxlength="9" required>
+                                    </fieldset>
+                                    <fieldset class="form-group">
+                                        <label for="pinreset-code">{trans("One-time password")}</label>
+                                        {include file="pin-otp-input.html" otp_id="pinreset-code" otp_name="pinreset[code]" otp_bootstrap=true}
+                                    </fieldset>
+                                {/if}
                                 {include file="pin-fields.html" pin_layout="bootstrap" pin_group="pinreset" pin_tip=$pinreset.pin_tip}
                                 <button class="btn btn-lg btn-primary btn-block" type="submit">{trans("Save")}</button>
                             </form>

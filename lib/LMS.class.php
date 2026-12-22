@@ -3053,8 +3053,16 @@ class LMS
         );
     }
 
-    public function SendMail($recipients, $headers, $body, $files = null, $persist = null, $smtp_options = null)
-    {
+    public const USERPANEL_SMTP_PASSWORD_KEY = 'userpanel_smtp_password';
+
+    public function SendMail(
+        $recipients,
+        $headers,
+        $body,
+        $files = null,
+        $persist = null,
+        #[\SensitiveParameter] $smtp_options = null
+    ) {
         static $phpMailerEncodings = [
             '7bit' => \PHPMailer\PHPMailer\PHPMailer::ENCODING_7BIT,
             '8bit' => \PHPMailer\PHPMailer\PHPMailer::ENCODING_8BIT,
@@ -3068,7 +3076,7 @@ class LMS
         $mail_backend = ConfigHelper::getConfig('mail.backend');
         $hide_sensitive_headers = ConfigHelper::checkConfig('mail.hide_sensitive_headers');
         $debug_email = ConfigHelper::getConfig('mail.debug_email');
-        $debug_level = intval(ConfigHelper::getConfig('mail.debug_level', empty($debug_email) ? 0 : 2));
+        $debug_level = (int) ($smtp_options['debug_level'] ?? ConfigHelper::getConfig('mail.debug_level', empty($debug_email) ? 0 : 2));
 
         $smtp_host = ConfigHelper::getConfig('mail.smtp_host');
         $smtp_port = ConfigHelper::getConfig('mail.smtp_port');
@@ -3081,6 +3089,10 @@ class LMS
         $smtp_ssl_allow_self_signed = ConfigHelper::checkConfig('mail.smtp_ssl_allow_self_signed', true);
 
         $mailEncoding = ConfigHelper::getConfig('mail.encoding', '8bit');
+        $fromName = trim((string) ($smtp_options['from_name'] ?? ''));
+        if (preg_match('/[[:cntrl:]]/', $fromName) || !mb_check_encoding($fromName, 'UTF-8')) {
+            $fromName = '';
+        }
 
         $smime_certificate = ConfigHelper::getConfig('mail.smime_certificate', LIB_DIR . DIRECTORY_SEPARATOR . 'lms-mail.cert');
         $smime_key = ConfigHelper::getConfig('mail.smime_key', LIB_DIR . DIRECTORY_SEPARATOR . 'lms.key');
@@ -3109,10 +3121,23 @@ class LMS
                 }
             }
 
+            if ($fromName !== '') {
+                $address = trim(trim((string) ($headers['From'] ?? '')), '<>');
+                if (check_email($address)) {
+                    $encoded = iconv_mime_encode('From', $fromName, [
+                        'scheme' => 'B', 'input-charset' => 'UTF-8', 'output-charset' => 'UTF-8',
+                    ]);
+                    if ($encoded !== false) {
+                        $headers['From'] = substr($encoded, strlen('From: ')) . ' <' . $address . '>';
+                    }
+                }
+            }
+
             $headers['X-Mailer'] = self::SOFTWARE_NAME . '-' . self::SOFTWARE_VERSION;
             if (!$hide_sensitive_headers) {
-                if (!empty($_SERVER['REMOTE_ADDR'])) {
-                    $headers['X-Remote-IP'] = $_SERVER['REMOTE_ADDR'];
+                $clientIp = Utils::getClientIp();
+                if (!empty($clientIp)) {
+                    $headers['X-Remote-IP'] = $clientIp;
                 }
                 if (isset($_SERVER['HTTP_USER_AGENT'])) {
                     $headers['X-HTTP-User-Agent'] = $_SERVER['HTTP_USER_AGENT'];
@@ -3227,8 +3252,9 @@ class LMS
 
             $this->mail_object->XMailer = self::SOFTWARE_NAME . '-' . self::SOFTWARE_VERSION;
             if (!$hide_sensitive_headers) {
-                if (!empty($_SERVER['REMOTE_ADDR'])) {
-                    $this->mail_object->addCustomHeader('X-Remote-IP: '.$_SERVER['REMOTE_ADDR']);
+                $clientIp = Utils::getClientIp();
+                if (!empty($clientIp)) {
+                    $this->mail_object->addCustomHeader('X-Remote-IP: ' . $clientIp);
                 }
                 if (isset($_SERVER['HTTP_USER_AGENT'])) {
                     $this->mail_object->addCustomHeader('X-HTTP-User-Agent: '.$_SERVER['HTTP_USER_AGENT']);
@@ -3260,14 +3286,19 @@ class LMS
 
             $this->mail_object->dsn = isset($headers['Delivery-Status-Notification-To']) ? 'SUCCESS,FAILURE' : '';
 
-            preg_match('/^(?:(?<name>.*) )?<?(?<mail>[a-z0-9_\.-]+@[\da-z\.-]+\.[a-z\.]{2,6})>?$/iA', $headers['From'], $from);
-            $sender_email = $from['mail'];
-            $this->mail_object->setFrom($from['mail'], isset($from['name']) ? trim($from['name'], "\"") : '');
+            $sender_email = trim((string) ($headers['From'] ?? ''));
+            $senderName = '';
+            if (preg_match('/^(?<name>.*?)<(?<mail>[^<>]+)>$/D', $sender_email, $from)) {
+                $sender_email = trim($from['mail']);
+                $senderName = trim($from['name'], " \t\"");
+            }
+            $this->mail_object->CharSet = 'UTF-8';
+            if (!$this->mail_object->setFrom($sender_email, $senderName !== '' ? $senderName : $fromName)) {
+                return trans('Incorrect email!');
+            }
             if (isset($headers['Reply-To'])) {
                 $this->mail_object->addReplyTo($headers['Reply-To']);
             }
-            $this->mail_object->CharSet = 'UTF-8';
-
             $this->mail_object->Encoding = $phpMailerEncodings[$mailEncoding] ?? \PHPMailer\PHPMailer\ENCODING_8BIT;
 
             $this->mail_object->Subject = $headers['Subject'];
@@ -3389,6 +3420,11 @@ class LMS
         }
     }
 
+    public function getSMSService(): string
+    {
+        return (string) ConfigHelper::getConfig('sms.service');
+    }
+
     public function SendSMS($number, $message, $messageid = null, $sms_options = null)
     {
         $msg_len = mb_strlen($message);
@@ -3454,7 +3490,7 @@ class LMS
             $message = mb_substr($message, 0, $max_length - 6) . ' [...]';
         }
 
-        $service = $sms_options['service'] ?? ConfigHelper::getConfig('sms.service');
+        $service = $sms_options['service'] ?? $this->getSMSService();
         if (empty($service)) {
             return array(
                 'status' => MSG_ERROR,
