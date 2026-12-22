@@ -42,7 +42,7 @@ if (isset($_GET['id']) && $action == 'edit') {
         return;
     }
 
-    if ($LMS->isKsefDocument($_GET['id'])) {
+    if ($LMS->isKsefDocument($_GET['id']) && !$LMS->isKsefDocumentCanBeCorrected($_GET['id'])) {
         return;
     }
 
@@ -367,6 +367,10 @@ switch ($action) {
 
         $SESSION->restore('cnoteid', $cnote['id'], true);
         $cnote['type'] = DOC_CNOTE;
+
+        if ($LMS->isKsefDocument($cnote['id']) && !$LMS->isKsefDocumentCanBeCorrected($cnote['id'])) {
+            break;
+        }
 
         $currtime = time();
 

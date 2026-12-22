@@ -546,16 +546,16 @@ switch ($action) {
             break;
         }
 
-        if ($LMS->isKsefDocument($invoice['id']) && !$LMS->isKsefDocumentCanBeCorrected($invoice['id'])) {
-            break;
-        }
-
         $error = array();
 
         $contents = changeContents($contents, $_POST['invoice-contents']);
 
         $SESSION->restore('invoiceid', $invoice['id'], true);
         $invoice['type'] = $invoice['doctype'];
+
+        if ($LMS->isKsefDocument($invoice['id']) && !$LMS->isKsefDocumentCanBeCorrected($invoice['id'])) {
+            break;
+        }
 
         if (!ConfigHelper::checkPrivilege('invoice_consent_date')) {
             $invoice['cdate'] = $invoice['oldcdate'];
