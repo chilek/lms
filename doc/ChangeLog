@@ -1385,6 +1385,7 @@ version 28-git (????-??-??):
     to grant full access [chilan]
   - bugfix/security: (CVE-2026-156643) local privilege escalation - privileged import executes a worker-selected
     parser [chilan]
+  - enhancement: added 'dynamic' flag for networks (can be usefull for RADIUS configuration generators) [chilan]
 
 version 27.0 (2021-08-20):
 
