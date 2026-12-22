@@ -2100,4 +2100,9 @@ class Utils
 
         return escapeshellarg($value);
     }
+
+    public static function checkMimeType(string $mimeType): bool
+    {
+         return preg_match('@\A[a-z0-9][a-z0-9!#$&^_.+-]{0,126}/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\z@i', $mimeType) === 1;
+    }
 }

@@ -585,6 +585,10 @@ function handleRtparserMessage()
         $partdata = mailparse_msg_get_part_data($part);
         $headers = $partdata['headers'];
 
+        if (!empty($partdata['content-type']) && !Utils::checkMimeType($partdata['content-type'])) {
+            continue;
+        }
+
         foreach (['from', 'to', 'cc', 'message-id', 'reply-to', 'subject', 'references', 'in-reply-to', 'date'] as $headerName) {
             if (!isset($headers[$headerName]) || !is_array($headers[$headerName])) {
                 continue;
