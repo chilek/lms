@@ -3911,7 +3911,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
     public function delCustomerNote($id)
     {
         if ($this->syslog) {
-            $note = $this->db->GetAll(
+            $note = $this->db->GetRow(
                 'SELECT id, customerid FROM customernotes WHERE id = ?',
                 array($id)
             );
