@@ -213,7 +213,7 @@ if (!$api) {
 
     // Set some template and layout variables
 
-    $SMARTY->setTemplateDir(null);
+    $SMARTY->setTemplateDir([]);
     $custom_templates_dir = ConfigHelper::getConfig('phpui.custom_templates_dir');
     if (!empty($custom_templates_dir) && file_exists(SMARTY_TEMPLATES_DIR . DIRECTORY_SEPARATOR . $custom_templates_dir)
         && !is_file(SMARTY_TEMPLATES_DIR . DIRECTORY_SEPARATOR . $custom_templates_dir)) {
