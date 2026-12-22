@@ -193,7 +193,7 @@
 				{foreach $document.attachments as $docattach}
 				<div class="docattachrow{if $docattach.type <= 0} docattach{if $document.attachments[$docattach.id].deleted} blend crossed{/if}{/if}">
 					<a class="lms-ui-button toggle-button">
-						<i class="fa-fw lms-ui-icon-{if $document.attachments[$docattach.id].deleted}restore{else}delete{/if}"
+						<i class="lms-ui-icon-{if $document.attachments[$docattach.id].deleted}restore{else}delete{/if}"
 							{if $docattach.type == 1} style="visibility: hidden;"{/if}></i>
 					</a>
 					{$class = ""}

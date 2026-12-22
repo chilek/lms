@@ -210,7 +210,7 @@
 					</TR>
 					<tr>
 						<td>
-							{icon name="origin" class="fa-fw"}
+							{icon name="origin"}
 						</td>
 						<td>
 							<select size="1" name="customerdata[origin]" {tip trigger="origin"}>
@@ -286,7 +286,7 @@
 					{$addr_counter = 0}
 
 					<tr>
-						<td class="valign-top"><i class="lms-ui-icon-home fa-fw" title="{trans('billing address')}"></i></td>
+						<td class="valign-top"><i class="lms-ui-icon-home" title="{trans('billing address')}"></i></td>
 						<td>
 							{foreach $customerinfo.addresses as $v}
 								{if $v.location_address_type == $smarty.const.BILLING_ADDRESS}
@@ -311,7 +311,7 @@
 					</tr>
 
 					<tr>
-						<td class="valign-top"><i class="lms-ui-icon-message fa-fw" alt="" title="{trans('postal address')}"></i></td>
+						<td class="valign-top"><i class="lms-ui-icon-message" alt="" title="{trans('postal address')}"></i></td>
 						<td>
 							{$postal_addr = 0}
 							{foreach $customerinfo.addresses as $v}
@@ -348,9 +348,9 @@
 						<tr>
 							<td class="valign-top">
 								{if $v.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
-									<i class="lms-ui-icon-default-customer-location fa-fw location-box-image" title="{trans('default location address')}"></i>
+									<i class="lms-ui-icon-default-customer-location location-box-image" title="{trans('default location address')}"></i>
 								{else}
-									<i class="lms-ui-icon-customer-location fa-fw location-box-image" title="{trans('location/recipient address')}"></i>
+									<i class="lms-ui-icon-customer-location location-box-image" title="{trans('location/recipient address')}"></i>
 								{/if}
 							</td>
 							<td>

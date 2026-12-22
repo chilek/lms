@@ -16,7 +16,7 @@
 	<input type="hidden" name="netdev[pagetitle]" value="{$netdev.pagetitle|escape}">
 
 	{box_container id="netdev"}
-		{box_header icon="netdev" icon_class="fa-fw" label="Name"}
+		{box_header icon="netdev" label="Name"}
 			<input type="text" name="netdev[name]" value="{$netdev.name}" maxlength="100" required
 				{tip class="lms-ui-autogrow" trigger="name" bold=1}>
 		{/box_header}
@@ -25,7 +25,7 @@
 			{box_panel}
 
 				{if $divisions}
-					{box_row icon="division" icon_class="fa-fw" label="Division"}
+					{box_row icon="division" label="Division"}
 						<select name="netdev[divisionid]" {tip text="Select division"}>
 							<option value="">{trans("— none —")}</option>
 							{foreach $divisions as $division}
@@ -36,7 +36,7 @@
 					{/box_row}
 				{/if}
 
-				{box_row icon="status" icon_class="fa-fw" label="Status"}
+				{box_row icon="status" label="Status"}
 					<select name="netdev[status]" value="{$netdev.status}">
 						{foreach $_NETELEMENTSTATUSES as $idx => $status}
 							<option value="{$idx}" {if $netdev.status== $idx} selected{/if}>{$status}</option>
@@ -44,7 +44,7 @@
 					</select>
 				{/box_row}
 
-				{box_row icon="hardware" icon_class="fa-fw" label="Manufacturer"}
+				{box_row icon="hardware" label="Manufacturer"}
 					<input type="hidden" id="producer-value" name="netdev[producer]">
 					<input type="hidden" id="producerid-value" name="netdev[producerid]">
 					<select id="producer" maxlength="100"
@@ -59,7 +59,7 @@
 					</select>
 				{/box_row}
 
-				{box_row icon="hardware" icon_class="fa-fw"  label="Model"}
+				{box_row icon="hardware"  label="Model"}
 					<input type="hidden" id="model-value" name="netdev[model]">
 					<input type="hidden" id="modelid-value" name="netdev[modelid]">
 					<select id="model" maxlength="100"
@@ -70,17 +70,17 @@
 							{tip class="lms-ui-combobox" trigger="model"}></select>
 				{/box_row}
 
-				{box_row icon="sn" icon_class="fa-fw" label="Serial number"}
+				{box_row icon="sn" label="Serial number"}
 					<input type="text" name="netdev[serialnumber]" value="{$netdev.serialnumber}"
 						{tip}>
 				{/box_row}
 
-				{box_row icon="port" icon_class="fa-fw" label="Number of ports"}
+				{box_row icon="port" label="Number of ports"}
 					<input type="text" name="netdev[ports]" value="{if $netdev.ports}{$netdev.ports}{/if}"
 							{tip trigger="ports"}>
 				{/box_row}
 
-				{box_row icon="customer" icon_class="fa-fw" label="Owner"}
+				{box_row icon="customer" label="Owner"}
 					{if isset($customer.id)}
 						{customerlist form="netdev" customers=$customers selected=$customer.id version=2
 							selectname="customer" inputname="netdev[ownerid]" select_id="ownerid_select"
@@ -92,7 +92,7 @@
 					{/if}
 				{/box_row}
 
-				{box_row id="location_select" icon="home" icon_class="fa-fw" label="Location"}
+				{box_row id="location_select" icon="home" label="Location"}
 					{if $netdev.address_id > 0 && $netdev.ownerid}
 						{$selected_address_id = $netdev.address_id}
 					{else}
@@ -102,7 +102,7 @@
 						trigger="address_id" selected_address_id=$selected_address_id}
 				{/box_row}
 
-				{box_row id="location_box" icon="home" icon_class="fa-fw" label="Location"}
+				{box_row id="location_box" icon="home" label="Location"}
 					{location_box prefix="netdev" address_id="{$netdev.address_id}"
 						location_name="{$netdev.location_name}"
 						location_state_name="{$netdev.location_state_name}"
@@ -131,14 +131,14 @@
 					{reset_to_defaults target="#longitude,#latitude"}
 				{/box_row}
 
-				{box_row icon="location" icon_class="fa-fw" label="GPS longitude"}
+				{box_row icon="location" label="GPS longitude"}
 					<input id="longitude" type="text" name="netdev[longitude]" value="{$netdev.longitude}"
 							{tip trigger="longitude"}>
 					{button type="link" icon="map" tip="Click to select GPS coordinates from map"
 						onClick="return gpscoordschoosewin(document.netdev.elements['netdev[longitude]'], document.netdev.elements['netdev[latitude]']);"}
 				{/box_row}
 
-				{box_row icon="location" icon_class="fa-fw" label="GPS latitude"}
+				{box_row icon="location" label="GPS latitude"}
 					<input id="latitude" type="text" name="netdev[latitude]" value="{$netdev.latitude}"
 						{tip trigger="latitude" }>
 					{button type="link" icon="map" tip="Click to select GPS coordinates from map"
@@ -146,12 +146,12 @@
 				{/box_row}
 
 {if ConfigHelper::checkConfig('phpui.radius')}
-				{box_row icon="radius" icon_class="fa-fw" label="Shortname"}
+				{box_row icon="radius" label="Shortname"}
 					<input type="text" name="netdev[shortname]" value="{$netdev.shortname}" maxlength="32"
 							{tip trigger="shortname"}>
 				{/box_row}
 
-				{box_row icon="radius" icon_class="fa-fw" label="Type"}
+				{box_row icon="radius" label="Type"}
 					<select name="netdev[nastype]" {tip trigger="nastype"}>
 						<option value="0"></option>
 						{foreach $nastypes as $key => $item}
@@ -160,20 +160,20 @@
 					</select>
 				{/box_row}
 
-				{box_row icon="radius" icon_class="fa-fw" label="Max clients"}
+				{box_row icon="radius" label="Max clients"}
 					<input type="text" name="netdev[clients]" value="{if $netdev.clients}{$netdev.clients}{/if}"
 							{tip trigger="clients"}>
 				{/box_row}
 
-				{box_row icon="radius" icon_class="fa-fw" label="<!radius>Login"}
+				{box_row icon="radius" label="<!radius>Login"}
 					<input type="text" name="netdev[login]" value="{$netdev.login}" maxlength="60">
 				{/box_row}
 
-				{box_row icon="radius" icon_class="fa-fw" label="Secret"}
+				{box_row icon="radius" label="Secret"}
 					<input type="text" name="netdev[secret]" value="{$netdev.secret}" maxlength="60">
 				{/box_row}
 
-				{box_row icon="radius" icon_class="fa-fw" label="Community"}
+				{box_row icon="radius" label="Community"}
 					<input type="text" name="netdev[community]" value="{$netdev.community}" maxlength="50">
 				{/box_row}
 {/if}
@@ -193,14 +193,14 @@
 			{/box_panel}
 			{box_panel}
 
-				{box_row icon="calendar" icon_class="fa-fw" label="Purchase date"}
+				{box_row icon="calendar" label="Purchase date"}
 					<input type="text" name="netdev[purchasetime]" value="{if $netdev.purchasetime}{$netdev.purchasetime}{/if}"
 						size="10" maxlength="10"
 						placeholder="{trans(" yyyy/mm/dd")}"
 						{tip class="lms-ui-date lms-ui-date-unix" trigger="purchasetime" text="Enter device purchase date in 'yyyy/mm/dd' format or click to choose date from calendar (optional)"}>
 				{/box_row}
 
-				{box_row icon="warranty" icon_class="fa-fw" label="Warranty"}
+				{box_row icon="warranty" label="Warranty"}
 					<select size="1" name="netdev[guaranteeperiod]" {tip}>
 						{foreach $_GUARANTEEPERIODS as $key => $period}
 							<option value="{$key}" {if $netdev.guaranteeperiod == $key} selected{/if}>{$period}</option>
@@ -208,12 +208,12 @@
 					</select>
 				{/box_row}
 
-				{box_row icon="description" icon_class="fa-fw" label="Description"}
+				{box_row icon="description" label="Description"}
 					<textarea name="netdev[description]" cols="40" rows="5"
 						>{$netdev.description|escape}</textarea>
 				{/box_row}
 
-				{box_row icon="invproject" icon_class="fa-fw" label="Investment project"}
+				{box_row icon="invproject" label="Investment project"}
 					<input type="hidden" name="netdev[project]" id="project-value">
 					<input type="hidden" name="netdev[projectid]" id="projectid-value">
 					<select id="project" data-value="{$netdev.project}"
@@ -229,7 +229,7 @@
 					</select>
 				{/box_row}
 
-				{box_row icon="netnode" icon_class="fa-fw" label="Network Node"}
+				{box_row icon="netnode" label="Network Node"}
 					<select name="netdev[netnodeid]" {tip class="lms-ui-advanced-select-test"}>
 						<option value="-1">{trans("None")}</option>
 						{foreach $NNnodes as $node}
