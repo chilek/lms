@@ -1388,6 +1388,8 @@ version 28-git (????-??-??):
   - enhancement: added 'dynamic' flag for networks (can be usefull for RADIUS configuration generators) [chilan]
   - bugfix/security: check mime type from content-type mail header in bin/lms-rtparser.php backend script and escape
     it in webui [chilan]
+  - improvement: KSeF: separate delay 'ksef.retry_delay' (default value: 3600) allows to edit invoices which
+    earlier send attemps had finished with errors [chilan]
 
 version 27.0 (2021-08-20):
 
