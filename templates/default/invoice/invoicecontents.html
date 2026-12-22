@@ -205,7 +205,7 @@
                         >
                         *}
                         <textarea class="invoice-contents-field-edit lms-ui-autogrow" name="invoice-contents[{$posuid}][name]"
-                           cols="40" rows="1" style="width: 300px; display: none;"
+                           cols="40" rows="1" style="width: 100%; box-sizing: border-box; display: none;"
                            data-old-value="{$item.name|escape}"
                            {tip text="Enter description"}
                         >{$row.name|escape}</textarea>
@@ -492,7 +492,7 @@
                                        placeholder="{trans('... or enter description')}"
                                 >
                                 *}
-                                <textarea name="name" cols="40" rows="1" class="lms-ui-autogrow lms-ui-autocomplete" style="width:300px"
+                                <textarea name="name" cols="40" rows="1" class="lms-ui-autogrow lms-ui-autocomplete" style="flex: 1; box-sizing: border-box;"
                                     placeholder="{trans('... or enter description')}"
                                 >{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name|escape}{/if}</textarea>
                                 <span id="tariff-price-variants"></span>
