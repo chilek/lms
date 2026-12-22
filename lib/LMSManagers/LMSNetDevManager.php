@@ -1660,12 +1660,19 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
     public function DeleteManagementUrl($type, $id)
     {
+        if ($this->syslog) {
+            $resourceid = $this->db->GetOne(
+                'SELECT ' . ($type == self::NETDEV_URL ? 'netdevid' : 'nodeid') . ' FROM managementurls WHERE id = ?',
+                array($id)
+            );
+        }
+
         $res = $this->db->Execute('DELETE FROM managementurls WHERE id = ?', array($id));
 
         if ($res && $this->syslog) {
             $args = array(
                 SYSLOG::RES_MGMTURL => $id,
-                ($type == self::NETDEV_URL ? SYSLOG::RES_NETDEV : SYSLOG::RES_NODE) => $id,
+                ($type == self::NETDEV_URL ? SYSLOG::RES_NETDEV : SYSLOG::RES_NODE) => $resourceid,
             );
             $this->syslog->AddMessage(SYSLOG::RES_MGMTURL, SYSLOG::OPER_DELETE, $args);
         }
