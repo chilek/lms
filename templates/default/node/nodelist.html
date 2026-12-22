@@ -229,7 +229,7 @@
 	<TBODY>
 	{block name="nodelist-list-body"}
 	{foreach $nodelist as $node}
-	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}" data-name="{$node.name}">
+	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}">
 		<TD class="nobr">
 			<span class="bold">
 			<A name="{$node.id}">
@@ -283,7 +283,7 @@
 			{else}
 				{button type="link" icon="warnoff" tip="Enable notice" href="?m=nodewarn&id={$node.id}"}
 			{/if}
-			{button type="link" icon="delete" class="delete-node" href="?m=nodedel&id={$node.id}"}
+			{button type="link" icon="delete" class="delete-node" href="?m=nodedel&id={$node.id}" data_confirmation_text=trans("Delete?") data_delete_label="#{$node.id} — {$node.name|escape}"}
 			{button type="link" icon="edit" href="?m=nodeedit&id={$node.id}"}
 			{button type="link" icon="info" href="?m=nodeinfo&id={$node.id}"}
 		</TD>
@@ -300,13 +300,4 @@
 	</TBODY>
 </TABLE>
 </FORM>
-<script>
-	$('.delete-node').click(function() {
-		var name = $(this).closest('tr').attr('data-name');
-		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", name), this).done(function() {
-			location.href = $(this).attr('href');
-		});
-		return false;
-	});
-</script>
 {/block}

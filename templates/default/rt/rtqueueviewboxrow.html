@@ -4,7 +4,7 @@
 		data-target-url="?m=rtticketview&id={$ticket.id}"
 		data-name="{$ticket.id|string_format:"%06d"}"
 		data-popup-menu-title="{t a=$ticket.id|string_format:"#%06d"}Ticket $a{/t}"
-		data-ticket-id="{$ticket.id}">
+		data-ticket-id="{$ticket.id}" data-delete-label="#{$ticket.id} — {$ticket.subject|escape}">
 	<TD class="text-center">
 		{if $ticket.unread}
 			<a href="?m=rtticketview&id={$ticket.id}{if $ticket.firstunread}#rtmessage-{$ticket.firstunread}{/if}"
@@ -151,9 +151,11 @@
 			{/if}
 			{if $ticket.deleted == 1 && $ticket.deltime != 0 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operation'))}
 				{button type="link" icon="reload" href="?m=rtrestore&id={$ticket.id}&taction=restore" tip="Restore<!RT>" class="restore-ticket"}
-				{button type="link" icon="delete" href="?m=rtremove&id={$ticket.id}&taction=delperm" tip="Delete permanently" class="remove-ticket"}
+				{button type="link" icon="delete" href="?m=rtremove&id={$ticket.id}&taction=delperm" tip="Delete permanently" class="remove-ticket"
+					data_confirmation_text=trans("Delete permanently?") data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
 			{else}
-				{button type="link" icon="delete" href="?m=rtticketdel&id={$ticket.id}&taction=delete" tip="Delete" class="delete-ticket"}
+				{button type="link" icon="delete" href="?m=rtticketdel&id={$ticket.id}&taction=delete" tip="Delete" class="delete-ticket"
+					data_confirmation_text=trans("Delete?") data_delete_label="#{$ticket.id} — {$ticket.subject|escape}"}
 			{/if}
 		{/buttons}
 		<input type="checkbox" class="lms-ui-multi-check" name="ticketid[]" value="{$ticket.id}"
