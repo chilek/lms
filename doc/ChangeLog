@@ -1386,6 +1386,8 @@ version 28-git (????-??-??):
   - bugfix/security: (CVE-2026-156643) local privilege escalation - privileged import executes a worker-selected
     parser [chilan]
   - enhancement: added 'dynamic' flag for networks (can be usefull for RADIUS configuration generators) [chilan]
+  - bugfix/security: check mime type from content-type mail header in bin/lms-rtparser.php backend script and escape
+    it in webui [chilan]
 
 version 27.0 (2021-08-20):
 
