@@ -6522,3 +6522,6 @@ $_LANG['Receipt date source'] = 'Źródło daty dokumentu kasowego';
 $_LANG['current date'] = 'data bieżąca';
 $_LANG['cash import date'] = 'data zaimportowanej płatności';
 $_LANG['cash import operation date'] = 'data operacji zaimportowanej płatności';
+
+$_LANG['<!network-address>dynamic'] = 'dynamiczna';
+$_LANG['<!network-address>(dynamic)'] = '(dynamiczna)';

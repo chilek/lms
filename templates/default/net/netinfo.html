@@ -12,6 +12,20 @@
 </script>
 {/if}
 
+<style>
+
+	#network-address {
+		display: flex;
+		flex-direction: column;
+	}
+
+	#network-address > * {
+		margin-top: 0.3em;
+		margin-bottom: 0.3em;
+	}
+
+</style>
+
 {if $unlockedit}
 	<form name="remap" id="remap" action="" method="get">
 		<input type="submit" class="hiddenbtn">
@@ -56,24 +70,42 @@
 	</thead>
 	<tbody>
 		<tr>
-			<td class="nobr">
+			<td class="nobr valign-top">
 				{icon name="ipnetwork"}
 				<strong>{trans("Address/prefix")}</strong>
 			</td>
 			<td class="nobr">
-				{if $unlockedit}
-					<input type="text" name="networkdata[address]" value="{$network.address}" form="netedit" required
-						{tip text="Write down network address and select mask" trigger="address"}>
-					/
-					<select size="1" name="networkdata[prefix]" form="netedit" {tip text='Choose prefix'}>
-						{foreach $prefixlist.id as $idx => $prefix}
-							<option value="{$prefix}"{if $prefix == $network.prefix} selected{/if}
-								>{$prefixlist.value[$idx]}</option>
-						{/foreach}
-					</select>
-				{else}
-					{$network.address}/{$network.prefix}
-				{/if}
+				<div id="network-address">
+					<span>
+						{if $unlockedit}
+							<input type="text" size="23" name="networkdata[address]" value="{$network.address}" form="netedit"
+								required
+								{tip text="Write down network address and select mask" trigger="address"}>
+							/
+							<select size="1" name="networkdata[prefix]" form="netedit"
+								{tip text="Choose prefix"}>
+								{foreach $prefixlist.id as $idx => $prefix}
+									<option value="{$prefix}"{if $prefix == $network.prefix} selected{/if}
+										>{$prefixlist.value[$idx]}</option>
+								{/foreach}
+							</select>
+						{else}
+							{$network.address}/{$network.prefix}
+						{/if}
+					</span>
+					<span>
+						{if $unlockedit}
+							<label>
+								<input type="checkbox" name="netadd[dynamic]" value="1" form="netadd"
+									{tip trigger="dynamic"}
+									{if !empty($network.dynamic)} checked{/if}>
+								{trans("<!network-address>dynamic")}
+							</label>
+						{else}
+							{if !empty($network.dynamic)}{trans("<!network-address>(dynamic)")}{/if}
+						{/if}
+					</span>
+				</div>
 			</td>
 			<td class="nobr" rowspan="2">
 				{icon name="hosting"}
