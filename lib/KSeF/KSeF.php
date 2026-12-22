@@ -162,6 +162,7 @@ class KSeF
                 d.id AS divisionid,
                 kc.id AS configid,
                 kc.delay,
+                kc.retrydelay,
                 kc.allconsumers,
                 kc.boundarydate,
                 kc.showbalancesummary,
@@ -189,6 +190,7 @@ class KSeF
                 'ksef',
                 [
                     'delay',
+                    'retry_delay',
                     'all_consumers',
                     'boundary_date',
                     'show_balance_summary',
@@ -214,6 +216,7 @@ class KSeF
 
             switch ($var) {
                 case 'delay':
+                case 'retry_delay':
                     $value = intval($value);
                     break;
                 case 'all_consumers':
@@ -241,6 +244,7 @@ class KSeF
 
         if (isset($existingDivisionConfigs[0])) {
             $existingDivisionConfigs[0]['delay'] = isset($existingDivisionConfigs[0]['delay']) ? $existingDivisionConfigs[0]['delay'] : 3600;
+            $existingDivisionConfigs[0]['retrydelay'] = isset($existingDivisionConfigs[0]['retrydelay']) ? $existingDivisionConfigs[0]['retrydelay'] : 3600;
             $existingDivisionConfigs[0]['allconsumers'] = isset($existingDivisionConfigs[0]['allconsumers']) && $existingDivisionConfigs[0]['allconsumers'] ? 1 : 0;
             $existingDivisionConfigs[0]['boundarydate'] = isset($existingDivisionConfigs[0]['boundarydate']) ? $existingDivisionConfigs[0]['boundarydate'] : strtotime('2026/04/01');
             if ($existingDivisionConfigs[0]['boundarydate'] === false) {
@@ -251,6 +255,7 @@ class KSeF
         } else {
             $existingDivisionConfigs[0] = [
                 'delay' => 3600,
+                'retrydelay' => 3600,
                 'allconsumers' => 0,
                 'boundarydate' => strtotime('2026/04/01'),
                 'showbalancesummary' => 0,
@@ -262,6 +267,9 @@ class KSeF
             $delay = isset($existingDivisionConfigs[$divisionId]['delay'])
                 ? $existingDivisionConfigs[$divisionId]['delay']
                 : $existingDivisionConfigs[0]['delay'];
+            $retryDelay = isset($existingDivisionConfigs[$divisionId]['retrydelay'])
+                ? $existingDivisionConfigs[$divisionId]['retrydelay']
+                : $existingDivisionConfigs[0]['retrydelay'];
             $allConsumers = isset($existingDivisionConfigs[$divisionId]['allconsumers'])
                 ? $existingDivisionConfigs[$divisionId]['allconsumers']
                 : $existingDivisionConfigs[0]['allconsumers'];
@@ -278,11 +286,12 @@ class KSeF
             if (empty($divisionConfig['configid'])) {
                 $this->db->Execute(
                     'INSERT INTO ksefconfig
-                    (divisionid, delay, allconsumers, boundarydate, showbalancesummary, xmladdallvalues)
-                    VALUES (?, ?, ?, ?, ?, ?)',
+                    (divisionid, delay, retrydelay, allconsumers, boundarydate, showbalancesummary, xmladdallvalues)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)',
                     [
                         $divisionId,
                         $delay,
+                        $retryDelay,
                         $allConsumers,
                         $boundaryDate,
                         $showBalanceSummary,
@@ -291,6 +300,7 @@ class KSeF
                 );
                 $divisionConfigs[$divisionId] = [
                     'delay' => $delay,
+                    'retrydelay' => $retryDelay,
                     'allconsumers' => $allConsumers,
                     'boundarydate' => $boundaryDate,
                     'showbalancesummary' => $showBalanceSummary,
@@ -301,6 +311,9 @@ class KSeF
 
                 if ($divisionConfig['delay'] != $delay) {
                     $args['delay'] = $delay;
+                }
+                if ($divisionConfig['retrydelay'] != $retryDelay) {
+                    $args['retrydelay'] = $retryDelay;
                 }
                 if ($divisionConfig['allconsumers'] != $allConsumers) {
                     $args['allconsumers'] = $allConsumers;

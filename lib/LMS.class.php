@@ -3951,6 +3951,12 @@ class LMS
         return $manager->isKsefDocument($docid);
     }
 
+    public function isKsefDocumentCanBeCorrected(int|string $docId): bool
+    {
+        $manager = $this->getDocumentManager();
+        return $manager->isKsefDocumentCanBeCorrected($docId);
+    }
+
     public function isKsefDocumentByCashId($cashid)
     {
         $manager = $this->getDocumentManager();

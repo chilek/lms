@@ -72,6 +72,7 @@ if (isset($_GET['statuschange'])) {
 
         switch ($configVariable['var']) {
             case 'delay':
+            case 'retry_delay':
             case 'all_consumers':
             case 'boundary_date':
             case 'show_balance_summary':
@@ -233,6 +234,7 @@ if (isset($_POST['config'])) {
 
                 switch ($args['var']) {
                     case 'delay':
+                    case 'retry_delay':
                     case 'all_consumers':
                     case 'boundary_date':
                     case 'show_balance_summary':

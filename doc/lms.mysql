@@ -721,6 +721,7 @@ CREATE TABLE documents (
 	extnumber varchar(255) NOT NULL DEFAULT '',
 	cdate int(16) NOT NULL DEFAULT '0',
 	sdate int(16) NOT NULL DEFAULT '0',
+	mdate int(16) NOT NULL DEFAULT 0,
 	customerid int(11) DEFAULT NULL,
 	userid int(11) DEFAULT NULL,
 	divisionid int(11) DEFAULT NULL,
@@ -3288,6 +3289,7 @@ CREATE TABLE ksefconfig (
     id int(11) NOT NULL AUTO_INCREMENT,
     divisionid int(11) NOT NULL,
     delay int(11) NOT NULL,
+    retrydelay int(11) NOT NULL,
     allconsumers smallint NOT NULL,
     boundarydate int(16) NOT NULL,
     showbalancesummary smallint NOT NULL,
@@ -4866,4 +4868,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122200');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122201');

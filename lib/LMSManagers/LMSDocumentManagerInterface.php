@@ -120,5 +120,7 @@ interface LMSDocumentManagerInterface
 
     public function isKsefDocument($docid);
 
+    public function isKsefDocumentCanBeCorrected(int|string $docId): bool;
+
     public function isKsefDocumentByCashId($cashid);
 }

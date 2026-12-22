@@ -4234,6 +4234,52 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         );
     }
 
+    public function isKsefDocumentCanBeCorrected(int|string $docId): bool
+    {
+        $lastError = $this->db->GetRow(
+            'SELECT
+                kbs.lastupdate AS errordate,
+                kd.docid
+            FROM ksefbatchsessions kbs
+            JOIN ksefdocuments kd ON kd.batchsessionid = kbs.id
+            JOIN (
+                SELECT
+                    MAX(CASE WHEN kd.status >= ? AND kd.status <> ? AND kd.status < ? THEN kd.id ELSE 0 END) AS maxerrorid,
+                    kd.docid
+                FROM ksefdocuments kd
+                WHERE kd.docid = ?
+                GROUP BY docid
+                HAVING MAX(CASE WHEN kd.status >= ? AND kd.status <> ? AND kd.status < ? THEN kd.id ELSE 0 END) > 0
+                    AND MAX(CASE WHEN kd.status IN ? THEN kd.id ELSE 0 END) = 0
+            ) maxerrorid ON maxerrorid.maxerrorid = kd.id
+            JOIN documents d ON d.id = kd.docid
+            LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
+            WHERE d.id = ?
+                AND (
+                    d.mdate < kbs.lastupdate
+                    OR kc.retrydelay = -1
+                    OR kc.retrydelay > -1 AND ?NOW? - d.mdate < kc.retrydelay
+                )',
+            [
+                400,
+                440,
+                500,
+                $docId,
+                400,
+                440,
+                500,
+                [
+                    0,
+                    200,
+                    440,
+                ],
+                $docId,
+            ]
+        );
+
+        return !empty($lastError);
+    }
+
     public function isKsefDocumentByCashId($cashid)
     {
         return $this->db->GetOne(

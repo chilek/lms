@@ -37,6 +37,7 @@ if (isset($_GET['id'])) {
 
             switch ($configVariable['var']) {
                 case 'delay':
+                case 'retry_delay':
                 case 'all_consumers':
                 case 'boundary_date':
                 case 'show_balance_summary':
@@ -60,6 +61,7 @@ if (isset($_GET['id'])) {
             if ($configVariable['section'] == 'ksef') {
                 switch ($configVariable['var']) {
                     case 'delay':
+                    case 'retry_delay':
                     case 'all_consumers':
                     case 'boundary_date':
                     case 'show_balance_summary':

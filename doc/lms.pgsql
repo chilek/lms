@@ -543,6 +543,7 @@ CREATE TABLE documents (
 	extnumber varchar(255)	DEFAULT '' NOT NULL,
 	cdate bigint    	DEFAULT 0 NOT NULL,
 	sdate bigint		DEFAULT 0 NOT NULL,
+	mdate bigint		DEFAULT 0 NOT NULL,
 	customerid integer	DEFAULT NULL
 		CONSTRAINT documents_customerid_fkey REFERENCES customers (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	userid integer		DEFAULT NULL
@@ -3219,6 +3220,7 @@ CREATE TABLE ksefconfig (
     divisionid integer NOT NULL
         CONSTRAINT ksefconfig_divisionid_fkey REFERENCES divisions (id) ON DELETE CASCADE ON UPDATE CASCADE,
     delay integer NOT NULL,
+    retrydelay integer NOT NULL,
     allconsumers smallint NOT NULL,
     boundarydate bigint NOT NULL,
     showbalancesummary smallint NOT NULL,
@@ -5070,6 +5072,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122200');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122201');
 
 COMMIT;
