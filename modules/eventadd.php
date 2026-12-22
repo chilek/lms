@@ -53,7 +53,42 @@ if (!empty($_GET['ticketid']) && intval($_GET['ticketid'])) {
     $eventticketid = intval($_GET['ticketid']);
 }
 
-if (isset($_POST['event']['helpdesk']) && isset($_POST['ticket'])) {
+$submitted_event = $_POST['event'] ?? null;
+$quick_schedule = $_POST['quick_schedule'] ?? null;
+if ($quick_schedule !== null) {
+    if (!in_array($quick_schedule, ['0', '1', '2'], true)
+        || empty($eventticketid) || !$LMS->CheckTicketAccess($eventticketid, RT_RIGHT_READ | RT_RIGHT_WRITE, true)) {
+        access_denied();
+    }
+
+    $source_ticket = $LMS->GetTicketContents($eventticketid, true);
+    if (empty($source_ticket) || $source_ticket['state'] == RT_RESOLVED || !empty($source_ticket['deleted'])) {
+        access_denied();
+    }
+
+    $owner = (int) $source_ticket['owner'];
+    if (!$owner && ConfigHelper::checkConfig('timetable.event_user_required', ConfigHelper::checkConfig('phpui.event_user_required'))) {
+        access_denied();
+    }
+
+    $message = $LMS->GetFirstMessage($eventticketid);
+    $submitted_event = [
+        'title' => mb_strcut($source_ticket['subject'], 0, 255),
+        'description' => $message['body'] ?? '',
+        'userlist' => $owner ? [$owner] : [],
+        'note' => '',
+        'type' => EVENT_OTHER,
+        'custid' => $source_ticket['customerid'],
+        'address_id' => $source_ticket['address_id'],
+        'nodeid' => $source_ticket['nodeid'],
+        'netnodeid' => $source_ticket['netnodeid'],
+        'netdevid' => $source_ticket['netdevid'],
+        'helpdesk' => 'assign',
+        'ticketid' => $eventticketid,
+        'begin' => (new DateTimeImmutable('today +' . $quick_schedule . ' days'))->format('Y/m/d H:i'),
+        'end' => '',
+    ];
+} elseif (isset($submitted_event['helpdesk'], $_POST['ticket'])) {
     $ticket = $_POST['ticket'];
 }
 
@@ -85,10 +120,15 @@ if (preg_match('/m=rtticketview/', $backto)) {
 } else {
     $backid = $SESSION->get('backid');
 }
-$backurl = '?' . $backto . (empty($backid) ? '' : '#' . $backid);
+$backurl = $quick_schedule === null
+    ? '?' . $backto . (empty($backid) ? '' : '#' . $backid)
+    : '?m=rtticketview&id=' . $eventticketid;
+if ($quick_schedule !== null || !isset($submitted_event)) {
+    $SMARTY->assign('backurl', $backurl);
+}
 
-if (isset($_POST['event'])) {
-    $event = $_POST['event'];
+if (isset($submitted_event)) {
+    $event = $submitted_event;
 
     if (!isset($event['usergroup'])) {
         $event['usergroup'] = -2;
@@ -122,7 +162,8 @@ if (isset($_POST['event'])) {
         }
 
         if (!empty($date)) {
-            if (!$allow_past_events && $date + $begintime < $now) {
+            // A quick event for today deliberately starts at today's midnight.
+            if ($quick_schedule !== '0' && !$allow_past_events && $date + $begintime < $now) {
                 $error['begin'] = trans('Events which begin in the past are not allowed!');
             }
 
@@ -132,7 +173,7 @@ if (isset($_POST['event'])) {
                         $error['begin'] = trans('Event too distant in time!');
                         break;
                     case 'warning':
-                        if (!isset($warnings['event-begin-'])) {
+                        if ($quick_schedule === null && !isset($warnings['event-begin-'])) {
                             $warning['event[begin]'] = trans('Event too distant in time!');
                         }
                         break;
@@ -171,7 +212,7 @@ if (isset($_POST['event'])) {
         $error['end'] = trans('End time must not precede start time!');
     }
 
-    if ($overlap_warning
+    if ($quick_schedule === null && $overlap_warning
         && !$error && empty($event['overlapwarned']) && ($users = $LMS->EventOverlaps(array(
             'date' => $date,
             'begintime' => $begintime,
@@ -213,6 +254,9 @@ if (isset($_POST['event'])) {
             }
             break;
         case 'assign':
+            if ($quick_schedule !== null) {
+                break;
+            }
             if (!preg_match('/^[0-9]+$/', $event['ticketid'])) {
                 $error['ticketid'] = trans('Ticket identifier invalid format!');
             } elseif (!$LMS->TicketExists($event['ticketid'])) {
@@ -223,7 +267,7 @@ if (isset($_POST['event'])) {
             break;
     }
 
-    if ($ticket['requestor_userid'] == '0') {
+    if (($ticket['requestor_userid'] ?? null) == '0') {
         if (empty($ticket['requestor_name']) && empty($ticket['requestor_mail']) && empty($ticket['requestor_phone'])) {
             $error['requestor_name'] = $error['requestor_mail'] = $error['requestor_phone'] =
                 trans('At least requestor name, mail or phone should be filled!');
@@ -447,6 +491,9 @@ if (isset($_POST['event'])) {
         }
 
         unset($event['title'], $event['description'], $event['categories']);
+    } elseif ($quick_schedule !== null) {
+        $messages = $error ?: $warning;
+        access_denied(reset($messages));
     } else {
         if (!empty($event['ticketid'])) {
             $event['ticket'] = $LMS->getTickets($event['ticketid']);
@@ -489,8 +536,6 @@ if (isset($_POST['event'])) {
     if (!isset($eventticketid)) {
         $event['helpdesk'] = empty($_GET['id']) ? ($default_event_ticket_assignment ? 'new' : 'none') : 'none';
     }
-
-    $SMARTY->assign('backurl', $backurl);
 }
 
 if (!empty($ticket['netnodeid'])) {
@@ -508,7 +553,7 @@ if (empty($categories)) {
 $queuelist = $LMS->GetQueueList(array('stats' => false));
 
 $queue = null;
-if (isset($_POST['event'])) {
+if (isset($submitted_event)) {
     $queue = $ticket['queue'] ?? null;
     foreach ($categories as &$category) {
         $category['checked'] = isset($ticket['categories'][$category['id']]) || count($categories) == 1;

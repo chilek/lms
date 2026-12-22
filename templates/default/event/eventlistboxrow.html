@@ -50,27 +50,30 @@
         {if $event.note != ''}<span{if !$event.closed} style="color: red;"{/if}><br>{icon name="note"} {$event.note|escape}</span>{/if}
     </TD>
     <TD class="nobr" colspan="2" data-target-url="?m=eventinfo&id={$event.id}">
-        {if $event.netnode_name}
-            {button type='link' icon='netnode' href="?m=netnodeinfo&id={$event.netnodeid}" label=$event.netnode_name}
-            {if !empty($event.netnode_location)}<br>{icon name="location" label=$event.netnode_location}{/if}
-        {else}
-            {if $event.customername}
+        {if $event.customername}
+            <div>
                 {hint mode="toggle" icon="customer" class="lms-ui-ignore-target-url"
                     url="?m=customerinfoshort&id={$event.customerid}"}
                 <a href="?m=customerinfo&id={$event.customerid}">{$event.customername|trunescape:"30"}</a>
-                <br>
-                {if !empty($event.address_id)}
-                    {icon name="location" label=$event.location}
-                {elseif !empty($event.nodeid)}
-                    {button type="link" href="?m=nodeinfo&id={$event.nodeid}" label=$event.nodelocation}
-                {else}
-                    {icon name="location" label=$event.customerlocation}
-                {/if}
-            {/if}
+            </div>
         {/if}
-        {if $event.netdev_name}
-            {if $event.netnodeid}<br>{/if}
-            {button type='link' icon='netdevice' label=$event.netdev_name href="?m=netdevinfo&id={$event.netdevid}"}
+        {$node_location = $event.nodelocation|default:$event.node_location}
+        {if !empty($event.address_id) && !empty($event.location)}
+            <div>{icon name="location" label=$event.location}</div>
+        {elseif !empty($event.nodeid) && !empty($node_location)}
+            <div>{button type="link" href="?m=nodeinfo&id={$event.nodeid}" label=$node_location}</div>
+        {elseif empty($event.netnode_location) && !empty($event.customerlocation)}
+            <div>{icon name="location" label=$event.customerlocation}</div>
+        {/if}
+        {if $event.netnode_name}
+            <div>
+                {button type='link' icon='netnode' href="?m=netnodeinfo&id={$event.netnodeid}" label=$event.netnode_name}
+                {if !empty($event.netnode_location)}<br>{icon name="location" label=$event.netnode_location}{/if}
+            </div>
+        {/if}
+        {$netdev_name = $event.netdev_name|default:($event.netdevice_name|default:'')}
+        {if $netdev_name}
+            <div>{button type='link' icon='netdevice' label=$netdev_name href="?m=netdevinfo&id={$event.netdevid}"}</div>
         {/if}
     </TD>
     <TD class="text-right nobr">
