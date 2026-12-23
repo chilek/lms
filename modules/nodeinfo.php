@@ -188,6 +188,7 @@ if (!isset($resource_tabs['routednetworks']) || $resource_tabs['routednetworks']
 if (!isset($resource_tabs['nodetickets']) || $resource_tabs['nodetickets']) {
     $params = [
         'nodeids' => $nodeid,
+        'rights' => RT_RIGHT_READ,
         'short' => true,
     ];
 
@@ -201,7 +202,8 @@ if (!isset($resource_tabs['nodetickets']) || $resource_tabs['nodetickets']) {
     }
 
     $SMARTY->assign([
-        'nodeticketlist' => $LMS->GetQueueContents($params),
+        'nodeticketlist' => !Auth::GetCurrentUser() || $access->checkRights('rtticketview', $rights)
+            ? $LMS->GetQueueContents($params) : [],
         'alltickets' => $alltickets
     ]);
 }
