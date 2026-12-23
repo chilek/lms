@@ -21,15 +21,30 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - name: Log wiki event
+      - name: Log wiki event and check source page
+        id: wiki_event
         shell: bash
         run: |
           set -euo pipefail
+
           echo "Repository=$GITHUB_REPOSITORY event=$GITHUB_EVENT_NAME"
+
           jq -c '(.pages // []) | map({page_name, action, sha})' "$GITHUB_EVENT_PATH"
 
+          changed=$(jq -r 'any(.pages[]?; .page_name == "Zmienne-konfiguracyjne-LMS-Plus")' "$GITHUB_EVENT_PATH")
+
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Source page in event: $changed"
+
+          if [[ "$GITHUB_EVENT_NAME" == gollum && "$changed" == false ]]; then
+            echo "Skipping generation: source page not listed in this event."
+          fi
+
       - name: Generate and verify wiki pages
-        if: github.repository == 'chilek/lms-plus'
+        if: >-
+          github.repository == 'chilek/lms-plus' &&
+          (github.event_name == 'workflow_dispatch' ||
+           steps.wiki_event.outputs.changed == 'true')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
