@@ -694,7 +694,7 @@ class Session
         // deletes the cookie (PHP sends Expires in the past and Max-Age=0).
         setcookie('USID', $value, array(
             'httponly' => true,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => Utils::isSecureConnection(),
             'samesite' => 'Lax',
         ));
     }
