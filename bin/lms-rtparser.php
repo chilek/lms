@@ -586,7 +586,8 @@ function handleRtparserMessage()
         $headers = $partdata['headers'];
 
         if (!empty($partdata['content-type']) && !Utils::checkMimeType($partdata['content-type'])) {
-            continue;
+            mailparse_msg_free($mail);
+            throw new \RuntimeException('Invalid MIME type.');
         }
 
         foreach (['from', 'to', 'cc', 'message-id', 'reply-to', 'subject', 'references', 'in-reply-to', 'date'] as $headerName) {
