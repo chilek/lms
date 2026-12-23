@@ -105,7 +105,24 @@ function parseFunctionCall($tokens, $startIdx, $count)
     while ($idx < $count) {
         $t = $tokens[$idx];
         $tval = getTokenValue($t);
-        
+
+        // Unpacked or named arguments cannot safely be combined with later calls.
+        if (is_array($t) && $t[0] === T_ELLIPSIS) {
+            return null;
+        }
+        if ($parenDepth === 1 && $t === ':') {
+            $argIdx = 0;
+            $argCount = count($currentArg);
+            skipWhitespaceAndComments($currentArg, $argIdx, $argCount);
+            if ($argIdx < $argCount) {
+                $argIdx++;
+                skipWhitespaceAndComments($currentArg, $argIdx, $argCount);
+                if ($argIdx === $argCount) {
+                    return null;
+                }
+            }
+        }
+
         if ($tval === '(') {
             $parenDepth++;
         }
@@ -113,6 +130,12 @@ function parseFunctionCall($tokens, $startIdx, $count)
             $parenDepth--;
             if ($parenDepth === 0) {
                 if (!empty($currentArg)) {
+                    $argIdx = 0;
+                    $argCount = count($currentArg);
+                    skipWhitespaceAndComments($currentArg, $argIdx, $argCount);
+                    if ($argIdx === $argCount) {
+                        return null;
+                    }
                     $args[] = $currentArg;
                 }
                 $idx++;
