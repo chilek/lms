@@ -14,10 +14,6 @@ permissions:
 
 jobs:
   split:
-    if: >-
-      github.repository == 'chilek/lms-plus' &&
-      (github.event_name == 'workflow_dispatch' ||
-       contains(github.event.pages.*.page_name, 'Zmienne-konfiguracyjne-LMS-Plus'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -25,7 +21,15 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      - name: Log wiki event
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Repository=$GITHUB_REPOSITORY event=$GITHUB_EVENT_NAME"
+          jq -c '(.pages // []) | map({page_name, action, sha})' "$GITHUB_EVENT_PATH"
+
       - name: Generate and verify wiki pages
+        if: github.repository == 'chilek/lms-plus'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
