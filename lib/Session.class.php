@@ -202,6 +202,18 @@ class Session
         $this->DB->CommitTrans();
     }
 
+    public function getPostToken()
+    {
+        return $this->SID ? hash_hmac('sha256', 'lms-csrf', $this->SID) : null;
+    }
+
+    public function validatePostToken()
+    {
+        $token = $this->getPostToken();
+        return ($_SERVER['REQUEST_METHOD'] ?? null) === 'POST' && is_string($token) && is_string($_POST['csrf_token'] ?? null)
+            && hash_equals($token, $_POST['csrf_token']);
+    }
+
     public function save($variable, $content, $tab = false)
     {
         if ($variable == 'backto') {

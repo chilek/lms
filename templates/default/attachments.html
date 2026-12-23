@@ -85,6 +85,7 @@
                     </a>
                     <form id="files-{$container.id}" style="display: none;" class="files" method="post"
                             action="?m=attachments&attachmentaction=deletefile&type={$attachmenttype}&id={$container.id}{if isset($restore)}&restore=1&resourceid={$attachmentresourceid}{/if}">
+                        <input type="hidden" name="csrf_token" value="{$csrf_token}">
                         <input type="hidden" name="fileid">
                         {foreach $container.files as $file}
                             {documentview

@@ -74,7 +74,7 @@ if (isset($_GET['attachmentaction'])) {
             break;
         case 'deletefile':
             $fileId = intval($_POST['fileid'] ?? 0);
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST'
+            if (!$SESSION->validatePostToken()
                 || empty($_GET['id'])
                 || empty($fileId)
                 || !$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)) {

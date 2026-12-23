@@ -349,6 +349,7 @@ if ($AUTH->islogged) {
     }
 
     if (!$api) {
+        $SMARTY->assign('csrf_token', $SESSION->getPostToken());
         $SMARTY->assign('division_context', $tabDivisionContext);
         $SMARTY->assign('main_menu_sortable_order', $SESSION->get_persistent_setting('main-menu-order'));
         $SMARTY->assign('qs_properties', $qs_properties);
