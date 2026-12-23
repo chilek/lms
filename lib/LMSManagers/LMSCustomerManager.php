@@ -324,7 +324,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 documents.comment AS documentcomment, documents.reference,
                 cash.comment, cash.docid, vusers.name AS username,
                 documents.type AS doctype, documents.closed AS closed,
-                documents.published, documents.senddate, documents.archived, cash.importid,
+                documents.published, documents.senddate, documents.archived,
+                documents.mdate,
+                cash.importid,
                 (CASE WHEN EXISTS (SELECT 1 FROM documents d2 WHERE d2.reference = documents.id AND d2.type > 0) THEN 1 ELSE 0 END) AS referenced,
                 (CASE WHEN EXISTS (SELECT 1 FROM documents d2 WHERE d2.reference = documents.id AND d2.type < 0) THEN 1 ELSE 0 END) AS documentreferenced,
                 documents.cdate, documents.number, numberplans.template,
@@ -338,7 +340,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 kd2.statusdetails AS ksefstatusdetails,
                 kd2.hash AS ksefhash,
                 kd2.ksefnumber AS ksefnumber,
+                kd1.lastupdate AS kseflastupdate,
                 kc.delay AS ksefdelay,
+                kc.retrydelay AS ksefretrydelay,
                 (CASE
                     WHEN documents.cdate >= kc.boundarydate
                         AND kc.delay > -1
@@ -370,8 +374,10 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             LEFT JOIN (
                 SELECT
                     kd11.docid,
+                    MAX(kbs.lastupdate) AS lastupdate,
                     MAX(kd11.id) AS maxid
                 FROM ksefdocuments kd11
+                JOIN ksefbatchsessions kbs ON kbs.id = kd11.batchsessionid
                 GROUP BY kd11.docid
             ) kd1 ON kd1.docid = documents.id
             LEFT JOIN ksefdocuments kd2 ON kd2.docid = documents.id AND kd2.id = kd1.maxid
@@ -390,7 +396,11 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                     d.comment AS documentcomment, d.reference,
                     ic.description AS comment, d.id AS docid, vusers.name AS username,
                     d.type AS doctype, d.closed AS closed,
-                    d.published, d.senddate, 0 AS archived, NULL AS importid,
+                    d.published,
+                    d.senddate,
+                    0 AS archived,
+                    0 AS mdate,
+                    NULL AS importid,
                     (CASE WHEN d3.reference IS NULL THEN 0 ELSE 1 END) AS referenced,
                     0 AS documentreferenced,
                     d.cdate, d.number, numberplans.template,
@@ -404,7 +414,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                     null AS ksefstatusdetails,
                     null AS ksefhash,
                     null AS ksefnumber,
+                    null AS kseflastupdate,
                     null AS ksefdelay,
+                    null AS ksefretrydelay,
                     0 AS ksefsubmit,
                     0 AS ksefsubmission
                 FROM documents d

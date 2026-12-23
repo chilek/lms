@@ -322,9 +322,7 @@
 					{/if}
 				{else}
 					{if ConfigHelper::checkPrivilege('finances_management') || ConfigHelper::checkPrivilege('financial_operations')}
-						{if empty($invoice.ksefhash) && empty($invoice.ksefsubmit)}
-							{button type="link" icon="delete" tip="Delete" class="delete-proforma-invoice" href="?m=invoicedel&id={$invoice.id}"}
-						{/if}
+						{button type="link" icon="delete" tip="Delete" class="delete-proforma-invoice" href="?m=invoicedel&id={$invoice.id}"}
 					{/if}
 				{/if}
 			{/if}
@@ -345,7 +343,8 @@
 							{if !$invoice.referenced && (!$invoice.published || ConfigHelper::checkPrivilege('published_document_modification'))}
 								{if ConfigHelper::checkPrivilege('finances_management') || ConfigHelper::checkPrivilege('financial_operations')}
 									{if empty($invoice.ksefhash) && empty($invoice.ksefsubmit)
-										|| !empty($invoice.ksefstatus) && ($invoice.ksefstatus < 200 || $invoice.ksefstatus >= 300)}
+										|| !empty($invoice.ksefstatus) && ($invoice.ksefstatus < 200 || $invoice.ksefstatus >= 300) && $invoice.ksefstatus != 440
+											&& ($invoice.mdate < $invoice.kseflastupdate || $invoice.ksefretrydelay == -1 || $invoice.ksefretrydelay > -1 && ($smarty.now - $invoice.mdate) < $invoice.ksefretrydelay)}
 										{button type="link" icon="edit"
 											href="?m=invoiceedit&id={$invoice.id}&action=edit" class="edit-invoice" tip="Edit"}
 									{/if}
@@ -353,7 +352,8 @@
 							{/if}
 						{else}
 							{if ConfigHelper::checkPrivilege('finances_management') || ConfigHelper::checkPrivilege('financial_operations')}
-								{if empty($invoice.ksefhash) && empty($invoice.ksefsubmit)}
+								{if $invoice.type == $smarty.const.DOC_INVOICE_PRO
+									|| empty($invoice.ksefhash) && empty($invoice.ksefsubmit)}
 									{button type="link" icon="edit" tip="Edit"
 										href="?m=invoiceedit&id={$invoice.id}&action=edit{if $invoice.type == $smarty.const.DOC_INVOICE_PRO}&proforma=1{/if}"}
 								{/if}
@@ -362,7 +362,9 @@
 					{elseif $invoice.type == $smarty.const.DOC_CNOTE}
 						{if !$invoice.referenced && (!$invoice.published || ConfigHelper::checkPrivilege('published_document_modification'))}
 							{if ConfigHelper::checkPrivilege('finances_management') || ConfigHelper::checkPrivilege('financial_operations')}
-								{if empty($invoice.ksefhash) && empty($invoice.ksefsubmit)}
+								{if empty($invoice.ksefhash) && empty($invoice.ksefsubmit)
+									|| !empty($invoice.ksefstatus) && ($invoice.ksefstatus < 200 || $invoice.ksefstatus >= 300) && $invoice.ksefstatus != 440
+										&& ($invoice.mdate < $invoice.kseflastupdate || $invoice.ksefretrydelay == -1 || $invoice.ksefretrydelay > -1 && ($smarty.now - $invoice.mdate) < $invoice.ksefretrydelay)}
 									{button type="link" icon="edit" tip="Edit" class="edit-invoice"
 										href="?m=invoicenoteedit&id={$invoice.id}&action=edit"}
 								{/if}

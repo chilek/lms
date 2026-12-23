@@ -2365,12 +2365,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 			i.sendinvoices,
 			(CASE WHEN EXISTS (SELECT 1 FROM documents d2 WHERE d2.reference = d.id AND d2.type > 0) THEN 1 ELSE 0 END) AS referenced,
 			(CASE WHEN EXISTS (SELECT 1 FROM documents d3 WHERE d3.reference = d.id AND d3.type < 0) THEN 1 ELSE 0 END) AS documentreferenced,
+                d.mdate,
                 kd.status AS ksefstatus,
                 kd.statusdescription AS ksefstatusdescription,
                 kd.statusdetails AS ksefstatusdetails,
                 kd.hash AS ksefhash,
                 kd.ksefnumber AS ksefnumber,
+                kd2.lastupdate AS kseflastupdate,
                 kc.delay AS ksefdelay,
+                kc.retrydelay AS ksefretrydelay,
                 (CASE
                     WHEN d.cdate >= kc.boundarydate
                         AND kc.delay > -1
@@ -2400,8 +2403,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             LEFT JOIN (
                 SELECT
                     kd.docid,
+                    MAX(kbs.lastupdate) AS lastupdate,
                     MAX(kd.id) AS maxid
                 FROM ksefdocuments kd
+                JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
                 GROUP BY kd.docid
             ) kd2 ON kd2.docid = d.id
             LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.id = kd2.maxid
@@ -2459,8 +2464,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             . (!empty($division) ? ' AND d.divisionid = ' . intval($division) : '')
             . ' GROUP BY d.id, d2.id, d.number, d.cdate, d.customerid,
                     d.name, d.address, d.zip, d.city, numberplans.template, d.closed, d.type, d.reference, countries.name,
-                    d.cancelled, d.published, sendinvoices, d.archived, d.senddate, d.currency, d.currencyvalue,
-                    kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kc.delay, kc.allconsumers, kc.boundarydate, c.type '
+                    d.cancelled, d.published, sendinvoices, d.archived, d.senddate, d.currency, d.currencyvalue, i.sendinvoices, d.mdate,
+                    kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kd2.lastupdate, kc.delay, kc.retrydelay, kc.allconsumers, kc.boundarydate, c.type '
             . ($having ?? '')
             . $sqlord.' '.$direction
             . (isset($limit) ? ' LIMIT ' . $limit : '')
