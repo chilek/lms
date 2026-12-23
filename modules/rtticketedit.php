@@ -65,8 +65,7 @@ if ($id && !isset($_POST['ticket'])) {
                 }
                 $ticket = $LMS->GetTicketContents($id);
                 $changeMessageId = $LMS->TicketChange($id, ['queueid' => $dstqueue, 'return_message_id' => true]);
-                if ($ticket['queueid'] != $dstqueue
-                    && ConfigHelper::checkConfig('rt.new_ticket_notify', ConfigHelper::checkConfig('phpui.newticket_notify', true))) {
+                if ($ticket['queueid'] != $dstqueue) {
                     $LMS->TicketNotifyUsers([
                         'type' => 'change',
                         'ticketid' => $id,
@@ -707,7 +706,7 @@ if (isset($_POST['ticket'])) {
 
     $ticketedit['customerid'] = ($ticketedit['custid'] ?: 0);
 
-    $ticket_divisionid = $LMS->getDivisionIdByTicketId($ticketedit['customerid']);
+    $ticket_divisionid = $LMS->GetCustomerDivision($ticketedit['customerid']);
 
     if (empty($ticket_divisionid) || $ticket_divisionid == $divisionid) {
         $smtp_options = $smtp_options_by_division_ids[0];

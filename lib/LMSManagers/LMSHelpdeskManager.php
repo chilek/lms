@@ -2443,6 +2443,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         $ticket = $this->GetTicketContents($ticketId);
         $context = $this->prepareTicketNotification($ticketId, $ticket);
 
+        if (!ConfigHelper::checkConfig('rt.new_ticket_notify', ConfigHelper::checkConfig('phpui.newticket_notify', true))) {
+            if ($context['divisionChanged']) {
+                ConfigHelper::setFilter($context['divisionId'], Auth::GetCurrentUser());
+            }
+            return;
+        }
+
         $notificationParams = [
             'id' => $ticketId,
             'author' => Auth::GetCurrentUserName() ?: ($context['user']['name'] ?? ''),
