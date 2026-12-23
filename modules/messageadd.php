@@ -120,7 +120,7 @@ function GetRecipients($filter, $type = MSG_MAIL)
     $consent = isset($filter['consent']);
     $email_options = isset($filter['email-options']) ? intval($filter['email-options']) : 0;
     $phone_options = isset($filter['phone-options']) ? intval($filter['phone-options']) : 0;
-    $netdevices = $filter['netdevices'] ?? null;
+    $netdevices = Utils::filterIntegers($filter['netdevices'] ?? null);
 
     if ($state == 50) {
         $deleted = 1;
