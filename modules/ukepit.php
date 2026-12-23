@@ -532,7 +532,7 @@ if ($report_type == 'full') {
         LEFT JOIN location_streets lst ON lst.id = a.street_id
         LEFT JOIN netdevicemodels m ON m.id = nd.netdevicemodelid
         LEFT JOIN netdevicetypes t ON t.id = m.type
-        WHERE " . ($customer_resources_as_operator_resources ? '' : 'nd.ownerid IS NULL AND') . " EXISTS (
+        WHERE COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . " AND " . ($customer_resources_as_operator_resources ? '' : 'nd.ownerid IS NULL AND') . " EXISTS (
             SELECT id
             FROM netlinks nl
             WHERE nl.src = nd.id
@@ -553,8 +553,8 @@ if ($report_type == 'full') {
             nl.technology,
             nl.speed
         FROM netlinks nl
-        JOIN netdevices ndsrc ON ndsrc.id = nl.src
-        JOIN netdevices nddst ON nddst.id = nl.dst"
+        JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+        JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE
         . ($customer_resources_as_operator_resources ? '' : ' WHERE ndsrc.ownerid IS NULL AND nddst.ownerid IS NULL')
     );
 
@@ -645,9 +645,9 @@ if ($report_type == 'full') {
                 (CASE WHEN ndsrc.ownerid IS NULL THEN adst.street ELSE asrc.street END) AS location_street_name,
                 (CASE WHEN ndsrc.ownerid IS NULL THEN adst.house ELSE asrc.house END) AS location_house
             FROM netlinks nl
-            JOIN netdevices ndsrc ON ndsrc.id = nl.src
+            JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
             LEFT JOIN addresses asrc ON asrc.id = ndsrc.address_id
-            JOIN netdevices nddst ON nddst.id = nl.dst
+            JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
             LEFT JOIN addresses adst ON adst.id = nddst.address_id
             JOIN customers c ON (ndsrc.ownerid IS NULL AND c.id = nddst.ownerid)
                 OR (nddst.ownerid IS NULL AND c.id = ndsrc.ownerid)
@@ -665,8 +665,8 @@ if ($report_type == 'full') {
                     nl.src,
                     nl.dst
                 FROM netlinks nl
-                JOIN netdevices ndsrc ON ndsrc.id = nl.src
-                JOIN netdevices nddst ON nddst.id = nl.dst
+                JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+                JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
                 WHERE ndsrc.ownerid IS NOT NULL AND nddst.ownerid IS NOT NULL
                     AND ndsrc.ownerid = nddst.ownerid",
                 'netlink'
@@ -840,8 +840,8 @@ if ($report_type == 'full') {
                     "SELECT
                         nl.id
                     FROM netlinks nl
-                    JOIN netdevices ndsrc ON ndsrc.id = nl.src
-                    JOIN netdevices nddst ON nddst.id = nl.dst
+                    JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+                    JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
                     WHERE (nl.src = ? AND ndsrc.ownerid IS NULL AND nddst.ownerid IS NOT NULL)
                         OR (nl.dst = ? AND nddst.ownerid IS NULL AND ndsrc.ownerid IS NOT NULL)",
                     array(
@@ -1270,6 +1270,7 @@ if ($report_type == 'full') {
                             SUM(t.upceil) AS upstream
                         FROM nodeassignments na
                         JOIN nodes n             ON n.id = na.nodeid
+                        JOIN netdevices nd ON nd.id = n.netdev AND COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
                         LEFT JOIN addresses addr ON addr.id = n.address_id
                         JOIN customers c ON c.id = n.ownerid
                         JOIN assignments a       ON a.id = na.assignmentid
@@ -1348,7 +1349,7 @@ if ($report_type == 'full') {
                                 AND (aa.dateto > ?NOW? OR aa.dateto = 0)
                             GROUP BY aa.customerid
                         ) allsuspended ON allsuspended.cid = a.customerid
-                        JOIN netdevices nd ON nd.id = n.netdev
+                        JOIN netdevices nd ON nd.id = n.netdev AND COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
                         JOIN customers c ON c.id = nd.ownerid
                         WHERE n.id IN ?
                             " . ($division ? ' AND c.divisionid = ' . $division : '') . "
@@ -2321,8 +2322,8 @@ if ($report_type == 'full') {
                     (CASE src WHEN ? THEN (CASE WHEN srcrs.frequency IS NULL THEN dstrs.frequency ELSE srcrs.frequency END)
                         ELSE (CASE WHEN dstrs.frequency IS NULL THEN srcrs.frequency ELSE dstrs.frequency END) END) AS frequency
                 FROM netlinks nl
-                JOIN netdevices ndsrc ON ndsrc.id = nl.src
-                JOIN netdevices nddst ON nddst.id = nl.dst
+                JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+                JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
                 LEFT JOIN netradiosectors srcrs ON srcrs.id = nl.srcradiosector
                 LEFT JOIN netradiosectors dstrs ON dstrs.id = nl.dstradiosector
                 WHERE (src = ?" . ($customer_resources_as_operator_resources ? '' : ' AND nddst.ownerid IS NULL') . ")

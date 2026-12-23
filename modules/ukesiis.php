@@ -361,7 +361,7 @@ $netdevices = $DB->GetAllByKey("SELECT nd.id, nd.ownerid, ports,
 	FROM netdevices nd
 	LEFT JOIN netnodes nn ON nn.id = nd.netnodeid
 	LEFT JOIN addresses a ON nd.address_id = a.id
-	WHERE " . ($customer_netdevices ? 'nd.ownerid IS NULL AND' : '') . " EXISTS (
+	WHERE COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . " AND " . ($customer_netdevices ? 'nd.ownerid IS NULL AND' : '') . " EXISTS (
 		SELECT id FROM netlinks nl WHERE nl.src = nd.id OR nl.dst = nd.id
 	)
 	ORDER BY nd.id", 'id');
@@ -413,9 +413,9 @@ if ($customer_netdevices) {
 			(CASE WHEN ndsrc.ownerid IS NULL THEN adst.house ELSE asrc.house END) AS location_house,
 			(CASE WHEN ndsrc.ownerid IS NULL THEN adst.zip ELSE asrc.zip END) AS location_zip
 		FROM netlinks nl
-		JOIN netdevices ndsrc ON ndsrc.id = nl.src
+		JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 		LEFT JOIN addresses asrc ON asrc.id = ndsrc.address_id
-		JOIN netdevices nddst ON nddst.id = nl.dst
+		JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 		LEFT JOIN addresses adst ON adst.id = nddst.address_id
 		JOIN customers c ON (ndsrc.ownerid IS NULL AND c.id = nddst.ownerid)
 			OR (nddst.ownerid IS NULL AND c.id = ndsrc.ownerid)
@@ -430,8 +430,8 @@ if ($customer_netdevices) {
         $customer_netlinks = $DB->GetAllByKey(
             "SELECT " . $DB->Concat('nl.src', "'_'", 'nl.dst') . " AS netlink
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+			JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			WHERE ndsrc.ownerid IS NOT NULL AND nddst.ownerid IS NOT NULL
 				AND ndsrc.ownerid = nddst.ownerid",
             'netlink'
@@ -535,10 +535,10 @@ if ($netdevices) {
 					ELSE (CASE WHEN rsdst.frequency IS NULL THEN rssrc.frequency ELSE rsdst.frequency END) END) AS freq,
 				COUNT(nl.id) AS portcount
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
+			JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			LEFT JOIN netnodes nnsrc ON nnsrc.id = ndsrc.netnodeid
 			LEFT JOIN netradiosectors rssrc ON rssrc.id = nl.srcradiosector
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			LEFT JOIN netnodes nndst ON nndst.id = nddst.netnodeid
 			LEFT JOIN netradiosectors rsdst ON rsdst.id = nl.dstradiosector
 			WHERE (src = ? OR dst = ?)
@@ -554,10 +554,10 @@ if ($netdevices) {
 					ELSE (CASE WHEN rsdst.frequency IS NULL THEN rssrc.frequency ELSE rsdst.frequency END) END) AS freq,
 				COUNT(nl.id) AS portcount
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
+			JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			LEFT JOIN netnodes nnsrc ON nnsrc.id = ndsrc.netnodeid
 			LEFT JOIN netradiosectors rssrc ON rssrc.id = nl.srcradiosector
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			LEFT JOIN netnodes nndst ON nndst.id = nddst.netnodeid
 			LEFT JOIN netradiosectors rsdst ON rsdst.id = nl.dstradiosector
 			WHERE (src = ? OR dst = ?)
@@ -592,8 +592,8 @@ if ($netdevices) {
             // append uni links to access ports
             $access_links = $DB->GetAll("SELECT nl.id
 				FROM netlinks nl
-				JOIN netdevices ndsrc ON ndsrc.id = nl.src
-				JOIN netdevices nddst ON nddst.id = nl.dst
+				JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+				JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 				WHERE (nl.src = ? AND ndsrc.ownerid IS NULL AND nddst.ownerid IS NOT NULL)
 					OR (nl.dst = ? AND nddst.ownerid IS NULL AND ndsrc.ownerid IS NOT NULL)
 				", array($netdevice['id'], $netdevice['id']));
@@ -1444,7 +1444,7 @@ if ($netnodes) {
 						AND aa.datefrom < ?NOW?
 						AND (aa.dateto > ?NOW? OR aa.dateto = 0) GROUP BY aa.customerid)
 					AS allsuspended ON allsuspended.cid = c.id
-				JOIN netdevices nd ON nd.id = n.netdev
+				JOIN netdevices nd ON nd.id = n.netdev AND COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 				WHERE n.ownerid IS NOT NULL AND n.netdev IS NOT NULL AND n.linktype = ? AND n.linktechnology = ? AND addr.city_id = ?
 					AND (addr.street_id = ? OR addr.street_id IS NULL) AND addr.house = ?
 					AND a.suspended = 0 AND a.period IN (".implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)).")
@@ -1479,7 +1479,7 @@ if ($netnodes) {
 						AND aa.datefrom < ?NOW?
 						AND (aa.dateto > ?NOW? OR aa.dateto = 0) GROUP BY aa.customerid)
 					AS allsuspended ON allsuspended.cid = c.id
-				JOIN netdevices nd ON nd.id = n.netdev
+				JOIN netdevices nd ON nd.id = n.netdev AND COALESCE(nd.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 				WHERE n.id IN (" . implode(',', $uni_link['nodes']) . ")
 					AND a.suspended = 0 AND a.period IN (".implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)).")
 					AND a.datefrom < ?NOW? AND (a.dateto = 0 OR a.dateto > ?NOW?)
@@ -2011,8 +2011,8 @@ if ($netdevices) {
 			(CASE src WHEN ? THEN (CASE WHEN srcrs.frequency IS NULL THEN dstrs.frequency ELSE srcrs.frequency END)
 				ELSE (CASE WHEN dstrs.frequency IS NULL THEN srcrs.frequency ELSE dstrs.frequency END) END) AS frequency
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN netdevices ndsrc ON ndsrc.id = nl.src AND COALESCE(ndsrc.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
+			JOIN netdevices nddst ON nddst.id = nl.dst AND COALESCE(nddst.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 			LEFT JOIN netradiosectors srcrs ON srcrs.id = nl.srcradiosector
 			LEFT JOIN netradiosectors dstrs ON dstrs.id = nl.dstradiosector
 			WHERE (src = ?" . ($customer_netdevices ? 'AND nddst.ownerid IS NULL' : '') . ")
