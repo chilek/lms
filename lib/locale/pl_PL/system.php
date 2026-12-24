@@ -208,7 +208,7 @@ self::addLanguageFunctions(
             if (!$year) {
                 $year = date("Y");
             }
-            $easterDay = easter_date($year);
+            $easterDay = mktime(0, 0, 0, 3, 21 + easter_days($year), $year);
 
             $days[mktime(0, 0, 0, 1, 1, $year)] = 'Nowy Rok';
             $days[mktime(0, 0, 0, 1, 6, $year)] = 'Objawienie Pańskie (Trzech Króli)';
