@@ -950,7 +950,7 @@
 							{*icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$document_type_number*}
 							{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.invoice_number}
 						</span>
-						<pre class="nobr">{$invoice.ksef_number}</pre>
+						<pre class="nobr">{$invoice.ksef_number} {icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.ksef_number}</pre>
 						<span class="ksef-invoice-tags">{strip}
 							{if !empty($invoice.tags)}
 								{foreach $invoice.tags as $tagId => $tagName}
@@ -978,6 +978,7 @@
 						{$invoice.buyer_name|escape}
 					</td>
 					<td class="text-right nobr values">
+						{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.net_amount|string_format:"%.02f"}
 						{moneyf($invoice.net_amount, $invoice.currency)}
 						<br>
 						{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.vat_amount|string_format:"%.02f"}
