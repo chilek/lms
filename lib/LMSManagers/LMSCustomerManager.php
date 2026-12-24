@@ -679,7 +679,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                     );
                     if ($format == 'html') {
                         $lN .= '<tr>' . PHP_EOL
-                            . '<td style="text-align: ' . $cols['date']['align']. '">'
+                            . '<td style="text-align: ' . $cols['date']['align'] . '">'
                                 . $cols['date']['value'] . '</td>' . PHP_EOL . '
                             <td style="text-align: ' . $cols['liability']['align'] . '">'
                                 . $cols['liability']['value'] . '</td>' . PHP_EOL . '
@@ -919,7 +919,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             'INSERT INTO customers (name, lastname, altname, type,
             ten, ssn, status, creationdate,
             creatorid, info, notes, message, documentmemo, pin, pinlastchange, regon, rbename, rbe,
-            ict, icn, icexpires, cutoffstop, divisionid, paytime, paytype, flags, origin' . ($reuse_customer_id ? ', id' : ''). ')
+            ict, icn, icexpires, cutoffstop, divisionid, paytime, paytype, flags, origin' . ($reuse_customer_id ? ', id' : '') . ')
             VALUES (?, ' . ($capitalize_customer_names ? 'UPPER(?)' : '?') . ', ?, ?, ?, ?, ?, ?NOW?,
                     ?, ?, ?, ?, ?, ?, ?NOW?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?' . ($reuse_customer_id ? ', ?' : '') . ')',
             array_values($args)
@@ -1543,7 +1543,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                             $searchargs[] = 'NOT EXISTS (
                                 SELECT 1 FROM customercontacts
                                 WHERE customerid = c.id
-                                    AND (customercontacts.type & ' . (CONTACT_MOBILE | CONTACT_LANDLINE) .') > 0
+                                    AND (customercontacts.type & ' . (CONTACT_MOBILE | CONTACT_LANDLINE) . ') > 0
                                 )';
                             break;
                         case 'email':
@@ -1551,7 +1551,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                                 $searchargs[] = 'EXISTS (
                                     SELECT 1 FROM customercontacts
                                     WHERE customerid = c.id
-                                        AND (customercontacts.type & ' . CONTACT_EMAIL .') > 0
+                                        AND (customercontacts.type & ' . CONTACT_EMAIL . ') > 0
                                         AND contact ?LIKE? ' . $this->db->Escape("%$value%")
                                     . ')';
                             }
@@ -1560,7 +1560,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                             $searchargs[] = 'NOT EXISTS (
                                 SELECT 1 FROM customercontacts
                                 WHERE customerid = c.id
-                                    AND (customercontacts.type & ' . CONTACT_EMAIL .') > 0
+                                    AND (customercontacts.type & ' . CONTACT_EMAIL . ') > 0
                                 )';
                             break;
                         case 'zip':
@@ -2073,9 +2073,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             )
             . ($count ? '' : '
                 LEFT JOIN (SELECT customerid, (' . $this->db->GroupConcat('contact') . ') AS email
-                FROM customercontacts WHERE (type & ' . CONTACT_EMAIL .' > 0) GROUP BY customerid) cc ON cc.customerid = c.id
+                FROM customercontacts WHERE (type & ' . CONTACT_EMAIL . ' > 0) GROUP BY customerid) cc ON cc.customerid = c.id
                 LEFT JOIN (SELECT customerid, (' . $this->db->GroupConcat('contact') . ') AS phone
-                FROM customercontacts WHERE (type & ' . (CONTACT_MOBILE | CONTACT_LANDLINE) .' > 0) GROUP BY customerid) ccp ON ccp.customerid = c.id
+                FROM customercontacts WHERE (type & ' . (CONTACT_MOBILE | CONTACT_LANDLINE) . ' > 0) GROUP BY customerid) ccp ON ccp.customerid = c.id
                 LEFT JOIN countries ON (c.countryid = countries.id) ')
             . (isset($time) && $time ?
                 'LEFT JOIN (
@@ -2248,7 +2248,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 . ($ignore_deleted_customers ? ' AND c.deleted = 0' : '')
                 . ($flag_condition ? ' AND ' . $flag_condition : '')
                 . (isset($division) && $division ? ' AND c.divisionid = ' . intval($division) : '')
-                . ($assignment ? ' AND c.id IN ('.$assignment.')' : '')
+                . ($assignment ? ' AND c.id IN (' . $assignment . ')' : '')
                 . (!empty($network) ? ' AND (EXISTS (SELECT 1 FROM vnodes WHERE ownerid = c.id
                     AND (netid' . (is_array($network) ? ' IN (' . implode(', ', $network) . ')' : ' = ' . $network) . '
                         OR (ipaddr_pub > ' . $net['address'] . ' AND ipaddr_pub < ' . $net['broadcast'] . ')))

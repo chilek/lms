@@ -68,8 +68,8 @@ if ($devices) {
         }
 
             $urls = $DB->GetRow(
-                'SELECT '.$DB->GroupConcat('url').' AS url,
-			'.$DB->GroupConcat('comment').' AS comment FROM managementurls WHERE netdevid = ?',
+                'SELECT ' . $DB->GroupConcat('url') . ' AS url,
+			' . $DB->GroupConcat('comment') . ' AS comment FROM managementurls WHERE netdevid = ?',
                 array($device['id'])
             );
         if ($urls) {
@@ -253,9 +253,9 @@ if ($nodes) {
                 $nodelinks[$nodelinkidx]['nodelon'] = $nodes[$nodelink['nodeid']]['lon'];
                 $nodelinks[$nodelinkidx]['netdevlat'] = $devices[$nodelink['netdev']]['lat'];
                 $nodelinks[$nodelinkidx]['netdevlon'] = $devices[$nodelink['netdev']]['lon'];
-                $nodelinks[$nodelinkidx]['typename'] = trans("Link type:")." ".$LINKTYPES[$nodelink['type']];
-                $nodelinks[$nodelinkidx]['technologyname'] = ($nodelink['technology'] ? trans("Link technology:")." ".$LINKTECHNOLOGIES[$nodelink['type']][$nodelink['technology']] : '');
-                $nodelinks[$nodelinkidx]['speedname'] = trans("Link speed:")." ".$LINKSPEEDS[$nodelink['speed']];
+                $nodelinks[$nodelinkidx]['typename'] = trans("Link type:") . " " . $LINKTYPES[$nodelink['type']];
+                $nodelinks[$nodelinkidx]['technologyname'] = ($nodelink['technology'] ? trans("Link technology:") . " " . $LINKTECHNOLOGIES[$nodelink['type']][$nodelink['technology']] : '');
+                $nodelinks[$nodelinkidx]['speedname'] = trans("Link speed:") . " " . $LINKSPEEDS[$nodelink['speed']];
             }
         }
     }

@@ -90,13 +90,13 @@ function RTSearch($search, $order = 'createtime,desc')
         )' : '') . ')';
 
     if (!empty($search['owner']) && intval($search['owner'])) {
-        $where[] = 'owner = '.intval($search['owner']);
+        $where[] = 'owner = ' . intval($search['owner']);
     }
     if (!empty($search['custid'])) {
-        $where[] = 't.customerid = '.intval($search['custid']);
+        $where[] = 't.customerid = ' . intval($search['custid']);
     }
     if (!empty($search['subject'])) {
-        $where[] = 't.subject ?LIKE? '.$DB->Escape('%'.$search['subject'].'%');
+        $where[] = 't.subject ?LIKE? ' . $DB->Escape('%' . $search['subject'] . '%');
     }
     if (isset($search['body']) && !empty($search['body']['pattern'])) {
         $join[] = ($op == ' OR ' ? 'LEFT ' : '') . 'JOIN (SELECT ticketid,
@@ -117,7 +117,7 @@ function RTSearch($search, $order = 'createtime,desc')
                 $where_AND[] = 't.state != ' . RT_RESOLVED;
                 break;
             default:
-                $where[] = 't.state = '.intval($search['state']);
+                $where[] = 't.state = ' . intval($search['state']);
                 break;
         }
     }
@@ -134,18 +134,18 @@ function RTSearch($search, $order = 'createtime,desc')
         }
     }
     if (!empty($search['email'])) {
-        $where[] = 'requestor_mail ?LIKE? '.$DB->Escape('%' . $search['email'] . '%');
+        $where[] = 'requestor_mail ?LIKE? ' . $DB->Escape('%' . $search['email'] . '%');
     }
     if (!empty($search['phone'])) {
-        $where[] = 'requestor_phone ?LIKE? '.$DB->Escape('%' . $search['phone'] . '%');
+        $where[] = 'requestor_phone ?LIKE? ' . $DB->Escape('%' . $search['phone'] . '%');
     }
     if (!empty($search['uptime'])) {
-        $where[] = '(resolvetime-t.createtime > '.intval($search['uptime'])
-            .' OR ('.time().'-t.createtime > '.intval($search['uptime']).' AND resolvetime = 0))';
+        $where[] = '(resolvetime-t.createtime > ' . intval($search['uptime'])
+            . ' OR (' . time() . '-t.createtime > ' . intval($search['uptime']) . ' AND resolvetime = 0))';
     }
     if (!empty($search['name'])) {
-        $where[] = '(UPPER(requestor) ?LIKE? UPPER('.$DB->Escape('%'.$search['name'].'%').') OR '
-            .$DB->Concat('UPPER(c.lastname)', "' '", 'UPPER(c.name)').' ?LIKE? UPPER('.$DB->Escape('%'.$search['name'].'%').'))';
+        $where[] = '(UPPER(requestor) ?LIKE? UPPER(' . $DB->Escape('%' . $search['name'] . '%') . ') OR '
+            . $DB->Concat('UPPER(c.lastname)', "' '", 'UPPER(c.name)') . ' ?LIKE? UPPER(' . $DB->Escape('%' . $search['name'] . '%') . '))';
     }
     if (!empty($search['queue'])) {
         if (is_array($search['queue'])) {
@@ -183,15 +183,15 @@ function RTSearch($search, $order = 'createtime,desc')
     }
 
     if (!empty($search['netnodeid'])) {
-        $where[] = 't.netnodeid = '.intval($search['netnodeid']);
+        $where[] = 't.netnodeid = ' . intval($search['netnodeid']);
     }
 
     if (!empty($search['netdevid'])) {
-        $where[] = 't.netdevid = '.intval($search['netdevid']);
+        $where[] = 't.netdevid = ' . intval($search['netdevid']);
     }
 
     if (!empty($search['verifierid'])) {
-        $where[] = 't.verifierid = '.intval($search['verifierid']);
+        $where[] = 't.verifierid = ' . intval($search['verifierid']);
     }
 
     if (!empty($search['expired'])) {
@@ -199,11 +199,11 @@ function RTSearch($search, $order = 'createtime,desc')
     }
 
     if (!empty($search['service'])) {
-            $where[] = 't.service = '.intval($search['service']);
+            $where[] = 't.service = ' . intval($search['service']);
     }
 
     if (!empty($search['type'])) {
-            $where[] = 't.type = '.intval($search['type']);
+            $where[] = 't.type = ' . intval($search['type']);
     }
 
     if (!empty($search['address']) || !empty($search['zip']) || !empty($search['city'])) {
@@ -237,7 +237,7 @@ function RTSearch($search, $order = 'createtime,desc')
     $result = $DB->GetAll('SELECT DISTINCT t.id, t.customerid, t.subject, t.state, t.owner AS ownerid, t.service, t.type,
 		t.address_id, va.name AS vaname, va.city AS vacity, va.street, va.house, va.flat, c.address, c.city,
 		vusers.name AS ownername, rtqueues.name as name, CASE WHEN t.customerid IS NULL THEN t.requestor ELSE '
-        .$DB->Concat('UPPER(c.lastname)', "' '", 'c.name').'
+        . $DB->Concat('UPPER(c.lastname)', "' '", 'c.name') . '
 		END AS requestor, t.requestor AS req, t.createtime,
 		(CASE WHEN m.lastmodified IS NULL THEN 0 ELSE m.lastmodified END) AS lastmodified, t.deleted, t.deltime,
 		t.priority, t.verifierid, t.deadline,

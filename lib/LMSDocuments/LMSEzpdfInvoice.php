@@ -69,7 +69,7 @@ class LMSEzpdfInvoice extends LMSInvoice
 
         $this->backend->text_autosize(15*$scale+$x, 568*$scale+$y, 30*$scale, $shortname, 350*$scale);
         $this->backend->text_autosize(15*$scale+$x, 534*$scale+$y, 30*$scale, $address, 350*$scale);
-        $this->backend->text_autosize(15*$scale+$x, 500*$scale+$y, 30*$scale, $zip.' '.$city, 350*$scale);
+        $this->backend->text_autosize(15*$scale+$x, 500*$scale+$y, 30*$scale, $zip . ' ' . $city, 350*$scale);
 
         //$this->backend->text_autosize(15*$scale+$x,683*$scale+$y,30*$scale, substr($tmp,0,17),350*$scale);
         //$this->backend->text_autosize(15*$scale+$x,626*$scale+$y,30*$scale, substr($tmp,18,200),350*$scale);
@@ -84,7 +84,7 @@ class LMSEzpdfInvoice extends LMSInvoice
 
         $this->backend->text_autosize(15*$scale+$x, 390*$scale+$y, 30*$scale, $this->data['name'], 350*$scale);
         $this->backend->text_autosize(15*$scale+$x, 356*$scale+$y, 30*$scale, $this->data['address'], 350*$scale);
-        $this->backend->text_autosize(15*$scale+$x, 322*$scale+$y, 30*$scale, $this->data['zip'].' '.$this->data['city'], 350*$scale);
+        $this->backend->text_autosize(15*$scale+$x, 322*$scale+$y, 30*$scale, $this->data['zip'] . ' ' . $this->data['city'], 350*$scale);
 
         $payment_title = $this->getKsefPaymentTitle($use_customer_balance);
         if ($payment_title !== null) {
@@ -128,10 +128,10 @@ class LMSEzpdfInvoice extends LMSInvoice
         }
 
         $this->backend->text_autosize(15*$scale+$x, 680*$scale+$y, 30*$scale, $name, 950*$scale);
-        $this->backend->text_autosize(15*$scale+$x, 617*$scale+$y, 30*$scale, $address." ".$zip." ".$city, 950*$scale);
+        $this->backend->text_autosize(15*$scale+$x, 617*$scale+$y, 30*$scale, $address . " " . $zip . " " . $city, 950*$scale);
         $this->backend->text_autosize(15*$scale+$x, 555*$scale+$y, 30*$scale, format_bankaccount($account, $this->data['export']), 950*$scale);
         $this->backend->addtext(330*$scale+$x, 495*$scale+$y, 30*$scale, 'X');
-        $this->backend->text_autosize(550*$scale+$x, 495*$scale+$y, 30*$scale, "*".number_format($this->data['total'], 2, ',', '')."*", 400*$scale);
+        $this->backend->text_autosize(550*$scale+$x, 495*$scale+$y, 30*$scale, "*" . number_format($this->data['total'], 2, ',', '') . "*", 400*$scale);
         $use_customer_balance = ConfigHelper::checkConfig('invoices.customer_balance_in_form');
         if ($use_customer_balance) {
             $value = ($this->data['customerbalance'] / $this->data['currencyvalue']) * -1;
@@ -146,7 +146,7 @@ class LMSEzpdfInvoice extends LMSInvoice
             950*$scale
         );
         $this->backend->text_autosize(15*$scale+$x, 372*$scale+$y, 30*$scale, $this->data['name'], 950*$scale);
-        $this->backend->text_autosize(15*$scale+$x, 312*$scale+$y, 30*$scale, $this->data['address']." ".$this->data['zip']." ".$this->data['city'], 950*$scale);
+        $this->backend->text_autosize(15*$scale+$x, 312*$scale+$y, 30*$scale, $this->data['address'] . " " . $this->data['zip'] . " " . $this->data['city'], 950*$scale);
 
         $payment_docnumber = docnumber(array(
             'number' => $this->data['number'],
@@ -233,10 +233,10 @@ class LMSEzpdfInvoice extends LMSInvoice
         global $PAYTYPES;
 
         $font_size = 12;
-        $this->backend->text_align_right($x, $y, $font_size, trans('Settlement date:').' ');
+        $this->backend->text_align_right($x, $y, $font_size, trans('Settlement date:') . ' ');
         $y = $y - $this->backend->text_align_left($x, $y, $font_size, date("Y/m/d", $this->data['cdate']));
         if (!ConfigHelper::checkConfig('invoices.hide_sale_date')) {
-            $this->backend->text_align_right($x, $y, $font_size, trans('Sale date:').' ');
+            $this->backend->text_align_right($x, $y, $font_size, trans('Sale date:') . ' ');
             $y = $y - $this->backend->text_align_left($x, $y, $font_size, date("Y/m/d", $this->data['sdate']));
         }
         if ($PAYTYPES[$this->data['paytype']]['features'] & INVOICE_FEATURE_DEADLINE) {
@@ -267,7 +267,7 @@ class LMSEzpdfInvoice extends LMSInvoice
             );
         }
         if (!ConfigHelper::checkConfig('invoices.hide_payment_type')) {
-            $this->backend->text_align_right($x, $y, $font_size, trans('Payment type:').' ');
+            $this->backend->text_align_right($x, $y, $font_size, trans('Payment type:') . ' ');
             $y = $y - $this->backend->text_align_left($x, $y, $font_size, trans($this->data['paytypename']));
             if (!empty($this->data['splitpayment'])) {
                 $this->backend->text_align_right($x + 50, $y, $font_size, trans('(split payment)'));
@@ -285,7 +285,7 @@ class LMSEzpdfInvoice extends LMSInvoice
         $y=$y-$this->backend->text_align_left($x, $y, $font_size, '<b>' . trans('Purchaser:') . '</b>');
         $y=$this->backend->text_wrap($x, $y, 350, $font_size, $this->data['name'], 'left');
         $y=$y-$this->backend->text_align_left($x, $y, $font_size, $this->data['address']);
-        $y=$y-$this->backend->text_align_left($x, $y, $font_size, $this->data['zip']." ".$this->data['city']);
+        $y=$y-$this->backend->text_align_left($x, $y, $font_size, $this->data['zip'] . " " . $this->data['city']);
         if ($this->data['export']) {
             $y=$y-$this->backend->text_align_left($x, $y, $font_size, trans($this->data['country']));
         }
@@ -296,7 +296,7 @@ class LMSEzpdfInvoice extends LMSInvoice
             $y = $y - $this->backend->text_align_left($x, $y, $font_size, trans('TEN') . ' ' . format_ten($this->data['ten'], false));
             Localisation::setSystemLanguage($currentSystemLanguage);
         } else if (!ConfigHelper::checkConfig('invoices.hide_ssn', true) && $this->data['ssn']) {
-            $y=$y-$this->backend->text_align_left($x, $y, $font_size, trans('SSN').' '.$this->data['ssn']);
+            $y=$y-$this->backend->text_align_left($x, $y, $font_size, trans('SSN') . ' ' . $this->data['ssn']);
         }
         $y=$y-$this->backend->text_align_left($x, $y, $font_size, '<b>' . trans('Customer No.: $a', sprintf('%04d', $this->data['customerid'])) . '</b>');
         return $y;

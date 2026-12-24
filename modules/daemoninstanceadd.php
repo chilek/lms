@@ -103,7 +103,7 @@ if ($instance) {
         }
 
         if (!isset($instance['reuse'])) {
-            $SESSION->redirect('?m=daemoninstancelist&id='.$instance['hostid']);
+            $SESSION->redirect('?m=daemoninstancelist&id=' . $instance['hostid']);
         }
 
         unset($instance['id']);

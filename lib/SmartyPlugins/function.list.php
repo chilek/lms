@@ -75,7 +75,7 @@ function smarty_function_list(array $params, Smarty_Internal_Template $template)
                 . (isset($tip) && isset($tipid) ? smarty_function_tip(array('text' => $tip, 'trigger' => $tipid), $template) : '') . '>
         </div>
 		<ul class="lms-ui-list"' . (isset($items) ? '' : ' style="display: none;"') . '>
-		    ' . (isset($items) ? $item_text : ''). '
+		    ' . (isset($items) ? $item_text : '') . '
 		</ul>
 	</div>';
 }

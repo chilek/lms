@@ -130,7 +130,7 @@ if (isset($_POST['payment'])) {
     if (!$error) {
         $payment['at'] = $at;
         $LMS->PaymentUpdate($payment);
-        $SESSION->redirect('?m=paymentinfo&id='.$payment['id']);
+        $SESSION->redirect('?m=paymentinfo&id=' . $payment['id']);
     }
 } else {
     $payment = $LMS->GetPayment($_GET['id']);

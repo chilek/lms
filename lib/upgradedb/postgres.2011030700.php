@@ -44,7 +44,7 @@ if ($schemas) {
 
 if (!empty($s_arr)) {
     $schemas = $this->GetAll("SELECT * FROM promotionassignments
-        WHERE promotionschemaid IN (".implode(',', $s_arr).")");
+        WHERE promotionschemaid IN (" . implode(',', $s_arr) . ")");
     if ($schemas) {
         foreach ($schemas as $schema) {
             $data = explode(';', $schema['data']);

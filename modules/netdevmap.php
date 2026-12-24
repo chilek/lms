@@ -101,13 +101,13 @@ function overlaps(&$seen, $devid, $x1, $y1, $x2, $y2)
     foreach ($devicelinks as $d1 => $link) {
         if (isset($seen[$d1]) || $d1 == $devid) {
             foreach ($link as $d2) {
-                if ((isset($seen[$d2]) || $d2 == $devid) && !isset($in[$d2.'-'.$d1])) {
+                if ((isset($seen[$d2]) || $d2 == $devid) && !isset($in[$d2 . '-' . $d1])) {
                     $a1 = $d1 != $devid ? $seen[$d1] : array('x' => $x2, 'y' => $y2);
                     $a2 = $d2 != $devid ? $seen[$d2] : array('x' => $x2, 'y' => $y2);
                 
                     // zapamietujemy odcinek, aby nie przetwarzac tego samego odcinka
                     // dwukrotnie ($devicelinks zawiera odcinki zdublowane)
-                    $in[$d1.'-'.$d2] = true;
+                    $in[$d1 . '-' . $d2] = true;
 
                     // sprawdzamy czy na badanym odcinku lezy inne urzadzenie
                     // Det(a,b,c) = 0 - wyznacznik maciezy metoda Sarrusa
@@ -208,7 +208,7 @@ function makemap(&$map, &$seen, $device = 0, $x = 500, $y = 500, $parent = 0)
                 if (!isset($map[$x + $field['x']][$y + $field['y']])) {
                     $ntx = $x + $field['x'];
                     $nty = $y + $field['y'];
-                    $map[$ntx][$nty] = 'n'.$nodelist[$device][$i]['id'].'.'.$device.'.'.$nodelist[$device][$i]['linktype'];
+                    $map[$ntx][$nty] = 'n' . $nodelist[$device][$i]['id'] . '.' . $device . '.' . $nodelist[$device][$i]['linktype'];
                     $i++;
                 }
             }
@@ -244,7 +244,7 @@ function makemap(&$map, &$seen, $device = 0, $x = 500, $y = 500, $parent = 0)
                                     if (!isset($map2[$tx + $field['x']][$ty + $field['y']])) {
                                         $ntx = $tx + $field['x'];
                                         $nty = $ty + $field['y'];
-                                        $map2[$ntx][$nty] = 'n'.$nodelist[$deviceid][$cnt]['id'].'.'.$deviceid.'.'.$nodelist[$deviceid][$cnt]['linktype'];
+                                        $map2[$ntx][$nty] = 'n' . $nodelist[$deviceid][$cnt]['id'] . '.' . $deviceid . '.' . $nodelist[$deviceid][$cnt]['linktype'];
                                         $cnt++;
                                     }
                                 }
@@ -313,7 +313,7 @@ $type = strtolower(
 );
 
 if ($type == 'openlayers') {
-    include(MODULES_DIR.'/map.inc.php');
+    include(MODULES_DIR . '/map.inc.php');
 
     if (isset($_GET['netdevid'])) {
         $netdevid = intval($_GET['netdevid']);
@@ -542,7 +542,7 @@ if ($type == 'openlayers') {
             $squareshape->drawLine(-15, 0);
             $squareshape->drawLine(0, -15);
             $button->addShape($squareshape, SWFBUTTON_HIT | SWFBUTTON_UP | SWFBUTTON_DOWN | SWFBUTTON_OVER);
-            $button->addAction(new SWFAction("this.getURL('?m=nodeinfo&id=".$nodeid."');"), SWFBUTTON_MOUSEDOWN); // press
+            $button->addAction(new SWFAction("this.getURL('?m=nodeinfo&id=" . $nodeid . "');"), SWFBUTTON_MOUSEDOWN); // press
             $i=$m->add($button);
             $i->moveTo($px, $py);
 
@@ -584,7 +584,7 @@ if ($type == 'openlayers') {
         $squareshape->drawLine(-15, 0);
         $squareshape->drawLine(0, -15);
         $button->addShape($squareshape, SWFBUTTON_HIT | SWFBUTTON_UP | SWFBUTTON_DOWN | SWFBUTTON_OVER);
-        $button->addAction(new SWFAction("this.getURL('?m=netdevinfo&id=".$deviceid."');"), SWFBUTTON_MOUSEDOWN); // press
+        $button->addAction(new SWFAction("this.getURL('?m=netdevinfo&id=" . $deviceid . "');"), SWFBUTTON_MOUSEDOWN); // press
         $i=$m->add($button);
         $i->moveTo($px, $py);
 

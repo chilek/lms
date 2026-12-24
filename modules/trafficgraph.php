@@ -91,7 +91,7 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
             $precision = 2;
         }
 
-        $string = sprintf("%".$width.".".$precision."f", $value).$units[$unit];
+        $string = sprintf("%" . $width . "." . $precision . "f", $value) . $units[$unit];
 
         return $string;
     }
@@ -154,8 +154,8 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
             if ($params) {
                 $params['address']++;
                 $params['broadcast']--;
-                $net = ' AND (( ipaddr > '.$params['address'].' AND ipaddr < '.$params['broadcast'].')
-					OR ( ipaddr_pub > '.$params['address'].' AND ipaddr_pub < '.$params['broadcast'].')) ';
+                $net = ' AND (( ipaddr > ' . $params['address'] . ' AND ipaddr < ' . $params['broadcast'] . ')
+					OR ( ipaddr_pub > ' . $params['address'] . ' AND ipaddr_pub < ' . $params['broadcast'] . ')) ';
             } else {
                 $net = '';
             }
@@ -169,11 +169,11 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
 			FROM (
 				SELECT SUM(upload) AS upload, SUM(download) AS download, CEIL(dt / ?) AS dts
 				FROM stats '
-                .($customer || $net ? 'JOIN nodes ON stats.nodeid = nodes.id ' : '')
-                .'WHERE dt >= ? AND dt <= ? '
-                .($customer ? ' AND ownerid = '.intval($customer).' ' : '')
-                .$net
-                .'GROUP BY CEIL(dt / ?), nodeid) x
+                . ($customer || $net ? 'JOIN nodes ON stats.nodeid = nodes.id ' : '')
+                . 'WHERE dt >= ? AND dt <= ? '
+                . ($customer ? ' AND ownerid = ' . intval($customer) . ' ' : '')
+                . $net
+                . 'GROUP BY CEIL(dt / ?), nodeid) x
 			GROUP BY dts, x.dts
 			ORDER BY x.dts',
             array($freq, $freq, $tfrom - $freq, $tto + $freq, $freq)
@@ -190,7 +190,7 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
     $ftrText['last'] = trans('Last [bit/s]');
 
     //$str_len = strlen($ftrText['t_put'].$ftrText['average'].$ftrText['min'].$ftrText['max'].$ftrText['last']) + 11;
-    $str_len = strlen($ftrText['t_put'].$ftrText['average'].$ftrText['max'].$ftrText['last']) + 11;
+    $str_len = strlen($ftrText['t_put'] . $ftrText['average'] . $ftrText['max'] . $ftrText['last']) + 11;
     $str_len += max(strlen($ftrText['total']), strlen($ftrText['upload']), strlen($ftrText['download']));
 
     /* DEFINE SIZES, DIMENSIONS AND COORDINATES */
@@ -330,9 +330,9 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
     // title
     if ($nodeid) {
         if ($node) {
-            $title = $node['name'].' - '.$node['ip'];
+            $title = $node['name'] . ' - ' . $node['ip'];
         } else {
-            $title = iconv('UTF-8', 'ISO-8859-2//TRANSLIT', trans('unknown')).' (ID: '.$nodeid.')';
+            $title = iconv('UTF-8', 'ISO-8859-2//TRANSLIT', trans('unknown')) . ' (ID: ' . $nodeid . ')';
         }
     } else {
         $title =  iconv('UTF-8', 'ISO-8859-2//TRANSLIT', trans('Network Statistics'));
@@ -341,7 +341,7 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
     imagestringcenter($image, $hdrFont, 0, 0, $imgW, $hdrSPC, $title, $clrTXT);
 
     // time period title
-    $title = date('Y/m/d H:i', $tfrom).' - '.date('Y/m/d H:i', $tto);
+    $title = date('Y/m/d H:i', $tfrom) . ' - ' . date('Y/m/d H:i', $tto);
     imagestringcenter($image, $hdrFont, 0, $hdrSPC, $imgW, $hdrSPC, $title, $clrTXT);
 
     /* DRAW CHART FOOTER */

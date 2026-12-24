@@ -543,18 +543,18 @@ function validate_dns_record(&$record, &$error)
             break;
         case 'SOA':
             $record['name'] = '';
-            $record['content'] = $record['ns'].' '.str_replace('@', '.', $record['email'])
-                .' '.$record['serial'].' '.$record['refresh'].' '.$record['retry']
-                .' '.$record['expire'].' '.$record['minttl'];
+            $record['content'] = $record['ns'] . ' ' . str_replace('@', '.', $record['email'])
+                . ' ' . $record['serial'] . ' ' . $record['refresh'] . ' ' . $record['retry']
+                . ' ' . $record['expire'] . ' ' . $record['minttl'];
             break;
         case 'SSHFP':
-            $record['content'] = $record['algo'].' '.$record['ftype'].' '.$record['fingerprint'];
+            $record['content'] = $record['algo'] . ' ' . $record['ftype'] . ' ' . $record['fingerprint'];
             break;
         case 'HINFO':
-            $record['content'] = $record['cpu'].' '.$record['os'];
+            $record['content'] = $record['cpu'] . ' ' . $record['os'];
             break;
         case 'SRV':
-            $record['content'] = $record['weight'].' '.$record['port'].' '.$record['domain'];
+            $record['content'] = $record['weight'] . ' ' . $record['port'] . ' ' . $record['domain'];
             break;
     }
 

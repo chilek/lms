@@ -19,18 +19,18 @@ trait QRCode
         #[\SensitiveParameter]
         $secret
     ) {
-        return 'otpauth://totp/'.
-            rawurlencode($holder).
-            '?secret='.
-            $secret.
-            '&issuer='.
-            rawurlencode($company).
-            '&algorithm='.
-            rawurlencode(strtoupper($this->getAlgorithm())).
-            '&digits='.
-            rawurlencode(strtoupper((string) $this->getOneTimePasswordLength())).
-            '&period='.
-            rawurlencode(strtoupper((string) $this->getKeyRegeneration())).
+        return 'otpauth://totp/' .
+            rawurlencode($holder) .
+            '?secret=' .
+            $secret .
+            '&issuer=' .
+            rawurlencode($company) .
+            '&algorithm=' .
+            rawurlencode(strtoupper($this->getAlgorithm())) .
+            '&digits=' .
+            rawurlencode(strtoupper((string) $this->getOneTimePasswordLength())) .
+            '&period=' .
+            rawurlencode(strtoupper((string) $this->getKeyRegeneration())) .
             '';
     }
 }

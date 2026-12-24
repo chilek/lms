@@ -28,7 +28,7 @@ $layout['pagetitle'] = trans('New Balance');
 $SESSION->add_history_entry();
 
 $last = $DB->GetRow('SELECT cash.id AS id, cash.value AS value, cash.currency, cash.currencyvalue,
-        taxes.label AS tax, customerid, time, comment, '.$DB->Concat('UPPER(c.lastname)', "' '", 'c.name').' AS customername,
+        taxes.label AS tax, customerid, time, comment, ' . $DB->Concat('UPPER(c.lastname)', "' '", 'c.name') . ' AS customername,
 		s.name AS sourcename
 		FROM cash 
 		LEFT JOIN customers c ON (customerid = c.id)

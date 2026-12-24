@@ -30,7 +30,7 @@ if (!preg_match('/^[0-9]+$/', $_GET['id'])) {
 
 if (!$LMS->VoipAccountExists($_GET['id'])) {
     if (isset($_GET['ownerid'])) {
-        $SESSION->redirect('?m=customerinfo&id='.$_GET['ownerid']);
+        $SESSION->redirect('?m=customerinfo&id=' . $_GET['ownerid']);
     } else {
         $SESSION->redirect('?m=voipaccountlist');
     }
@@ -40,7 +40,7 @@ $voipaccountid = $_GET['id'];
 $voipaccountinfo = $LMS->GetVoipAccount($voipaccountid);
 $customerid = $voipaccountinfo['ownerid'];
 
-include(MODULES_DIR.'/customer.inc.php');
+include(MODULES_DIR . '/customer.inc.php');
 
 $SESSION->add_history_entry();
 

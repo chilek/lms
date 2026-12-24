@@ -32,7 +32,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
 
     if (isset($_GET['division']) && $_GET['division'] != '') {
         if (intval($_GET['division'])) {
-            $div = ' AND c.divisionid = '.intval($_GET['division']);
+            $div = ' AND c.divisionid = ' . intval($_GET['division']);
         } else {
             $div = ' AND c.divisionid IS NULL';
         }
@@ -40,19 +40,19 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
         $div = '';
     }
 
-    $filename = 'import-'.date('Y-m-d').($div ? '-'.intval($_GET['division']) : '').'.csv';
+    $filename = 'import-' . date('Y-m-d') . ($div ? '-' . intval($_GET['division']) : '') . '.csv';
 
     header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Pragma: public');
 
     if ($importlist = $DB->GetAll('SELECT i.date, i.value, i.customer, i.description,
-		i.customerid, c.divisionid, '.$DB->Concat('UPPER(lastname)', "' '", 'name').' AS customername
+		i.customerid, c.divisionid, ' . $DB->Concat('UPPER(lastname)', "' '", 'name') . ' AS customername
 		FROM cashimport i
 		LEFT JOIN customers c ON (i.customerid = c.id)
 		WHERE i.closed = 0 AND i.value > 0'
-        .$div
-        .' ORDER BY i.date')) {
+        . $div
+        . ' ORDER BY i.date')) {
         foreach ($importlist as $idx => $row) {
             printf(
                 "%s,%s,\"%s\",\"%s\"\r\n",
@@ -65,18 +65,18 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
     }
     die;
 } elseif (isset($_GET['action']) && $_GET['action'] == 'txt') {
-    $filename = 'import-'.date('Y-m-d').'.txt';
+    $filename = 'import-' . date('Y-m-d') . '.txt';
 
     header('Content-Type: text/plain');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Pragma: public');
 
     if ($importlist = $DB->GetAll('SELECT i.date, i.value, i.customer, i.description,
-		i.customerid, '.$DB->Concat('UPPER(lastname)', "' '", 'name').' AS customername
+		i.customerid, ' . $DB->Concat('UPPER(lastname)', "' '", 'name') . ' AS customername
 		FROM cashimport i
 		LEFT JOIN customers c ON (i.customerid = c.id)
 		WHERE i.closed = 0 AND i.value > 0'
-        .' ORDER BY i.date')) {
+        . ' ORDER BY i.date')) {
         foreach ($importlist as $idx => $row) {
             printf(
                 "%s\t%s\t%s\t%s\r\n",

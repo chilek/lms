@@ -44,7 +44,7 @@ if (!$aliasold) {
     $SESSION->redirect_to_history_entry();
 }
 
-$layout['pagetitle'] = trans('Alias Edit: $a', $aliasold['login'] .'@'. $aliasold['domain']);
+$layout['pagetitle'] = trans('Alias Edit: $a', $aliasold['login'] . '@' . $aliasold['domain']);
 
 if (isset($_POST['alias'])) {
     $alias = $_POST['alias'];
@@ -161,14 +161,14 @@ if (isset($_POST['alias'])) {
 }
 
 if (isset($alias['accounts']) && count($alias['accounts'])) {
-    $where = 'AND passwd.id NOT IN ('.implode(',', array_keys($alias['accounts'])).')';
+    $where = 'AND passwd.id NOT IN (' . implode(',', array_keys($alias['accounts'])) . ')';
 }
 
 $accountlist = $DB->GetAll('SELECT passwd.id, login, domains.name AS domain 
 			FROM passwd, domains 
 			WHERE domainid = domains.id '
-            .($where ?? '')
-            .' ORDER BY login, domains.name');
+            . ($where ?? '')
+            . ' ORDER BY login, domains.name');
 
 $SESSION->add_history_entry();
 $SESSION->save('aliasaccounts', $alias['accounts']);

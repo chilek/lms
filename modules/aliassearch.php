@@ -45,22 +45,22 @@ function GetAliasList($search, $customer = '', $domain = '', $order = 'login,asc
     }
 
     if (!empty($search['login'])) {
-        $where[] = 'a.login ?LIKE? '.$DB->Escape('%'.$search['login'].'%');
+        $where[] = 'a.login ?LIKE? ' . $DB->Escape('%' . $search['login'] . '%');
     }
     if (!empty($search['domain'])) {
-        $where[] = 'd.name ?LIKE? '.$DB->Escape('%'.$search['domain'].'%');
+        $where[] = 'd.name ?LIKE? ' . $DB->Escape('%' . $search['domain'] . '%');
     }
     if ($customer != '') {
-        $where[] = 'd.ownerid = '.intval($customer);
+        $where[] = 'd.ownerid = ' . intval($customer);
     }
     if ($domain) {
-        $where[] = 'a.domainid = '.intval($domain);
+        $where[] = 'a.domainid = ' . intval($domain);
     }
 
-    $where = isset($where) ? 'WHERE '.implode(' AND ', $where) : '';
+    $where = isset($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
     $list = $DB->GetAll('SELECT a.id, a.login, d.name AS domain, domainid,
-            		(SELECT '.$DB->Concat('p.login', "'@'", 'pd.name').'
+            		(SELECT ' . $DB->Concat('p.login', "'@'", 'pd.name') . '
 		    		FROM passwd p
 				JOIN domains pd ON (p.domainid = pd.id)
 				WHERE p.id = s.accountid) AS dest,
@@ -69,8 +69,8 @@ function GetAliasList($search, $customer = '', $domain = '', $order = 'login,asc
 			JOIN domains d ON (d.id = a.domainid)
 			JOIN (SELECT COUNT(*) AS cnt, MIN(accountid) AS accountid, aliasid
 				FROM aliasassignments GROUP BY aliasid) s ON (a.id = s.aliasid) '
-            .$where
-                    .($sqlord != '' ? $sqlord : ''));
+            . $where
+                    . ($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
     $list['order'] = $order;

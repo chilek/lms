@@ -69,4 +69,4 @@ if ($id && $LMS->VoipAccountExists($id)) {
     }
 }
 
-$SESSION->redirect('?' . $SESSION->remove_history_entry() . (isset($backid) ? '#'.$backid : ''));
+$SESSION->redirect('?' . $SESSION->remove_history_entry() . (isset($backid) ? '#' . $backid : ''));

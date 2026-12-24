@@ -33,7 +33,7 @@ $SMARTY->registerResource('module', new Smarty_Resource_Userpanel_Setup_Module()
 Localisation::appendUiLanguage(USERPANEL_DIR . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATOR . 'locale');
 
 // Include userpanel.class
-require_once(USERPANEL_DIR.'/lib/Userpanel.class.php');
+require_once(USERPANEL_DIR . '/lib/Userpanel.class.php');
 $USERPANEL = new USERPANEL($DB, $SESSION);
 
 // Initialize modules
@@ -45,9 +45,9 @@ foreach ($modules_dirs as $suspected_module_dir) {
     $dh  = opendir($suspected_module_dir);
     while (false !== ($filename = readdir($dh))) {
         if ((preg_match('/^[a-zA-Z0-9]/', $filename)) && (is_dir($suspected_module_dir . $filename))
-            && file_exists($suspected_module_dir . $filename.'/configuration.php')) {
+            && file_exists($suspected_module_dir . $filename . '/configuration.php')) {
             Localisation::appendUiLanguage($suspected_module_dir . $filename . DIRECTORY_SEPARATOR . 'locale');
-            include($suspected_module_dir . $filename.'/configuration.php');
+            include($suspected_module_dir . $filename . '/configuration.php');
         }
     }
 }
@@ -63,17 +63,17 @@ if ($module === '') {
 $layout['pagetitle'] = trans('Configure Module: $a', $module);
 
 if ($module == 'userpanel') {
-    $modulefile_include = USERPANEL_DIR.'/lib/setup_functions.php';
+    $modulefile_include = USERPANEL_DIR . '/lib/setup_functions.php';
 } else {
     global $module_dir;
     $module_dir = null;
     foreach ($modules_dirs as $suspected_module_dir) {
-        if (file_exists($suspected_module_dir . $module.'/functions.php')) {
+        if (file_exists($suspected_module_dir . $module . '/functions.php')) {
             $module_dir = $suspected_module_dir;
             break;
         }
     }
-    $modulefile_include = ($module_dir !== null ? $module_dir . $module.'/functions.php' : null);
+    $modulefile_include = ($module_dir !== null ? $module_dir . $module . '/functions.php' : null);
 }
 
 $SMARTY->setDefaultResourceType('extendsall');
@@ -87,8 +87,8 @@ if (isset($modulefile_include)) {
         $function = 'setup';
     }
 
-    if (function_exists('module_'.$function)) {
-        $to_execute = 'module_'.$function;
+    if (function_exists('module_' . $function)) {
+        $to_execute = 'module_' . $function;
         $to_execute();
     } else {
         if ($function=='setup') {

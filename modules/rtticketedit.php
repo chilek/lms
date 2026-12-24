@@ -975,7 +975,7 @@ if (isset($_POST['ticket'])) {
 
         $backto = $SESSION->remove_history_entry();
         if (empty($backto)) {
-            $SESSION->redirect('?m=rtticketview&id='.$id);
+            $SESSION->redirect('?m=rtticketview&id=' . $id);
         } elseif (strpos($backto, 'rtqueueview') !== false) {
             $SESSION->redirect('?' . $backto
                 . ($SESSION->is_set('backid') ? '#' . $SESSION->get('backid') : ''));

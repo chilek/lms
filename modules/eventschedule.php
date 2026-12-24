@@ -30,7 +30,7 @@ function hourRange($lower, $upper, $step)
 
     foreach (range($lower, $upper, $step) as $increment) {
         $nextincrement = gmdate('H:i', ($increment + $step));
-        $times[strval($increment)] = gmdate('H:i', $increment).'-'.$nextincrement;
+        $times[strval($increment)] = gmdate('H:i', $increment) . '-' . $nextincrement;
     }
 
     return $times;

@@ -98,7 +98,7 @@ class ConfigSection
         if (isset($this->section_variables[$variable_name])) {
             return $this->section_variables[$variable_name];
         } else {
-            throw new Exception('Unknown config variable "'.$variable_name.'" in section "'.$this->section_name.'"!');
+            throw new Exception('Unknown config variable "' . $variable_name . '" in section "' . $this->section_name . '"!');
         }
     }
     

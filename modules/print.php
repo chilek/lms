@@ -489,12 +489,12 @@ switch ($type) {
         $layout['pagetitle'] = trans('Cash Import History ($a to $b)', $from, $to);
 
         $importlist = $DB->GetAll('SELECT c.time, c.value, c.customerid, '
-            .$DB->Concat('upper(v.lastname)', "' '", 'v.name').' AS customername
+            . $DB->Concat('upper(v.lastname)', "' '", 'v.name') . ' AS customername
 			FROM cash c
 			JOIN customerview v ON (v.id = c.customerid)
 			WHERE c.time >= ? AND c.time <= ?'
-            .($source ? ' AND c.sourceid = '.intval($source) : '')
-            .' AND c.importid IS NOT NULL
+            . ($source ? ' AND c.sourceid = ' . intval($source) : '')
+            . ' AND c.importid IS NOT NULL
 			ORDER BY time', array($date['from'], $date['to']));
 
         if ($source) {
@@ -559,21 +559,21 @@ switch ($type) {
         $SESSION->redirect(
             '?m=invoice&fetchallinvoices=1' . (isset($_GET['jpk']) ? '&jpk=' . urlencode($_GET['jpk']) : '')
                 . (isset($_GET['jpk_format']) ? '&jpk_format=' . urlencode($_GET['jpk_format']) : '')
-                .$type
-                .'&from='.$date['from']
-                .'&to='.$date['to']
+                . $type
+                . '&from=' . $date['from']
+                . '&to=' . $date['to']
                 . (isset($_POST['datetype']) && $_POST['datetype'] == 'sdate' ? '&datetype=sdate' : '')
-                .(!empty($_POST['einvoice']) ? '&einvoice=' . intval($_POST['einvoice']) : '')
-                .(!empty($_POST['division']) ? (is_array($_POST['division']) ? '&divisionid[]=' . implode('&divisionid[]=', Utils::filterIntegers($_POST['division'])) : '&divisionid=' . intval($_POST['division'])) : '')
-                .(!empty($_POST['customer']) ? '&customerid='.intval($_POST['customer']) : '')
-                .(!empty($_POST['group']) && is_array($_POST['group']) ? '&groupid[]='
+                . (!empty($_POST['einvoice']) ? '&einvoice=' . intval($_POST['einvoice']) : '')
+                . (!empty($_POST['division']) ? (is_array($_POST['division']) ? '&divisionid[]=' . implode('&divisionid[]=', Utils::filterIntegers($_POST['division'])) : '&divisionid=' . intval($_POST['division'])) : '')
+                . (!empty($_POST['customer']) ? '&customerid=' . intval($_POST['customer']) : '')
+                . (!empty($_POST['group']) && is_array($_POST['group']) ? '&groupid[]='
                     . implode('&groupid[]=', Utils::filterIntegers($_POST['group'])) : '')
                 . (isset($_POST['customer_type']) ? '&customertype=' . intval($_POST['customer_type']) : '')
-                .(!empty($_POST['numberplan']) && is_array($_POST['numberplan']) ? '&numberplanid[]='
+                . (!empty($_POST['numberplan']) && is_array($_POST['numberplan']) ? '&numberplanid[]='
                     . implode('&numberplanid[]=', Utils::filterIntegers($_POST['numberplan'])) : '')
-                .(!empty($_POST['groupexclude']) ? '&groupexclude=1' : '')
-                .(!empty($_POST['autoissued']) ? '&autoissued=1' : '')
-                .(!empty($_POST['manualissued']) ? '&manualissued=1' : '')
+                . (!empty($_POST['groupexclude']) ? '&groupexclude=1' : '')
+                . (!empty($_POST['autoissued']) ? '&autoissued=1' : '')
+                . (!empty($_POST['manualissued']) ? '&manualissued=1' : '')
                 . (isset($_POST['related-documents']) ? '&related-documents=1' : '')
                 . (!isset($_POST['transfer-forms']) || !empty($_POST['transfer-forms']) ? '&transfer-forms=1' : '')
                 . (!empty($_POST['purchase-invoices']) ? '&purchase-invoices=1' : '')
@@ -700,21 +700,21 @@ switch ($type) {
 
             foreach ($taxes as $taxidx => $tax) {
                 $list1 = $DB->GetAllByKey(
-                    'SELECT a.customerid AS id, '.$DB->Concat('UPPER(lastname)', "' '", 'c.name').' AS customername, '
-                    .$DB->Concat('city', "' '", 'address').' AS address, ten,
+                    'SELECT a.customerid AS id, ' . $DB->Concat('UPPER(lastname)', "' '", 'c.name') . ' AS customername, '
+                    . $DB->Concat('city', "' '", 'address') . ' AS address, ten,
 					SUM((((((100 - a.pdiscount) * t.value) / 100) - a.vdiscount) *
-						((CASE WHEN a.suspended = 0 AND allsuspended.suspended IS NULL THEN 100.0 ELSE '.$suspension_percentage.' END) / 100))
+						((CASE WHEN a.suspended = 0 AND allsuspended.suspended IS NULL THEN 100.0 ELSE ' . $suspension_percentage . ' END) / 100))
 					* (CASE a.period
-						WHEN '.YEARLY.' THEN 12
-						WHEN '.HALFYEARLY.' THEN 6
-						WHEN '.QUARTERLY.' THEN 3
-						WHEN '.WEEKLY.' THEN 1.0/4
-						WHEN '.DAILY.' THEN 1.0/30
+						WHEN ' . YEARLY . ' THEN 12
+						WHEN ' . HALFYEARLY . ' THEN 6
+						WHEN ' . QUARTERLY . ' THEN 3
+						WHEN ' . WEEKLY . ' THEN 1.0/4
+						WHEN ' . DAILY . ' THEN 1.0/30
 						ELSE 1 END)
 					* (CASE t.period
-						WHEN '.YEARLY.' THEN 1.0/12
-						WHEN '.HALFYEARLY.' THEN 1.0/6
-						WHEN '.QUARTERLY.' THEN 1.0/3
+						WHEN ' . YEARLY . ' THEN 1.0/12
+						WHEN ' . HALFYEARLY . ' THEN 1.0/6
+						WHEN ' . QUARTERLY . ' THEN 1.0/3
 						ELSE 1 END)
 					) AS value, t.currency
                     FROM assignments a
@@ -731,12 +731,12 @@ switch ($type) {
                         AND c.deleted=0
                         AND a.datefrom <= ? AND (a.dateto >= ? OR a.dateto = 0)
                         ' . (isset($period) ? ' AND a.period = ' . $period : '') . '
-                        AND ((a.period='.DISPOSABLE.' AND a.at=?)
-                            OR (a.period='.WEEKLY.'. AND a.at=?)
-                            OR (a.period='.MONTHLY.' AND a.at=?)
-                            OR (a.period='.QUARTERLY.' AND a.at=?)
-                            OR (a.period='.HALFYEARLY.' AND a.at=?)
-                            OR (a.period='.YEARLY.' AND a.at=?)) '
+                        AND ((a.period=' . DISPOSABLE . ' AND a.at=?)
+                            OR (a.period=' . WEEKLY . '. AND a.at=?)
+                            OR (a.period=' . MONTHLY . ' AND a.at=?)
+                            OR (a.period=' . QUARTERLY . ' AND a.at=?)
+                            OR (a.period=' . HALFYEARLY . ' AND a.at=?)
+                            OR (a.period=' . YEARLY . ' AND a.at=?)) '
                         . ($customerid ? ' AND a.customerid=' . $customerid : '')
                         . ($divisionid ? ' AND c.divisionid=' . $divisionid : '')
                     . ' GROUP BY a.customerid, lastname, c.name, city, address, ten, t.currency',
@@ -745,10 +745,10 @@ switch ($type) {
                 );
 
                 $list2 = $DB->GetAllByKey(
-                    'SELECT a.customerid AS id, '.$DB->Concat('UPPER(lastname)', "' '", 'c.name').' AS customername, '
-                    .$DB->Concat('city', "' '", 'address').' AS address, ten,
+                    'SELECT a.customerid AS id, ' . $DB->Concat('UPPER(lastname)', "' '", 'c.name') . ' AS customername, '
+                    . $DB->Concat('city', "' '", 'address') . ' AS address, ten,
 					SUM(((((100 - a.pdiscount) * l.value) / 100) - a.vdiscount) *
-						((CASE WHEN a.suspended = 0 AND allsuspended.customerid IS NULL THEN 100.0 ELSE '.$suspension_percentage.' END) / 100)) AS value,
+						((CASE WHEN a.suspended = 0 AND allsuspended.customerid IS NULL THEN 100.0 ELSE ' . $suspension_percentage . ' END) / 100)) AS value,
 						l.currency
                     FROM assignments a
                     LEFT JOIN liabilities l ON l.id = a.liabilityid
@@ -764,13 +764,13 @@ switch ($type) {
                         AND c.deleted=0
                         AND a.datefrom <= ? AND (a.dateto>=? OR a.dateto=0)
                         ' . (isset($period) ? ' AND a.period = ' . $period : '') . '
-                        AND ((a.period='.DISPOSABLE.' AND a.at=?)
-                            OR (a.period='.WEEKLY.'. AND a.at=?)
-                            OR (a.period='.MONTHLY.' AND a.at=?)
-                            OR (a.period='.QUARTERLY.' AND a.at=?)
-                            OR (a.period='.HALFYEARLY.' AND a.at=?)
-                            OR (a.period='.YEARLY.' AND a.at=?)) '
-                        .($customerid ? 'AND a.customerid='.$customerid : '').
+                        AND ((a.period=' . DISPOSABLE . ' AND a.at=?)
+                            OR (a.period=' . WEEKLY . '. AND a.at=?)
+                            OR (a.period=' . MONTHLY . ' AND a.at=?)
+                            OR (a.period=' . QUARTERLY . ' AND a.at=?)
+                            OR (a.period=' . HALFYEARLY . ' AND a.at=?)
+                            OR (a.period=' . YEARLY . ' AND a.at=?)) '
+                        . ($customerid ? 'AND a.customerid=' . $customerid : '') .
                     ' GROUP BY a.customerid, lastname, c.name, city, address, ten, l.currency',
                     'id',
                     array($reportday, $reportday, CSTATUS_CONNECTED, $tax['id'], $reportday, $reportday, $today, $weekday, $monthday, $quarterday, $halfyear, $yearday)
@@ -892,21 +892,21 @@ switch ($type) {
         $where = '';
 
         if ($registry) {
-            $where .= ' AND regid = '.$registry;
+            $where .= ' AND regid = ' . $registry;
         }
         if ($from) {
-            $where .= ' AND cdate >= '.$from;
+            $where .= ' AND cdate >= ' . $from;
         }
         if ($to) {
-            $where .= ' AND cdate <= '.$to;
+            $where .= ' AND cdate <= ' . $to;
         }
         if ($user) {
-            $where .= ' AND userid = '.$user;
+            $where .= ' AND userid = ' . $user;
         }
         if ($group) {
-                $groupwhere = ' AND '.(isset($_POST['groupexclude']) ? 'NOT' : '').'
+                $groupwhere = ' AND ' . (isset($_POST['groupexclude']) ? 'NOT' : '') . '
 			            EXISTS (SELECT 1 FROM vcustomerassignments a
-				            WHERE a.customergroupid = '.$group.'
+				            WHERE a.customergroupid = ' . $group . '
 					    AND a.customerid = d.customerid)';
             $where .= $groupwhere;
         }
@@ -916,10 +916,10 @@ switch ($type) {
                 'SELECT SUM(value * d.currencyvalue) FROM receiptcontents
 						LEFT JOIN documents d ON (docid = d.id AND type = ?)
 						WHERE cdate < ?'
-                        .($registry ? ' AND regid='.$registry : '')
-                        .($user ? ' AND userid='.$user : '')
-                        .($group ? $groupwhere : '')
-                        .' AND NOT EXISTS (
+                        . ($registry ? ' AND regid=' . $registry : '')
+                        . ($user ? ' AND userid=' . $user : '')
+                        . ($group ? $groupwhere : '')
+                        . ' AND NOT EXISTS (
 						        SELECT 1 FROM vcustomerassignments a
 							JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
 							WHERE e.userid = lms_current_user() AND a.customerid = d.customerid)',
@@ -949,7 +949,7 @@ switch ($type) {
 			LEFT JOIN numberplans ON (numberplanid = numberplans.id)
 			LEFT JOIN receiptcontents ON (d.id = docid)
 			WHERE d.type = ?'
-            .$where.'
+            . $where . '
 				AND NOT EXISTS (
 					SELECT 1 FROM vcustomerassignments a
 					JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
@@ -999,10 +999,10 @@ switch ($type) {
         if ($from == $to) {
             $period = $from;
         } else {
-            $period = $from.' - '.$to;
+            $period = $from . ' - ' . $to;
         }
 
-        $layout['pagetitle'] = trans('Cash Report').' '.$period;
+        $layout['pagetitle'] = trans('Cash Report') . ' ' . $period;
 
         if ($registry) {
             $layout['registry'] = trans('Registry: $a', ($registry ? $DB->GetOne('SELECT name FROM cashregs WHERE id=?', array($registry)) : trans('all')));
