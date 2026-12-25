@@ -10,9 +10,7 @@ grep 'link' ../lib/menu.php | grep -v ui_lang | cut -d"'" -f4 | sort | uniq > $f
 
 for i in `cat $file`
 do
-	fullurl="$url/$i&override=1&loginform[login]=${usr}&loginform[pwd]=${pwd}";
-#	echo $fullurl;
-	links -dump $fullurl > $tmpfile;
+	curl -s --data-urlencode "loginform[login]=${usr}" --data-urlencode "loginform[pwd]=${pwd}" "$url/$i" > $tmpfile
 done
 
 rm $file;

@@ -214,8 +214,8 @@ VALIGN="TOP"
 		można wywołać (uruchomić) bezpośrednio w przeglądarce, np. w następujący sposób:
 <PRE
 CLASS="SCREEN"
->links -dump \
-"http://lms/?m=trafficdbcompact&amp;level=low&amp;removeold=1&amp;removedeleted=1&amp;loginform[login]=login&amp;loginform[pwd]=pass&amp;override=1	</PRE
+>wget -q -O - --post-data "loginform[login]=login&amp;loginform[pwd]=pass" \
+"http://lms/?m=trafficdbcompact&amp;level=low&amp;removeold=1&amp;removedeleted=1"</PRE
 >
 		</P
 ></DIV

@@ -81,9 +81,7 @@ class Session
         $this->ip = str_replace('::ffff:', '', $_SERVER['REMOTE_ADDR']);
         $this->timeout = $timeout;
 
-        if (isset($_GET['override'])) {
-            $loginform = $_GET['loginform'];
-        } elseif (isset($_POST['loginform'])) {
+        if (isset($_POST['loginform'])) {
             $loginform = $_POST['loginform'];
         } elseif (isset($_POST['remindform'])) {
             $remindform = $_POST['remindform'];
