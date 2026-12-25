@@ -57,9 +57,10 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
 
         //$this->_version .= ' ('.preg_replace('/^.Revision: ([0-9.]+).*/','\1',$this->_revision).'/'.preg_replace('/^.Revision: ([0-9.]+).*/','\1','$Revision$').'-mysqli)';
         $this->_version .= '';
-        $this->Connect($dbhost, $dbuser, $dbpasswd, $dbname);
-        $this->Execute('SET SESSION sql_mode = \'\'');
-        $this->Execute('SET @lms_current_user = ?', array('0'));
+        if ($this->Connect($dbhost, $dbuser, $dbpasswd, $dbname)) {
+            $this->Execute('SET SESSION sql_mode = \'\'');
+            $this->Execute('SET @lms_current_user = ?', array('0'));
+        }
     }
 
     /**
@@ -101,8 +102,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_shutdown()
     {
-        $this->_loaded = false;
-        @mysqli_close($this->_dblink); // apparently, mysqli_close() is automagicly called after end of the script...
+        $this->_driver_disconnect();
     }
 
     /**
@@ -128,11 +128,14 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_disconnect()
     {
+        $this->_loaded = false;
         if (empty($this->_dblink)) {
             return true;
-        } else {
-            return @mysqli_close($this->_dblink);
         }
+
+        $link = $this->_dblink;
+        $this->_dblink = null;
+        return @mysqli_close($link);
     }
 
     /**
@@ -382,10 +385,11 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_groupconcat($field, $separator = ',', $distinct = false)
     {
+        $separator = $this->_quote_value((string) $separator);
         if ($distinct === false) {
-            return 'GROUP_CONCAT(' . $field . ' SEPARATOR \'' . $separator . '\')';
+            return 'GROUP_CONCAT(' . $field . ' SEPARATOR ' . $separator . ')';
         } else {
-            return 'GROUP_CONCAT(DISTINCT ' . $field . ' SEPARATOR \'' . $separator . '\')';
+            return 'GROUP_CONCAT(DISTINCT ' . $field . ' SEPARATOR ' . $separator . ')';
         }
     }
 
@@ -396,7 +400,16 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_setencoding($name)
     {
-        $this->Execute('SET NAMES ?', array($name));
+        return mysqli_set_charset($this->_dblink, $name);
+    }
+
+    protected function _quote_value($input)
+    {
+        if (is_string($input)) {
+            return "'" . mysqli_real_escape_string($this->_dblink, $input) . "'";
+        }
+
+        return parent::_quote_value($input);
     }
 
     /**
@@ -441,7 +454,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_regexp($field, $regexp)
     {
-        return $field . ' REGEXP \'' . $regexp . '\'';
+        return $field . ' REGEXP ' . $this->_quote_value((string) $regexp);
     }
 
     /**
@@ -453,7 +466,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_substringbyregexp($field, $regexp)
     {
-        return 'REGEXP_SUBSTR(' . $field . ', \'' . $regexp . '\')';
+        return 'REGEXP_SUBSTR(' . $field . ', ' . $this->_quote_value((string) $regexp) . ')';
     }
 
     /**
@@ -466,7 +479,8 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_regexpreplace($field, $pattern, $replacement)
     {
-        return 'REGEXP_REPLACE(' . $field . ', \'' . $pattern . '\', \'' . $replacement . '\')';
+        return 'REGEXP_REPLACE(' . $field . ', ' . $this->_quote_value((string) $pattern)
+            . ', ' . $this->_quote_value((string) $replacement) . ')';
     }
 
     /**
