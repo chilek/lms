@@ -147,10 +147,10 @@
 						<td>
 							{$ticket.city}{if $ticket.address}, {$ticket.address}{/if}
 							{if $ticket.phones}
-								({trans("phone:")} {$ticket.phones})
+								({trans("phone:")} {$ticket.phones|escape})
 							{/if}
 							{if $ticket.emails}
-								({trans("email:")} {$ticket.emails})
+								({trans("email:")} {$ticket.emails|escape})
 							{/if}
 						</td>
 					</tr>
