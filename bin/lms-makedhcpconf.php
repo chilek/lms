@@ -113,9 +113,10 @@ $networks = $DB->GetAllByKey(
     FROM networks
     WHERE 1 = 1"
     . ($use_network_authtype ? " AND (networks.authtype & " . SESSIONTYPE_DHCP . ") > 0" : '')
-    . (empty($networks) ? '' : " AND UPPER(name) IN ('" . implode("','", array_map('mb_strtoupper', $networks)) . "')") . "
+    . (empty($networks) ? '' : " AND UPPER(name) IN ?") . "
     ORDER BY interface, name",
-    'id'
+    'id',
+    empty($networks) ? [] : [array_map('mb_strtoupper', $networks)]
 );
 if (empty($networks)) {
     die('Fatal error: No networks selected for processing, exiting.' . PHP_EOL);

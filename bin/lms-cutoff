@@ -125,24 +125,37 @@ $message =~ s/%now/$now_date/g;
 my $keepmessage = $message;
 my $absolute = 0;
 
+my @filter_params;
 my $filter = "deleted = 0 AND cutoffstop < $utsfmt";
 
 if ($only_due) {
-    $filter = $filter . " AND ((documents.paytime > 0 AND cdate + ((documents.paytime + $extend_deadline) * 86400) < $utsfmt)
+    die "Invalid extend_deadline setting!\n" unless $extend_deadline =~ /\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\z/;
+    $filter = $filter . " AND ((documents.paytime > 0 AND cdate + ((documents.paytime + ?) * 86400) < $utsfmt)
                            OR documents.paytime = 0
                            OR documents.paytime IS NULL)";
+    push @filter_params, $extend_deadline;
 }
 
 if ($excluded_customergroups ne '') {
+    my @groups = split /,/, $excluded_customergroups, -1;
+    s/^\s+|\s+$//g for @groups;
+    die "Invalid excluded_customergroups setting!\n" if grep { !/\A[+-]?[0-9]+\z/ } @groups;
+    my $placeholders = join(',', ('?') x @groups);
+    push @filter_params, @groups;
     $filter = $filter . " AND (SELECT count(*) FROM vcustomerassignments
                                 WHERE vcustomerassignments.customerid = customers.id
-                                  AND vcustomerassignments.customergroupid IN ($excluded_customergroups)) = 0";
+                                  AND vcustomerassignments.customergroupid IN ($placeholders)) = 0";
 }
 
 if ($customergroups ne '') {
+    my @groups = split /,/, $customergroups, -1;
+    s/^\s+|\s+$//g for @groups;
+    die "Invalid customergroups setting!\n" if grep { !/\A[+-]?[0-9]+\z/ } @groups;
+    my $placeholders = join(',', ('?') x @groups);
+    push @filter_params, @groups;
     $filter = $filter . " AND (SELECT count(*) FROM vcustomerassignments
                                 WHERE vcustomerassignments.customerid = customers.id
-                                  AND vcustomerassignments.customergroupid IN ($customergroups)) > 0";
+                                  AND vcustomerassignments.customergroupid IN ($placeholders)) > 0";
 }
 
 my $dbq = $dbase->prepare("
@@ -153,11 +166,12 @@ my $dbq = $dbase->prepare("
     LEFT JOIN documents ON cash.docid=documents.id
     WHERE $filter
     GROUP BY customers.id, lastname, customers.name
-    HAVING SUM(cash.value) < $limit
+    HAVING SUM(cash.value) < ?
     ORDER BY lastname, customers.name
 ");
 
-$dbq->execute();
+die "Invalid limit setting!\n" unless $limit =~ /\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\z/;
+$dbq->execute(@filter_params, $limit);
 while (my $row = $dbq->fetchrow_hashref())
 {
 	if(!$quiet)
