@@ -140,8 +140,12 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
      */
     public function GetQueueContents(array $params)
     {
-        $userid = Auth::GetCurrentUser();
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'ids', 'state', 'priority', 'source', 'cause', 'owner', 'catids', 'removed', 'netdevids', 'netnodeids',
+            'deadline', 'serviceids', 'typeids', 'unread', 'parentids', 'verifierids', 'rights', 'projectids',
+            'cid', 'subject', 'fromdate', 'todate', 'short', 'watching', 'order', 'count', 'limit', 'offset',
+        ]));
+        $userid = intval(Auth::GetCurrentUser());
         foreach (array('ids', 'state', 'priority', 'source', 'cause', 'owner', 'catids', 'removed', 'netdevids', 'netnodeids', 'deadline',
             'serviceids', 'typeids', 'unread', 'parentids', 'verifierids', 'rights', 'projectids', 'cid', 'subject', 'fromdate', 'todate', 'short', 'watching') as $var) {
             if (!isset(${$var})) {
@@ -206,31 +210,31 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if ($state === null || $state === '' || $state === array() || $state == -2) {
             $statefilter = '';
         } elseif (is_array($state)) {
-            $statefilter = ' AND t.state IN (' . implode(',', $state) . ')';
+            $statefilter = ' AND t.state IN (' . implode(',', array_map('intval', $state)) . ')';
         } elseif ($state == -3) {
             $statefilter = ' AND (t.state = ' . RT_NEW . ' OR t.state = ' . RT_OPEN .')';
         } elseif ($state == -1) {
             $statefilter = ' AND t.state <> ' . RT_RESOLVED;
         } else {
-            $statefilter = ' AND t.state = '.$state;
+            $statefilter = ' AND t.state = ' . intval($state);
         }
 
         if (empty($priority)) {
             $priorityfilter = '';
         } elseif (is_array($priority)) {
             if (in_array('-101', $priority)) {
-                $priorityfilter = ' AND (t.priority IN (' . implode(',', $priority) . ') OR t.priority IS NULL)';
+                $priorityfilter = ' AND (t.priority IN (' . implode(',', array_map('intval', $priority)) . ') OR t.priority IS NULL)';
             } else {
-                $priorityfilter = ' AND t.priority IN (' . implode(',', $priority) . ')';
+                $priorityfilter = ' AND t.priority IN (' . implode(',', array_map('intval', $priority)) . ')';
             }
         } else {
-            $priorityfilter = ' AND t.priority = '.$priority;
+            $priorityfilter = ' AND t.priority = ' . intval($priority);
         }
 
         if (empty($source) || intval($source) == -1) {
             $sourcefilter = '';
         } else {
-            $sourcefilter = ' AND t.source = ' . $source;
+            $sourcefilter = ' AND t.source = ' . intval($source);
         }
 
         if (isset($cause)) {
@@ -242,9 +246,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (empty($netdevids)) {
             $netdevidsfilter = '';
         } elseif (is_array($netdevids)) {
-            $netdevidsfilter = ' AND t.netdevid IN (' . implode(',', $netdevids) . ')';
+            $netdevidsfilter = ' AND t.netdevid IN (' . implode(',', array_map('intval', $netdevids)) . ')';
         } else {
-            $netdevidsfilter = ' AND t.netdevid = ' . $netdevids;
+            $netdevidsfilter = ' AND t.netdevid = ' . intval($netdevids);
         }
 
         if (empty($netnodeids)) {
@@ -254,25 +258,25 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (is_array($netnodeids) && in_array(-2, $netnodeids)) {
             $netnodeidsfilter = ' AND t.netnodeid IS NOT NULL';
         } elseif (is_array($netnodeids)) {
-            $netnodeidsfilter = ' AND t.netnodeid IN (' . implode(',', $netnodeids) . ')';
+            $netnodeidsfilter = ' AND t.netnodeid IN (' . implode(',', array_map('intval', $netnodeids)) . ')';
         } else {
-            $netnodeidsfilter = ' AND t.netnodeid = ' . $netnodeids;
+            $netnodeidsfilter = ' AND t.netnodeid = ' . intval($netnodeids);
         }
 
         if (empty($serviceids)) {
             $serviceidsfilter = '';
         } elseif (is_array($serviceids)) {
-            $serviceidsfilter = ' AND t.service IN (' . implode(',', $serviceids) . ')';
+            $serviceidsfilter = ' AND t.service IN (' . implode(',', array_map('intval', $serviceids)) . ')';
         } else {
-            $serviceidsfilter = ' AND t.service = '.$serviceids;
+            $serviceidsfilter = ' AND t.service = ' . intval($serviceids);
         }
 
         if (empty($typeids)) {
             $typeidsfilter = '';
         } elseif (is_array($typeids)) {
-            $typeidsfilter = ' AND t.type IN (' . implode(',', $typeids) . ')';
+            $typeidsfilter = ' AND t.type IN (' . implode(',', array_map('intval', $typeids)) . ')';
         } else {
-            $typeidsfilter = ' AND t.type = '.$typeids;
+            $typeidsfilter = ' AND t.type = ' . intval($typeids);
         }
 
         switch ($verifierids) {
@@ -288,9 +292,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             default:
                 if (!empty($verifierids)) {
                     if (is_array($verifierids)) {
-                        $verifieridsfilter = ' AND t.verifierid IN (' . implode(',', $verifierids) . ') ';
+                        $verifieridsfilter = ' AND t.verifierid IN (' . implode(',', array_map('intval', $verifierids)) . ') ';
                     } else {
-                        $verifieridsfilter = ' AND t.verifierid = ' . $verifierids;
+                        $verifieridsfilter = ' AND t.verifierid = ' . intval($verifierids);
                     }
                 } else {
                     $verifieridsfilter = '';
@@ -301,15 +305,15 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (empty($projectids)) {
             $projectidsfilter = '';
         } elseif (is_array($projectids)) {
-            $projectidsfilter = ' AND t.invprojectid IN (' . implode(',', $projectids) . ')';
+            $projectidsfilter = ' AND t.invprojectid IN (' . implode(',', array_map('intval', $projectids)) . ')';
         } else {
-            $projectidsfilter = ' AND t.invprojectid = '.$projectids;
+            $projectidsfilter = ' AND t.invprojectid = ' . intval($projectids);
         }
 
         if (empty($cid)) {
             $cidfilter = '';
         } else {
-            $cidfilter = ' AND t.customerid = ' . $cid;
+            $cidfilter = ' AND t.customerid = ' . intval($cid);
         }
 
         if (empty($subject)) {
@@ -321,13 +325,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (empty($fromdate)) {
             $fromdatefilter = '';
         } else {
-            $fromdatefilter = ' AND t.createtime >= ' . $fromdate;
+            $fromdatefilter = ' AND t.createtime >= ' . intval($fromdate);
         }
 
         if (empty($todate)) {
             $todatefilter = '';
         } else {
-            $todatefilter = ' AND t.createtime <= ' . $todate;
+            $todatefilter = ' AND t.createtime <= ' . intval($todate);
         }
 
         if ($watching == '1') {
@@ -366,10 +370,10 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     if (count($owner) == 1) {
                         $ownerfilter = ' AND t.owner IS NULL';
                     } else {
-                        $ownerfilter = ' AND (t.owner IS NULL OR t.owner IN (' . implode(',', $owner) . ')) ';
+                        $ownerfilter = ' AND (t.owner IS NULL OR t.owner IN (' . implode(',', array_map('intval', $owner)) . ')) ';
                     }
                 } else {
-                    $ownerfilter = ' AND t.owner IN (' . implode(',', $owner) . ') ';
+                    $ownerfilter = ' AND t.owner IN (' . implode(',', array_map('intval', $owner)) . ') ';
                 }
             }
         } else {
@@ -440,12 +444,12 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (!empty($catids) && !in_array('all', $catids)) {
             if (in_array(-1, $catids)) {
                 if (count($catids) > 1) {
-                    $categoriesfilter = ' AND (tc.categoryid IN (' . implode(',', $catids) . ') OR tc.categoryid IS NULL)';
+                    $categoriesfilter = ' AND (tc.categoryid IN (' . implode(',', array_map('intval', $catids)) . ') OR tc.categoryid IS NULL)';
                 } else {
                     $categoriesfilter = ' AND tc.categoryid IS NULL';
                 }
             } else {
-                $categoriesfilter = ' AND tc.categoryid IN (' . implode(',', $catids) . ')';
+                $categoriesfilter = ' AND tc.categoryid IN (' . implode(',', array_map('intval', $catids)) . ')';
             }
         } else {
             $categoriesfilter = '';
@@ -489,7 +493,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 					)'. ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
                     . ')' . $categoriesAcl
                     : '')
-                . ($qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'
+                . ($qids ? ' AND (t.queueid IN (' . implode(',', array_map('intval', $qids)) . ')'
                             . ($all_queues && $user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '') . ')'
                     : ($user_permission_checks ? ' AND (t.queueid IS NOT NULL OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid . ')' : ''))
                 . $categoriesfilter
@@ -564,7 +568,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 				JOIN rttickets t2 ON t2.id = m4.ticketid
 				LEFT JOIN rtticketlastview lv2 ON lv2.ticketid = m4.ticketid AND lv2.userid = ?
 				WHERE 1 = 1'
-                    . str_replace('t.', 't2.', $qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'
+                    . str_replace('t.', 't2.', $qids ? ' AND (t.queueid IN (' . implode(',', array_map('intval', $qids)) . ')'
                             . ($all_queues && $user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '') . ')'
                         : ($user_permission_checks ? ' AND (t.queueid IS NOT NULL OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid . ')' : ''))
                     . str_replace('t.', 't2.', $statefilter)
@@ -588,7 +592,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 				)' . ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
                 . ')' . $categoriesAcl
                 : '')
-            . ($qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'
+            . ($qids ? ' AND (t.queueid IN (' . implode(',', array_map('intval', $qids)) . ')'
                     . ($all_queues && $user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '') . ')'
                 : ($user_permission_checks ? ' AND (t.queueid IS NOT NULL OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid . ')' : ''))
             . $categoriesfilter
@@ -613,8 +617,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             . $watchingfilter
             . $typeidsfilter
             . ($sqlord != '' ? $sqlord . ' ' . $direction : '')
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''),
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
             array($userid, $userid, $userid, $userid, 'image/%')
         )) {
             $ticket_categories = $this->GetUserCategories($userid);
@@ -693,7 +697,9 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
      */
     public function GetQueueList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'stats', 'only_accessible', 'deleted', 'deleted_tickets',
+        ]));
 
         if (!isset($stats)) {
             $stats = true;
@@ -953,7 +959,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         }
 
         $owner = $this->db->GetOne('SELECT 1 FROM rtcategoryusers WHERE userid = ? AND categoryid ' .
-                (is_array($category) ? 'IN (' . implode(',', $category) . ')' : '= ' . $category), array($user));
+                (is_array($category) ? 'IN ?' : '= ?'), [$user, $category]);
 
         return ($owner === '1');
     }

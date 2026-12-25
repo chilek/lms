@@ -381,7 +381,10 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
      */
     public function GetEventList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'year', 'month', 'day', 'forward', 'customerid', 'userand', 'userid', 'type', 'privacy',
+            'singleday', 'closed', 'netnodeid', 'netdevid', 'divisionid', 'count', 'offset', 'limit',
+        ]));
         foreach (array('year', 'month', 'day') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -583,8 +586,8 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             . ' ORDER BY events.date,
                 events.begintime,
                 events.type'
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''),
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
             array(
                 CONTACT_MOBILE | CONTACT_FAX | CONTACT_LANDLINE, CONTACT_DISABLED,
                 $startdate,
@@ -919,11 +922,16 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             return $users;
         }
 
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'date', 'enddate', 'begintime', 'endtime', 'users',
+        ]));
         if (empty($enddate)) {
             $enddate = $date;
         }
         $users = Utils::filterIntegers($users);
+        if (!$users) {
+            return [];
+        }
 
         return $this->db->GetCol(
             'SELECT DISTINCT a.userid FROM events e

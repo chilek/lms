@@ -383,7 +383,9 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
 // $order = 'name,asc', $search = NULL, $sqlskey = 'AND', $network = NULL, $status = NULL, $customergroup = NULL, $nodegroup = NULL, $limit = null, $offset = null, $count = false)
     public function GetNodeList(array $params = array())
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'order', 'search', 'sqlskey', 'network', 'status', 'customergroup', 'nodegroup', 'limit', 'offset', 'count',
+        ]));
 
         if (empty($order)) {
             $order = 'name,asc';
@@ -694,8 +696,8 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
                     : ($nodegroup == -1 ? ' AND NOT EXISTS (SELECT 1 FROM nodegroupassignments nga WHERE nga.nodeid = n.id)' : '')) : '')
                 . (!empty($searchargs) ? $searchargs : '')
                 . ($sqlord != '' && !$count ? $sqlord . ' ' . $direction : '')
-                . (isset($limit) && !$count ? ' LIMIT ' . $limit : '')
-                . (isset($offset) && !$count ? ' OFFSET ' . $offset : '');
+                . (isset($limit) && !$count ? ' LIMIT ' . intval($limit) : '')
+                . (isset($offset) && !$count ? ' OFFSET ' . intval($offset) : '');
 
         if (!$count) {
             $nodelist = $this->db->GetAll($sql);
@@ -828,9 +830,13 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
 
     public function NodeSetWarn($id, $warning = false)
     {
+        $id = Utils::filterIntegers(is_array($id) ? $id : [$id]);
+        if (empty($id)) {
+            return false;
+        }
+
         if ($this->syslog) {
-            $cids = $this->db->GetAll('SELECT id, ownerid FROM vnodes WHERE id IN ('
-                    . (is_array($id) ? implode(',', $id) : $id) . ')');
+            $cids = $this->db->GetAll('SELECT id, ownerid FROM vnodes WHERE id IN ?', [$id]);
             if (!empty($cids)) {
                 foreach ($cids as $cid) {
                     $args = array(
@@ -842,8 +848,7 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
                 }
             }
         }
-        return $this->db->Execute('UPDATE nodes SET warning = ? WHERE id IN ('
-                        . (is_array($id) ? implode(',', $id) : $id) . ')', array($warning ? 1 : 0));
+        return $this->db->Execute('UPDATE nodes SET warning = ? WHERE id IN ?', [$warning ? 1 : 0, $id]);
     }
 
     public function NodeSwitchWarn($id)

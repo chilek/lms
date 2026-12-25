@@ -213,8 +213,8 @@ class LMSNetNodeManager extends LMSManager implements LMSNetNodeManagerInterface
                 LEFT JOIN location_states ls    ON ls.id = ld.stateid '
                 . (empty($where) ? '' : ' WHERE ' . implode(' AND ', $where))
                 . (empty($ostr) ? '' : ' ' . $ostr . ' ' . $dir)
-                . (isset($limit) ? ' LIMIT ' . $limit : '')
-                . (isset($offset) ? ' OFFSET ' . $offset : ''),
+                . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+                . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
                 'id'
             );
         }

@@ -2606,20 +2606,26 @@ class KSeF
         $to = $filter['to'] ?? strtotime('tomorrow') - 1;
         $posting = $filter['posting'] ?? 1;
 
+        $divisions = empty($filter['divisions']) ? [] : \Utils::filterIntegers((array) $filter['divisions']);
+        if (!empty($filter['divisions']) && empty($divisions)) {
+            return [];
+        }
+
+        $args = [$from, $to, $posting];
+        if (!empty($divisions)) {
+            $args[] = $divisions;
+        }
+
         $purchaseDocuments = $this->db->GetAllByKey(
             'SELECT
                 i.*
             FROM ksefinvoices i
             WHERE i.issue_date BETWEEN ? AND ?
                 AND i.posting = ?
-                ' . (empty($filter['divisions']) ? '' : ' AND i.division_id IN (' . implode(',', $filter['divisions']) . ')')
+                ' . (empty($divisions) ? '' : ' AND i.division_id IN ?')
             . ' ORDER BY i.issue_date, i.permanent_storage_date',
             'id',
-            [
-                $from,
-                $to,
-                $posting,
-            ]
+            $args
         );
 
         if (empty($purchaseDocuments)) {
@@ -2632,13 +2638,9 @@ class KSeF
                 JOIN ksefinvoices i ON i.id = ii.ksef_invoice_id
                 WHERE i.issue_date BETWEEN ? AND ?
                     AND i.posting = ?
-                    ' . (empty($filter['divisions']) ? '' : ' AND i.division_id IN (' . implode(',', $filter['divisions']) . ')')
+                    ' . (empty($divisions) ? '' : ' AND i.division_id IN ?')
                 . ' ORDER BY i.issue_date, i.permanent_storage_date, ii.before_state DESC, ii.item_id',
-                [
-                    $from,
-                    $to,
-                    $posting,
-                ]
+                $args
             );
 
             if (empty($purchaseDocumentItems)) {
@@ -2675,12 +2677,8 @@ class KSeF
                 JOIN ksefinvoices i ON i.id = kis.ksef_invoice_id
                 WHERE i.issue_date BETWEEN ? AND ?
                     AND i.posting = ?
-                    ' . (empty($filter['divisions']) ? '' : ' AND i.division_id IN (' . implode(',', $filter['divisions']) . ')'),
-                [
-                    $from,
-                    $to,
-                    $posting,
-                ]
+                    ' . (empty($divisions) ? '' : ' AND i.division_id IN ?'),
+                $args
             );
 
             if (empty($purchaseDocumentSummaries)) {
@@ -2800,14 +2798,10 @@ class KSeF
                 JOIN ksefinvoicetagassignments kita ON kita.ksef_invoice_id = i.id
                 WHERE i.issue_date BETWEEN ? AND ?
                     AND i.posting = ?
-                    ' . (empty($filter['divisions']) ? '' : ' AND i.division_id IN (' . implode(',', $filter['divisions']) . ')')
+                    ' . (empty($divisions) ? '' : ' AND i.division_id IN ?')
                 . ' GROUP BY i.id',
                 'id',
-                [
-                    $from,
-                    $to,
-                    $posting,
-                ]
+                $args
             );
 
             if (!empty($purchaseDocumentTagAssignments)) {

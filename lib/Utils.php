@@ -54,14 +54,7 @@ class Utils
             return [];
         }
         return array_filter($params, function ($value) {
-            if (!isset($value)) {
-                return false;
-            }
-            $string = strval($value);
-            if (strlen($string) && $string[0] == '-') {
-                $string = ltrim($string, '-');
-            }
-            return ctype_digit($string);
+            return is_int($value) || (is_string($value) && preg_match('/\A-?[0-9]+\z/', $value));
         });
     }
 

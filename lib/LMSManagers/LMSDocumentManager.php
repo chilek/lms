@@ -2807,8 +2807,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 date('Y/m/d', $document['cdate'])
             );
 
-            $args = array($id);
-            if ($with_reference_document && !empty($document['reference'])) {
+            $args = [$id];
+            $include_reference = $with_reference_document && !empty($document['reference']);
+            if (!empty($attachments)) {
+                $args[] = Utils::filterIntegers((array) $attachments) ?: [null];
+            }
+            if ($include_reference) {
                 $args[] = $document['reference'];
             }
 
@@ -2823,10 +2827,10 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                     JOIN documents d ON d.id = a.docid
                     JOIN customers c ON c.id = d.customerid
                     WHERE a.docid = ?'
-                    . (empty($attachments) ? '' : ' AND a.id IN (' . implode(', ', $attachments) . ')')
+                    . (empty($attachments) ? '' : ' AND a.id IN ?')
                     . ' ORDER BY a.type DESC
                 )'
-                . (count($args) > 1
+                . ($include_reference
                     ? ' UNION (
                         SELECT
                             a.*,

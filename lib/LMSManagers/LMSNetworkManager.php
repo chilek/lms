@@ -657,8 +657,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
 			LEFT JOIN vlans vl ON n.vlanid = vl.id'
             . ($sqlwhere != ' WHERE' ? $sqlwhere : '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-            . (isset($search['limit']) ? ' LIMIT ' . $search['limit'] : '')
-            . (isset($search['offset']) ? ' OFFSET ' . $search['offset'] : ''),
+            . (isset($search['limit']) ? ' LIMIT ' . intval($search['limit']) : '')
+            . (isset($search['offset']) ? ' OFFSET ' . intval($search['offset']) : ''),
             array(intval(ConfigHelper::getConfig('phpui.lastonline_limit')))
         );
 

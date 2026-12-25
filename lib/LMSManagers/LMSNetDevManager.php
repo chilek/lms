@@ -973,8 +973,8 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 				LEFT JOIN customers cu ON cu.id = d.ownerid '
                 . (!empty($where) ? ' WHERE ' . implode(' AND ', $where) : '')
                 . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-                . (isset($limit) ? ' LIMIT ' . $limit : '')
-                . (isset($offset) ? ' OFFSET ' . $offset : ''));
+                . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+                . (isset($offset) ? ' OFFSET ' . intval($offset) : ''));
 
         if (!$short && $netdevlist) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);

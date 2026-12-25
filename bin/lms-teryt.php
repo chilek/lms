@@ -91,6 +91,20 @@ function parse_teryt_building_row($row)
     }
 }
 
+function parse_teryt_building_coordinate($value, $limit)
+{
+    $value = trim($value ?? '');
+    if ($value === '') {
+        return null;
+    }
+    if (!is_numeric($value)) {
+        return false;
+    }
+
+    $value = (float) $value;
+    return is_finite($value) && abs($value) <= $limit ? $value : false;
+}
+
 function dbf_to_utf8($src)
 {
     // Zamienia znaki 0x00–0xFF na bajty (latin1), a potem dekoduje jako UTF-8.
@@ -1660,6 +1674,12 @@ if (isset($options['buildings'])) {
                         }
                     }
 
+                    $latitude = parse_teryt_building_coordinate($record['Szerokość geograficzna'] ?? null, 90);
+                    $longitude = parse_teryt_building_coordinate($record['Długość geograficzna'] ?? null, 180);
+                    if ($latitude === false || $longitude === false) {
+                        fwrite($stderr, 'Warning: invalid geographic coordinates in record ' . $i . ' of ' . $file . '!' . PHP_EOL);
+                    }
+
                     if (isset($record['gml_id']) && strlen($record['gml_id']) && isset($buildings[$record['gml_id']])) {
                         $building = $buildings[$record['gml_id']];
                     } else {
@@ -1689,12 +1709,12 @@ if (isset($options['buildings'])) {
                             $fields_to_update[] = 'zip = ' . ($record['PNA'] ? $DB->Escape($record['PNA']) : 'null');
                         }
 
-                        if ($record['Szerokość geograficzna'] != $building['latitude']) {
-                            $fields_to_update[] = 'latitude = ' . ($record['Szerokość geograficzna'] ?: 'null');
+                        if ($latitude !== false && $latitude !== (isset($building['latitude']) ? (float) $building['latitude'] : null)) {
+                            $fields_to_update[] = 'latitude = ' . $DB->Escape($latitude);
                         }
 
-                        if ($record['Długość geograficzna'] != $building['longitude']) {
-                            $fields_to_update[] = 'longitude = ' . ($record['Długość geograficzna'] ?: 'null');
+                        if ($longitude !== false && $longitude !== (isset($building['longitude']) ? (float) $building['longitude'] : null)) {
+                            $fields_to_update[] = 'longitude = ' . $DB->Escape($longitude);
                         }
 
                         if (!empty($fields_to_update)) {
@@ -1715,8 +1735,8 @@ if (isset($options['buildings'])) {
                         $data[] = $street['id'] ?: 'null';
                         $data[] = $record['Nr budynku'] ? $DB->Escape($record['Nr budynku']) : 'null';
                         $data[] = isset($record['PNA']) && $record['PNA'] ? $DB->Escape($record['PNA']) : 'null';
-                        $data[] = $record['Szerokość geograficzna'] ?: 'null';
-                        $data[] = $record['Długość geograficzna'] ?: 'null';
+                        $data[] = $DB->Escape($latitude === false ? null : $latitude);
+                        $data[] = $DB->Escape($longitude === false ? null : $longitude);
                         $data[] = 1;
                         $data[] = isset($record['gml_id']) && strlen($record['gml_id']) ? $DB->Escape($record['gml_id']) : 'null';
 

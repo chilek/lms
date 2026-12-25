@@ -277,8 +277,8 @@ function RTSearch($search, $order = 'createtime,desc')
 			t.requestor, c.lastname, c.name, t.createtime, m.lastmodified, t.deleted, t.deltime, t.priority,
 			t.verifierid, t.deadline, eventcountopened, eventcountclosed, m3.messageid, ti.imagecount '
         . ($sqlord !='' ? $sqlord . ' ' . $direction : '')
-        . (isset($search['limit']) ? ' LIMIT ' . $search['limit'] : '')
-        . (isset($search['offset']) ? ' OFFSET ' . $search['offset'] : ''));
+        . (isset($search['limit']) ? ' LIMIT ' . intval($search['limit']) : '')
+        . (isset($search['offset']) ? ' OFFSET ' . intval($search['offset']) : ''));
 
     if ($result) {
         foreach ($result as &$ticket) {
