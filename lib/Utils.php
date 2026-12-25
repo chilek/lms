@@ -924,7 +924,7 @@ class Utils
         }
 
         $url = str_replace('%phone', $phone, $call_phone_url);
-        return '<a href="' . $url . '"><i class="lms-ui-icon-phone"></i></a>';
+        return '<a href="' . htmlspecialchars($url) . '"><i class="lms-ui-icon-phone"></i></a>';
     }
 
     public static function strftime($format, $date)
