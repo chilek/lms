@@ -568,20 +568,29 @@ if (isset($options['fetch'])) {
         }
     }
 
-    $ctx = stream_context_create(
-        array(
-            'ssl'  => array(
-                'verify_peer' => false,
-            ),
-        )
-    );
+    $ctx = stream_context_create([
+        'ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+        ],
+    ]);
 
     if (!$quiet) {
         echo 'Downloading ' . $building_base_provider['url'] . ' file...' . PHP_EOL;
         stream_context_set_params($ctx, array("notification" => "stream_notification_callback"));
     }
 
-    file_put_contents($teryt_dir . DIRECTORY_SEPARATOR . $building_base_provider['filename'], fopen($building_base_provider['url'], 'r', false, $ctx));
+    $source = fopen($building_base_provider['url'], 'r', false, $ctx);
+    if ($source === false) {
+        fprintf($stderr, "Error: Can't download %s." . PHP_EOL, $building_base_provider['filename']);
+        exit(1);
+    }
+    $written = file_put_contents($teryt_dir . DIRECTORY_SEPARATOR . $building_base_provider['filename'], $source);
+    fclose($source);
+    if ($written === false || $written === 0) {
+        fprintf($stderr, "Error: Can't save %s." . PHP_EOL, $building_base_provider['filename']);
+        exit(1);
+    }
 
     if (!$quiet) {
         echo "\rUnzipping " . $building_base_provider['filename'] . ' file...' . PHP_EOL;
