@@ -28,6 +28,8 @@
 // *EXACTLY* WHAT ARE YOU DOING!!!
 // *******************************************************************
 
+header('Cache-Control: private, no-store');
+
 if (!isset($_SERVER['HTTP_HOST'])) {
     $_SERVER['HTTP_HOST'] = '';
 }
