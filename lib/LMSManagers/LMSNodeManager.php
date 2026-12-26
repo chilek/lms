@@ -196,7 +196,12 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
 
     public function GetNodeNameByMAC($mac)
     {
-        return $this->db->GetOne('SELECT name FROM vnodes WHERE mac=UPPER(?)', array($mac));
+        return $this->db->GetOne(
+            'SELECT CASE WHEN n.ownerid IS NULL OR n.ownerid IN (SELECT id FROM customerview) THEN n.name ELSE \'-\' END
+            FROM vnodes n
+            WHERE n.mac = UPPER(?)',
+            array($mac)
+        );
     }
 
     public function GetNodeIDByIP($ipaddr)
