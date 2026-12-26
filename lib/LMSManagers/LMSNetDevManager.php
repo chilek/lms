@@ -1260,7 +1260,10 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
         if (!$result['location'] && $result['ownerid']) {
             global $LMS;
 
-            $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            if ($customer_manager->checkUserCustomerPermission($result['ownerid'])) {
+                $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
+            }
         }
 
         $result['takenports']   = $this->CountNetDevLinks($id);
