@@ -1105,59 +1105,62 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             $ticket_dir = $rt_dir . DIRECTORY_SEPARATOR . sprintf('%06d', $ticketid);
             $message_dir = $ticket_dir . DIRECTORY_SEPARATOR . sprintf('%06d', $messageid);
 
-            @umask(0007);
+            $oldMask = umask(0007);
+            try {
+                @mkdir($ticket_dir, $storage_dir_permission);
+                @chown($ticket_dir, $storage_dir_owneruid);
+                @chgrp($ticket_dir, $storage_dir_ownergid);
+                @mkdir($message_dir, $storage_dir_permission);
+                @chown($message_dir, $storage_dir_owneruid);
+                @chgrp($message_dir, $storage_dir_ownergid);
 
-            @mkdir($ticket_dir, $storage_dir_permission);
-            @chown($ticket_dir, $storage_dir_owneruid);
-            @chgrp($ticket_dir, $storage_dir_ownergid);
-            @mkdir($message_dir, $storage_dir_permission);
-            @chown($message_dir, $storage_dir_owneruid);
-            @chgrp($message_dir, $storage_dir_ownergid);
-
-            foreach ($files as $file) {
-                // handle spaces and unknown characters in filename
-                // on systems having problems with that
-                $filename = preg_replace('/[^\w.\-]/', '_', basename($file['name']));
-                if ($filename === '' || $filename === '.' || $filename === '..') {
-                    continue;
-                }
-                $dstfile = $message_dir . DIRECTORY_SEPARATOR . $filename;
-                if (isset($file['content'])) {
-                    $fh = @fopen($dstfile, 'w');
-                    if (empty($fh)) {
+                foreach ($files as $file) {
+                    // handle spaces and unknown characters in filename
+                    // on systems having problems with that
+                    $filename = preg_replace('/[^\w.\-]/', '_', basename($file['name']));
+                    if ($filename === '' || $filename === '.' || $filename === '..') {
                         continue;
                     }
-                    fwrite($fh, $file['content'], strlen($file['content']));
-                    fclose($fh);
-                } else {
-                    $source = $file['tmp_name'] ?? $file['name'];
-                    if (!is_string($source) || is_link($source) || !is_file($source)) {
-                        continue;
-                    }
-                    if (!is_uploaded_file($source)) {
-                        $stagingDir = dirname($source);
-                        $tmpdir = basename($stagingDir);
-                        $registeredUploads = isset($SESSION) ? $SESSION->get('fileupload_tmpdirs') : null;
-                        if (!is_array($registeredUploads) || !isset($registeredUploads[$tmpdir])
-                            || !preg_match('/^lms-fileupload-[0-9a-f]{32}$/D', $tmpdir)
-                            || is_link($stagingDir)
-                            || realpath($stagingDir) !== realpath(sys_get_temp_dir()) . DIRECTORY_SEPARATOR . $tmpdir) {
+                    $dstfile = $message_dir . DIRECTORY_SEPARATOR . $filename;
+                    if (isset($file['content'])) {
+                        $fh = @fopen($dstfile, 'w');
+                        if (empty($fh)) {
+                            continue;
+                        }
+                        fwrite($fh, $file['content'], strlen($file['content']));
+                        fclose($fh);
+                    } else {
+                        $source = $file['tmp_name'] ?? $file['name'];
+                        if (!is_string($source) || is_link($source) || !is_file($source)) {
+                            continue;
+                        }
+                        if (!is_uploaded_file($source)) {
+                            $stagingDir = dirname($source);
+                            $tmpdir = basename($stagingDir);
+                            $registeredUploads = isset($SESSION) ? $SESSION->get('fileupload_tmpdirs') : null;
+                            if (!is_array($registeredUploads) || !isset($registeredUploads[$tmpdir])
+                                || !preg_match('/^lms-fileupload-[0-9a-f]{32}$/D', $tmpdir)
+                                || is_link($stagingDir)
+                                || realpath($stagingDir) !== realpath(sys_get_temp_dir()) . DIRECTORY_SEPARATOR . $tmpdir) {
+                                continue;
+                            }
+                        }
+                        if (!@rename($source, $dstfile)) {
                             continue;
                         }
                     }
-                    if (!@rename($source, $dstfile)) {
-                        continue;
-                    }
-                }
 
-                @chown($dstfile, $storage_dir_owneruid);
-                @chgrp($dstfile, $storage_dir_ownergid);
+                    @chown($dstfile, $storage_dir_owneruid);
+                    @chgrp($dstfile, $storage_dir_ownergid);
 
-                $this->db->Execute(
-                    'INSERT INTO rtattachments (messageid, filename, contenttype, cid)
+                    $this->db->Execute(
+                        'INSERT INTO rtattachments (messageid, filename, contenttype, cid)
 					VALUES (?, ?, ?, ?)',
-                    array($messageid, $filename, $file['type'], $file['content-id'] ?? null)
-                );
+                        array($messageid, $filename, $file['type'], $file['content-id'] ?? null)
+                    );
+                }
+            } finally {
+                umask($oldMask);
             }
         }
     }
