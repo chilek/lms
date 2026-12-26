@@ -85,6 +85,8 @@ if (is_array($numberplanedit) && count($numberplanedit)) {
     } elseif (!preg_match('/%[1-9]{0,1}N/', $numberplanedit['template'])
         && !preg_match('/%[1-9]{0,1}C/', $numberplanedit['template'])) {
         $error['template'] = trans('Template must contain "%N" or "%C" specifier!');
+    } elseif (preg_match('/[<>"]/', $numberplanedit['template'])) {
+        $error['template'] = trans('Template contains forbidden characters!');
     }
 
     if (!isset($numberplanedit['isdefault'])) {
