@@ -363,6 +363,11 @@ class SYSLOG
         //$this->transid = $this->DB->GetLastInsertID('logtransactions');
     }
 
+    private static function isUserSecretProperty($name)
+    {
+        return in_array($name, ['passwd', 'netpasswd', 'twofactorauthsecretkey'], true);
+    }
+
     public function AddMessage($resource, $operation, $data = null, $keys = null)
     {
         if (empty($this->transid) && empty($this->module)) {
@@ -379,6 +384,9 @@ class SYSLOG
         $id = $this->DB->GetLastInsertID('logmessages');
         if (!empty($data) && is_array($data)) {
             foreach ($data as $resourcetype => $val) {
+                if ($resource == self::RES_USER && self::isUserSecretProperty($resourcetype)) {
+                    $val = '***';
+                }
                 if (((is_int($resourcetype) && isset(self::$resource_keys[$resourcetype]))
                 || (!is_int($resourcetype) && is_array($keys) && in_array($resourcetype, $keys)))
                 && (is_int($val) || !isset($val) || preg_match('/^[0-9]+$/', $val))) {
@@ -431,6 +439,10 @@ class SYSLOG
             $where[] = 'lmd.name = ? AND lmd.value ?LIKE? ?';
             $args[] = $propname;
             $args[] = '%' . $propvalue . '%';
+            if (self::isUserSecretProperty($propname)) {
+                $where[] = 'lm.resource <> ?';
+                $args[] = self::RES_USER;
+            }
         }
         if ($resource) {
             $where[] = 'lm.resource = ?';
@@ -539,6 +551,11 @@ class SYSLOG
 
         if (!isset($data['name'])) {
             $data['name'] = '';
+        }
+
+        if (($data['resource'] ?? null) == self::RES_USER && self::isUserSecretProperty($data['name'])) {
+            $data['value'] = '***';
+            return;
         }
 
         switch ($data['name']) {
@@ -720,6 +737,10 @@ class SYSLOG
 
     public function GetResourcePropertyValues($type, $name)
     {
+        if ($type == self::RES_USER && self::isUserSecretProperty($name)) {
+            return [];
+        }
+
         $values = $this->DB->GetCol(
             'SELECT DISTINCT value FROM logmessagedata lmd
 			JOIN logmessages lm ON lm.id = lmd.logmessageid
