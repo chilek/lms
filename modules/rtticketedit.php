@@ -1084,7 +1084,7 @@ $hook_data = $LMS->executeHook(
 );
 $ticket = $hook_data['ticket'];
 
-if (!empty($ticket['customerid'])) {
+if (!empty($ticket['customerid']) && $LMS->checkUserCustomerPermission($ticket['customerid'])) {
     $addresses = $LMS->getCustomerAddresses($ticket['customerid']);
     $LMS->determineDefaultCustomerAddress($addresses);
     $SMARTY->assign('addresses', $addresses);
