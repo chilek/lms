@@ -4264,6 +4264,11 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             $where[] = 'c.dt <= ' . intval($params['dateto']);
         }
 
+        $where[] = '(NOT EXISTS (SELECT 1 FROM customercallassignments a WHERE a.customercallid = c.id)
+            OR EXISTS (SELECT 1 FROM customercallassignments a
+                JOIN customerview cv ON cv.id = a.customerid
+                WHERE a.customercallid = c.id))';
+
         if ($count) {
             return $this->db->GetOne(
                 'SELECT COUNT(*) FROM customercalls c '
