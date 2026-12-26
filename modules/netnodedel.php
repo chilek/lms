@@ -25,6 +25,10 @@
  */
 
 $id = intval($_GET['id']);
+$ownerId = $DB->GetOne('SELECT ownerid FROM netnodes WHERE id = ?', array($id));
+if (!empty($ownerId) && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
 
 if ($api) {
     if (!$LMS->NetNodeExists($id)) {
