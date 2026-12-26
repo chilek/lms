@@ -660,8 +660,7 @@ abstract class LMSDB_common implements LMSDBInterface
                         );
                 }
 
-                $logError = "SQL query parser error: parameter count differs from passed argument count ({$param_count} != {$array_count}): "
-                    . ($array_count ? var_export($inputarray, true) : '');
+                $logError = "SQL query parser error: parameter count differs from passed argument count ({$param_count} != {$array_count})";
 
                 $error = array(
                     'query' => $query,

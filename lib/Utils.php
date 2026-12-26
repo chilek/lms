@@ -243,7 +243,7 @@ class Utils
 
     public static function getDebugBacktrace($context = 1)
     {
-        $stack = debug_backtrace();
+        $stack = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         $backtrace = array();
 
         for ($i = 0; $i < $context; $i++) {
