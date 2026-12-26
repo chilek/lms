@@ -585,7 +585,8 @@ function handleRtparserMessage()
         $partdata = mailparse_msg_get_part_data($part);
         $headers = $partdata['headers'];
 
-        $messageId = decodeHeader($headers['message-id'] ?? '-');
+        $messageId = $headers['message-id'] ?? '-';
+        $messageId = decodeHeader(is_array($messageId) ? reset($messageId) : $messageId);
 
         if (!empty($partdata['content-type']) && !Utils::checkMimeType($partdata['content-type'])) {
             mailparse_msg_free($mail);
