@@ -230,6 +230,65 @@ class Utils
         return false;
     }
 
+    public static function getPeerIp(): string
+    {
+        return self::normalizeClientIp($_SERVER['REMOTE_ADDR'] ?? '');
+    }
+
+    public static function getClientIp(): string
+    {
+        $peer = self::getPeerIp();
+        if ($peer === '') {
+            return '';
+        }
+
+        $proxies = ConfigHelper::getConfig('phpui.trusted_proxies', '');
+        if (!self::isAllowedIP($peer, $proxies, false)) {
+            return $peer;
+        }
+
+        $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+        if (!is_string($forwarded) || $forwarded === '') {
+            return '';
+        }
+
+        foreach (array_reverse(explode(',', $forwarded)) as $forwardedIp) {
+            $ip = self::normalizeClientIp(trim($forwardedIp));
+            if ($ip === '') {
+                return '';
+            }
+            if (!self::isAllowedIP($ip, $proxies, false)) {
+                return $ip;
+            }
+        }
+
+        return '';
+    }
+
+    private static function normalizeClientIp($ip): string
+    {
+        if (!is_string($ip) || (!check_ip($ip) && !check_ipv6($ip))) {
+            return '';
+        }
+
+        $bytes = inet_pton($ip);
+        if (strlen($bytes) === 16 && str_starts_with($bytes, str_repeat("\0", 10) . "\xff\xff")) {
+            $bytes = substr($bytes, 12);
+        }
+
+        return inet_ntop($bytes);
+    }
+
+    public static function getSessionVData(?string $clientIp = null): array
+    {
+        $data = ['REMOTE_ADDR' => $clientIp ?? self::getClientIp()];
+        foreach (['HTTP_USER_AGENT', 'SERVER_NAME', 'SERVER_PORT'] as $key) {
+            if (isset($_SERVER[$key])) {
+                $data[$key] = $_SERVER[$key];
+            }
+        }
+        return $data;
+    }
 
     public static function docEntityCount($entities)
     {
