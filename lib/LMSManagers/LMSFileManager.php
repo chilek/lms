@@ -246,14 +246,20 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             die('<B>Zip extension not loaded! In order to use this extension you must compile PHP with zip support by using the --enable-zip configure option. </B>');
         }
 
-        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_');
+        if ($filename === false) {
+            return null;
+        }
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZIPARCHIVE::CREATE)) {
+        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             foreach ($files as $file) {
                 $filepath = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $file['md5sum'];
                 $zip->addFile($filepath, $file['filename']);
             }
             $zip->close();
+        } else {
+            @unlink($filename);
+            return null;
         }
 
         // send zip archive package to web browser
