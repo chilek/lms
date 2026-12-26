@@ -198,6 +198,20 @@ if (isset($_POST['event'])) {
         $event['customerid'] = $event['custid'];
     }
 
+    if (empty($event['custid']) && !empty($event['ticketid']) && $LMS->CheckTicketAccess($event['ticketid'], RT_RIGHT_READ)) {
+        $ticketCustomerId = $LMS->getTickets($event['ticketid'])['customerid'];
+        if (!empty($ticketCustomerId) && !$LMS->checkUserCustomerPermission($ticketCustomerId)) {
+            $event['custid'] = $event['customerid'] = $ticketCustomerId;
+            $ticketContents = $LMS->GetTicketContents($event['ticketid'], true);
+            if (empty($event['address_id']) && !empty($ticketContents['address_id'])) {
+                $event['address_id'] = $ticketContents['address_id'];
+            }
+            if (empty($event['nodeid']) && !empty($ticketContents['nodeid'])) {
+                $event['nodeid'] = $ticketContents['nodeid'];
+            }
+        }
+    }
+
     $event['private'] = isset($event['private']) ? 1 : 0;
 
     switch ($event['helpdesk']) {
@@ -613,7 +627,10 @@ if (isset($eventticketid) && empty($_GET['id'])) {
 if (isset($_GET['customerid']) && $LMS->checkUserCustomerPermission(intval($_GET['customerid']))) {
     $event['customerid'] = intval($_GET['customerid']);
 }
-if (!empty($event['customerid'])) {
+$customerAccessible = empty($event['customerid']) || $LMS->checkUserCustomerPermission($event['customerid']);
+$SMARTY->assign('customerAccessible', $customerAccessible);
+
+if (!empty($event['customerid']) && $customerAccessible) {
     $event['customername'] = $LMS->GetCustomerName($event['customerid']);
     $addresses = $LMS->getCustomerAddresses($event['customerid']);
     $address_id = $LMS->determineDefaultCustomerAddress($addresses);
