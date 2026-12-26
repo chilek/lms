@@ -30,6 +30,23 @@ if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation') && !ConfigHelpe
 
 $type = $_GET['type'] ?? '';
 
+$userid = Auth::GetCurrentUser();
+$userPermissionChecks = ConfigHelper::checkConfig('rt.additional_user_permission_checks', ConfigHelper::checkConfig('phpui.helpdesk_additional_user_permission_checks'));
+$allowEmptyCategories = ConfigHelper::checkConfig('rt.allow_empty_categories', ConfigHelper::checkConfig('phpui.helpdesk_allow_empty_categories'));
+$accessibleTickets = '(SELECT ta.id FROM rttickets ta
+    WHERE (ta.queueid IN (
+            SELECT r.queueid FROM rtrights r
+            WHERE r.userid = ' . $userid . ' AND (r.rights & ' . RT_RIGHT_READ . ') > 0
+        )' . ($userPermissionChecks ? ' OR ta.owner = ' . $userid . ' OR ta.verifierid = ' . $userid : '') . ')'
+    . (ConfigHelper::checkConfig('rt.category_privileges', true) ? ' AND (EXISTS (
+            SELECT 1 FROM rtticketcategories tca
+            JOIN rtcategoryusers cu ON cu.categoryid = tca.categoryid AND cu.userid = ' . $userid . '
+            WHERE tca.ticketid = ta.id
+        )' . ($allowEmptyCategories ? ' OR NOT EXISTS (
+            SELECT 1 FROM rtticketcategories tca
+            WHERE tca.ticketid = ta.id
+        )' : '') . ')' : '') . ')';
+
 switch ($type) {
     case 'stats':
         /******************************************/
@@ -42,6 +59,7 @@ switch ($type) {
         $datefrom  = !empty($_GET['datefrom']) ? $_GET['datefrom'] : $_POST['datefrom'];
         $dateto  = !empty($_GET['dateto']) ? $_GET['dateto'] : $_POST['dateto'];
 
+        $where[] = 'rttickets.id IN ' . $accessibleTickets;
         if ($queue) {
             $where[] = 'queueid = '.$queue;
         }
@@ -84,13 +102,13 @@ switch ($type) {
         }
 
         if ($list = $DB->GetAll('SELECT COUNT(DISTINCT rttickets.id) AS total, customerid, '
-                    .$DB->Concat('UPPER(customers.lastname)', "' '", 'customers.name').' AS customername
+                    .$DB->Concat('UPPER(c.lastname)', "' '", 'c.name').' AS customername
 		               	    FROM rttickets
 		               	    LEFT JOIN rtticketcategories tc ON tc.ticketid = rttickets.id
-				    LEFT JOIN customers ON (customerid = customers.id)
+				    LEFT JOIN customerview c ON (customerid = c.id)
 				    WHERE customerid IS NOT NULL'
                     .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
-                    .' GROUP BY customerid, customers.lastname, customers.name'
+                    .' GROUP BY customerid, c.lastname, c.name'
                     .($times ? ' HAVING COUNT(DISTINCT rttickets.id) > '.$times : '')
                     .' ORDER BY total DESC')) {
             $customer = $DB->GetAllByKey('SELECT COUNT(DISTINCT rttickets.id) AS total, customerid
@@ -137,6 +155,7 @@ switch ($type) {
         $zip  = !empty($_GET['zip']) ? $_GET['zip'] : $_POST['zip'];
         $city  = !empty($_GET['city']) ? $_GET['city'] : $_POST['city'];
 
+        $where[] = 't.id IN ' . $accessibleTickets;
         if ($queue) {
             $where[] = 't.queueid = '.$queue;
         }
@@ -236,9 +255,8 @@ switch ($type) {
 						GROUP BY customerid
 					) AS emails ' : '')
             .'FROM rttickets t
-			JOIN rtrights r ON r.queueid = t.queueid AND r.rights & ' . RT_RIGHT_READ . ' > 0
 			LEFT JOIN rtticketcategories tc ON tc.ticketid = t.id
-			LEFT JOIN customeraddressview c ON (customerid = c.id)
+			LEFT JOIN customerview c ON (customerid = c.id)
 			LEFT JOIN vaddresses va ON va.id = t.address_id
 			WHERE 1 = 1 '
             .(isset($where) ? ' AND '.implode(' AND ', $where) : '')
@@ -249,10 +267,10 @@ switch ($type) {
             if ($content = $DB->GetAll('SELECT m.id, subject, body, ticketid, createtime,
                     m.type, m.type AS note,
                     contenttype, '
-                    . $DB->Concat('customers.lastname', "' '", 'customers.name') . ' AS customername,
+                    . $DB->Concat('c.lastname', "' '", 'c.name') . ' AS customername,
                     userid, vusers.name AS username, customerid, mailfrom, phonefrom
                 FROM rtmessages m
-                LEFT JOIN customers ON customers.id = customerid
+                LEFT JOIN customerview c ON c.id = customerid
                 LEFT JOIN vusers ON vusers.id = userid
                 WHERE ticketid in (' . $tickets . ')
                 ORDER BY createtime')) {

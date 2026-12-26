@@ -53,7 +53,7 @@ function select_location($customerid, $address_id)
     global $LMS;
 
     $JSResponse = new xajaxResponse();
-    $nodes = $LMS->GetNodeLocations($customerid, !empty($address_id) && intval($address_id) > 0 ? $address_id : null);
+    $nodes = !$LMS->checkUserCustomerPermission(intval($customerid)) ? [] : $LMS->GetNodeLocations($customerid, !empty($address_id) && intval($address_id) > 0 ? $address_id : null);
     if (empty($nodes)) {
         $nodes = array();
     }
@@ -151,7 +151,7 @@ function update_contacts($customerid)
 
     $JSResponse = new xajaxResponse();
 
-    if (!empty($customerid)) {
+    if (!empty($customerid) && $LMS->checkUserCustomerPermission(intval($customerid))) {
         $emails = array_filter(
             $LMS->getCustomerContacts($customerid, CONTACT_EMAIL),
             function ($contact) {

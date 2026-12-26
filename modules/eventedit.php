@@ -48,6 +48,9 @@ if (!empty($id)) {
     if (empty($event)) {
         $SESSION->redirect('?m=eventlist');
     }
+    if (!$LMS->checkUserEventPermission($id)) {
+        access_denied();
+    }
 
     if (!empty($event['userlist'])) {
         $event['userlist'] = array_keys($event['userlist']);
@@ -77,6 +80,9 @@ switch ($action) {
     case 'close':
         $SESSION->remove_history_entry();
         if (isset($ticketid)) {
+            if (!$LMS->CheckTicketAccess($ticketid, RT_RIGHT_WRITE)) {
+                access_denied();
+            }
             $LMS->CloseEvent(array('ticketid' => $ticketid));
         } else {
             $LMS->CloseEvent(array('id' => $id));
@@ -110,7 +116,10 @@ $netdevices = $LMS->GetNetDevList();
 unset($netdevices['total'], $netdevices['order'], $netdevices['direction']);
 
 if (isset($_POST['event'])) {
+    $currentTicketId = $event['ticketid'] ?? null;
+    $currentCustomerId = $event['customerid'] ?? null;
     $event = $_POST['event'];
+    $event['id'] = $id;
 
     if (!isset($event['usergroup'])) {
         $event['usergroup'] = -2;
@@ -208,6 +217,16 @@ if (isset($_POST['event'])) {
                 $error['address_id'] = trans('Event location selection is not possible as it is assigned to ticket!');
             }
         }
+    }
+
+    if (!empty($event['ticketid']) && $event['ticketid'] != $currentTicketId && !$LMS->CheckTicketAccess($event['ticketid'], RT_RIGHT_READ)) {
+        $error['ticketid'] = trans('Ticket access denied!');
+        $event['ticketid'] = $event['ticket'] = null;
+    }
+
+    if (!empty($event['custid']) && $event['custid'] != $currentCustomerId && !$LMS->checkUserCustomerPermission($event['custid'])) {
+        $error['custid'] = trans('Specified ID is not proper or does not exist!');
+        $event['custid'] = $event['customerid'] = $currentCustomerId;
     }
 
     $hook_data = $LMS->executeHook(

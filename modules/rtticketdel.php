@@ -52,6 +52,10 @@ switch ($_GET['taction']) {
         $DB->CommitTrans();
         break;
     case 'delperm':
+        if (!ConfigHelper::checkPrivilege('helpdesk_advanced_operation')) {
+            access_denied();
+        }
+
         $DB->BeginTrans();
 
         foreach ($tickets as $ticket) {

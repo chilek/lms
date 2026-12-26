@@ -618,6 +618,15 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticketedit['parentid'])) {
         if (!$LMS->TicketExists($ticketedit['parentid'])) {
             $error['parentid'] = trans("Ticket does not exist");
+        } elseif ($ticketedit['parentid'] != $ticket['parentid'] && !$LMS->CheckTicketAccess($ticketedit['parentid'], RT_RIGHT_READ)) {
+            $error['parentid'] = trans('Ticket access denied!');
+            $ticketedit['parentid'] = $ticket['parentid'];
+        }
+    }
+
+    foreach (array_diff(Utils::filterIntegers($ticketedit['relatedtickets'] ?? []), array_keys($ticket['relatedtickets'] ?: [])) as $relatedTicketId) {
+        if (!$LMS->CheckTicketAccess($relatedTicketId, RT_RIGHT_WRITE)) {
+            access_denied();
         }
     }
 
@@ -687,6 +696,11 @@ if (isset($_POST['ticket'])) {
     }
 
     $ticketedit['customerid'] = ($ticketedit['custid'] ?: 0);
+    if (!empty($ticketedit['customerid']) && $ticketedit['customerid'] != $ticket['customerid']
+        && !$LMS->checkUserCustomerPermission($ticketedit['customerid'])) {
+        $error['custid'] = trans('Specified ID is not proper or does not exist!');
+        $ticketedit['customerid'] = $ticket['customerid'];
+    }
 
     $ticket_divisionid = $LMS->getDivisionIdByTicketId($ticketedit['customerid']);
 

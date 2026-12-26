@@ -134,26 +134,16 @@ if (!$message) {
 }
 
 if (!empty($message['startdate']) && isset($_GET['action']) && $_GET['action'] == 'increase-attempts' && ConfigHelper::checkPrivileges('messaging', 'messaging_modification')) {
-    $userid = Auth::GetCurrentUser();
-
     $items = $DB->GetAll(
         'SELECT
             mi.id,
             mi.attempts
-        FROM messageitems mi'
-        . (empty($userid)
-            ? ''
-            : ' LEFT JOIN customers c ON c.id = i.customerid
-            LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userid
-        )
-        . ' WHERE mi.messageid = ?
+        FROM messageitems mi
+        WHERE mi.messageid = ?
             AND mi.status = ?
             AND mi.attempts IS NOT NULL
-            AND mi.attempts < ?'
-            . (empty($userid)
-                ? ''
-                : ' AND (c.id IS NULL OR ud.userid IS NOT NULL)'
-            ),
+            AND mi.attempts < ?
+            AND (mi.customerid IS NULL OR mi.customerid IN (SELECT id FROM customerview))',
         array(
             $_GET['id'],
             MSG_ERROR,

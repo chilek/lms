@@ -1503,15 +1503,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
     public function changeTicketWatching($ticketid, $watching)
     {
         $userid = Auth::GetCurrentUser();
-        $ticketprivilege = $this->db->GetOne(
-            'SELECT rights FROM rtrights
-	        WHERE
-	              userid = ?
-	              AND queueid = (SELECT queueid FROM rttickets WHERE id = ?)',
-            array($userid, $ticketid)
-        );
 
-        if (!$ticketprivilege) {
+        if (!$this->CheckTicketAccess($ticketid, RT_RIGHT_READ)) {
             die("No permission to watch this ticket. Don't mess with the developer.");
         }
 
@@ -3544,7 +3537,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $rightsJoin = '';
         $rightsArgs = array();
-        if (!ConfigHelper::checkPrivilege('full_access')) {
+        $fullAccess = ConfigHelper::checkPrivilege('full_access');
+        if (!$fullAccess) {
             $rightsJoin = 'JOIN rtrights r ON r.queueid = t.queueid AND r.userid = ? AND (r.rights & ?) > 0';
             $rightsArgs = array(Auth::GetCurrentUser(), RT_RIGHT_READ);
         }
@@ -3557,7 +3551,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 FROM rttickets t
                 JOIN rtqueues q ON q.id = t.queueid
                 ' . $rightsJoin . '
-                LEFT JOIN customers c ON c.id = t.customerid
+                LEFT JOIN customerview c ON c.id = t.customerid
                 WHERE ' . $sql . '
                     AND t.deleted = 0
                     AND t.state <> ' . RT_RESOLVED . '
@@ -3566,7 +3560,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 LIMIT ' . $limit,
                 array_merge($rightsArgs, array($arg), $narrowArgs)
             ) as $ticket) {
-                if (empty($ticket['id'])) {
+                if (empty($ticket['id']) || !$fullAccess && !$this->CheckTicketAccess($ticket['id'], RT_RIGHT_READ)) {
                     continue;
                 }
                 $byId[$ticket['id']] = $ticket;

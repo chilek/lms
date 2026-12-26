@@ -27,6 +27,10 @@
 $id = intval($_GET['id']);
 
 if ($id) {
+    if (!$LMS->checkUserEventPermission($id)) {
+        access_denied();
+    }
+
     $LMS->executeHook(
         'eventdel_before_submit',
         array(
