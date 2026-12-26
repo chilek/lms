@@ -91,6 +91,10 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
 } elseif (isset($_GET['action'], $_POST['marks']) && $_GET['action'] == 'delete') {
     if ($marks = $_POST['marks']) {
         foreach ($marks as $id) {
+            $customerid = $DB->GetOne('SELECT customerid FROM cashimport WHERE id = ?', array(intval($id)));
+            if (!empty($customerid) && !$LMS->checkUserCustomerPermission($customerid)) {
+                continue;
+            }
             $DB->Execute(
                 'UPDATE cashimport SET closed = 1 WHERE id = ?',
                 array($id)
@@ -114,6 +118,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
 } elseif (isset($_GET['action']) && $_GET['action'] == 'save') {
     if (!empty($_POST['customer'])) {
         foreach ($_POST['customer'] as $idx => $id) {
+            $customerid = $DB->GetOne('SELECT customerid FROM cashimport WHERE id = ?', array(intval($idx)));
+            if ((!empty($customerid) && !$LMS->checkUserCustomerPermission($customerid))
+                || (!empty($id) && !$LMS->checkUserCustomerPermission(intval($id)))) {
+                continue;
+            }
             $DB->Execute(
                 'UPDATE cashimport SET customerid = ? WHERE id = ?',
                 array(empty($id) ? null : $id, $idx)
@@ -151,6 +160,15 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
     }
 
     $marks = Utils::filterIntegers($marks);
+
+    if (!empty($marks)) {
+        $marks = $DB->GetCol(
+            'SELECT id FROM cashimport
+            WHERE id IN ?
+                AND (customerid IS NULL OR customerid IN (SELECT id FROM customerview))',
+            array($marks)
+        );
+    }
 
     if (!empty($marks)) {
         $LMS->CashImportCommit($marks);
