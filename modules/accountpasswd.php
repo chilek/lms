@@ -36,6 +36,11 @@ if (!$account) {
     $SESSION->redirect_to_history_entry();
 }
 
+$ownerId = $DB->GetOne('SELECT ownerid FROM passwd WHERE id = ?', [intval($_GET['id'])]);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 if (isset($_POST['passwd'])) {
     $account['passwd1'] = $_POST['passwd']['passwd'];
     $account['passwd2'] = $_POST['passwd']['confirm'];

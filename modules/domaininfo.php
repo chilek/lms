@@ -39,6 +39,10 @@ if (!$domain) {
     $SESSION->redirect_to_history_entry();
 }
 
+if (!empty($domain['ownerid']) && !$LMS->checkUserCustomerPermission($domain['ownerid'])) {
+    access_denied();
+}
+
 $layout['pagetitle'] = trans('Domain Info: $a', $domain['name']);
 
 $SESSION->add_history_entry();

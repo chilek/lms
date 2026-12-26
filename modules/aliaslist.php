@@ -58,7 +58,7 @@ function GetAliasList($order = 'login,asc', $customer = null, $domain = '')
             .$DB->GroupConcat('CASE WHEN mail_forward <> \'\' THEN mail_forward ELSE NULL END').' AS forwards, 
 			aliasid 
 			FROM aliasassignments GROUP BY aliasid) s ON (a.id = s.aliasid)
-		WHERE 1=1'
+		WHERE 1=1 AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))'
         .($customer != '' ? ' AND d.ownerid = '.intval($customer) : '')
         .($domain != '' ? ' AND a.domainid = '.intval($domain) : '')
         .($sqlord != '' ? $sqlord : ''));
@@ -128,5 +128,5 @@ $SMARTY->assign('start', $start);
 $SMARTY->assign('aliaslist', $aliaslist);
 $SMARTY->assign('listdata', $listdata);
 $SMARTY->assign('customerlist', $LMS->GetCustomerNames());
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('alias/aliaslist.html');

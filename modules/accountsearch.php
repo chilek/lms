@@ -93,6 +93,7 @@ function GetAccountList($search, $customer = null, $type = null, $kind = null, $
 		LEFT JOIN customers c ON (c.id = p.ownerid)
 		LEFT JOIN domains d ON (d.id = p.domainid) '
         .$where
+        . ($where ? ' AND' : ' WHERE') . ' (p.ownerid IS NULL OR p.ownerid IN (SELECT id FROM customerview))'
         .($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
@@ -194,7 +195,7 @@ if (count($search) || isset($_GET['s'])) {
 
         $SMARTY->assign('listdata', $listdata);
         $SMARTY->assign('customerlist', $LMS->GetAllCustomerNames());
-        $SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+        $SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
         $SMARTY->assign('pagelimit', $pagelimit);
         $SMARTY->assign('page', $page);
         $SMARTY->assign('start', $start);

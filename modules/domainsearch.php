@@ -65,6 +65,7 @@ function GetDomainList($search, $customer = '', $order = 'name,asc')
 			FROM domains d
 			LEFT JOIN customers c ON (d.ownerid = c.id) '
             .$where
+            . ($where ? ' AND' : ' WHERE') . ' (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))'
             .($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);

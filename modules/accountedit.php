@@ -36,6 +36,10 @@ if (!$account) {
     $SESSION->redirect_to_history_entry();
 }
 
+if (!empty($account['ownerid']) && !$LMS->checkUserCustomerPermission($account['ownerid'])) {
+    access_denied();
+}
+
 $layout['pagetitle'] = trans('Account Edit: $a', $account['login'].'@'.$account['domain']);
 
 if (isset($_POST['account'])) {
@@ -104,6 +108,13 @@ if (isset($_POST['account'])) {
         }
     }
 
+    if (!empty($account['domainid'])) {
+        $domainOwnerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($account['domainid'])]);
+        if ($domainOwnerId && !$LMS->checkUserCustomerPermission($domainOwnerId)) {
+            $error['domainid'] = trans('Selected domain has other owner!');
+        }
+    }
+
     foreach ($ACCOUNTTYPES as $idx => $type) {
         if (!preg_match('/^[0-9]+$/', $quota[$idx])) {
             $error['quota[' . $idx . ']'] = trans('Integer value expected!');
@@ -111,6 +122,10 @@ if (isset($_POST['account'])) {
     }
 
     // finally lets check limits
+    if (!empty($account['ownerid']) && !$LMS->checkUserCustomerPermission($account['ownerid'])) {
+        $error['ownerid'] = trans('Inexistent owner selected!');
+    }
+
     if ($account['ownerid']) {
         $limits = $LMS->GetHostingLimits($account['ownerid']);
 
@@ -187,5 +202,5 @@ $SESSION->add_history_entry();
 $SMARTY->assign('quota', $quota);
 $SMARTY->assign('account', $account);
 $SMARTY->assign('customers', $LMS->GetCustomerNames());
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('account/accountedit.html');

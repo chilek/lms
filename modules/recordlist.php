@@ -33,10 +33,15 @@ $SESSION->save('ald', $d);
 
 // this may happen after logout
 if (!$d) {
-    $d = $DB->GetOne('SELECT id FROM domains ORDER BY name LIMIT 1');
+    $d = $DB->GetOne('SELECT id FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name LIMIT 1');
 }
 
 $domain = $DB->GetRow('SELECT name, type FROM domains WHERE id = ?', array($d));
+
+$ownerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($d)]);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
 
 $recordslist = $DB->GetAll(
     'SELECT *,
@@ -72,5 +77,5 @@ $SMARTY->assign('start', $start);
 $SMARTY->assign('recordslist', $recordslist);
 $SMARTY->assign('listdata', $listdata);
 $SMARTY->assign('showaddedit', $showAddEdit);
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('record/recordlist.html');
