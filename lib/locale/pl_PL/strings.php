@@ -4847,6 +4847,7 @@ $_LANG['Select privacy flag'] = 'Wybierz flagę prywatności';
 $_LANG['Debit Note No. $a for $b'] = 'Nota obciążeniowa nr $a dla $b';
 $_LANG['Credit Note No. $a for $b'] = 'Faktura korygująca nr $a dla $b';
 $_LANG['Invoice No. $a for $b'] = 'Faktura nr $a dla $b';
+$_LANG['Unable to protect document!'] = 'Nie można zabezpieczyć dokumentu!';
 $_LANG['Error sending mail: $a'] = 'Błąd wysyłki maila: $a';
 $_LANG['Error sending SMS: $a'] = 'Błąd wysyłki SMS-a: $a';
 $_LANG['Fatal error: sender_email unset! Can\'t continue, exiting.'] = 'Błąd krytyczny: nie ustawiono sender_email! Próba wysyłki zakończona.';

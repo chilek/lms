@@ -32,6 +32,8 @@ use setasign\FpdiProtection\FpdiProtection;
 
 use \Lms\KSeF\KSeF;
 
+require_once __DIR__ . '/LMSDocumentProtectionException.php';
+
 /**
  * LMSDocumentManager
  *
@@ -2959,8 +2961,11 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 }
 
                 if ($pdf) {
-                    if (!empty($document_protection_password) && !empty($document_protection_command) && isset($document_protected_document_types[$document['type']])
-                        && (!$ssn_is_present || strlen($document['ssn']) || $authcode_is_present)) {
+                    if (strlen((string) $document_protection_password) && isset($document_protected_document_types[$document['type']])) {
+                        if (empty($document_protection_command)
+                            || ($ssn_is_present && !strlen($document['ssn']) && !$authcode_is_present)) {
+                            throw new LMSDocumentProtectionException(trans('Unable to protect document!'));
+                        }
                         $customer_data = array(
                             'ssn' => $document['ssn'],
                             'ten' => $document['ten'],
@@ -2988,47 +2993,53 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                             $document_protection_password
                         ));
 
-                        if (!empty($password)) {
-                            $pdf_file_name = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-                            if ($pdf_file_name === false) {
-                                throw new \RuntimeException('Unable to create temporary PDF file!');
-                            }
-                            if (file_put_contents($pdf_file_name, $contents) !== strlen($contents)) {
-                                @unlink($pdf_file_name);
-                                throw new \RuntimeException('Unable to write temporary PDF file!');
-                            }
-                            $protection_command = Utils::substituteShellPlaceholders(
-                                $document_protection_command,
-                                array(
-                                    '%in-file' => $pdf_file_name,
-                                    '%password' => $password,
-                                )
-                            );
-                            $pipes = null;
-                            $process = proc_open(
-                                $protection_command,
-                                array(
-                                    0 => array('pipe', 'r'),
-                                    1 => array('pipe', 'w'),
-                                    2 => array('pipe', 'w'),
-                                ),
-                                $pipes
-                            );
-                            if (is_resource($process)) {
-                                $output = stream_get_contents($pipes[1]);
-                                fclose($pipes[1]);
-
-                                $error = stream_get_contents($pipes[2]);
-                                fclose($pipes[2]);
-
-                                $result = proc_close($process);
-
-                                if (empty($result)) {
-                                    $contents = $output;
-                                }
-                            }
-                            @unlink($pdf_file_name);
+                        if (!strlen($password) || ($authcode_is_present && empty($document['authcode']))
+                            || (strpos($document_protection_password, '%pin') !== false && !strlen((string) $customer_data['pin']))) {
+                            throw new LMSDocumentProtectionException(trans('Unable to protect document!'));
                         }
+
+                        $pdf_file_name = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
+                        if ($pdf_file_name === false) {
+                            throw new LMSDocumentProtectionException(trans('Unable to protect document!'));
+                        }
+                        if (file_put_contents($pdf_file_name, $contents) !== strlen($contents)) {
+                            @unlink($pdf_file_name);
+                            throw new LMSDocumentProtectionException(trans('Unable to protect document!'));
+                        }
+                        $protection_command = Utils::substituteShellPlaceholders(
+                            $document_protection_command,
+                            array(
+                                '%in-file' => $pdf_file_name,
+                                '%password' => $password,
+                            )
+                        );
+                        $pipes = null;
+                        $process = proc_open(
+                            $protection_command,
+                            array(
+                                0 => array('pipe', 'r'),
+                                1 => array('pipe', 'w'),
+                                2 => array('pipe', 'w'),
+                            ),
+                            $pipes
+                        );
+                        $output = false;
+                        $result = null;
+                        if (is_resource($process)) {
+                            fclose($pipes[0]);
+                            $output = stream_get_contents($pipes[1]);
+                            fclose($pipes[1]);
+
+                            $error = stream_get_contents($pipes[2]);
+                            fclose($pipes[2]);
+
+                            $result = proc_close($process);
+                        }
+                        @unlink($pdf_file_name);
+                        if ($result !== 0 || empty($output) || strncmp($output, '%PDF-', 5) !== 0 || $output === $contents) {
+                            throw new LMSDocumentProtectionException(trans('Unable to protect document!'));
+                        }
+                        $contents = $output;
                     }
                 }
 
@@ -3096,6 +3107,23 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         );
 
         return compact('subject', 'body');
+    }
+
+    private function reportDocumentPreparationError($type, $eol, &$errors)
+    {
+        $msg = trans('Unable to protect document!');
+        switch ($type) {
+            case 'backend':
+                fprintf(STDERR, "%s%s", $msg, $eol);
+                break;
+            case 'frontend':
+                echo '<span class="red">' . htmlspecialchars($msg) . '</span>' . $eol;
+                flush();
+                break;
+            case 'userpanel':
+                $errors[] = htmlspecialchars($msg);
+                break;
+        }
     }
 
     public function SendDocuments($docs, $type, $params)
@@ -3258,12 +3286,9 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                     $options['document_protected_document_types'] = $document_protected_document_types;
 
                     $em_constant_name = null;
-                    if (!empty($options['send_zip_protection_password'])) {
+                    if (strlen((string) $options['send_zip_protection_password'])) {
                         if (!empty($options['send_zip_protection_method'])) {
                             $em_constant_name = 'ZipArchive::EM_' . strtoupper($options['send_zip_protection_method']);
-                            if (!defined($em_constant_name)) {
-                                $em_constant_name = 'ZipArchive::EM_TRAD_PKWARE';
-                            }
                         } else {
                             $em_constant_name = 'ZipArchive::EM_TRAD_PKWARE';
                         }
@@ -3344,7 +3369,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 $mail_subjects = array();
             }
 
-            $document = $this->GetDocumentFullContents($doc['id'], !empty($reference_document) && $aggregate_reference_document_email, $attachments);
+            try {
+                $document = $this->GetDocumentFullContents($doc['id'], !empty($reference_document) && $aggregate_reference_document_email, $attachments);
+            } catch (LMSDocumentProtectionException $exception) {
+                $this->reportDocumentPreparationError($type, $eol, $errors);
+                continue;
+            }
             if (empty($document)) {
                 continue;
             }
@@ -3416,9 +3446,19 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 $all_attachment_filenames = array();
                 $filename_duplicates = false;
 
-                $encryption = false;
+                $encryption = !empty($document['authcode']);
+                $zip = null;
+                $zip_temp_filename = null;
+                $zip_password = '';
+                $zip_error = false;
+                $zip_encryption = false;
 
-                $authcode_required = !empty($send_zip_protection_password) && strpos($send_zip_protection_password, '%authcode') !== false;
+                $zip_protection_required = !empty($send_zip_filename)
+                    && strlen((string) $send_zip_protection_password)
+                    && isset($document_protected_document_types[$document['type']])
+                    && (!empty($send_zip_protect_all_attachments) || in_array(1, array_column($document['attachments'], 'type')));
+                $authcode_required = ($zip_protection_required
+                    && strpos($send_zip_protection_password, '%authcode') !== false) || !empty($document['authcode']);
 
                 foreach ($document['attachments'] as $attachment) {
                     $extension = '';
@@ -3492,55 +3532,68 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         );
 
                         if (!class_exists('ZipArchive')) {
-                            die('Error: ZipArchive class not found!');
+                            $zip_error = true;
+                            break;
                         }
 
                         $zip_temp_filename = tempnam(sys_get_temp_dir(), 'lms-documentsend-');
                         if ($zip_temp_filename === false) {
-                            die('Error: cannot create temporary ZipArchive!');
+                            $zip_error = true;
+                            break;
                         }
 
                         $zip = new ZipArchive;
                         if ($zip->open($zip_temp_filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
                             @unlink($zip_temp_filename);
-                            die('Error: cannot create temporary ZipArchive: \'' . $zip_temp_filename . '\'!');
+                            $zip_temp_filename = null;
+                            $zip_error = true;
+                            break;
                         }
 
-                        if (!empty($send_zip_protection_password)) {
+                        if ($zip_protection_required) {
+                            if (!defined($send_zip_protection_method)
+                                || constant($send_zip_protection_method) === ZipArchive::EM_NONE) {
+                                $zip_error = true;
+                                break;
+                            }
                             $ssn_is_present = strpos($send_zip_protection_password, '%ssn') !== false;
                             $authcode_is_present = strpos($send_zip_protection_password, '%authcode') !== false;
 
-                            if (isset($document_protected_document_types[$document['type']])
-                                && (!$ssn_is_present || strlen($document['ssn']) || $authcode_is_present)) {
-                                $customer_data = array(
-                                    'ssn' => $document['ssn'],
-                                    'ten' => $document['ten'],
-                                    'pin' => preg_match('/^\$[0-9]+\$/', $attachment['pin'])
-                                        ? ''
-                                        : $attachment['pin'],
-                                    'phone' => $doc['phone'],
-                                );
+                            if ($ssn_is_present && !strlen($document['ssn']) && !$authcode_is_present) {
+                                $zip_error = true;
+                                break;
+                            }
+                            $customer_data = array(
+                                'ssn' => $document['ssn'],
+                                'ten' => $document['ten'],
+                                'pin' => preg_match('/^\$[0-9]+\$/', $attachment['pin'])
+                                    ? ''
+                                    : $attachment['pin'],
+                                'phone' => $doc['phone'],
+                            );
 
-                                if ($authcode_is_present && empty($document['authcode'])) {
-                                    $document['authcode'] = $this->prepareDocumentAuthCode($document_protection_password_authcode_sources, $customer_data);
-                                }
+                            if ($authcode_is_present && empty($document['authcode'])) {
+                                $document['authcode'] = $this->prepareDocumentAuthCode($document_protection_password_authcode_sources, $customer_data);
+                            }
 
-                                $zip_password = trim(str_replace(
-                                    array(
-                                        '%ssn',
-                                        '%pin',
-                                        '%authcode',
-                                    ),
-                                    array(
-                                        $document['ssn'],
-                                        $customer_data['pin'],
-                                        empty($document['authcode']) ? '' : $document['authcode'],
-                                    ),
-                                    $send_zip_protection_password
-                                ));
-                                if (!empty($zip_password)) {
-                                    $zip->setPassword($zip_password);
-                                }
+                            $zip_password = trim(str_replace(
+                                array(
+                                    '%ssn',
+                                    '%pin',
+                                    '%authcode',
+                                ),
+                                array(
+                                    $document['ssn'],
+                                    $customer_data['pin'],
+                                    empty($document['authcode']) ? '' : $document['authcode'],
+                                ),
+                                $send_zip_protection_password
+                            ));
+                            if (!strlen($zip_password) || ($authcode_is_present && empty($document['authcode']))
+                                || (strpos($send_zip_protection_password, '%pin') !== false && !strlen((string) $customer_data['pin']))
+                                || !$zip->setPassword($zip_password)) {
+                                $zip_error = true;
+                                break;
                             }
                         }
                     }
@@ -3568,13 +3621,28 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
                         $all_attachment_filenames[$zip_archived_filename] = true;
 
-                        $zip->addFromString($zip_archived_filename, $attachment['contents']);
-                        if (!empty($zip_password) && ($attachment['type'] == 1 || !empty($send_zip_protect_all_attachments))) {
-                            $zip->setEncryptionName($zip_archived_filename, constant($send_zip_protection_method));
+                        if (!$zip->addFromString($zip_archived_filename, $attachment['contents'])) {
+                            $zip_error = true;
+                            break;
+                        }
+                        if (strlen($zip_password) && ($attachment['type'] == 1 || !empty($send_zip_protect_all_attachments))) {
+                            if (!$zip->setEncryptionName($zip_archived_filename, constant($send_zip_protection_method))) {
+                                $zip_error = true;
+                                break;
+                            }
 
-                            $encryption = true;
+                            $encryption = $zip_encryption = true;
                         }
                     }
+                }
+
+                if ($zip_error) {
+                    unset($zip);
+                    if ($zip_temp_filename) {
+                        @unlink($zip_temp_filename);
+                    }
+                    $this->reportDocumentPreparationError($type, $eol, $errors);
+                    continue;
                 }
 
                 if (!empty($extrafile)) {
@@ -3586,19 +3654,38 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         );
                     } else {
                         $zip_archived_filename = basename($extrafile);
-                        $zip->addFromString($zip_archived_filename, file_get_contents($extrafile));
+                        $extra_contents = file_get_contents($extrafile);
+                        if ($zip === null || $extra_contents === false || ($zip_protection_required && isset($all_attachment_filenames[$zip_archived_filename]))
+                            || !$zip->addFromString($zip_archived_filename, $extra_contents)) {
+                            $zip_error = true;
+                        } elseif (strlen($zip_password) && !empty($send_zip_protect_all_attachments)) {
+                            if (!$zip->setEncryptionName($zip_archived_filename, constant($send_zip_protection_method))) {
+                                $zip_error = true;
+                            } else {
+                                $encryption = $zip_encryption = true;
+                            }
+                        }
                     }
                 }
 
                 if (!empty($send_zip_filename)) {
-                    $zip->close();
+                    $zip_contents = !$zip_error && (!$zip_protection_required || $zip_encryption) && $zip !== null && $zip->close()
+                        ? file_get_contents($zip_temp_filename)
+                        : false;
+                    unset($zip);
+                    if ($zip_temp_filename !== null) {
+                        @unlink($zip_temp_filename);
+                    }
+                    if (empty($zip_contents)) {
+                        $this->reportDocumentPreparationError($type, $eol, $errors);
+                        continue;
+                    }
 
                     $files[] = array(
                         'content_type' => 'application/zip',
                         'filename' => $zip_filename . '.zip',
-                        'data' => file_get_contents($zip_temp_filename),
+                        'data' => $zip_contents,
                     );
-                    unlink($zip_temp_filename);
                 }
 
                 $headers = array(
