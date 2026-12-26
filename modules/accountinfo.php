@@ -36,6 +36,10 @@ if (!$account) {
     $SESSION->redirect_to_history_entry();
 }
 
+if (!empty($account['ownerid']) && !$LMS->checkUserCustomerPermission($account['ownerid'])) {
+    access_denied();
+}
+
 $account['aliases'] = $DB->GetAll('SELECT a.id, a.login, d.name AS domain 
 		FROM aliases a JOIN domains d ON (a.domainid = d.id)
 		WHERE a.id IN (SELECT aliasid FROM aliasassignments
