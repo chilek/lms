@@ -354,11 +354,12 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             'snat' => !empty($netadd['snat']) ? $netadd['snat'] : null,
             'pubnetid' => empty($netadd['pubnetid']) ? null : $netadd['pubnetid'],
             'allassignable' => empty($netadd['allassignable']) ? 0 : 1,
+            'dynamic' => empty($netadd['dynamic']) ? 0 : 1,
         );
         if ($this->db->Execute(
             'INSERT INTO networks (name, address, mask, interface, gateway,
-            dns, dns2, domain, wins, dhcpstart, dhcpend, notes, vlanid, hostid, authtype, snat, pubnetid, allassignable)
-            VALUES (?, inet_aton(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, inet_aton(?), ?, ?)',
+            dns, dns2, domain, wins, dhcpstart, dhcpend, notes, vlanid, hostid, authtype, snat, pubnetid, allassignable, dynamic)
+            VALUES (?, inet_aton(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, inet_aton(?), ?, ?, ?)',
             array_values($args)
         )) {
             $netid = $this->db->GetLastInsertID('networks');
@@ -813,13 +814,15 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             'snat' => $networkdata['snatlong'],
             'pubnetid' => empty($networkdata['pubnetid']) ? null : $networkdata['pubnetid'],
             'allassignable' => empty($networkdata['allassignable']) ? 0 : 1,
+            'dynamic' => empty($networkdata['dynamic']) ? 0 : 1,
             SYSLOG::RES_NETWORK => $networkdata['id']
         );
 
         $res = $this->db->Execute(
             'UPDATE networks SET name=?, address=inet_aton(?),
             mask=?, interface=?, vlanid=?, gateway=?, dns=?, dns2=?, domain=?, wins=?,
-            dhcpstart=?, dhcpend=?, notes=?, hostid=?, authtype=?, snat=?, pubnetid=?, allassignable = ?
+            dhcpstart=?, dhcpend=?, notes=?, hostid=?, authtype=?, snat=?, pubnetid=?, allassignable = ?,
+            dynamic = ?
             WHERE id=?',
             array_values($args)
         );
@@ -1049,7 +1052,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
                 ne.domain, ne.wins, ne.dhcpstart, ne.dhcpend, ne.hostid, ne.authtype, inet_ntoa(ne.snat) AS snat,
                 mask2prefix(inet_aton(ne.mask)) AS prefix, ne.notes, ne.pubnetid,
                 inet_ntoa(broadcast(ne.address, inet_aton(ne.mask))) AS broadcast,
-                allassignable
+                allassignable,
+                ne.dynamic
             FROM networks ne
             LEFT JOIN nodes no ON (no.netid = ne.id AND no.ipaddr = 0 AND no.ipaddr_pub = 0)
             LEFT JOIN vlans vl ON (vl.id = ne.vlanid)

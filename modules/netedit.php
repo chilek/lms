@@ -257,6 +257,7 @@ if (isset($_POST['networkdata'])) {
     $network['prefix'] = $networkdata['prefix'];
     $network['address'] = $networkdata['address'];
     $network['size'] = $networkdata['size'];
+    $network['dynamic'] = empty($networkdata['dynamic']) ? 0 : 1;
     $network['dhcpstart'] = $networkdata['dhcpstart'];
     $network['dhcpend'] = $networkdata['dhcpend'];
     $network['domain'] = $networkdata['domain'];

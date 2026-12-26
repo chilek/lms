@@ -585,6 +585,33 @@ function handleRtparserMessage()
         $partdata = mailparse_msg_get_part_data($part);
         $headers = $partdata['headers'];
 
+        $messageId = decodeHeader($headers['message-id'] ?? '-');
+
+        if (!empty($partdata['content-type']) && !Utils::checkMimeType($partdata['content-type'])) {
+            mailparse_msg_free($mail);
+
+            writesyslog(
+                'Skipping message with invalid content type (Message-ID: ' . $messageId . ').',
+                LOG_INFO
+            );
+
+            if ($postid !== false && $postid !== null) {
+                if (!$test) {
+                    if (!empty($set_flags)) {
+                        imap_setflag_full($ih, $postid, implode(' ', $set_flags), ST_UID);
+                    } else {
+                        imap_clearflag_full($ih, $postid, "\\Seen \\Flagged", ST_UID);
+                    }
+                }
+
+                $postid = next($posts);
+            }
+
+            $buffer = null;
+
+            return;
+        }
+
         foreach (['from', 'to', 'cc', 'message-id', 'reply-to', 'subject', 'references', 'in-reply-to', 'date'] as $headerName) {
             if (!isset($headers[$headerName]) || !is_array($headers[$headerName])) {
                 continue;
@@ -626,7 +653,7 @@ function handleRtparserMessage()
         if (!empty($return_paths) || $autoSubmitted || array_intersect($precedenceValues, ['bulk', 'junk', 'list', 'auto_reply'])) {
             mailparse_msg_free($mail);
             writesyslog(
-                'Skipping automatic message (Message-ID: ' . decodeHeader($headers['message-id'] ?? '-') . ').',
+                'Skipping automatic message (Message-ID: ' . $messageId . ').',
                 LOG_INFO
             );
 
@@ -661,7 +688,7 @@ function handleRtparserMessage()
             }
         }
         $mh_from = isset($headers['from']) ? decodeHeader($headers['from']) : '';
-        $mh_msgid = isset($headers['message-id']) ? decodeHeader($headers['message-id']) : '';
+        $mh_msgid = $messageId === '-' ? '' : $messageId;
         $mh_replyto = isset($headers['reply-to']) ? decodeHeader($headers['reply-to']) : '';
         $mh_subject = isset($headers['subject']) ? decodeHeader($headers['subject']) : '';
         if (!strlen($mh_subject)) {
@@ -912,7 +939,7 @@ function handleRtparserMessage()
         if (!$queue) {
             if ($mode == MODE_IMAP) {
                 writesyslog(
-                    'Queue not found, skipping message (Message-ID: ' . decodeHeader($mh_msgid)
+                    'Queue not found, skipping message (Message-ID: ' . $messageId
                         . ', To: ' . decodeHeader(implode(', ', array_merge($toemails, array_keys($ccemails)))) . ').',
                     LOG_WARNING
                 );
@@ -1031,7 +1058,7 @@ function handleRtparserMessage()
             writesyslog(
                 ($subjectMatchedTicket ? 'Subject' : 'Reference') . ' ticket ' . intval($prev_tid)
                     . ' not appended, sender <' . decodeHeader($fromemail)
-                    . '> is not a party to the ticket (Message-ID: ' . decodeHeader($mh_msgid ?? '-') . ').',
+                    . '> is not a party to the ticket (Message-ID: ' . $messageId . ').',
                 LOG_INFO
             );
             $ticketAcceptsReply = false;
@@ -1176,7 +1203,7 @@ function handleRtparserMessage()
                 if (!autoreplyDestinationAllowed($mailto, $autoreplyCounts)) {
                     writesyslog(
                         'Autoreply suppressed, limit reached for <' . decodeHeader($mailto)
-                            . '> (Message-ID: ' . decodeHeader($mh_msgid ?? '-') . ').',
+                            . '> (Message-ID: ' . $messageId . ').',
                         LOG_INFO
                     );
                 } else {

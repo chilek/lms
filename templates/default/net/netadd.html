@@ -4,6 +4,20 @@
 <!--// $Id$ //-->
 <h1>{$layout.pagetitle}</h1>
 
+<style>
+
+	#network-address {
+		display: flex;
+		flex-direction: column;
+	}
+
+	#network-address > * {
+		margin-top: 0.3em;
+		margin-bottom: 0.3em;
+	}
+
+</style>
+
 <form method="post" action="?m=netadd" name="netadd" id="netadd">
 	<input type="submit" class="hiddenbtn">
 </form>
@@ -29,23 +43,35 @@
 	</thead>
 	<tbody>
 		<tr>
-			<td class="nobr">
+			<td class="nobr valign-top">
 				{icon name="network"}
 				<strong>{trans("Address/prefix")}</strong>
 			</td>
 			<td>
-				<input type="text" size="23" name="netadd[address]" value="{$netadd.address}" form="netadd"
-					required
-					{tip text="Enter IP address and select mask" trigger="address"}>
-				/
-				<select size="1" name="netadd[prefix]" form="netadd"
-					{tip text='Choose prefix'}>
-					{section name=prefixlist loop=$prefixlist.id}
-						<option value="{$prefixlist.id[prefixlist]}"
-							{if $prefixlist.id[prefixlist] == $netadd.prefix} selected{/if}
-							>{$prefixlist.value[prefixlist]}</option>
-					{/section}
-				</select>
+				<div id="network-address">
+					<span>
+						<input type="text" size="23" name="netadd[address]" value="{$netadd.address}" form="netadd"
+							required
+							{tip text="Enter IP address and select mask" trigger="address"}>
+						/
+						<select size="1" name="netadd[prefix]" form="netadd"
+							{tip text='Choose prefix'}>
+							{section name=prefixlist loop=$prefixlist.id}
+								<option value="{$prefixlist.id[prefixlist]}"
+									{if $prefixlist.id[prefixlist] == $netadd.prefix} selected{/if}
+									>{$prefixlist.value[prefixlist]}</option>
+							{/section}
+						</select>
+					</span>
+					<span>
+						<label>
+							<input type="checkbox" name="netadd[dynamic]" value="1" form="netadd"
+								{tip trigger="dynamic"}
+								{if !empty($netadd.dynamic)} checked{/if}>
+							{trans("<!network-address>dynamic")}
+						</label>
+					</span>
+				</div>
 			</td>
 			<td class="nobr" rowspan="2">
 				{icon name="hosting"}

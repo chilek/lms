@@ -802,7 +802,7 @@ class Auth
             'expires' => $expires,
             'path' => '/',
             'httponly' => true,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => Utils::isSecureConnection(),
             'samesite' => 'Lax',
         ])) {
             $this->DB->Execute(

@@ -51,7 +51,7 @@ if (isset($_GET['id']) && ($action == 'edit' || $action == 'init')) {
         return;
     }
 
-    if ($LMS->isKsefDocument($_GET['id'])) {
+    if ($LMS->isKsefDocument($_GET['id']) && !$LMS->isKsefDocumentCanBeCorrected($_GET['id'])) {
         return;
     }
 
@@ -553,6 +553,10 @@ switch ($action) {
         $SESSION->restore('invoiceid', $invoice['id'], true);
         $invoice['type'] = $invoice['doctype'];
 
+        if ($LMS->isKsefDocument($invoice['id']) && !$LMS->isKsefDocumentCanBeCorrected($invoice['id'])) {
+            break;
+        }
+
         if (!ConfigHelper::checkPrivilege('invoice_consent_date')) {
             $invoice['cdate'] = $invoice['oldcdate'];
         }
@@ -793,7 +797,7 @@ switch ($action) {
         $args[SYSLOG::RES_NUMPLAN] = $invoice['numberplanid'] ?: null;
         //$args['recipient_address_id'] = $invoice
         $args[SYSLOG::RES_DOC] = $iid;
-        $DB->Execute('UPDATE documents SET cdate = ?, sdate = ?, paytime = ?, paytype = ?, flags = ?, customerid = ?,
+        $DB->Execute('UPDATE documents SET cdate = ?, sdate = ?, mdate = ?NOW?, paytime = ?, paytype = ?, flags = ?, customerid = ?,
 				name = ?, address = ?, ten = ?, ssn = ?, zip = ?, city = ?, countryid = ?, divisionid = ?,
 				div_name = ?, div_shortname = ?, div_address = ?, div_city = ?, div_zip = ?, div_countryid = ?,
 				div_ten = ?, div_regon = ?, div_bank = ?, div_account = ?, div_inv_header = ?, div_inv_footer = ?,
