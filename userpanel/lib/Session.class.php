@@ -734,10 +734,16 @@ class Session
             if (($row['mtime'] < $now - $this->timeout) && ($row['atime'] < $now - $this->timeout)) {
                 $this->_destroySession();
             } else {
+                $content = is_string($row['content'])
+                    ? @unserialize($row['content'], ['allowed_classes' => false]) : false;
+                if (!is_array($content)) {
+                    $this->_destroySession();
+                    return;
+                }
                 $this->db->Execute('UPDATE up_sessions SET atime = ? WHERE id = ?', array($now, $this->SID));
                 $this->id = $row['customerid'];
                 $this->_vdata = $vdata;
-                $this->_content = unserialize($row['content']);
+                $this->_content = $content;
                 $this->atime = $now;
             }
         } elseif ($row) {
