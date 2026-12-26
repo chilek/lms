@@ -267,7 +267,7 @@
 			<BR>
 			{if $tariff.description}
 				{icon name="info"}
-				{$tariff.description}
+				{$tariff.description|escape}
 			{/if}
 			{if !empty($tariff.tags)}
 			<br>

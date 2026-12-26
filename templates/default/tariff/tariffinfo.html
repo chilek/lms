@@ -373,7 +373,7 @@
                                             </td>
                                             <td>
                                                 <div class="lms-ui-multiline-box">
-                                                    {$tariff.description|replace:"\n":"<BR>"}
+                                                    {$tariff.description|escape|replace:"\n":"<BR>"}
                                                 </div>
                                             </td>
                                         </tr>
@@ -388,7 +388,7 @@
                                             </td>
                                             <td>
                                                 <div class="lms-ui-multiline-box">
-                                                    {$tariff.notes|replace:"\n":"<BR>"}
+                                                    {$tariff.notes|escape|replace:"\n":"<BR>"}
                                                 </div>
                                             </td>
                                         </tr>
