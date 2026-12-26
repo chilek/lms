@@ -298,7 +298,7 @@ switch ($type) {
                     WHERE a.customerid = c.id AND t.type = ? AND vna.number_id = n.id
                 )'
                 . (empty($customergroups) ? '' : ' AND EXISTS (SELECT 1 FROM vcustomerassignments ca WHERE ca.customerid = c.id AND ca.customergroupid IN (' . implode(',', $customergroups) . '))')
-            . ' GROUP BY c.id, c.lastname, c.name
+            . ' AND c.id IN (SELECT id FROM customerview) GROUP BY c.id, c.lastname, c.name
             ORDER BY c.lastname, c.name ASC',
             'id',
             array($division, CTYPES_PRIVATE, CSTATUS_CONNECTED, SERVICE_PHONE)
