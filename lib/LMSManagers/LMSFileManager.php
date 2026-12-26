@@ -251,25 +251,31 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return null;
         }
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+        try {
+            if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                return null;
+            }
             foreach ($files as $file) {
                 $filepath = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $file['md5sum'];
-                $zip->addFile($filepath, $file['filename']);
+                if (!@$zip->addFile($filepath, $file['filename'])) {
+                    return null;
+                }
             }
-            $zip->close();
-        } else {
-            @unlink($filename);
-            return null;
+            if (!@$zip->close() || !is_file($filename)) {
+                return null;
+            }
+
+            // send zip archive package to web browser
+            header('Content-type: application/zip');
+            header('Content-Disposition: attachment; filename="' . $zipname . '"');
+            header('Pragma: public');
+            readfile($filename);
+        } finally {
+            unset($zip);
+            if (file_exists($filename)) {
+                unlink($filename);
+            }
         }
-
-        // send zip archive package to web browser
-        header('Content-type: application/zip');
-        header('Content-Disposition: attachment; filename="' . $zipname . '"');
-        header('Pragma: public');
-        readfile($filename);
-
-        // remove already unneeded zip archive package file
-        unlink($filename);
     }
 
     /**
