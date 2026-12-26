@@ -194,7 +194,7 @@
 					</td>
 				</tr>
 			{/if}
-			{if $event.customerid}
+			{if $event.customerid && !empty($event.customername)}
 				<tr>
 					<td class="valign-top">
 						{icon name="customer"}

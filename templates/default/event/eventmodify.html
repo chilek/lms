@@ -101,7 +101,9 @@
 								selectname="event[customerid]" inputname="event[custid]" customOnChange="change_customer('{$customer_selector}', '{$address_selector}');"}
 						{else}
 							{if !empty($event.customerid)}
-								{$event.customername|escape} ({$event.customerid})
+								{if !empty($event.customername)}
+									{$event.customername|escape} ({$event.customerid})
+								{/if}
 								<input type="hidden" name="event[custid]" value="{$event.customerid}">
 							{else}
 								{trans("Request not assigned to any customer.")}

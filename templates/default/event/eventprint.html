@@ -78,7 +78,7 @@
 			{icon name='netnode' label=$event.netnode_name}
 			{icon name='location' label=$event.netnode_location}
 		{else}
-			{$event.customername|trunescape:40}{if !empty($event.customerid)} ({$event.customerid}){/if}<BR>
+			{if !empty($event.customername)}{$event.customername|trunescape:40}{if !empty($event.customerid)} ({$event.customerid}){/if}<BR>{/if}
 			{if !empty($event.address_id)}
 				{$event.location|escape}
 			{elseif !empty($event.nodeid)}
