@@ -101,7 +101,7 @@
 		<a href="{LMS::SOFTWARE_URL}"><span class="blend">{trans("LMS Project Homepage")}</span></a>
 	</div>
 	{if $layout.dberrors}
-		{include file="dberrors.html"}
+		{include file="dberrors.html" hide_details=true}
 	{/if}
 </div>
 <script>

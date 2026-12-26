@@ -529,7 +529,7 @@ if ($netdevices) {
 
         if ($location) {
             $netdevices[$netdevid]['location'] = $location;
-        } else if ($netdevice['ownerid']) {
+        } else if ($netdevice['ownerid'] && $LMS->checkUserCustomerPermission($netdevice['ownerid'])) {
             $netdevices[$netdevid]['location'] = $LMS->getAddressForCustomerStuff($netdevice['ownerid']);
         }
 

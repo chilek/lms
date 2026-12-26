@@ -91,7 +91,7 @@
 				</td>
 				<td class="nobr">
 					{if $event.customername}
-						<A href="?m=customerinfo&id={$event.customerid}">{$event.customername}</A>
+						<A href="?m=customerinfo&id={$event.customerid}">{$event.customername|escape}</A>
 					{else}
 						{trans("— none —")}
 					{/if}

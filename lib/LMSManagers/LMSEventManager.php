@@ -309,10 +309,11 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
 
         if (!empty($event['customerid'])) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache);
-            if (empty($event['node_location'])) {
+            $customerAccess = $customer_manager->checkUserCustomerPermission($event['customerid']);
+            if (empty($event['node_location']) && $customerAccess) {
                 $event['node_location'] = $customer_manager->getAddressForCustomerStuff($event['customerid']);
             }
-            $event['phones'] = $customer_manager->GetCustomerContacts($event['customerid'], CONTACT_MOBILE | CONTACT_LANDLINE);
+            $event['phones'] = $customerAccess ? $customer_manager->GetCustomerContacts($event['customerid'], CONTACT_MOBILE | CONTACT_LANDLINE) : [];
             $event['phones'] = array_filter($event['phones'], function ($contact) {
                 return !($contact['type'] & CONTACT_DISABLED);
             });
@@ -381,7 +382,10 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
      */
     public function GetEventList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'year', 'month', 'day', 'forward', 'customerid', 'userand', 'userid', 'type', 'privacy',
+            'singleday', 'closed', 'netnodeid', 'netdevid', 'divisionid', 'count', 'offset', 'limit',
+        ]));
         foreach (array('year', 'month', 'day') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -583,8 +587,8 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             . ' ORDER BY events.date,
                 events.begintime,
                 events.type'
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''),
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
             array(
                 CONTACT_MOBILE | CONTACT_FAX | CONTACT_LANDLINE, CONTACT_DISABLED,
                 $startdate,
@@ -602,7 +606,9 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
                         $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache);
                     }
                     if (!isset($customerstuffaddresses[$row['customerid']])) {
-                        $customerstuffaddresses[$row['customerid']] = $customer_manager->getAddressForCustomerStuff($row['customerid']);
+                        $customerstuffaddresses[$row['customerid']] = $customer_manager->checkUserCustomerPermission(intval($row['customerid']))
+                            ? $customer_manager->getAddressForCustomerStuff($row['customerid'])
+                            : '';
                     }
                     $row['nodelocation'] = $customerstuffaddresses[$row['customerid']];
                 }
@@ -687,10 +693,10 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
 
         $list = $this->db->GetAll(
             'SELECT events.id AS id, title, description, date, begintime, enddate, endtime, customerid, closed, events.type, events.ticketid, events.note, '
-                . $this->db->Concat('customers.lastname', "' '", 'customers.name') . ' AS customername,
+                . $this->db->Concat('c.lastname', "' '", 'c.name') . ' AS customername,
                 (endtime - begintime) AS total_time
             FROM events
-            LEFT JOIN customers ON (customerid = customers.id)
+            LEFT JOIN customerview c ON (customerid = c.id)
             WHERE (private = 0 OR (private = 1 AND userid = ?)) '
                 . ($datefrom ? " AND (date >= $datefrom OR (enddate <> 0 AND enddate >= $datefrom))" : '')
                 . ($dateto ? " AND (date <= $dateto OR (enddate <> 0 AND enddate <= $dateto))" : '')
@@ -919,11 +925,16 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             return $users;
         }
 
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'date', 'enddate', 'begintime', 'endtime', 'users',
+        ]));
         if (empty($enddate)) {
             $enddate = $date;
         }
         $users = Utils::filterIntegers($users);
+        if (!$users) {
+            return [];
+        }
 
         return $this->db->GetCol(
             'SELECT DISTINCT a.userid FROM events e
@@ -966,5 +977,23 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
     {
         $res = $this->db->Execute('UPDATE events SET date = date + ? WHERE id = ?', array($delta, $id));
         return $res && $this->db->Execute('UPDATE events SET enddate = enddate + ? WHERE id = ? AND enddate > 0', array($delta, $id));
+    }
+
+    public function checkUserEventPermission(int|string $eventId): bool
+    {
+        $userId = intval(Auth::GetCurrentUser());
+
+        return $this->db->GetOne(
+            'SELECT COUNT(*)
+            FROM events e
+            WHERE e.id = ?
+                AND (e.private = 0 OR e.userid = ' . $userId
+                . (ConfigHelper::checkConfig('timetable.use_event_assignments_for_privacy_flag')
+                    ? ' OR EXISTS (SELECT 1 FROM eventassignments ea WHERE ea.eventid = e.id AND ea.userid = ' . $userId . ')'
+                    : '') . ')',
+            [
+                intval($eventId),
+            ]
+        ) > 0;
     }
 }

@@ -54,7 +54,7 @@
 			{$nodelist[nodelist].id|string_format:"%04d"}
 		</TD>
 		<TD ALIGN="LEFT">
-			<B>{$nodelist[nodelist].name}</B>
+			<B>{$nodelist[nodelist].name|escape}</B>
 		</TD>
 		<TD ALIGN="CENTER">
 			{$nodelist[nodelist].ip}
@@ -73,7 +73,7 @@
 			{/if}
 		</td>
 		<TD ALIGN="LEFT">
-			{$nodelist[nodelist].owner}
+			{$nodelist[nodelist].owner|escape}
 		</TD>
 		<TD ALIGN="LEFT">
 			{$nodelist[nodelist].info}

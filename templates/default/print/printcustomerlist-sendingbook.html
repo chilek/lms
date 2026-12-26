@@ -16,7 +16,7 @@
 <TABLE WIDTH="850">
 	<THEAD style="border: 1px black solid">
 		<TR>
-			<TD class="head" colspan="10">Imię i nazwisko (nazwa) nadawcy: {$division.name} {$division.address}</TD>
+			<TD class="head" colspan="10">Imię i nazwisko (nazwa) nadawcy: {$division.name|escape} {$division.address|escape}</TD>
 		</TR>
 		<TR class="text-center head">
 			<TD class="head text-center" width="50">{trans("No.")}</TD>
@@ -48,12 +48,12 @@
 	{if $customerlist[customerlist].id}
 	<TR class="text-center" height="50">{assign var=cid value=$customerlist[customerlist].id}
 		<TD style="border: 1px black solid">{counter}.</TD>
-		<TD style="border: 1px black solid"><B>{$customerlist[customerlist].customername}</B></TD>
+		<TD style="border: 1px black solid"><B>{$customerlist[customerlist].customername|escape}</B></TD>
 		<TD style="border: 1px black solid">
 			{if $customerlist[customerlist].post_full_address!=''}
-				{$customerlist[customerlist].post_full_address}
+				{$customerlist[customerlist].post_full_address|escape}
 			{else}
-				{$customerlist[customerlist].zip} {$customerlist[customerlist].city}{if $customerlist[customerlist].city neq ""},{/if} {$customerlist[customerlist].address}
+				{$customerlist[customerlist].zip|escape} {$customerlist[customerlist].city|escape}{if $customerlist[customerlist].city neq ""},{/if} {$customerlist[customerlist].address|escape}
 			{/if}
 		</TD>
 		<TD style="border: 1px black solid"></TD>

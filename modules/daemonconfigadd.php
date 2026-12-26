@@ -77,7 +77,7 @@ if ($config) {
 
 $instance = $DB->GetRow('SELECT daemoninstances.name AS name, hosts.name AS hostname FROM daemoninstances, hosts WHERE hosts.id=hostid AND daemoninstances.id=?', array($id));
 
-$layout['pagetitle'] = trans('New Option for Instance: $a/$b', $instance['name'], $instance['hostname']);
+$layout['pagetitle'] = trans('New Option for Instance: $a/$b', htmlspecialchars($instance['name']), htmlspecialchars($instance['hostname']));
 
 $SESSION->add_history_entry();
 

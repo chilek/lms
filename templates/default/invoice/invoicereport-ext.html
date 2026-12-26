@@ -88,13 +88,13 @@
 		</TD>
 		<TD>
 			{strip}
-			<strong>{$invoicelist[invoicelist].custname}</strong>
+			<strong>{$invoicelist[invoicelist].custname|escape}</strong>
 			{if !$printcustomerid}&nbsp;(#{$invoicelist[invoicelist].customerid}){/if}
 			{if $invoicelist[invoicelist].ctype == $smarty.const.CTYPES_COMPANY || !$printcustomerssn}
-				{if $invoicelist[invoicelist].ten}, {$invoicelist[invoicelist].ten}{/if}
+				{if $invoicelist[invoicelist].ten}, {$invoicelist[invoicelist].ten|escape}{/if}
 			{/if}
 			<br>
-			{$invoicelist[invoicelist].custaddress}
+			{$invoicelist[invoicelist].custaddress|escape}
 			{/strip}
 		</TD>
 		{if $printextid}

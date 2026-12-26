@@ -38,8 +38,8 @@
 			{icon name="home"}
 		</TD>
 		<TD class="nobr">
-			{if $customerinfo.postoffice && $customerinfo.postoffice != $customerinfo.city && $customerinfo.street}{$customerinfo.city}, {/if}{$customerinfo.address}<BR>
-			{$customerinfo.zip} {if $customerinfo.postoffice}{$customerinfo.postoffice}{else}{$customerinfo.city}{/if}
+			{if $customerinfo.postoffice && $customerinfo.postoffice != $customerinfo.city && $customerinfo.street}{$customerinfo.city|escape}, {/if}{$customerinfo.address|escape}<BR>
+			{$customerinfo.zip|escape} {if $customerinfo.postoffice}{$customerinfo.postoffice|escape}{else}{$customerinfo.city|escape}{/if}
 		</TD>
 	</TR>
 {if $customerinfo.post_name != "" || $customerinfo.post_address != ""}
@@ -50,11 +50,11 @@
 		<TD class="nobr">
 			{if $customerinfo.post_name != ""}{$customerinfo.post_name|escape}{/if}
 			{if $customerinfo.post_address != ""}{if $customerinfo.post_name != ""}<BR>{/if}
-				{if $customerinfo.post_postoffice && $customerinfo.post_postoffice != $customerinfo.post_city && $customerinfo.post_street}{$customerinfo.post_city}, {/if}
-				{$customerinfo.post_address}
+				{if $customerinfo.post_postoffice && $customerinfo.post_postoffice != $customerinfo.post_city && $customerinfo.post_street}{$customerinfo.post_city|escape}, {/if}
+				{$customerinfo.post_address|escape}
 			{/if}
 			<br>
-			{$customerinfo.post_zip} {if $customerinfo.post_postoffice}{$customerinfo.post_postoffice}{else}{$customerinfo.post_city}{/if}
+			{$customerinfo.post_zip|escape} {if $customerinfo.post_postoffice}{$customerinfo.post_postoffice|escape}{else}{$customerinfo.post_city|escape}{/if}
 		</TD>
 	</TR>
 {/if}
@@ -156,7 +156,7 @@
 			{icon name="user-id-number"}
 		</TD>
 		<TD class="nobr">
-			{trans("TEN")}: {$customerinfo.ten}
+			{trans("TEN")}: {$customerinfo.ten|escape}
 		</TD>
 	</TR>
 {/if}
@@ -166,7 +166,7 @@
 			{icon name="user-id-number"}
 		</TD>
 		<TD class="nobr">
-			{trans("REGON")}: {$customerinfo.regon}
+			{trans("REGON")}: {$customerinfo.regon|escape}
 		</TD>
 	</TR>
 {/if}
@@ -187,7 +187,7 @@
 		</TD>
 		<TD>
 			{foreach from=$customergroups item=customergroup name=customergroup}
-				{$customergroup.name}{if !$smarty.foreach.customergroup.last},{/if}
+				{$customergroup.name|escape}{if !$smarty.foreach.customergroup.last},{/if}
 			{/foreach}
 		</TD>
 	</TR>

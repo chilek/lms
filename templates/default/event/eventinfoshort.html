@@ -189,7 +189,7 @@
                 <br>
                 {foreach $event.phones as $phone}
                     {icon name="phone"}
-                    <a href="tel:{$phone.contact}">{$phone.fullname}</a>
+                    <a href="tel:{$phone.contact|escape}">{$phone.fullname|escape}</a>
                     {if !$phone@last}
                         <br>
                     {/if}
@@ -233,7 +233,7 @@
                 {trans("Node")}
             </TD>
             <TD class="nobr">
-                <a href="?m=nodeinfo&id={$event.nodeid}">{$event.node_name}: {$event.node_location|escape}</a>
+                <a href="?m=nodeinfo&id={$event.nodeid}">{$event.node_name|escape}: {$event.node_location|escape}</a>
             </TD>
         </TR>
     {/if}

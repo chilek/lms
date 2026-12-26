@@ -80,7 +80,7 @@
 	<TR>
 		<TD colspan="7">
 				<B>{trans("Filter:")} </B>
-				<INPUT name="search" type="text" value="{$listdata.search}" size="15" {tip text="Enter value of searching data and select category"}>&nbsp;
+				<INPUT name="search" type="text" value="{$listdata.search|escape}" size="15" {tip text="Enter value of searching data and select category"}>&nbsp;
 				<SELECT size="1" name="cat">
 					<OPTION value=""{if $listdata.cat == ""} SELECTED{/if}>{trans("— select filter —")}</OPTION>
 					<OPTION value="number"{if $listdata.cat == "number"} SELECTED{/if}>{trans("number")}</OPTION>
@@ -141,12 +141,12 @@
 		</TD>
 		<TD WIDTH="45%"{if !$receipt.closed} class="lms-ui-alert"{/if}>
 			{if $receipt.customerid}<A HREF="?m=customerinfo&id={$receipt.customerid}">{/if}
-			{$receipt.customer|truncate:"60":"&hellip;":true}
+			{$receipt.customer|trunescape:60}
 			{if $receipt.customerid}</A>{/if}
 		</TD>
 		<TD WIDTH="50%"{if !$receipt.closed} class="lms-ui-alert"{/if}>
 			{foreach $receipt.positions as $position}
-				{$position.description|truncate:"80":"&hellip;":true}
+				{$position.description|trunescape:80}
 				({moneyf($position.value, $receipt.currency)})
 				{if !$position@last}<br>{/if}
 			{/foreach}
@@ -252,7 +252,7 @@
 			</B>
 		</TD>
 		<TD WIDTH="98%" nowrap>
-			{$logentry.description}
+			{$logentry.description|escape}
 		</TD>
 	</TR>
 </TABLE>

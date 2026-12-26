@@ -1043,7 +1043,12 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
     {
         global $LMS;
 
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'order', 'state', 'statesqlskey', 'network', 'customergroup', 'customergroupnegation',
+            'customergroupsqlskey', 'customergroupdate', 'search', 'time', 'sqlskey', 'nodegroup',
+            'nodegroupnegation', 'nodegroupsqlskey', 'division', 'document', 'days', 'limit', 'offset',
+            'count', 'flags', 'flagsqlskey', 'origin', 'consents', 'karma', 'assignments', 'customernodes',
+        ]));
 
         if (empty($order)) {
             $order = 'customername,asc';
@@ -1974,8 +1979,8 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             $customergrouptable = 'vcustomerassignments';
         } else {
             $customergrouptable = 'customerassignments';
-            $customergroupwhere[] = 'customerassignments.startdate <= ' . $customergroupdate
-                . ' AND (customerassignments.enddate >= ' . $customergroupdate . ' OR customerassignments.enddate = 0)';
+            $customergroupwhere[] = 'customerassignments.startdate <= ' . intval($customergroupdate)
+                . ' AND (customerassignments.enddate >= ' . intval($customergroupdate) . ' OR customerassignments.enddate = 0)';
         }
 
         if (!empty($network)) {
@@ -2292,8 +2297,8 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
                 . (!empty($consent_condition) ? ' AND ' . $consent_condition : '')
                 . (empty($sqlsarg) ? '' : ' AND (' . $sqlsarg . ')')
                 . (empty($sqlord) || $count ? '' : $sqlord . ' ' . $direction . ', c.id ASC')
-                . (isset($limit) && !$count ? ' LIMIT ' . $limit : '')
-                . (isset($offset) && !$count ? ' OFFSET ' . $offset : '');
+                . (isset($limit) && !$count ? ' LIMIT ' . intval($limit) : '')
+                . (isset($offset) && !$count ? ' OFFSET ' . intval($offset) : '');
 
         if (!$count) {
             $customerlist = $this->db->GetAll($sql);
@@ -2444,7 +2449,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             LEFT JOIN vlans ON vlans.id = net.vlanid
             " . ($type == 'netdev' ? '' : 'LEFT ') . "JOIN netdevices nd ON n.netdev = nd.id
             WHERE " . ($type == 'netdev' ? 'nd.ownerid = ? AND n.ownerid IS NULL' : 'n.ownerid = ?') . "
-            ORDER BY n.name ASC " . ($count ? 'LIMIT ' . $count : ''),
+            ORDER BY n.name ASC " . ($count ? 'LIMIT ' . intval($count) : ''),
             array($customer_id)
         );
 
@@ -2547,7 +2552,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             LEFT JOIN netdevices nd ON nd.id = nodes.netdev AND nodes.ownerid IS NULL AND nodes.netdev IS NOT NULL
             WHERE n.ownerid = ?
             ORDER BY n.name ASC
-            ' . ($count ? ' LIMIT ' . $count : ''), array($id));
+            ' . ($count ? ' LIMIT ' . intval($count) : ''), array($id));
     }
 
     public function getCustomerConsents($id)
@@ -4260,7 +4265,7 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         }
 
         if (isset($params['phone']) && strlen($params['phone'])) {
-            $where[] = 'c.phone LIKE \'%' . $this->db->Escape($params['phone']) . '%\'';
+            $where[] = 'c.phone LIKE ' . $this->db->Escape('%' . $params['phone'] . '%');
         }
 
         if (!empty($params['datefrom'])) {
@@ -4270,6 +4275,11 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         if (!empty($params['dateto'])) {
             $where[] = 'c.dt <= ' . intval($params['dateto']);
         }
+
+        $where[] = '(NOT EXISTS (SELECT 1 FROM customercallassignments a WHERE a.customercallid = c.id)
+            OR EXISTS (SELECT 1 FROM customercallassignments a
+                JOIN customerview cv ON cv.id = a.customerid
+                WHERE a.customercallid = c.id))';
 
         if ($count) {
             return $this->db->GetOne(
@@ -4640,9 +4650,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             'SELECT
                 COUNT(*)
             FROM customers c'
-            . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userId . ' LEFT JOIN excludedgroups e ON e.userid = ' . $userId . ' LEFT JOIN vcustomerassignments ca ON ca.customergroupid = e.customergroupid AND ca.customerid = c.id')
+            . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userId)
             . ' WHERE c.id = ?'
-            . (empty($userId) ? '' : ' AND e.id IS NULL'),
+            . (empty($userId) ? '' : ' AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca JOIN excludedgroups e ON e.customergroupid = ca.customergroupid WHERE ca.customerid = c.id AND e.userid = ' . $userId . ')'),
             [
                 $customerId,
             ]

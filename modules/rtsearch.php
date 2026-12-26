@@ -26,6 +26,7 @@
 
 function RTSearch($search, $order = 'createtime,desc')
 {
+    global $LMS;
     $DB = LMSDB::getInstance();
 
     if (!$order) {
@@ -93,7 +94,12 @@ function RTSearch($search, $order = 'createtime,desc')
         $where[] = 'owner = '.intval($search['owner']);
     }
     if (!empty($search['custid'])) {
-        $where[] = 't.customerid = '.intval($search['custid']);
+        if (!$LMS->checkUserCustomerPermission(intval($search['custid']))) {
+            $search['custid'] = 0;
+            $where[] = '1 = 0';
+        } else {
+            $where[] = 't.customerid = ' . intval($search['custid']);
+        }
     }
     if (!empty($search['subject'])) {
         $where[] = 't.subject ?LIKE? '.$DB->Escape('%'.$search['subject'].'%');
@@ -277,11 +283,22 @@ function RTSearch($search, $order = 'createtime,desc')
 			t.requestor, c.lastname, c.name, t.createtime, m.lastmodified, t.deleted, t.deltime, t.priority,
 			t.verifierid, t.deadline, eventcountopened, eventcountclosed, m3.messageid, ti.imagecount '
         . ($sqlord !='' ? $sqlord . ' ' . $direction : '')
-        . (isset($search['limit']) ? ' LIMIT ' . $search['limit'] : '')
-        . (isset($search['offset']) ? ' OFFSET ' . $search['offset'] : ''));
+        . (isset($search['limit']) ? ' LIMIT ' . intval($search['limit']) : '')
+        . (isset($search['offset']) ? ' OFFSET ' . intval($search['offset']) : ''));
 
     if ($result) {
+        $customerAccess = [];
         foreach ($result as &$ticket) {
+            if (!empty($ticket['customerid'])) {
+                if (!isset($customerAccess[$ticket['customerid']])) {
+                    $customerAccess[$ticket['customerid']] = $LMS->checkUserCustomerPermission($ticket['customerid']);
+                }
+                if (!$customerAccess[$ticket['customerid']]) {
+                    $ticket['customerid'] = null;
+                    $ticket['address'] = '';
+                    $ticket['city'] = '';
+                }
+            }
             if (!isset($ticket['custid']) || !$ticket['custid']) {
                 if (!empty($ticket['req'])) {
                     [$ticket['requestor'], $ticket['requestor_mail']] = sscanf($ticket['req'], "%[^<]<%[^>]");

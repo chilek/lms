@@ -36,5 +36,5 @@ if (!$p || $p == 'main') {
 
 $SMARTY->assign('customerid', $customerid);
 $SMARTY->assign('part', $p);
-$SMARTY->assign('nodelist', $LMS->GetCustomerNodes(intval($_GET['id'])));
+$SMARTY->assign('nodelist', $LMS->checkUserCustomerPermission($customerid) ? $LMS->GetCustomerNodes($customerid) : []);
 $SMARTY->display('choose/choosenode.html');

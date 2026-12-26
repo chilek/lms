@@ -2,7 +2,7 @@
 <!--// $Id$ //-->
 <html>
 <head>
-	<title>{block name=title}LMS{/block}</title>
+	{capture name=title}{block name=title}LMS{/block}{/capture}<title>{$smarty.capture.title|escape:'html':'UTF-8':false}</title>
 	<meta name="GENERATOR" content="LMS {$layout.lmsv}">
 	{include file="language.html"}
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -64,8 +64,8 @@
 		{include file="spinner.html"}
 		{$__old_history_entry = Session::getOldHistoryEntry()}
 		{$__history_entry = Session::getHistoryEntry()}
-		<input type="hidden" id="old-history-entry" value="{$__old_history_entry}">
-		<input type="hidden" id="history-entry" value="{$__history_entry}">
+		<input type="hidden" id="old-history-entry" value="{$__old_history_entry|escape}">
+		<input type="hidden" id="history-entry" value="{$__history_entry|escape}">
 		<script>
 
 			var AUTOSUGGEST_MAX_LENGTH = {ConfigHelper::getConfig('phpui.autosuggest_max_length', 40)};

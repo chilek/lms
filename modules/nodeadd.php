@@ -30,7 +30,7 @@ $nodedata['authtype'] = 0;
 
 if (isset($_GET['ownerid'])) {
     if ($LMS->CustomerExists($_GET['ownerid']) == true) {
-        $nodedata['ownerid'] = $_GET['ownerid'];
+        $nodedata['ownerid'] = intval($_GET['ownerid']);
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {
@@ -312,7 +312,7 @@ if (isset($_POST['nodedata'])) {
     if (!$nodedata['ownerid']) {
         $error['nodedata[customerid]'] = trans('Customer not selected!');
         $error['nodedata[ownerid]']    = trans('Customer not selected!');
-    } else if (! $LMS->CustomerExists($nodedata['ownerid'])) {
+    } else if (!$LMS->CustomerExists($nodedata['ownerid']) || !$LMS->checkUserCustomerPermission($nodedata['ownerid'])) {
         $error['nodedata[customerid]'] = trans('Inexistent owner selected!');
         $error['nodedata[ownerid]'] = trans('Inexistent owner selected!');
     } else {

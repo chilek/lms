@@ -67,7 +67,7 @@ function GetAccountList($order = 'login,asc', $customer = null, $type = null, $k
             .$DB->Concat('c.lastname', "' '", 'c.name').' AS customername 
 		FROM passwd p
 		LEFT JOIN customers c ON c.id = p.ownerid 
-		LEFT JOIN domains d ON d.id = p.domainid WHERE 1=1'
+		LEFT JOIN domains d ON d.id = p.domainid WHERE 1=1 AND (p.ownerid IS NULL OR p.ownerid IN (SELECT id FROM customerview))'
         .($customer != '' ? ' AND p.ownerid = '.intval($customer) : '')
         .($type ? ' AND p.type & ' . intval($type) . ' = ' . intval($type) : '')
         .($kind == 1 ? ' AND p.expdate!= 0 AND p.expdate < ?NOW?' : '')
@@ -159,5 +159,5 @@ $SMARTY->assign('start', $start);
 $SMARTY->assign('accountlist', $accountlist);
 $SMARTY->assign('listdata', $listdata);
 $SMARTY->assign('customerlist', $LMS->GetAllCustomerNames());
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('account/accountlist.html');

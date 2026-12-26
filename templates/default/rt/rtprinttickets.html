@@ -47,13 +47,13 @@
 			{$ticket.subject|escape}
 		</TD>
 		<TD NOWRAP>
-			{if $ticket.customerid}
-			{$ticket.customername|truncate:"50":"&hellip;":true} ({$ticket.customerid|string_format:"%04d"})
-			{if $ticket.city}<BR>{$ticket.city}{if $ticket.address}, {$ticket.address}{/if}{/if}
-			{if $ticket.phones}<BR>{trans("phone:")} {$ticket.phones}{/if}
-			{if $ticket.emails}<BR>{trans("email:")} {$ticket.emails}{/if}
+			{if $ticket.customerid && !empty($ticket.customername)}
+			{$ticket.customername|trunescape:50} ({$ticket.customerid|string_format:"%04d"})
+			{if $ticket.city}<BR>{$ticket.city|escape}{if $ticket.address}, {$ticket.address|escape}{/if}{/if}
+			{if $ticket.phones}<BR>{trans("phone:")} {$ticket.phones|escape}{/if}
+			{if $ticket.emails}<BR>{trans("email:")} {$ticket.emails|escape}{/if}
 			{else}
-			{$ticket.requestor|truncate:"50":"&hellip;":true}
+			{$ticket.requestor|trunescape:50}
 			{/if}
 		</TD>
 	</TR>

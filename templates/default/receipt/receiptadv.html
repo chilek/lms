@@ -38,7 +38,7 @@
 <FORM NAME="receipt" METHOD="POST" ACTION="?m=receiptadv&id={$receipt.id}">
 <INPUT type="submit" class="hiddenbtn">
 <INPUT type="hidden" name="receipt[id]" value="{$receipt.id}">
-<input type="hidden" name="receipt[currency]" value="{$receipt.currency}">
+<input type="hidden" name="receipt[currency]" value="{$receipt.currency|escape}">
 <TABLE WIDTH="100%" CELLPADDING="3">
 	<TR CLASS="light">
 		<TD width="100%" CLASS="ftopu">
@@ -56,7 +56,7 @@
 					<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{if $receipt.number}{$receipt.number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="number"}>
 					{if $receipt.extnumber || $receipt.in_extended}
 					    {trans("Additional number:")}
-					    <INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
+					    <INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber|escape}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
 					{/if}
 				    </TD>
 				</TR>
@@ -83,10 +83,10 @@
 					{trans("Cash-in receipt number:")}
 				    </TD>
 				    <TD WIDTH="99%" NOWRAP>
-					<INPUT TYPE="TEXT" NAME="receipt[in_number]" VALUE="{if $receipt.in_number}{$receipt.in_number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="in_number"}>
+					<INPUT TYPE="TEXT" NAME="receipt[in_number]" VALUE="{if $receipt.in_number}{$receipt.in_number|escape}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="in_number"}>
 					{if $receipt.in_extnumber || $receipt.in_extended}
 					    {trans("Additional number:")}
-    					    <INPUT TYPE="TEXT" NAME="receipt[in_extnumber]" VALUE="{$receipt.in_extnumber}" SIZE="40" {tip text="Enter additional document number" trigger="in_extnumber"}>
+    					    <INPUT TYPE="TEXT" NAME="receipt[in_extnumber]" VALUE="{$receipt.in_extnumber|escape}" SIZE="40" {tip text="Enter additional document number" trigger="in_extnumber"}>
 					{/if}
 				    </TD>
 				</TR>
@@ -95,10 +95,10 @@
 					{trans("Cash-out receipt number:")}
 				    </TD>
 				    <TD WIDTH="99%" NOWRAP>
-					<INPUT TYPE="TEXT" NAME="receipt[out_number]" VALUE="{if $receipt.out_number}{$receipt.out_number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="out_number"}>
+					<INPUT TYPE="TEXT" NAME="receipt[out_number]" VALUE="{if $receipt.out_number}{$receipt.out_number|escape}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="out_number"}>
 					{if $receipt.out_extnumber || $receipt.out_extended}
 					    {trans("Additional number:")}
-    					    <INPUT TYPE="TEXT" NAME="receipt[out_extnumber]" VALUE="{$receipt.out_extnumber}" SIZE="40" {tip text="Enter additional document number" trigger="out_extnumber"}>
+    					    <INPUT TYPE="TEXT" NAME="receipt[out_extnumber]" VALUE="{$receipt.out_extnumber|escape}" SIZE="40" {tip text="Enter additional document number" trigger="out_extnumber"}>
 					{/if}
 				    </TD>
 				</TR>
@@ -126,7 +126,7 @@
 					{trans("Recipient:")}
 				    </TD>
 				    <TD WIDTH="99%" NOWRAP>
-					<INPUT TYPE="TEXT" NAME="receipt[name]" VALUE="{$receipt.name}" SIZE="70" {tip text="Enter recipient" trigger="name"}>
+					<INPUT TYPE="TEXT" NAME="receipt[name]" VALUE="{$receipt.name|escape}" SIZE="70" {tip text="Enter recipient" trigger="name"}>
 				    </TD>
 				</TR>
 				<TR>
@@ -134,7 +134,7 @@
 					{trans("Description:")}
 				    </TD>
 				    <TD WIDTH="99%" NOWRAP>
-					<INPUT TYPE="TEXT" NAME="receipt[description]" VALUE="{$receipt.description}" SIZE="70" {tip text="Enter receipt description" trigger="description"}>
+					<INPUT TYPE="TEXT" NAME="receipt[description]" VALUE="{$receipt.description|escape}" SIZE="70" {tip text="Enter receipt description" trigger="description"}>
 				    </TD>
 				</TR>
 			</TABLE>

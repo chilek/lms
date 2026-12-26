@@ -48,7 +48,7 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
 
     $registry = intval($_POST['registry']);
     $user = intval($_POST['user']);
-    $where = '';
+    $where = ' AND regid IN (SELECT regid FROM cashrights WHERE userid = ' . Auth::GetCurrentUser() . ' AND (rights & 1) > 0)';
 
     if ($registry) {
         $where .= ' AND regid = '.intval($registry);
@@ -422,7 +422,7 @@ if (isset($_GET['type']) && $_GET['type'] == 'cash') {
 $layout['pagetitle'] = trans('Export');
 
 $SMARTY->assign('users', $LMS->GetUserNames());
-$SMARTY->assign('cashreglist', $DB->GetAllByKey('SELECT id, name FROM cashregs ORDER BY name', 'id'));
+$SMARTY->assign('cashreglist', $DB->GetAllByKey('SELECT id, name FROM cashregs WHERE id IN (SELECT regid FROM cashrights WHERE userid = ' . Auth::GetCurrentUser() . ' AND (rights & 1) > 0) ORDER BY name', 'id'));
 $SMARTY->assign('divisions', $LMS->GetDivisions());
 $SMARTY->assign('customergroups', $LMS->CustomergroupGetAll());
 $SMARTY->display('export.html');

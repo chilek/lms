@@ -44,7 +44,7 @@ if (isset($_POST['document'])) {
 
     $error = array();
 
-    if (!$LMS->CustomerExists(intval($document['customerid']))) {
+    if (!$LMS->CustomerExists(intval($document['customerid'])) || !$LMS->checkUserCustomerPermission(intval($document['customerid']))) {
         $error['customer'] = trans('Customer not selected!');
         $error['customerid'] = trans('Customer not selected!');
     }
@@ -225,8 +225,10 @@ if (isset($_POST['document'])) {
                     dc.todate
                 FROM documents d
                 JOIN documentcontents dc ON dc.docid = d.id
+                JOIN docrights r ON r.doctype = d.type AND r.userid = ? AND (r.rights & ?) > 0
+                JOIN customerview c ON c.id = d.customerid
                 WHERE d.id = ?',
-                array($document['reference'])
+                array(Auth::GetCurrentUser(), DOCRIGHT_VIEW, $document['reference'])
             );
         }
 
@@ -384,19 +386,33 @@ if (isset($_POST['document'])) {
                 }
 
                 if (!empty($outputs)) {
+                    $generated_files = [];
                     foreach ($outputs as $output) {
                         $file = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-                        file_put_contents($file, $output['output']);
+                        $written = $file === false ? false : file_put_contents($file, $output['output']);
+                        if ($written === false
+                            || (is_string($output['output']) && $written !== strlen($output['output']))) {
+                            if ($file !== false) {
+                                @unlink($file);
+                            }
+                            foreach ($generated_files as $generated_file) {
+                                @unlink($generated_file['tmpname']);
+                            }
+                            $generated_files = [];
+                            $error['templ'] = trans('Problem during file generation!');
+                            break;
+                        }
 
-                        $files[] = array(
+                        $generated_files[] = [
                             'tmpname' => $file,
                             'filename' => $output['filename'],
                             'name' => $output['filename'],
                             'type' => $output['content-type'],
                             'md5sum' => md5_file($file),
                             'attachmenttype' => 1,
-                        );
+                        ];
                     }
+                    $files = array_merge($files, $generated_files);
                 } else {
                     if (empty($error)) {
                         $error['templ'] = trans('Problem during file generation!');

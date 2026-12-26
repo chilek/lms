@@ -55,7 +55,9 @@ if (empty($ids)) {
 }
 
 foreach ($ids as $id) {
-    $LMS->DeleteArchiveTradeDocument($id);
+    if ($LMS->checkUserDocumentPermission($id)) {
+        $LMS->DeleteArchiveTradeDocument($id);
+    }
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);

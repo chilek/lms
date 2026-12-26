@@ -208,6 +208,16 @@ function netdevmap_updater() {
 		var devices = data.devices;
 		var nodes = data.nodes;
 
+		[devices, nodes].forEach(function(items) {
+			$.each(items || [], function(key, item) {
+				['name', 'location', 'url', 'comment'].forEach(function(property) {
+					if (item[property]) {
+						item[property] = escapeHtml(item[property]);
+					}
+				});
+			});
+		});
+
 		var devicelayer = map.getLayersByName(devicesLbl)[0];
 		for (i in devices)
 		{
@@ -1137,7 +1147,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 								content += $t('Link type:') + ' <strong>' + features[i].data.typename + '</strong>' +
 									(features[i].data.technologyname.length ? '<br>' + $t('Link technology:') + ' <strong>' + features[i].data.technologyname + '</strong>' : '') +
 									'<br>' + $t('Link speed:') + ' <strong>' + features[i].data.speedname + '</strong>' +
-									(foreignEntity ? '<br>' + $t('Foreign entity:') + ' <strong>' + foreignEntity.name + (foreignEntity.type ? ', ' + $t('TEN') + ' ' + foreignEntity.id : '') + '</strong>' : '');
+									(foreignEntity ? '<br>' + $t('Foreign entity:') + ' <strong>' + escapeHtml(foreignEntity.name) + (foreignEntity.type ? ', ' + $t('TEN') + ' ' + foreignEntity.id : '') + '</strong>' : '');
 								popupRequired = true;
 							}
 						}
@@ -1326,9 +1336,14 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 								content += '<div class="lms-ui-map-info-popup-details"><i class="lms-ui-icon-url fa-fw"></i>' +
 									'<div class="lms-ui-map-info-popup-details-list">';
 								for (j in urls) {
-									content += '<a href="' + urls[j] + '"' +
-										(urls[j].match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
-										(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									var safeUrl = /^(https?|ftp|ssh|sftp|telnet):\/\//i.test(urls[j]) ? urls[j] : '';
+									if (safeUrl) {
+										content += '<a href="' + safeUrl + '"' +
+											(safeUrl.match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
+											(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									} else {
+										content += comments[j].length ? comments[j] : urls[j];
+									}
 								}
 								content += '</div></div>';
 							}

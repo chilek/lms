@@ -50,7 +50,7 @@ if ($ticket['customerid']
     $SMARTY->assign('stats', $stats);
 }
 
-if ($ticket['customerid']) {
+if ($ticket['customerid'] && $LMS->checkUserCustomerPermission($ticket['customerid'])) {
     $SMARTY->assign('customerinfo', $LMS->GetCustomer($ticket['customerid']));
     $SMARTY->assign('customernodes', $LMS->GetCustomerNodes($ticket['customerid']));
 }

@@ -97,21 +97,26 @@ abstract class LMSDB_common implements LMSDBInterface
 
         register_shutdown_function(array($this, '_driver_shutdown'));
 
-        set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+        $this->_connection_error = null;
+        set_error_handler(function ($errno, $errstr) {
             $this->_connection_error = $errstr;
         });
 
-        // database initialization
-        set_error_handler(null);
-        if ($this->_driver_connect($dbhost, $dbuser, $dbpasswd, $dbname)) {
-            return $this->_dblink;
-        } else {
-            $this->errors[] = array(
-                'query' => 'database connect',
-                'error' => $this->_driver_geterror(),
-            );
-            return false;
+        try {
+            $connected = $this->_driver_connect($dbhost, $dbuser, $dbpasswd, $dbname);
+        } finally {
+            restore_error_handler();
         }
+
+        if ($connected) {
+            return $this->_dblink;
+        }
+
+        $this->errors[] = array(
+            'query' => 'database connect',
+            'error' => $this->_driver_geterror(),
+        );
+        return false;
     }
 
     /**
@@ -473,7 +478,7 @@ abstract class LMSDB_common implements LMSDBInterface
      * Sets connection encoding.
      *
      * @param string $name
-     * @return int|false
+     * @return bool
      */
     public function SetEncoding($name)
     {
@@ -655,8 +660,7 @@ abstract class LMSDB_common implements LMSDBInterface
                         );
                 }
 
-                $logError = "SQL query parser error: parameter count differs from passed argument count ({$param_count} != {$array_count}): "
-                    . ($array_count ? var_export($inputarray, true) : '');
+                $logError = "SQL query parser error: parameter count differs from passed argument count ({$param_count} != {$array_count})";
 
                 $error = array(
                     'query' => $query,

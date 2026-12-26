@@ -39,12 +39,15 @@ function insertGroups(array $groups)
     }
 
     $DB = LMSDB::getInstance();
-    $r = $DB->Execute('INSERT INTO
+    $r = $DB->Execute(
+        'INSERT INTO
                         voip_rules
                         (rule_group_id, prefix_group_id, settings)
-                       VALUES ' . implode(',', $groups));
+                       VALUES ' . implode(',', array_fill(0, count($groups), '(?, ?, ?)')),
+        array_merge(...$groups)
+    );
 
-    return (bool)$r;
+    return $r > 0;
 }
 
 /*!
@@ -98,7 +101,7 @@ function getRuleGroups($id)
 
     foreach ($tmp as $rule) {
         $rid = $rule['ruleid'];
-        $settings = unserialize($rule['settings']);
+        $settings = unserialize($rule['settings'], ['allowed_classes' => false]);
 
         $rules['group'][$rid] = array('groupid'   => $rule['prefix_group_id'],
                                       'ruleid'    => $rid,
@@ -220,6 +223,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete') {
         $error['group_search'] = trans('Tariff rule must contain at least one group!');
     } else {
         foreach ($rule['group'] as $v) {
+            if (!isset($v['groupid']) || !Utils::filterIntegers([$v['groupid']]) || $v['groupid'] < 1) {
+                $error['prefix-group-search'] = trans("Incorrect value!");
+                continue;
+            }
+
             $p  = 'price' . $v['ruleid'];
             $u  = 'units' . $v['ruleid'];
             $us = 'unit_size' . $v['ruleid'];
@@ -248,47 +256,65 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete') {
 
     if (!$error) {
         $new_groups = array();
+        $DB->BeginTrans();
 
         if (!$rule_id) {
-            $DB->Execute('INSERT INTO voip_rule_groups (name, description) VALUES (?, ?)', array($rule['name'], $rule['description']));
-            $rule['id'] = $rule_id = $DB->GetLastInsertID('voip_rule_groups');
+            $affected = $DB->Execute('INSERT INTO voip_rule_groups (name, description) VALUES (?, ?)', array($rule['name'], $rule['description']));
+            $success = $affected > 0;
+            if ($success) {
+                $rule['id'] = $rule_id = $DB->GetLastInsertID('voip_rule_groups');
+            }
 
             foreach ($rule['group'] as $v) {
                 $settings = serializeRuleParams($v);
-                $new_groups[] = "($rule_id, " . $v['groupid'] . ",'$settings')";
+                $new_groups[] = [$rule_id, (int) $v['groupid'], $settings];
             }
         } else {
-            $DB->Execute(
+            $affected = $DB->Execute(
                 'UPDATE voip_rule_groups SET name = ?, description = ? WHERE id = ?',
                 array($rule['name'], $rule['description'], $rule_id)
             );
+            $success = $affected !== false && $affected >= 0;
 
             $dbrules = $DB->GetAllByKey('SELECT id, rule_group_id, prefix_group_id, settings
 	                                     FROM voip_rules
 	                                     WHERE rule_group_id = ?', 'id', array($rule_id));
 
             foreach ($rule['group'] as $v) {
+                if (!$success) {
+                    break;
+                }
                 $settings = serializeRuleParams($v);
 
                 if (isset($dbrules[$v['ruleid']])) {
-                    $DB->Execute('UPDATE voip_rules SET settings = ?
+                    $affected = $DB->Execute('UPDATE voip_rules SET settings = ?
 	                              WHERE id = ?', array($settings, $v['ruleid']));
+                    $success = $affected !== false && $affected >= 0;
                 } else {
-                    $new_groups[] = "($rule_id, " . $v['groupid'] . ",'$settings')";
+                    $new_groups[] = [$rule_id, (int) $v['groupid'], $settings];
                 }
             }
 
-            foreach ($dbrules as $v) {
+            foreach ((array) $dbrules as $v) {
+                if (!$success) {
+                    break;
+                }
                 if (!isset($rule['group'][$v['id']])) {
-                    $DB->Execute('DELETE FROM voip_rules
+                    $affected = $DB->Execute('DELETE FROM voip_rules
                                   WHERE id = ?', array($v['id']));
+                    $success = $affected !== false && $affected >= 0;
                 }
             }
         }
 
-        insertGroups($new_groups);
-        $SMARTY->clearAssign('rule');
-        $SMARTY->assign('rule', getRuleGroups($rule_id));
+        if ($success && (!$new_groups || insertGroups($new_groups))) {
+            $DB->CommitTrans();
+            $SMARTY->clearAssign('rule');
+            $SMARTY->assign('rule', getRuleGroups($rule_id));
+        } else {
+            $DB->RollbackTrans();
+            $error['prefix-group-search'] = trans("Incorrect value!");
+        }
     }
 } else if (isset($_GET['id']) && $rule_id) {
     $SMARTY->clearAssign('rule');

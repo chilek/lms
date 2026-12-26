@@ -189,7 +189,7 @@
 								<option value="-1">{trans("<!cash-source>— default —")}</option>
 								<option value="0">{trans("— none —")}</option>
 								{foreach $sourcelist as $item}
-									<option value="{$item.id}"{if $item.id == $sourceid} selected{/if}>{$item.name}</option>
+									<option value="{$item.id}"{if $item.id == $sourceid} selected{/if}>{$item.name|escape}</option>
 								{/foreach}
 							</select>
 						</td>
@@ -306,7 +306,7 @@
 							{trans("Source:")}
 						</td>
 						<td>
-							{$last.sourcename}
+							{$last.sourcename|escape}
 						</td>
 					</tr>
 					{/if}

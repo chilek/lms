@@ -36,12 +36,12 @@ if (!$p || $p == 'main') {
     $js = '';
 }
 
-$privnetid = $_GET['privnetid'] ?? null;
+$privnetid = isset($_GET['privnetid']) ? intval($_GET['privnetid']) : null;
 
 if (isset($_POST['netid']) && $_POST['netid']) {
-    $netid = $_POST['netid'];
+    $netid = intval($_POST['netid']);
 } elseif (isset($_GET['netid']) && $_GET['netid']) {
-    $netid = $_GET['netid'];
+    $netid = intval($_GET['netid']);
 } elseif ($privnetid) {
     $netid = $LMS->GetPublicNetworkID($privnetid);
 } elseif ($SESSION->is_set('netid')) {
@@ -77,9 +77,9 @@ if (empty($netid)) {
 }
 
 if (isset($_POST['page'])) {
-    $page = $_POST['page'];
+    $page = intval($_POST['page']);
 } elseif (isset($_GET['page'])) {
-    $page = $_GET['page'];
+    $page = intval($_GET['page']);
 } elseif ($SESSION->is_set('ntlp.page.'.$netid)) {
     $SESSION->restore('ntlp.page.'.$netid, $page);
 } else {

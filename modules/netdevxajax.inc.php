@@ -342,6 +342,12 @@ function getNodeStats($nodeid)
     $nodeid = intval($nodeid);
     $result = new xajaxResponse();
 
+    $lms = LMS::getInstance();
+    $ownerId = $lms->GetNodeOwner($nodeid);
+    if ($ownerId && !$lms->checkUserCustomerPermission($ownerId)) {
+        return $result;
+    }
+
     $nodestats['hour'] = NodeStats($nodeid, 60 * 60);
     $nodestats['day'] = NodeStats($nodeid, 60 * 60 * 24);
     $nodestats['month'] = NodeStats($nodeid, 60 * 60 * 24 * 30);

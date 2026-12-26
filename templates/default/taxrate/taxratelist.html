@@ -61,10 +61,10 @@
 	</thead>
 	<tbody>
 		{section name=taxratelist loop=$taxratelist start=$start max=$pagelimit}
-			<tr class="highlight{if ($taxratelist[taxratelist].validfrom !=0 && $taxratelist[taxratelist].validfrom > $smarty.now) || ($taxratelist[taxratelist].validto !=0 && $taxratelist[taxratelist].validto < $smarty.now)} blend{/if}" data-name="{$taxratelist[taxratelist].label}">
+			<tr class="highlight{if ($taxratelist[taxratelist].validfrom !=0 && $taxratelist[taxratelist].validfrom > $smarty.now) || ($taxratelist[taxratelist].validto !=0 && $taxratelist[taxratelist].validto < $smarty.now)} blend{/if}" data-name="{$taxratelist[taxratelist].label|escape}">
 				<td class="nobr" data-target-url="?m=taxrateedit&id={$taxratelist[taxratelist].id}">
 					{icon name="tax"}
-					<strong>{$taxratelist[taxratelist].label}</strong>
+					<strong>{$taxratelist[taxratelist].label|escape}</strong>
 				</td>
 				<td class="text-center nobr" data-target-url="?m=taxrateedit&id={$taxratelist[taxratelist].id}">
 					({$taxratelist[taxratelist].id|string_format:"%04d"})
@@ -122,7 +122,7 @@
 	$(function() {
 		$('.delete-taxrate').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete taxrate '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to delete taxrate '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=taxratedel&id=' + $(this).attr('data-resource-id');
 			});
 			return false;

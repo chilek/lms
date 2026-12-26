@@ -160,7 +160,7 @@ if (isset($_POST['queue'])) {
 $userlist = $LMS->getUserNamesIndexedById();
 unset($userlist['total']);
 
-$layout['pagetitle'] = trans('Queue Edit: $a', $queue['name']);
+$layout['pagetitle'] = trans('Queue Edit: $a', htmlspecialchars($queue['name']));
 
 $SESSION->add_history_entry();
 

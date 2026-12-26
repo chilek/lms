@@ -40,13 +40,13 @@
                     <strong>{$relatedoption.login}</strong><BR>
                 </td>
                 <td class="nobr">
-                    {$relatedoption.name}
+                    {$relatedoption.name|escape}
                 </td>
                 <td class="nobr">
-                    {$relatedoption.description}
+                    {$relatedoption.description|escape}
                 </td>
                 <td class="nobr">
-                    {$relatedoption.value}
+                    {$relatedoption.value|escape}
                 </td>
                 <td class="lms-ui-buttons text-right nobr">
                     {if $relatedoption.disabled}

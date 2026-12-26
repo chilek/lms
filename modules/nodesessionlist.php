@@ -104,6 +104,7 @@ $where = array();
 if (!empty($type)) {
     $where[] = '(s.type & ' . intval($type) . ') > 0';
 }
+$where[] = '(s.customerid IS NULL OR s.customerid IN (SELECT id FROM customerview))';
 $where[] = 's.start > ' . $datefrom . ' AND s.start <= ' . $dateto . ' AND s.stop < ' . $dateto;
 
 if (!empty($filtertype)) {

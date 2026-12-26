@@ -26,6 +26,10 @@ $id = $_GET['id']*1;
 
 if ($id) {
     $domainid = $DB->GetRow('SELECT domain_id FROM records WHERE records.id = ?', array($id));
+    $ownerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($domainid['domain_id'] ?? 0)]);
+    if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+        access_denied();
+    }
     $DB->Execute('DELETE FROM records WHERE id = ?', array($id));
 
     include(LIB_DIR.'/dns.php');

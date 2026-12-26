@@ -91,7 +91,7 @@
 					<textarea name="message[body]" id="message-body" cols="75" rows="10"
 						{tip class="lms-ui-wysiwyg-editor lms-ui-helpdesk" text="Enter message content" trigger="body"}
 						{if isset($message.wysiwyg.body)} data-wysiwyg="{$message.wysiwyg.body}"{/if}
-						>{$message.body}</textarea>
+						>{$message.body|escape}</textarea>
 					{speech_recognition target="#message-body"}
 				</div>
 			{/box_row}
@@ -140,7 +140,7 @@
 						<input type="checkbox" name="message[contacts][mails][{$contact.contact|escape}]" value="{$contact.contact|escape}"
 							class="mail-contact"
 							{if $contact.checked} checked{/if}>
-						{$contact.contact}{if $contact.name} ({$contact.name}){/if}
+						{$contact.contact|escape}{if $contact.name} ({$contact.name|escape}){/if}
 						<input type="hidden" name="message[contacts][mailsources][{$contact.contact|escape}]" value="{$contact.source}">
 						<input type="hidden" name="message[contacts][mailnames][{$contact.contact|escape}]" value="{$contact.name|escape}">
 						<input type="hidden" name="message[contacts][maildisplays][{$contact.contact|escape}]" value="{$contact.display|escape}">
@@ -160,10 +160,10 @@
 			{box_row id="smsnotify-contacts" visible=!empty($message.smsnotify)}
 				{foreach $contacts.phones as $contact}
 					<label>
-						<input type="checkbox" name="message[contacts][phones][{$contact.contact}]" value="{$contact.contact}"
+						<input type="checkbox" name="message[contacts][phones][{$contact.contact|escape}]" value="{$contact.contact|escape}"
 							class="sms-contact"
 							{if $contact.checked} checked{/if}>
-						{$contact.contact}{if $contact.name} ({$contact.name}){/if}
+						{$contact.contact|escape}{if $contact.name} ({$contact.name|escape}){/if}
 					</label>
 				{/foreach}
 			{/box_row}
@@ -236,7 +236,7 @@
 						<option value="{$item.id}"
 							{if $item.newmessagesubject && $item.newmessagebody || $item.newmessagesmsbody} data-newmessage-notify="1"{/if}
 							{if $item.resolveticketsubject && $item.resolveticketbody || $item.resolveticketsmsbody} data-resolveticket-notify="1"{/if}
-							{if $item.id == $message.queueid} selected{/if}>{$item.name}</option>
+							{if $item.id == $message.queueid} selected{/if}>{$item.name|escape}</option>
 					{/foreach}
 				</select>
 			{/box_row}
@@ -258,7 +258,7 @@
 							class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 							{if $user.id == $message.owner} selected{/if}
 						>{strip}
-							{$user.rname|trunescape:40} ({$user.login})
+							{$user.rname|trunescape:40} ({$user.login|escape})
 						{/strip}</option>
 					{/foreach}
 				</select>
@@ -287,13 +287,13 @@
 								class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 								{if $user.id == $message.verifierid} selected{/if}
 							>{strip}
-								{$user.rname|trunescape:40} ({$user.login})
+								{$user.rname|trunescape:40} ({$user.login|escape})
 							{/strip}</option>
 						{/foreach}
 					</select>
 				{else}
 					<input type="hidden" name="message[verifierid]" value="{$ticket.verifierid}">
-					<span title="{trans("Only verifier can change this")}">{$ticket.verifier_username}</span>
+					<span title="{trans("Only verifier can change this")}">{$ticket.verifier_username|escape}</span>
 				{/if}
 			{/box_row}
 

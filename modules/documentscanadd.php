@@ -89,10 +89,11 @@ if (isset($_POST['documentscans'])) {
 
         foreach ($files as &$file) {
             $file['duplicates'] = $LMS->getDocumentsByChecksum($file['md5sum']);
+            $imageFormat = strpos($file['type'], 'pdf') === false ? Utils::getRasterImageFormat($file['tmpname']) : 'pdf';
 
-            if (empty($file['duplicates'])) {
+            if (empty($file['duplicates']) && $imageFormat) {
                 $image->setResolution(300, 300);
-                $image->readImage($file['tmpname'] . '[0]');
+                $image->readImage($imageFormat . ':' . $file['tmpname'] . '[0]');
                 $image->writeImage($file['tmpname'] . '.png');
 
                 try {

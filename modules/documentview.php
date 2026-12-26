@@ -229,10 +229,13 @@ if (!empty($docids)) {
                     }
 
                     $zip_temp_filename = tempnam(sys_get_temp_dir(), 'lms-documentview');
+                    if ($zip_temp_filename === false) {
+                        die('Error: cannot create temporary ZipArchive!');
+                    }
 
                     $zip = new ZipArchive;
-                    $zip->open($zip_temp_filename, ZipArchive::CREATE);
-                    if (empty($zip)) {
+                    if ($zip->open($zip_temp_filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                        @unlink($zip_temp_filename);
                         die('Error: cannot create temporary ZipArchive: \'' . $zip_temp_filename . '\'!');
                     }
                 }
@@ -398,6 +401,9 @@ if (!empty($docids)) {
             }
 
             header('Content-Type: ' . ($pdf ? 'application/pdf' : $list[0]['contenttype']));
+            if (!$pdf && $htmls && array_diff(Utils::array_column($list, 'type'), [1])) {
+                header('Content-Security-Policy: sandbox allow-scripts allow-modals allow-popups');
+            }
 
             if ($pdf && count($list) > 1) {
                 $pdf_merge_backend = ConfigHelper::getConfig('documents.pdf_merge_backend', 'fpdi');

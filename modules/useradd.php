@@ -55,7 +55,7 @@ if (count($useradd)) {
 
     if ($useradd['login'] == '') {
         $error['login'] = trans('Login can\'t be empty!');
-    } elseif (!preg_match('/^[a-z0-9.-_]+$/i', $useradd['login'])) {
+    } elseif (!preg_match('/^[a-z0-9._-]+$/i', $useradd['login'])) {
         $error['login'] = trans('Login contains forbidden characters!');
     } elseif ($LMS->GetUserIDByLogin($useradd['login'])) {
         $error['login'] = trans('User with specified login exists or that login was used in the past!');

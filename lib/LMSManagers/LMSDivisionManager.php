@@ -98,7 +98,7 @@ class LMSDivisionManager extends LMSManager implements LMSDivisionManagerInterfa
 
     public function getDivisionList($params = array())
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, ['offset', 'limit', 'superuser', 'excludedDivisions']));
 
         if (!isset($offset)) {
             $offset = null;
@@ -125,8 +125,8 @@ class LMSDivisionManager extends LMSManager implements LMSDivisionManagerInterfa
             . ((isset($superuser) && empty($superuser)) || !isset($superuser) ? ' AND id IN (' . $user_divisions . ')' : '')
             . (!empty($excludedDivisions) ? ' AND id NOT IN (' . implode(', ', $excludedDivisions) . ')' : '') .
             ' ORDER BY (CASE WHEN d.label IS NULL THEN d.shortname ELSE d.label END)'
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : '')
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : '')
         );
     }
 

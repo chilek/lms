@@ -249,8 +249,8 @@ my $counter = '0';
 
 foreach my $key (@networks)
 {
-	my $dbq = $dbase->prepare("SELECT address, mask, dhcpstart, dhcpend, interface FROM networks WHERE name = UPPER('$key')");
-	$dbq->execute();
+	my $dbq = $dbase->prepare("SELECT address, mask, dhcpstart, dhcpend, interface FROM networks WHERE name = UPPER(?)");
+	$dbq->execute($key);
 	while (my $row = $dbq->fetchrow_hashref()) 
 	{
 		my $dhcpend = dotquad2u32($row->{'dhcpend'}) || '0';

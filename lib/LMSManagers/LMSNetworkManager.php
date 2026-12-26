@@ -657,8 +657,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
 			LEFT JOIN vlans vl ON n.vlanid = vl.id'
             . ($sqlwhere != ' WHERE' ? $sqlwhere : '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-            . (isset($search['limit']) ? ' LIMIT ' . $search['limit'] : '')
-            . (isset($search['offset']) ? ' OFFSET ' . $search['offset'] : ''),
+            . (isset($search['limit']) ? ' LIMIT ' . intval($search['limit']) : '')
+            . (isset($search['offset']) ? ' OFFSET ' . intval($search['offset']) : ''),
             array(intval(ConfigHelper::getConfig('phpui.lastonline_limit')))
         );
 
@@ -1063,14 +1063,18 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
 
         if (!empty($network['ownerid'])) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $network['customername'] = $customer_manager->GetCustomerName($network['ownerid']);
+            if ($customer_manager->checkUserCustomerPermission($network['ownerid'])) {
+                $network['customername'] = $customer_manager->GetCustomerName($network['ownerid']);
+            }
         }
 
         if (!empty($network['vlancustomerid'])) {
             if (!isset($customer_manager)) {
                 $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
             }
-            $network['vlancustomername'] = $customer_manager->GetCustomerName($network['vlancustomerid']);
+            if ($customer_manager->checkUserCustomerPermission($network['vlancustomerid'])) {
+                $network['vlancustomername'] = $customer_manager->GetCustomerName($network['vlancustomerid']);
+            }
         }
 
         if ($network['pubnetid']) {
@@ -1299,7 +1303,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             . $this->db->Concat('cv.lastname', "' '", 'cv.name') . ' AS customername
             FROM vlans AS vl
             LEFT JOIN customers cv ON (vl.customerid = cv.id)
-            LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)'
+            LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)
+            WHERE vl.customerid IS NULL OR vl.customerid IN (SELECT id FROM customerview)'
             . $orderby,
             'id'
         );
@@ -1313,7 +1318,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             FROM vlans AS vl
             LEFT JOIN customers cv ON (vl.customerid = cv.id)
             LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)
-            WHERE vl.id = ?',
+            WHERE vl.id = ?
+                AND (vl.customerid IS NULL OR vl.customerid IN (SELECT id FROM customerview))',
             array($id)
         );
     }

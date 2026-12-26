@@ -55,11 +55,11 @@
 			{$node.id|string_format:"%04d"}
 		</TD>
 		<TD ALIGN="LEFT">
-			<B>{$node.name}</B>
+			<B>{$node.name|escape}</B>
 		</TD>
 		<TD ALIGN="CENTER">
 			{$node.ip}
-			<br>({$node.netname})
+			<br>({$node.netname|escape})
 		</TD>
 		<TD ALIGN="CENTER">
 			{$node.mac|replace:",":"<BR>"}
@@ -72,10 +72,10 @@
 			{/if}
 		</td>
 		<TD ALIGN="LEFT">
-			{$node.owner}
+			{$node.owner|escape}
 		</TD>
 		<TD align="left">
-			{$node.location}
+			{$node.location|escape}
 		</TD>
 		<TD ALIGN="LEFT">
 			{$node.info}

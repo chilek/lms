@@ -39,7 +39,7 @@ $customerid = $LMS->GetNodeOwner($nodeid);
 
 switch ($action) {
     case 'updatenodefield':
-        $LMS->updateNodeField($_POST['nodeid'], $_POST['field'], $_POST['val']);
+        $LMS->updateNodeField($nodeid, $_POST['field'], $_POST['val']);
         die();
     break;
 
@@ -83,7 +83,7 @@ if (empty($nodeinfo['netdev'])) {
 
 $netdevices = $LMS->GetNetDevNames();
 
-$layout['pagetitle'] = trans('Node Edit: $a', $nodeinfo['name']);
+$layout['pagetitle'] = trans('Node Edit: $a', htmlspecialchars($nodeinfo['name']));
 
 if (isset($_POST['nodeedit'])) {
     $nodeedit = $_POST['nodeedit'];
@@ -367,7 +367,7 @@ if (isset($_POST['nodeedit'])) {
     if (!$nodeedit['ownerid']) {
         $error['nodeedit[customerid]'] = trans('Customer not selected!');
         $error['nodeedit[ownerid]']    = trans('Customer not selected!');
-    } else if (! $LMS->CustomerExists($nodeedit['ownerid'])) {
+    } else if (!$LMS->CustomerExists($nodeedit['ownerid']) || !$LMS->checkUserCustomerPermission($nodeedit['ownerid'])) {
         $error['nodeedit[customerid]'] = trans('Inexistent owner selected!');
         $error['nodeedit[ownerid]'] = trans('Inexistent owner selected!');
     } elseif ($nodeedit['access']) {

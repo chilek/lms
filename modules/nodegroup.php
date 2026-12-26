@@ -26,9 +26,17 @@
 
 $action = $_GET['action'] ?? '';
 
+$checkNodeOwner = function ($nodeid) use ($DB, $LMS) {
+    $ownerId = $DB->GetOne('SELECT ownerid FROM nodes WHERE id = ?', array(intval($nodeid)));
+    return empty($ownerId) || $LMS->checkUserCustomerPermission($ownerId);
+};
+
 if ($action == 'delete') {
     $nodegroupids = isset($_GET['nodegroupid']) ? array($_GET['nodegroupid']) : ($_POST['markednodegroupid'] ?? array());
     if ($LMS->NodeExists($_GET['id'])) {
+        if (!$checkNodeOwner($_GET['id'])) {
+            access_denied();
+        }
         foreach (Utils::filterIntegers((array) $nodegroupids) as $nodegroupid) {
             $LMS->deleteNodeGroupAssignment(array(
                 'nodeid' => $_GET['id'],
@@ -39,6 +47,9 @@ if ($action == 'delete') {
 } elseif ($action == 'add') {
     $nodegroupids = Utils::filterIntegers((array) ($_POST['nodegroupid'] ?? array()));
     if ($nodegroupids && $LMS->NodeExists($_GET['id'])) {
+        if (!$checkNodeOwner($_GET['id'])) {
+            access_denied();
+        }
         $groups = $DB->GetCol('SELECT id FROM nodegroups WHERE id IN ?', array($nodegroupids));
         foreach ($groups ?: array() as $nodegroupid) {
             $LMS->addNodeGroupAssignment(array(
@@ -49,7 +60,7 @@ if ($action == 'delete') {
     }
 } elseif (!empty($_POST['marks']) && $DB->GetOne('SELECT id FROM nodegroups WHERE id = ?', array(intval($_GET['groupid'])))) {
     foreach ($_POST['marks'] as $mark) {
-        if (!$LMS->NodeExists($mark)) {
+        if (!$LMS->NodeExists($mark) || !$checkNodeOwner($mark)) {
             continue;
         }
         if ($action == 'unsetgroup') {
@@ -70,13 +81,13 @@ if ($action == 'delete') {
 
     if (isset($nodeassignments['gmnodeid']) && $oper=='0') {
         foreach ($nodeassignments['gmnodeid'] as $nodeid) {
-            if ($LMS->NodeExists($nodeid)) {
+            if ($LMS->NodeExists($nodeid) && $checkNodeOwner($nodeid)) {
                 $LMS->deleteNodeGroupAssignment(array('nodegroupid' => $_GET['id'], 'nodeid' => $nodeid));
             }
         }
     } elseif (isset($nodeassignments['mnodeid']) && $oper=='1') {
         foreach ($nodeassignments['mnodeid'] as $nodeid) {
-            if ($LMS->NodeExists($nodeid)) {
+            if ($LMS->NodeExists($nodeid) && $checkNodeOwner($nodeid)) {
                 $LMS->addNodeGroupAssignment(array('nodegroupid' => $_GET['id'], 'nodeid' => $nodeid));
             }
         }

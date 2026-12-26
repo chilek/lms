@@ -60,7 +60,8 @@ $document = $DB->GetRow(
 	JOIN docrights r ON (r.doctype = documents.type)
 	LEFT JOIN documentcontents ON (documents.id = docid)
 	LEFT JOIN numberplans ON (numberplanid = numberplans.id)
-	WHERE documents.id = ? AND r.userid = ? AND (r.rights & ?) > 0',
+	WHERE documents.id = ? AND r.userid = ? AND (r.rights & ?) > 0
+        AND (documents.customerid IS NULL OR documents.customerid IN (SELECT id FROM customerview))',
     array($_GET['id'], $userid, DOCRIGHT_EDIT)
 );
 if (empty($document)) {
@@ -321,7 +322,7 @@ if (isset($_POST['document'])) {
 
         if (isset($documentedit['attachments']) && is_array($documentedit['attachments'])) {
             foreach ($documentedit['attachments'] as $attachmentid => $attachment) {
-                if ($attachment['deleted'] && $document['attachments'][$attachmentid]['type'] < 1) {
+                if ($attachment['deleted'] && isset($document['attachments'][$attachmentid]) && $document['attachments'][$attachmentid]['type'] < 1) {
                     $md5sum = $document['attachments'][$attachmentid]['md5sum'];
                     if ($DB->GetOne('SELECT COUNT(*) FROM documentattachments WHERE md5sum = ?', array($md5sum)) <= 1) {
                         @unlink(DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum);

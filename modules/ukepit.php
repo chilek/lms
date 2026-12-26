@@ -800,7 +800,7 @@ if ($report_type == 'full') {
 
             if ($location) {
                 $netdevice['location'] = $location;
-            } else if ($netdevice['ownerid']) {
+            } else if ($netdevice['ownerid'] && $LMS->checkUserCustomerPermission($netdevice['ownerid'])) {
                 $netdevice['location'] = $LMS->getAddressForCustomerStuff($netdevice['ownerid']);
             }
 
@@ -2004,9 +2004,9 @@ if ($report_type == 'full') {
                     $netdev_stack = array_slice($netdev_stack, 0, -$idx);
                 }
 
-                echo trans('Detected network loop on network node <strong>\'$a\'</strong>!', $netnode_name) . '<br>';
+                echo trans('Detected network loop on network node <strong>\'$a\'</strong>!', htmlspecialchars($netnode_name)) . '<br>';
             } else {
-                echo trans('Detected network loop on network device <strong>\'$a\'</strong>!', $netdevices[$bt_netnode_netdevid]['name']) . '<br>';
+                echo trans('Detected network loop on network device <strong>\'$a\'</strong>!', htmlspecialchars($netdevices[$bt_netnode_netdevid]['name'])) . '<br>';
             }
 
             echo trans('Network devices which belong to this loop:') . '<br><br>';
@@ -2014,12 +2014,12 @@ if ($report_type == 'full') {
             foreach (array_reverse($netdev_stack) as $nd) {
                 echo trans(
                     '<!uke-pit>network node: <strong>$a</strong>',
-                    isset($nd['id']) ? '<a href="' . $url . '?m=netnodeinfo&id=' . $nd['id'] . '">' . $nd['name'] . '</a>' : $nd['name']
+                    isset($nd['id']) ? '<a href="' . $url . '?m=netnodeinfo&id=' . $nd['id'] . '">' . htmlspecialchars($nd['name']) . '</a>' : htmlspecialchars($nd['name'])
                 ) . '<br>';
                 if (isset($nd['comment'])) {
-                    echo '&nbsp;&nbsp;&nbsp;&nbsp;komentarz: <span style="color: red; font-weight: bold;">' . $nd['comment'] . '</span><br>';
+                    echo '&nbsp;&nbsp;&nbsp;&nbsp;komentarz: <span style="color: red; font-weight: bold;">' . htmlspecialchars($nd['comment']) . '</span><br>';
                 }
-                echo '&nbsp;&nbsp;&nbsp;&nbsp;' . trans('<!uke-pit>location: $a', $nd['location']) . '<br>';
+                echo '&nbsp;&nbsp;&nbsp;&nbsp;' . trans('<!uke-pit>location: $a', htmlspecialchars($nd['location'] ?? '')) . '<br>';
                 echo '&nbsp;&nbsp;&nbsp;&nbsp;typ: ' . ($netnode['mode'] == ELEMENT_MODE_FLEXIBILITY_POINT ? 'punkt elastyczności' : 'węzeł') . '<br>';
                 echo '&nbsp;&nbsp;&nbsp;&nbsp;' . trans(
                     '<!uke-pit>device: $a (#$b)',
@@ -2412,7 +2412,7 @@ foreach (array('netnodes', 'netdevices', 'nodes', 'netlinks', 'flexibility-point
                 continue;
             }
             $stop = true;
-            echo trans($error_message, '<a href="' . $url_prefix . $error['id'] . '">' . $error['name'] . '</a>', $error['id'], implode(', ', $missed_properties)) . '<br>';
+            echo trans($error_message, '<a href="' . $url_prefix . $error['id'] . '">' . htmlspecialchars($error['name']) . '</a>', $error['id'], implode(', ', $missed_properties)) . '<br>';
         }
     }
 }
@@ -2977,11 +2977,14 @@ if ($report_type == 'full') {
 
 if (!$summary_only) {
     if ($report_type == 'full') {
-        $filename = tempnam(sys_get_temp_dir(), 'lms-pit') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'lms-pit');
+        if ($filename === false) {
+            die('Error: cannot create temporary ZipArchive!');
+        }
         $zipname = 'lms-pit.zip';
 
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZipArchive::CREATE)) {
+        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             $zip->addFromString('podmioty_obce.csv', $po_buffer);
             $zip->addFromString('wezly.csv', $w_buffer);
             $zip->addFromString('punkty_elastycznosci.csv', $pe_buffer);
@@ -2990,6 +2993,9 @@ if (!$summary_only) {
             $zip->addFromString('linie_kablowe.csv', $lk_buffer);
 
             $zip->close();
+        } else {
+            @unlink($filename);
+            die('Error: cannot open temporary ZipArchive!');
         }
 
         header('Content-type: application/zip');

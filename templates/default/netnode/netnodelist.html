@@ -175,16 +175,16 @@
 	</thead>
 	<tbody>
 		{foreach $nlist as $item}
-			<tr class="highlight" data-target-url="?m=netnodeinfo&id={$item.id}" data-name="{$item.name}">
+			<tr class="highlight" data-target-url="?m=netnodeinfo&id={$item.id}" data-name="{$item.name|escape}">
 				<td class="valign-top">
-					<img src="img/netnode.png" ALT=""> <a name="{$item.id}"><span class="bold">{$item.name}</span></A><BR>
+					<img src="img/netnode.png" ALT=""> <a name="{$item.id}"><span class="bold">{$item.name|escape}</span></A><BR>
 					<img src="img/producer.gif" ALT=""> {$_NETELEMENTTYPES[$item.type]} / {$_NETELEMENTSTATUSES[$item.status]}
 				</td>
 				<td class="text-center">
 					{$item.netdevcount}
 				</td>
 				<td class="nobr">
-					{$item.location}
+					{$item.location|escape}
 					{if $item.location_borough_name}
 						<div class="blend">
 							({$item.location_state_name} / {$item.location_district_name} / {$_BOROUGHTYPES[$item.location_borough_type]} {$item.location_borough_name})
@@ -208,7 +208,7 @@
 								{foreach $filecontainer.files as $file}
 									{documentview id="{$filecontainer.id}-{$file.id}" type=$file.contenttype name=$file.filename
 										url="?m=attachments&attachmentaction=viewfile&type=netnodeid&id={$filecontainer.id}&fileid={$file.id}" external=true
-										text="{$file.filename} <i class=\"lms-ui-icon-view{if preg_match('/pdf/',$file.contenttype)} pdf{elseif preg_match('/csv|excel|spreadsheet/',$file.contenttype)} xls{/if}\"></i>"}
+										text="{$file.filename|escape} <i class=\"lms-ui-icon-view{if preg_match('/pdf/',$file.contenttype)} pdf{elseif preg_match('/csv|excel|spreadsheet/',$file.contenttype)} xls{/if}\"></i>"}
 									<br>
 								{/foreach}
 							</div>
@@ -245,7 +245,7 @@
 	$(function() {
 		$('.delete-netnode').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

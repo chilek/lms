@@ -27,6 +27,10 @@
 $id = intval($_GET['id']);
 
 $customerinfo = $LMS->GetCustomer($id, true);
+if (empty($customerinfo)) {
+    die;
+}
+
 $customergroups = $LMS->CustomergroupGetForCustomer($id);
 
 $SMARTY->assign('customergroups', $customergroups);

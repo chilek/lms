@@ -12,7 +12,7 @@
 				<i class="lms-ui-icon-{if $ticket.priority == $smarty.const.RT_PRIORITY_CRITICAL && $ticket.state != $smarty.const.RT_RESOLVED}critical{else}unread{/if}"></i>
 			</a>
 		{elseif $ticket.messageid}
-			<a href="?m=rtticketview&id={$ticket.id}&highlight[pattern]={$filter.body.pattern}{if isset($filter.body.regexp)}&highlight[regexp]={$filter.body.regexp}{/if}#rtmessage-{$ticket.messageid}"
+			<a href="?m=rtticketview&id={$ticket.id}&highlight[pattern]={$filter.body.pattern|escape:'url'}{if isset($filter.body.regexp)}&highlight[regexp]={$filter.body.regexp|escape:'url'}{/if}#rtmessage-{$ticket.messageid}"
 				class="lms-ui-hint-rollover" data-url="?m=rtticketinfo&id={$ticket.id}">
 				<i class="lms-ui-icon-{if $ticket.priority == $smarty.const.RT_PRIORITY_CRITICAL && $ticket.state != $smarty.const.RT_RESOLVED}priority{else}search{/if}"></i>
 			</a>
@@ -29,14 +29,14 @@
 				<span {if $ticket.state != $smarty.const.RT_RESOLVED}style="color:black"{/if}>{$_RT_PRIORITIES[$ticket.priority]}</span>
 			{/if}
 			{if !empty($ticket.verifiername) && !empty($ticket.state) && $ticket.state == $smarty.const.RT_VERIFIED}
-				({$ticket.verifiername})
+				({$ticket.verifiername|escape})
 			{/if}
 		</span>
 	</TD>
 	<TD class="nobr">
 		<span class="bold" style="{$_RT_PRIORITY_STYLES[$ticket.priority]}">&nbsp;{$ticket.id|string_format:"%06d"}&nbsp;</span>
 		{hint class="lms-ui-ignore-target-url" icon="info" url="?m=rtticketinfo&id={$ticket.id}" mode="toggle"}
-		<span>{if (is_array($filter.ids) && count($filter.ids) != 1) || !isset($filter.ids)}{$ticket.name}{/if}</span>
+		<span>{if (is_array($filter.ids) && count($filter.ids) != 1) || !isset($filter.ids)}{$ticket.name|escape}{/if}</span>
 		{if !ConfigHelper::checkConfig('rt.hide_ticket_row_create_time')}
 			<br>{$ticket.createtime|date_format:"Y-m-d H:i:s"}
 		{/if}
@@ -46,11 +46,11 @@
 		<span><br>{trans($_RT_TYPES[$ticket.type].label)}</span>
 	</TD>
 	<TD class="valign-middle">
-		<span class="bold" {tip text=$ticket.subject}>{$ticket.subject|trunescape:100|default:"&nbsp;"}</span>
+		<span class="bold" {tip text=$ticket.subject|escape|escape}>{$ticket.subject|trunescape:100|default:"&nbsp;"}</span>
 		{foreach $ticket.categories as $tc}
 			<a href="?m=rtqueueview&persistent-filter=-1&catid={$tc.categoryid}&s=-1&priority=all&unread=-1&o=lastmodified,desc">
 				<div class="lms-ui-category-label" style="{$tc.style}">
-					{$tc.name}
+					{$tc.name|escape}
 				</div>
 			</a>
 		{/foreach}
@@ -63,7 +63,7 @@
 			<a href="?m=userinfo&id={$ticket.requestor_userid}">{$ticket.requestor_name|escape}</a>
 		{elseif $ticket.req || $ticket.requestor_mail || $ticket.requestor_phone}
 			<br>{$ticket.req|escape}{if $ticket.requestor_phone} <a href="tel:{$ticket.requestor_phone|escape}">{$ticket.requestor_phone|escape}</a>{/if}
-			{if $ticket.requestor_mail}<a href="mailto:{$ticket.requestor_mail}"> {$ticket.requestor_mail|escape}</a>{/if}
+			{if $ticket.requestor_mail}<a href="mailto:{$ticket.requestor_mail|escape}"> {$ticket.requestor_mail|escape}</a>{/if}
 		{/if}
 	</TD>
 	<TD class="valign-middle ticket-location">
@@ -76,9 +76,9 @@
 		{/if}
 		{if $ticket.netdevid || $ticket.netnodeid }<br>{/if}
 		{if $ticket.address_id}
-			{$ticket.vacity}, {$ticket.street} {$ticket.house}{if $ticket.flat}/{$ticket.flat}{/if}
+			{$ticket.vacity|escape}, {$ticket.street|escape} {$ticket.house}{if $ticket.flat}/{$ticket.flat}{/if}
 		{else}
-			{$ticket.address}<br>{$ticket.city}
+			{$ticket.address|escape}<br>{$ticket.city|escape}
 		{/if}
 	</TD>
 	<TD class="nobr text-center ticket-deadline">

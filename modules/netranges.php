@@ -266,7 +266,7 @@ function getBuildings(array $filter)
                 . $DB->GroupConcat('CASE WHEN n.ownerid IS NOT NULL AND (nd.id IS NULL OR nd.id IS NOT NULL AND nd.ownerid IS NULL) THEN n.linktechnology ELSE nl.technology END', ',') . ' AS linktechnologies, '
                 . $DB->GroupConcat('CASE WHEN n.ownerid IS NOT NULL AND (nd.id IS NULL OR nd.id IS NOT NULL AND nd.ownerid IS NULL) THEN n.ownerid ELSE nd2.ownerid END', ',') . ' AS customerids, '
                 . $DB->GroupConcat($DB->Concat('c.lastname', "' '", 'c.name'), '|') . ' AS customernames
-            FROM customers c
+            FROM customerview c
             LEFT JOIN nodes n ON n.ownerid = c.id
             LEFT JOIN netdevices nd ON nd.id = n.netdev AND nd.ownerid IS NULL
             LEFT JOIN netdevices nd2 ON nd2.ownerid = c.id

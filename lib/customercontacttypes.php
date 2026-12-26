@@ -46,6 +46,9 @@ function format_customer_account($contact)
 
 function format_customer_url($contact)
 {
+    if (!preg_match('#^https?://#i', $contact['contact'])) {
+        return htmlspecialchars($contact['contact']);
+    }
     return '<a href="' . htmlspecialchars($contact['contact']) . '">' . htmlspecialchars($contact['contact']) . '</a>';
 }
 
@@ -53,11 +56,11 @@ function format_customer_im($contact)
 {
     switch ($contact['type'] & CONTACT_IM) {
         case CONTACT_IM_GG:
-            return trans('Gadu-Gadu') . ': ' . '<img src="https://status.gadu-gadu.pl/users/status.asp?id=' . $contact['contact'] . '&styl=1"> '
+            return trans('Gadu-Gadu') . ': ' . '<img src="https://status.gadu-gadu.pl/users/status.asp?id=' . htmlspecialchars($contact['contact']) . '&styl=1"> '
                 . '<a href="gg:' . htmlspecialchars($contact['contact']) . '">' . htmlspecialchars($contact['contact']) . '</a>';
             break;
         case CONTACT_IM_YAHOO:
-            return trans('Yahoo') . ': ' . '<IMG src="http://opi.yahoo.com/online?u=' . $contact['contact'] . '&m=g&t=5"  alt=""> '
+            return trans('Yahoo') . ': ' . '<IMG src="http://opi.yahoo.com/online?u=' . htmlspecialchars($contact['contact']) . '&m=g&t=5"  alt=""> '
                 . '<a href="ymsgr:sendIM?' . htmlspecialchars($contact['contact']) . '">' . htmlspecialchars($contact['contact']) . '</a>';
             break;
         case CONTACT_IM_SKYPE:

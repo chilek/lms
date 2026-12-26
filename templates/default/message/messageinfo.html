@@ -402,7 +402,7 @@
 		<tr>
 			<td colspan="{$colspan}" class="nobr" id="messageitems-filter">
 				{icon name="filter"}
-				<input type="text" name="search" form="messageitems" value="{$listdata.search}" {tip text="Enter value of searching data and select category"}>
+				<input type="text" name="search" form="messageitems" value="{$listdata.search|escape}" {tip text="Enter value of searching data and select category"}>
 				<select size="1" name="cat" form="messageitems">
 					<option value=""{if $listdata.cat == ""} SELECTED{/if}>{trans("— select filter category —")}</option>
 					<option value="name"{if $listdata.cat == "name"} SELECTED{/if}>{trans("customer name")}</option>
@@ -440,7 +440,7 @@
 			<tr class="highlight{if $item.body} showitem{/if} {$_MESSAGESTATUSES[$item.status].class}" data-itemid="{$item.id}">
 				<td class="nobr valign-top">
 					{if $item.customerid}
-						<a href="?m=customerinfo&id={$item.customerid}">{$item.customer|truncate:45:"&hellip;":true} ({$item.customerid|string_format:"%04d"})</a>
+						<a href="?m=customerinfo&id={$item.customerid}">{$item.customer|trunescape:45} ({$item.customerid|string_format:"%04d"})</a>
 					{else}
 						{trans("none")}
 					{/if}

@@ -172,14 +172,14 @@
 									</div>
 									<div>
 										{if $message.type == $smarty.const.RTMESSAGE_REGULAR}
-											{if $message.customerid}
+											{if $message.customerid && !empty($message.customername)}
 												{if $message.mailfrom}
 													{icon name="mail"}
 												{elseif $message.phonefrom}
 													{icon name="sms"}
 												{/if}
 												<A href="?m=customerinfo&id={$message.customerid}">
-													{$message.customername} (#{$message.customerid})
+													{$message.customername|escape} (#{$message.customerid})
 												</A>
 											{elseif $message.userid}
 												{icon name="user"}
@@ -197,8 +197,8 @@
 											{/if}
 											{if $message.phonefrom}
 												{icon name="phone"}
-												<A class="phone_number" href="tel:{$message.phonefrom}">
-													{$message.phonefrom}
+												<A class="phone_number" href="tel:{$message.phonefrom|escape}">
+													{$message.phonefrom|escape}
 												</A>
 											{/if}
 										{else}

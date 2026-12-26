@@ -63,6 +63,10 @@ if ($taction == 'restore') {
 
 if ($qaction == 'restore') {
     $queue = intval($_GET['id']);
+
+    if (!ConfigHelper::checkPrivilege('full_access') && !$LMS->GetUserRightsRT(Auth::GetCurrentUser(), $queue)) {
+        access_denied();
+    }
     $del = 1;
     $nodel = 0;
     $deltime = 0;

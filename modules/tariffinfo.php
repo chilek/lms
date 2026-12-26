@@ -45,7 +45,7 @@ if (!empty($tariff['numberplanid'])) {
 }
 
 
-$layout['pagetitle'] = trans('Subscription Info: $a', $tariff['name']);
+$layout['pagetitle'] = trans('Subscription Info: $a', htmlspecialchars($tariff['name']));
 
 $SESSION->add_history_entry();
 

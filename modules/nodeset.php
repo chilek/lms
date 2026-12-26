@@ -29,7 +29,7 @@ $access  = isset($_GET['access']) ? 1 : 0;
 $id      = $_GET['id'] ?? 0;
 
 // All customer's nodes
-if ($ownerid && $LMS->CustomerExists($ownerid)) {
+if ($ownerid && $LMS->CustomerExists($ownerid) && $LMS->checkUserCustomerPermission($ownerid)) {
     $res = $LMS->NodeSetU($ownerid, $access);
 
     if ($res) {

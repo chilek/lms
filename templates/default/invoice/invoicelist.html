@@ -118,7 +118,7 @@
 						inputname="customer"
 						selected=$listdata.customer
 					}
-					<input type="text" name="search" value="{$listdata.search}" size="15"
+					<input type="text" name="search" value="{$listdata.search|escape}" size="15"
 						{tip text="Enter value of searching data and select category"}>
 					<select size="1" name="cat">
 						<option value=""{if $listdata.cat == ""} selected{/if}>{trans("— select filter category —")}</option>
@@ -270,7 +270,7 @@
 			{/if}
 		</TD>
 		<TD>
-			<A HREF="?m=customerinfo&id={$invoice.customerid}"{if $invoice.closed} class="blend"{/if}>{$invoice.name}, {$invoice.address}, {$invoice.zip} {$invoice.city}{if $invoice.country != ""}, {t}{$invoice.country}{/t}{/if}</A>
+			<A HREF="?m=customerinfo&id={$invoice.customerid}"{if $invoice.closed} class="blend"{/if}>{$invoice.name|escape}, {$invoice.address|escape}, {$invoice.zip|escape} {$invoice.city|escape}{if $invoice.country != ""}, {t}{$invoice.country}{/t}{/if}</A>
 		</TD>
 		<TD class="text-right nobr">
 			{foreach $invoice.customlinks as $link}
@@ -440,7 +440,7 @@
 										<div class="document-attachment">
 											{documentview id="{$docid}-{$attachmentid}" type=$attachment.contenttype name=$attachment.filename
 												url="?m=documentview&id={$docid}&attachmentid={$attachmentid}" external=true
-												text="{$attachment.filename} <i class=\"lms-ui-icon-view{if preg_match('/pdf/',$attachment.contenttype)} pdf{elseif preg_match('/csv|excel|spreadsheet/',$attachment.contenttype)} xls{/if}\"></i>"}
+												text="{$attachment.filename|escape} <i class=\"lms-ui-icon-view{if preg_match('/pdf/',$attachment.contenttype)} pdf{elseif preg_match('/csv|excel|spreadsheet/',$attachment.contenttype)} xls{/if}\"></i>"}
 											{if $attachment.type == -1}<i class="lms-ui-icon-user" title="<strong>{t a=date("Y/m/d H:i", $attachment.cdate)}Sent by customer at $a{/t}</strong>"></i>{/if}
 										</div>
 									{/foreach}
@@ -685,11 +685,11 @@
 		var customername = $(this).closest('tr').attr('data-customername');
 		var senddate = $(this).closest('tr').attr('data-senddate');
 		if (parseInt(senddate) === 0) {
-			confirmDialog($t("Are you sure, you want to send invoice to customer '$a'?", customername), this).done(function () {
+			confirmDialog($t("Are you sure, you want to send invoice to customer '$a'?", escapeHtml(customername)), this).done(function () {
 				window.open($(this).attr('href'));
 			});
 		} else {
-			confirmDialog($t("Invoice was sent to customer '$a' already on $b. Are you sure, you want to send invoice again?", customername, senddate), this).done(function () {
+			confirmDialog($t("Invoice was sent to customer '$a' already on $b. Are you sure, you want to send invoice again?", escapeHtml(customername), senddate), this).done(function () {
 				window.open($(this).attr('href'));
 			});
 		}

@@ -55,13 +55,13 @@
 			{trans("Requestor:")}
 		</TD>
 		<TD>
-			{if $message.customerid}
+			{if $message.customerid && !empty($message.customername)}
 				{if $message.mailfrom}
 					{icon name="mail"}
 				{elseif $message.phonefrom}
 					{icon name="sms"}
 				{/if}
-				<A href="?m=customerinfo&id={$message.customerid}">{$message.customername} ({$message.customerid|escape|string_format:"%04d"})</A>
+				<A href="?m=customerinfo&id={$message.customerid}">{$message.customername|escape} ({$message.customerid|escape|string_format:"%04d"})</A>
 			{elseif $message.userid}
 				{icon name="user"}
 				<A href="?m=userinfo&id={$message.userid}">{$message.username|escape}</A>
@@ -70,7 +70,7 @@
 				<A href="mailto:{$message.mailfrom|escape}">{$message.mailfrom|escape}</A>
 			{elseif $message.phonefrom}
 				{icon name="phone"}
-				<A class="phone_number" href="tel:{$message.phonefrom}">{$message.phonefrom}</A>
+				<A class="phone_number" href="tel:{$message.phonefrom|escape}">{$message.phonefrom|escape}</A>
 			{else}
 				{$message.requestor|escape}
 			{/if}

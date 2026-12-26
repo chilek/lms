@@ -159,7 +159,7 @@ if (isset($_POST['registry'])) {
     }
 }
 
-$layout['pagetitle'] = trans('Edit Cash Registry: $a', $registry['name']);
+$layout['pagetitle'] = trans('Edit Cash Registry: $a', htmlspecialchars($registry['name'] ?? ''));
 
 $SESSION->add_history_entry();
 

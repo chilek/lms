@@ -55,7 +55,7 @@ if (isset($_POST['cat'])) {
 $SESSION->save('rlc', $c);
 
 if (isset($_GET['regid'])) {
-    $regid = $_GET['regid'];
+    $regid = intval($_GET['regid']);
 } else {
     $SESSION->restore('rlreg', $regid);
 }
@@ -180,7 +180,7 @@ $start = ($page - 1) * $pagelimit;
 $logentry = $DB->GetRow('SELECT * FROM cashreglog WHERE regid = ?
 			ORDER BY time DESC LIMIT 1', array($regid));
 
-$layout['pagetitle'] = trans('Cash Registry: $a', $DB->GetOne('SELECT name FROM cashregs WHERE id=?', array($regid)));
+$layout['pagetitle'] = trans('Cash Registry: $a', htmlspecialchars($DB->GetOne('SELECT name FROM cashregs WHERE id=?', array($regid))));
 
 $SESSION->add_history_entry();
 

@@ -67,28 +67,28 @@
 						<div class="lms-ui-tab-table-column name">
 							<span>
 								<i class="lms-ui-icon-netdev"></i>
-								<strong>{$customerdevice.name}</strong>
+								<strong>{$customerdevice.name|escape}</strong>
 							</span>
 							<span>
 								{if $customerdevice.producer}
 									{if $customerdevice.devtypename}
 										{trans($customerdevice.devtypename)}
 									{/if}
-									{$customerdevice.producer} {if $customerdevice.model}/ {$customerdevice.model}{/if}
+									{$customerdevice.producer|escape} {if $customerdevice.model}/ {$customerdevice.model|escape}{/if}
 								{/if}
 							</span>
 							<span>
 								{if $customerdevice.location}
 									{if empty($customerdevice.location_city)}
-										{$customerdevice.location|truncate:60:"&hellip;":true}
+										{$customerdevice.location|trunescape:60}
 									{else}
-										{t a=$customerdevice.location|truncate:60:"&hellip;":true}$a (TERYT){/t}
+										{t a=$customerdevice.location|trunescape:60}$a (TERYT){/t}
 									{/if}
 								{/if}
 							</span>
 						</div>
 						<div class="lms-ui-tab-table-column description">
-							{$customerdevice.description|default:"-"}
+							{$customerdevice.description|default:"-"|escape}
 						</div>
 					</div>
 
@@ -98,14 +98,14 @@
 								({$customerdevice.id|string_format:"%04d"})
 							</div>
 							<div class="lms-ui-tab-table-column sn">
-								{$customerdevice.serialnumber|default:"-"}
+								{$customerdevice.serialnumber|default:"-"|escape}
 							</div>
 						</div>
 						<div class="lms-ui-tab-table-wrapper col-2">
 							<div class="lms-ui-tab-table-column ip">
 								{foreach $customerdevice.ips as $v}
 									{$v.ip}
-									(<a href="?m=netdevinfo&id={$customer_netdev_id}&ip={$v.id}">{$v.name}</a>)
+									(<a href="?m=netdevinfo&id={$customer_netdev_id}&ip={$v.id}">{$v.name|escape}</a>)
 									<br>
 								{foreachelse}
 									&mdash;

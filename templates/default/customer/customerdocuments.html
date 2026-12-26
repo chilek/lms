@@ -83,7 +83,7 @@
 					<div class="lms-ui-tab-table-wrapper col-4">
 						<div class="lms-ui-tab-table-wrapper col-2">
 							<div class="lms-ui-tab-table-column number"
-								{if $doc.description} {tip text=$doc.description}{/if}>
+								{if $doc.description} {tip text=$doc.description|escape|escape}{/if}>
 								<strong>{number number=$doc.number template=$doc.template customerid=$customerinfo.id time=$doc.cdate}</strong>
 							</div>
 							<div class="lms-ui-tab-table-column creation-date">
@@ -110,7 +110,7 @@
 
 					<div class="lms-ui-tab-table-wrapper col-3">
 						<div class="lms-ui-tab-table-column title">
-							{$doc.title|truncate:40:"&hellip;":true}
+							{$doc.title|trunescape:40}
 						</div>
 						<div class="lms-ui-tab-table-column description">
 							{if $doc.description}

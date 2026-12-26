@@ -151,6 +151,12 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         $ids = $LMS->GetDocumentsForBalanceRecords($ids, array(DOC_DNOTE));
     }
 
+    $ids = array_values(array_filter($ids, [$LMS, 'checkUserDocumentPermission']));
+    if (empty($ids)) {
+        $SESSION->close();
+        die;
+    }
+
     $layout['pagetitle'] = trans('Debit Notes');
 
     sort($ids);
@@ -203,6 +209,7 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         . ' ORDER BY CEIL(d.cdate/86400), d.id',
         array($_GET['from'], $_GET['to'], DOC_DNOTE)
     );
+    $ids = array_values(array_filter($ids ?: [], [$LMS, 'checkUserDocumentPermission']));
 
     if (!$ids) {
         $SESSION->close();

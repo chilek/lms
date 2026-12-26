@@ -43,6 +43,10 @@ function update_netlink_properties($id, $devid, $link)
         }
         $LMS->SetNetDevLinkType($id, $devid, $link);
     } else {
+        $devid = intval($devid);
+        if (!$LMS->NodeExists($devid)) {
+            return $result;
+        }
         $res = $LMS->ValidateNodeLink($devid, $link);
         if (is_string($res)) {
             $result->script("$('[name=\"port\"]').addClass('lms-ui-error').removeAttr('data-tooltip').attr('title', '" . $res . "');");
@@ -112,7 +116,7 @@ function update_netlink_properties($id, $devid, $link)
             . ($link['technology'] ? trans("Link technology:") . ' ' . $LINKTECHNOLOGIES[$link['type']][$link['technology']] . '<br>' : '')
             . trans("Link speed:") . ' ' . $LINKSPEEDS[$link['speed']]
             . (empty($link['routetype']) ? '' : '<p class=&quot;lms-ui-route-type&quot;>' . trans('Duct type:') . ' ' . $NETWORK_DUCT_TYPES[$link['routetype']] . '</p>')
-            . (empty($foreign_entity) ? '' : '<p class=&quot;lms-ui-foreign-entity&quot;>' . trans('Foreign entity:') . ' ' . $foreign_entity . '</p>')
+            . (empty($foreign_entity) ? '' : '<p class=&quot;lms-ui-foreign-entity&quot;>' . trans('Foreign entity:') . ' ' . htmlspecialchars(htmlspecialchars($foreign_entity)) . '</p>')
             . '</span>"></i>';
 
     $link['typename'] = $LINKTYPES[$link['type']];
@@ -176,6 +180,8 @@ $isnetlink = isset($_GET['isnetlink']) ? intval($_GET['isnetlink']) : 0;
 
 if ($isnetlink) {
     $link = $LMS->GetNetDevLinkType($id, $devid);
+} elseif (!$LMS->NodeExists($devid)) {
+    access_denied();
 } else {
     $link = $LMS->GetNodeLinkType($id, $devid);
 }

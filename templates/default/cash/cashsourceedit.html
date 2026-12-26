@@ -23,7 +23,7 @@
 				<strong>{trans("Name")}</strong>
 			</td>
 			<td>
-				<input type="text" size="40" name="sourceedit[name]" value="{$sourceedit.name}" form="sourceedit" required
+				<input type="text" size="40" name="sourceedit[name]" value="{$sourceedit.name|escape}" form="sourceedit" required
 					{tip text="Enter source name" trigger="name" bold=1}>
 			</td>
 		</tr>
@@ -37,7 +37,7 @@
 				<strong>{trans("Bank account:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="sourceedit[account]" value="{$sourceedit.account}" size="45"
+				<input type="text" name="sourceedit[account]" value="{$sourceedit.account|escape}" size="45"
 					form="sourceedit"
 					{tip text="Enter main bank account number (optional)" trigger="account"}>
 			</td>

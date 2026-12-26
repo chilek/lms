@@ -25,7 +25,8 @@
  */
 
 if (isset($_GET['nodegroups'])) {
-    $nodegroups = $LMS->GetNodeGroupNamesByNode(intval($_GET['id']));
+    $nodeid = intval($_GET['id'] ?? 0);
+    $nodegroups = $LMS->NodeExists($nodeid) ? $LMS->GetNodeGroupNamesByNode($nodeid) : [];
 
     $SMARTY->assign('nodegroups', $nodegroups);
     $SMARTY->assign('total', count($nodegroups));
@@ -100,7 +101,7 @@ if ($nodeinfo['netdev'] == 0) {
     $netdevices = $LMS->GetNetDev($nodeinfo['netdev']);
 }
 
-$layout['pagetitle'] = trans('Node Info: $a', $nodeinfo['name']);
+$layout['pagetitle'] = trans('Node Info: $a', htmlspecialchars($nodeinfo['name']));
 
 $nodeinfo['projectname'] = trans('none');
 if ($nodeinfo['invprojectid']) {

@@ -96,7 +96,7 @@
 							{if isset($nodeassignments[$node.id])}
 								({foreach $nodeassignments[$node.id] as $assignment}<a href="?m=customerassignmentedit&id={$assignment.id}"><span
 										class="lms-ui-ignore-target-url{if ($assignment.dateto < $smarty.now && $assignment.dateto) || ($assignment.liabilityid && $assignment.at < $smarty.now && $assignment.at > 365)} blend{elseif ($assignment.datefrom > $smarty.now && $assignment.datefrom && $assignment.period) && !($assignment.suspended)} alertblend{elseif ($assignment.suspended)}suspended{/if}
-										{if !$assignment.commited} lms-ui-assignment-not-commited{/if}">{$assignment.name}</span></a>{if !$assignment@last}, {/if}{/foreach})
+										{if !$assignment.commited} lms-ui-assignment-not-commited{/if}">{$assignment.name|escape}</span></a>{if !$assignment@last}, {/if}{/foreach})
 							{/if}
 							{if $node.location}<BR>
 								<span class="nobr lms-ui-ignore-target-url">
@@ -117,7 +117,7 @@
 						{if $ewx}
 							<div class="lms-ui-tab-table-column channel">
 								{if $node.channelname}
-									<a href="?m=ewxchinfo&amp;id={$node.channelid}">{$node.channelname|truncate:30:"&hellip;":true}</a>
+									<a href="?m=ewxchinfo&amp;id={$node.channelid}">{$node.channelname|trunescape:30:"&hellip;":true}</a>
 								{elseif $node.channelid}
 									{if !$node.cid}
 										<a href="?m=ewxchinfo&amp;id=0">[{trans("default")}]</a>
@@ -176,9 +176,9 @@
 										{/strip}{/capture}
 										{hint icon="info" class="lms-ui-ignore-target-url" text=$hint_text}
 									{/if}
-									<A href="?m=netinfo&id={$node.netid}">{$node.netname|truncate:"20":"&hellip;":true}</A>
+									<A href="?m=netinfo&id={$node.netid}">{$node.netname|trunescape:20}</A>
 									{if $node.network_pub}
-										(<A href="?m=netinfo&id={$node.network_pub.id}">{$node.network_pub.name|truncate:"20":"&hellip;":true}</A>)
+										(<A href="?m=netinfo&id={$node.network_pub.id}">{$node.network_pub.name|trunescape:20}</A>)
 									{/if}
 								</strong>
 							</div>
@@ -193,7 +193,7 @@
 					{button type="link" href="?m=nodewarn&id={$node.id}"
 						icon="{if $node.warning}warnon{else}warnoff{/if}"
 						tip="{if $node.warning}Disable notice{else}Enable notice{/if}"}
-					<input type="hidden" value="{$node.name}">
+					<input type="hidden" value="{$node.name|escape}">
 					{button type="link" class="delete-node" href="?m=nodedel&id={$node.id}" icon="delete" tip="Delete"}
 					{button type="link" href="?m=nodeadd&ownerid={$customerinfo.id}&premac[]={$node.mac|replace:",":"&premac[]="}&prename={t a=$node.name}$a_clone{/t}{if $node.address_id}&pre_address_id={$node.address_id}{/if}"
 						icon="clone" tip="Clone"}
@@ -231,7 +231,7 @@
 				<SELECT SIZE="1" id="groupselect">
 					{foreach $allnodegroups as $nodegroup}
 						<OPTION value="{$nodegroup.id}"{if $listdata.nodegroup == $nodegroup.id} selected{/if}>
-							{$nodegroup.name|truncate:30:"&hellip;":true}
+							{$nodegroup.name|trunescape:30}
 						</OPTION>
 					{/foreach}
 				</SELECT>

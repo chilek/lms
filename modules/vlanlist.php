@@ -35,6 +35,11 @@ $params['orderby'] = $_GET['orderby'] ?? null;
 $vlanlist = $LMS->GetVlanList($params);
 $netnodelist = $LMS->GetNetNodes();
 
+if (in_array($action, ['add', 'modify', 'delete'], true)
+    && !AccessRights::getInstance()->checkRights('netedit', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
 switch ($action) {
     case 'add':
         if (!empty($addvlan['vlanid'])) {
@@ -44,6 +49,9 @@ switch ($action) {
         break;
     case 'modify':
         $vlaninfo = $LMS->GetVlanInfo($id);
+        if (empty($vlaninfo)) {
+            access_denied();
+        }
         $SMARTY->assign('vlaninfo', $vlaninfo);
         if (!empty($id) && isset($addvlan)) {
             $addvlan['id'] = $id;
@@ -53,6 +61,9 @@ switch ($action) {
         break;
     case 'delete':
         if (!empty($id)) {
+            if (!$LMS->GetVlanInfo($id)) {
+                access_denied();
+            }
             $LMS->DeleteVlan($id);
             $SESSION->redirect('?m=vlanlist');
         }

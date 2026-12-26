@@ -83,8 +83,8 @@
     <TBODY>
 	{foreach $queues as $queue}
 	<TR class="highlight lms-ui-resource{if $queue.deleted == 1 && $queue.deltime != 0}-deleted{elseif $queue.delcount != 0 && (ConfigHelper::checkPrivilege('helpdesk_advanced_operation'))}-partly-deleted{else}{/if}"
-		data-target-url="?m=rtqueueview&id={$queue.id}" data-name="{$queue.name}"
-		data-popup-menu-title="{t a=$queue.name}Queue $a{/t}">
+		data-target-url="?m=rtqueueview&id={$queue.id}" data-name="{$queue.name|escape}"
+		data-popup-menu-title="{t a=$queue.name|escape}Queue $a{/t}">
 		<TD class="nobr bold">
 		{if $queue.critical != 0}
 			{icon name="critical"}
@@ -97,14 +97,14 @@
 		{/if}
 		</TD>
 		<TD class="bold">
-			{$queue.name}
+			{$queue.name|escape}
 		</TD>
 		<TD>
 			{if $queue.description}
 				{icon name="description" label=$queue.description}
 			{/if}
 		<TD>
-			<A HREF="mailto:{$queue.email}">{$queue.email}</A>
+			<A HREF="mailto:{$queue.email|escape}">{$queue.email|escape}</A>
 		</TD>
 		<TD class="text-center nobr">
 			{$queue.new|default:0}
@@ -172,21 +172,21 @@
 	<script>
 		$('.delete-rtqueue').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;
 		});
 		$('.restore-rtqueue').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;
 		});
 		$('.remove-rtqueue').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

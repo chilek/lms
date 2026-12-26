@@ -33,7 +33,7 @@ if (!$p || $p == 'main') {
 }
 
 if (isset($_GET['netdevid'])) {
-    $netdevid = $_GET['netdevid'];
+    $netdevid = intval($_GET['netdevid']);
 }
 
 if (isset($_POST['searchnetdev']) && $_POST['searchnetdev']) {
@@ -57,7 +57,7 @@ if (isset($_POST['searchnetdev']) && $_POST['searchnetdev']) {
         foreach ($netdevices as $k => $nd) {
             $netdevices[$k]['ports'] = $nd['ports'] - $LMS->CountNetDevLinks($nd['id']);
 
-            if (!empty($nd['ownerid']) && empty($nd['address_id'])) {
+            if (!empty($nd['ownerid']) && empty($nd['address_id']) && $LMS->checkUserCustomerPermission($nd['ownerid'])) {
                 $netdevices[$k]['location'] = $LMS->getAddressForCustomerStuff($nd['ownerid']);
             }
         }

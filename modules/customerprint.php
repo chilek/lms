@@ -125,10 +125,10 @@ switch ($type) {
 
         $param_labels = array();
         if ($_POST['network']) {
-            $param_labels[] = trans('Network: $a', $LMS->GetNetworkName($_POST['network']));
+            $param_labels[] = trans('Network: $a', htmlspecialchars($LMS->GetNetworkName($_POST['network'])));
         }
         if ($_POST['customergroup']) {
-            $param_labels[] = trans('Group: $a', $LMS->CustomergroupGetName($_POST['customergroup']));
+            $param_labels[] = trans('Group: $a', htmlspecialchars($LMS->CustomergroupGetName($_POST['customergroup'])));
         }
         $layout['pagetitle'] = trans(
             '$a Customer List $b',
@@ -207,7 +207,7 @@ switch ($type) {
 
         $layout['pagetitle'] = trans(
             'Customer $a Balance Sheet ($b to $c)',
-            $LMS->GetCustomerName($_POST['customer']),
+            htmlspecialchars($LMS->GetCustomerName($_POST['customer'])),
             ($from ?: ''),
             $to
         );
@@ -298,7 +298,7 @@ switch ($type) {
                     WHERE a.customerid = c.id AND t.type = ? AND vna.number_id = n.id
                 )'
                 . (empty($customergroups) ? '' : ' AND EXISTS (SELECT 1 FROM vcustomerassignments ca WHERE ca.customerid = c.id AND ca.customergroupid IN (' . implode(',', $customergroups) . '))')
-            . ' GROUP BY c.id, c.lastname, c.name
+            . ' AND c.id IN (SELECT id FROM customerview) GROUP BY c.id, c.lastname, c.name
             ORDER BY c.lastname, c.name ASC',
             'id',
             array($division, CTYPES_PRIVATE, CSTATUS_CONNECTED, SERVICE_PHONE)

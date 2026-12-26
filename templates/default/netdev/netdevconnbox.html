@@ -93,9 +93,9 @@
 									<strong>
 										{$netdevice.name|escape}
 										{if $netdevice.producer}
-											/ {$netdevice.producer}
+											/ {$netdevice.producer|escape}
 											{if !empty($netdevice.model)}
-												/ {$netdevice.model}
+												/ {$netdevice.model|escape}
 											{/if}
 										{/if}
 									</strong>
@@ -115,14 +115,14 @@
 									{icon name="netnode" class="fa-fw"}
 									<a name="{$netdevice.netnodeid}">
 										<strong>
-											{$netdevice.netnodename}
+											{$netdevice.netnodename|escape}
 										</strong>
 									</a>
 								{/if}
 							</div>
 							<div class="lms-ui-tab-table-column location" data-target-url="?m=netdevinfo&id={$netdevice.id}">
 								{if $netdevice.location}
-									{$netdevice.location}
+									{$netdevice.location|escape}
 									{icon name="location" class="fa-fw"}
 									{if $netdevice.borough_name}
 										({$netdevice.state_name} / {$netdevice.district_name} / {$_BOROUGHTYPES[$netdevice.borough_type]} {$netdevice.borough_name})
@@ -192,7 +192,7 @@
 											{/if}
 											{if !empty($netdevice.foreignentity)}
 												<p class="lms-ui-foreign-entity">
-													{trans("Foreign entity:")} {$netdevice.foreignentity}
+													{trans("Foreign entity:")} {$netdevice.foreignentity|escape|escape}
 												</p>
 											{/if}
 									{/strip}{/capture}
@@ -249,17 +249,17 @@
 										form="connect-form">
 										{foreach $restnetdevlist as $dev}
 											{capture assign="netdevname"}{strip}
-												{$dev.name}
+												{$dev.name|escape}
 												{if $dev.producer}
 													&nbsp;(
-													{$dev.producer}
+													{$dev.producer|escape}
 													{if $dev.model}
-														&nbsp;{$dev.model}
+														&nbsp;{$dev.model|escape}
 													{/if}
 													)
 												{/if}
 												{if $dev.location}
-													/ {$dev.location}
+													/ {$dev.location|escape}
 												{/if}
 											{/strip}{/capture}
 											<option value="{$dev.id}"{if $connect.id == $dev.id} selected{/if}>{strip}
@@ -323,7 +323,7 @@
 									form="connect-form">
 									<OPTION value="0">{trans("— none —")}</OPTION>
 									{foreach $netdev.radiosectors as $radiosector}
-										<OPTION value="{$radiosector.id}"{if $radiosector.id == $netlinkdstradiosector} selected{/if}>{$radiosector.name}</OPTION>
+										<OPTION value="{$radiosector.id}"{if $radiosector.id == $netlinkdstradiosector} selected{/if}>{$radiosector.name|escape}</OPTION>
 									{/foreach}
 								</SELECT>
 
@@ -397,11 +397,11 @@
 									</span>
 									<select name="foreignentity" id="devlink-foreignentity" class="lms-ui-combobox"
 										form="connect-form"
-										data-value="{if $devlinkforeignentity}{$devlinkforeignentity}{/if}">
+										data-value="{if $devlinkforeignentity}{$devlinkforeignentity|escape}{/if}">
 										{foreach $foreign_entities as $foreign_entity}
 											<option value="{$foreign_entity.id|escape}"
 												{if $foreign_entity.name == $devlinkforeignentity} selected{/if}
-												>{$foreign_entity.name}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
+												>{$foreign_entity.name|escape}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
 										{/foreach}
 									</select>
 								</label>

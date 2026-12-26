@@ -48,8 +48,9 @@ if (isset($_GET['promotionid'])) {
 }
 if (file_exists($file)) {
     if (isset($_GET['thumbnail']) && ($width = intval($_GET['thumbnail'])) > 0
-        && class_exists('Imagick') && strpos($attachment['contenttype'], 'image/') === 0) {
-        $imagick = new \Imagick($file);
+        && class_exists('Imagick') && strpos($attachment['contenttype'], 'image/') === 0
+        && ($imageFormat = Utils::getRasterImageFormat($file))) {
+        $imagick = new \Imagick($imageFormat . ':' . $file);
         $imagick->scaleImage($width, 0);
         header('Content-Type: ' . $attachment['contenttype']);
         header('Cache-Control: private');

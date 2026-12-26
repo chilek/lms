@@ -140,7 +140,7 @@
 			{/if}
 		</TD>
 		<TD class="bold text-right nobr">
-			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type}{/if}"}
+			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type|escape:"url"}{/if}"}
 		</TD>
 	</TR>
 	<TR>
@@ -168,7 +168,7 @@
 				<SELECT SIZE="1" NAME="p" ONCHANGE="document.choosefilter.submit();">
 					<OPTION value="0"{if !$listdata.promotionid} SELECTED{/if}>{trans("— all —")}</OPTION>
 					{section name=promotions loop=$promotions}
-					<OPTION value="{$promotions[promotions].id}" {if $listdata.promotionid == $promotions[promotions].id} SELECTED {/if}>{$promotions[promotions].name|truncate:50:"&hellip;":true}</OPTION>
+					<OPTION value="{$promotions[promotions].id}" {if $listdata.promotionid == $promotions[promotions].id} SELECTED {/if}>{$promotions[promotions].name|trunescape:50}</OPTION>
 					{/section}
 				</SELECT>
 				{trans("Status:")}
@@ -227,10 +227,10 @@
     </THEAD>
     <TBODY>
 	{foreach $tarifflist as $tariff}
-	<TR class="highlight{if $tariff.disabled == 1 && !$listdata.state} blend{/if}" data-target-url="?m=tariffinfo&id={$tariff.id}" data-name="{$tariff.name}">
+	<TR class="highlight{if $tariff.disabled == 1 && !$listdata.state} blend{/if}" data-target-url="?m=tariffinfo&id={$tariff.id}" data-name="{$tariff.name|escape}">
 		<TD>
 			{icon name="money"}
-			<a href="?m=tariffinfo&id={$tariff.id}"><B>{$tariff.name}</B></a>
+			<a href="?m=tariffinfo&id={$tariff.id}"><B>{$tariff.name|escape}</B></a>
 
 			{if ($tariff.flags & $smarty.const.TARIFF_FLAG_ALL_REWARD_PENALTY_FLAGS) > 0}
 				{capture assign="reward_flags"}
@@ -267,7 +267,7 @@
 			<BR>
 			{if $tariff.description}
 				{icon name="info"}
-				{$tariff.description}
+				{$tariff.description|escape}
 			{/if}
 			{if !empty($tariff.tags)}
 			<br>
@@ -403,7 +403,7 @@
 	<script>
 		$('.delete-tariff').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete tariff '$a'?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete tariff '$a'?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('data-href');
 			});
 			return false;

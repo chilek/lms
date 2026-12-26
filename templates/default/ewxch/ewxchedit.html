@@ -10,7 +10,7 @@
 	<TR COLSPAN="2">
 		<TD WIDTH="1%" NOWRAP><IMG SRC="img/channel.gif" ALT=""> <B>{trans("Channel name:")}</B></TD>
 		<TD>
-			<INPUT TYPE="TEXT" NAME="channel[name]" VALUE="{$channel.name}" SIZE="30" {tip text="Enter channel name" trigger="name"}>
+			<INPUT TYPE="TEXT" NAME="channel[name]" VALUE="{$channel.name|escape}" SIZE="30" {tip text="Enter channel name" trigger="name"}>
 			<B>({$channel.id|string_format:"%04d"})</B>
 		</TD>
 	</TR>

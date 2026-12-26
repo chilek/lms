@@ -170,7 +170,7 @@ if ($iplist)
     		$line =~ s/^\s+//;
 	        $line =~ s/\s+$//;
 
-    		$dbase->do("UPDATE nodes SET lastonline=$utsfmt WHERE ipaddr=INET_ATON('$line')");
+		$dbase->do("UPDATE nodes SET lastonline=$utsfmt WHERE ipaddr=INET_ATON(?)", undef, $line);
     		
 		print "$line\n" if not $quiet;
 	}
@@ -179,8 +179,8 @@ else
 {
 	foreach my $network (@networks)
 	{
-		my $dbq = $dbase->prepare("SELECT name, interface, INET_NTOA(address) AS address, mask FROM networks WHERE UPPER(name) = UPPER('$network')");
-		$dbq->execute();
+		my $dbq = $dbase->prepare("SELECT name, interface, INET_NTOA(address) AS address, mask FROM networks WHERE UPPER(name) = UPPER(?)");
+		$dbq->execute($network);
 
 		if(my $row = $dbq->fetchrow_hashref())
 		{

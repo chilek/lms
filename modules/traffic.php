@@ -77,7 +77,7 @@ function Traffic($from = 0, $to = 0, $net = 0, $customerid = 0, $order = '', $li
 			    sum(upload) as upload, sum(download) as download 
 		    FROM stats 
 		    LEFT JOIN nodes ON stats.nodeid = nodes.id 
-		    WHERE '
+		    WHERE (ownerid IS NULL OR ownerid IN (SELECT id FROM customerview)) AND '
             .$dt
             .$net
             .($customerid ? ' AND ownerid = '.intval($customerid) : '')
@@ -229,6 +229,10 @@ switch ($bar) {
         } elseif (strpos($to, '/') !== false) {
             $to = strtotime($to);
         }
+
+        $from = intval($from);
+        $to = intval($to);
+        $net = intval($net);
 
         $SMARTY->assign('datefrom', $from);
         $SMARTY->assign('dateto', $to);

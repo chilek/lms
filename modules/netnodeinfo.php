@@ -30,7 +30,7 @@ $SESSION->add_history_entry();
 
 $result = $LMS->GetNetNode($id);
 
-$layout['pagetitle'] = trans('Net Device Node Info: $a', $result['name']);
+$layout['pagetitle'] = trans('Net Device Node Info: $a', htmlspecialchars($result['name']));
 
 if (!$result) {
     $SESSION->redirect('?m=netnodelist');
@@ -75,7 +75,7 @@ $netdevlist = $DB->GetAll(
 );
 if (!empty($netdevlist)) {
     foreach ($netdevlist as &$netdev) {
-        if (!$netdev['location'] && $netdev['ownerid']) {
+        if (!$netdev['location'] && $netdev['ownerid'] && $LMS->checkUserCustomerPermission($netdev['ownerid'])) {
             $netdev['location'] = $LMS->getAddressForCustomerStuff($netdev['ownerid']);
         }
     }

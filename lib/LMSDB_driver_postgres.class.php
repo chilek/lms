@@ -108,8 +108,7 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             $this->_loaded = true;
         } else {
             $this->_error = true;
-            $lastError = error_get_last();
-            $this->_connection_error = $lastError['message'] ?? 'PostgreSQL connection failed';
+            $this->_connection_error ??= 'PostgreSQL connection failed';
         }
 
         return $this->_dblink;
@@ -251,20 +250,23 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
 
     public function _quote_value($input)
     {
-        if ($input === null) {
-            return 'NULL';
-        } elseif (gettype($input) == 'string') {
-            if (strpos($input, '?') !== false) {
-                $input = ltrim(@pg_escape_literal($this->_dblink, $input));
-                return ($input[0] === 'E' ? '' : 'E') . str_replace('?', '\u003f', $input);
-            } else {
-                return '\'' . @pg_escape_string($this->_dblink, $input) . '\'';
-            }
-        } elseif (is_array($input)) {
-            return $this->_quote_array($input);
-        } else {
-            return $input;
+        if (!is_string($input)) {
+            return parent::_quote_value($input);
         }
+
+        $literal = @pg_escape_literal($this->_dblink, $input);
+        if ($literal === false) {
+            throw new RuntimeException('Unable to quote PostgreSQL text value.');
+        }
+
+        // libpq may put a space before the E prefix of an escape string.
+        $literal = ltrim($literal);
+        if (!str_contains($input, '?')) {
+            return $literal;
+        }
+
+        // Keep literal question marks out of the LMS placeholder parser.
+        return ($literal[0] === 'E' ? '' : 'E') . str_replace('?', '\u003f', $literal);
     }
 
     /**
@@ -425,21 +427,23 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_groupconcat($field, $separator = ',', $distinct = false)
     {
+        $separator = $this->_quote_value((string) $separator);
         if ($distinct === false) {
-            return 'array_to_string(array_agg(' . $field . '), \'' . $separator . '\')';
+            return 'array_to_string(array_agg(' . $field . '), ' . $separator . ')';
         } else {
-            return 'array_to_string(array_agg(DISTINCT ' . $field . '), \'' . $separator . '\')';
+            return 'array_to_string(array_agg(DISTINCT ' . $field . '), ' . $separator . ')';
         }
     }
 
     /**
      * Sets connection encoding.
      *
-     * @param string $name Connection name
+     * @param string $name Client encoding
+     * @return bool
      */
     public function _driver_setencoding($name)
     {
-        $this->Execute('SET NAMES ?', array($name));
+        return pg_set_client_encoding($this->_dblink, $name) === 0;
     }
 
     /**

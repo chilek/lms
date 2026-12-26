@@ -393,7 +393,7 @@
 							<div class="valign-middle">
 								<input type="text" {if empty($unsecure_pin_validity)} required{/if}
 									name="customerdata[pin]" size="{$pin_max_size}"
-									value="{if $customerinfo.pin && (empty($unsecure_pin_validity) || !$customerinfo.secure_pin)}{$customerinfo.pin}{/if}" {tip trigger="pin"}>
+									value="{if $customerinfo.pin && (empty($unsecure_pin_validity) || !$customerinfo.secure_pin)}{$customerinfo.pin|escape}{/if}" {tip trigger="pin"}>
 								{button type="link" icon="next" id="randomize" tip="Generate PIN"}
 								{hint text=$pin_tip}
 							</div>
@@ -442,7 +442,7 @@
 														</label>
 														<label class="identity-document-property">
 															<span>{trans("Expires")}</span>
-															<input type="text" value="{if $customerinfo.icexpires > 0}{$customerinfo.icexpires}{/if}"
+															<input type="text" value="{if $customerinfo.icexpires > 0}{$customerinfo.icexpires|escape}{/if}"
 																name="customerdata[icexpires]" size="10" id="icexpires"
 																class="lms-ui-date lms-ui-date-unix"
 																{tip trigger="icexpires"}
@@ -472,9 +472,9 @@
 													{$disabled = true}
 												{/if}
 												{if !$disabled}
-													<input type="hidden" name="customerdata[oldssn]" value="{$ssn}">
+													<input type="hidden" name="customerdata[oldssn]" value="{$ssn|escape}">
 												{/if}
-												<input type="text" name="customerdata[ssn]" value="{$ssn}" size="30"
+												<input type="text" name="customerdata[ssn]" value="{$ssn|escape}" size="30"
 													data-type="ssn"
 													{tip trigger="ssn" class="customer-sensitive-data"}
 													{if $disabled} disabled{/if}>
@@ -490,7 +490,7 @@
 									<tr>
 										<td>{trans("TEN")}</td>
 										<td>
-											<input type="text" name="customerdata[ten]" value="{$customerinfo.ten}" size="30"
+											<input type="text" name="customerdata[ten]" value="{$customerinfo.ten|escape}" size="30"
 												{tip trigger="ten"}>
 											{if $customerinfo.tenwarning}
 												<input type="hidden" name="customerdata[tenwarning]" value="1">
@@ -506,7 +506,7 @@
 									<tr>
 										<td>{trans("REGON")}</td>
 										<td>
-											<input type="text" value="{$customerinfo.regon}" name="customerdata[regon]" size="30"
+											<input type="text" value="{$customerinfo.regon|escape}" name="customerdata[regon]" size="30"
 												{tip trigger="regon"}>
 											{button type="link" icon="division" class="gusapi-button"
 												data_type=Utils::GUS_REGON_API_SEARCH_TYPE_REGON
@@ -543,7 +543,7 @@
 												{hint content="Enter National Court Register / Register of Business Entities Number (optional)"}
 											</span>
 											<span>
-												<input type="text" value="{$customerinfo.rbe}" name="customerdata[rbe]" size="30"
+												<input type="text" value="{$customerinfo.rbe|escape}" name="customerdata[rbe]" size="30"
 													{tip trigger="rbe"}>
 												{button type="link" icon="division" class="gusapi-button"
 													data_type=Utils::GUS_REGON_API_SEARCH_TYPE_RBE
@@ -610,7 +610,7 @@
 										</div>
 										<div class="valign-middle nobr cutoffstop">
 											<input type="text" name="customerdata[cutoffstop]" id="cutoffstop"
-												{if $customerinfo.cutoffstopindefinitely}style="display: none;"{elseif $customerinfo.cutoffstop}value="{$customerinfo.cutoffstop}"{/if}
+												{if $customerinfo.cutoffstopindefinitely}style="display: none;"{elseif $customerinfo.cutoffstop}value="{$customerinfo.cutoffstop|escape}"{/if}
 												size="10" {tip class="lms-ui-date" trigger="cutoffstop"}>
 											{day_selection elem="#cutoffstop" days="3,7,10,14"}
 										</div>

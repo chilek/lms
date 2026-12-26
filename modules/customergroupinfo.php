@@ -46,7 +46,7 @@ $customergroup = $LMS->CustomergroupGet($id, $membersnetid ?? 0);
 $customers = $LMS->GetCustomerWithoutGroupNames($id, $othersnetid ?? 0);
 $customerscount = empty($customers) ? 0 : count($customers);
 
-$layout['pagetitle'] = trans('Group Info: $a', $customergroup['name']);
+$layout['pagetitle'] = trans('Group Info: $a', htmlspecialchars($customergroup['name']));
 
 $SESSION->add_history_entry();
 

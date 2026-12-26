@@ -16,7 +16,7 @@
 	<TR>
 		<TD colspan="3" class="bold">
 			{icon name="document"}
-			{trans("Name:")} {$documenttype.name}
+			{trans("Name:")} {$documenttype.name|escape}
 		</TD>
 	</TR>
 	</THEAD>
@@ -53,7 +53,7 @@
 						<tr class="highlight lms-ui-row-all-check{if empty($userrights.access)} blend{/if}"
 							{if empty($userrights.access) && $hide_disabled_users} style="display: none;"{/if}>
 							<td>
-								<A href="?m=userinfo&id={$userid}">{$userrights.rname|escape} ({$userrights.login})</A>
+								<A href="?m=userinfo&id={$userid}">{$userrights.rname|escape} ({$userrights.login|escape})</A>
 							</td>
 							{foreach $_DOCRIGHTS as $right => $label}
 								<td class="text-center nobr">

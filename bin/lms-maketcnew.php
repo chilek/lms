@@ -77,7 +77,8 @@ $host = isset($options['host']) ? mb_strtoupper($options['host']) : null;
 
 $existing_networks = $DB->GetCol(
     "SELECT n.name FROM networks n"
-    . ($host ? " JOIN hosts h ON h.id = n.hostid WHERE UPPER(h.name) = '" . $host . "'" : '')
+    . ($host ? " JOIN hosts h ON h.id = n.hostid WHERE UPPER(h.name) = ?" : ''),
+    $host ? [$host] : []
 );
 
 if ($host && empty($existing_networks)) {
@@ -107,8 +108,9 @@ $networks = $DB->GetAllByKey(
         interface,
         snat
     FROM networks"
-    . (empty($networks) ? '' : " WHERE UPPER(name) IN ('" . implode("','", array_map('mb_strtoupper', $networks)) . "')"),
-    'id'
+    . (empty($networks) ? '' : " WHERE UPPER(name) IN ?"),
+    'id',
+    empty($networks) ? [] : [array_map('mb_strtoupper', $networks)]
 );
 
 // customer groups
@@ -119,7 +121,7 @@ if (empty($customergroups)) {
 } else {
     $customerids = $DB->GetCol("SELECT DISTINCT a.customerid FROM vcustomerassignments a
 		JOIN customergroups g ON g.id = a.customergroupid
-		WHERE UPPER(g.name) IN ('" . implode("','", array_map('mb_strtoupper', $customergroups)) . "')");
+		WHERE UPPER(g.name) IN ?", [array_map('mb_strtoupper', $customergroups)]);
 }
 
 // nodes

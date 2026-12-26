@@ -38,7 +38,7 @@
 								<TD style="width: 1%;" class="bold nobr">
 									{icon name="subject" label="Subject"}
 								</TD>
-								<TD style="width: 99%;" class="nobr" {tip text=$ticket.subject|escape}>
+								<TD style="width: 99%;" class="nobr" {tip text=$ticket.subject|escape|escape}>
 									{$ticket.subject|trunescape:50}
 								</TD>
 							</TR>
@@ -62,7 +62,7 @@
 								</TD>
 							</TR>
 							{/if}
-							{if $ticket.customerid}
+							{if $ticket.customerid && !empty($ticket.customername)}
 							<TR>
 								<TD style="width: 1%;" class="bold nobr">
 									{icon name="customer" label="Customer"}
@@ -79,11 +79,11 @@
 								</TD>
 								<TD style="width: 99%;" class="nobr">
 									{if $ticket.requestor_userid}
-										<A href="?m=userinfo&id={$ticket.requestor_userid}">{$ticket.requestor_username}</A>
+										<A href="?m=userinfo&id={$ticket.requestor_userid}">{$ticket.requestor_username|escape}</A>
 									{else}
 										{$ticket.requestor_name|escape}
 										{if $ticket.requestor_mail}
-											<br><A href="mailto:{$ticket.requestor_mail}">{$ticket.requestor_mail|escape}</A>
+											<br><A href="mailto:{$ticket.requestor_mail|escape}">{$ticket.requestor_mail|escape}</A>
 										{/if}
 										{if $ticket.requestor_phone}
 											<br>
@@ -155,7 +155,7 @@
 								<TD style="width: 99%;" class="nobr">
 									{foreach $ticket.categories as $tc}
 										<a href="?m=rtqueueview&persistent-filter=-1&catid={$tc.categoryid}&o=lastmodified,desc">
-											<div class="lms-ui-category-label" style="{$tc.style}">{$tc.name}</div>
+											<div class="lms-ui-category-label" style="{$tc.style}">{$tc.name|escape}</div>
 										</a>
 									{/foreach}
 								</TD>
@@ -171,7 +171,7 @@
 								</TD>
 								<TD style="width: 99%;">
 									{if $ticket.owner}
-									<A href="?m=userinfo&id={$ticket.owner}">{$ticket.ownername}</A>
+									<A href="?m=userinfo&id={$ticket.owner}">{$ticket.ownername|escape}</A>
 									{else}
 									{trans("none")}
 									{/if}
@@ -183,7 +183,7 @@
 								</TD>
 								<TD style="width: 99%;">
 									{if $ticket.verifierid}
-									<A href="?m=userinfo&id={$ticket.verifierid}">{$ticket.verifier_username}</A>
+									<A href="?m=userinfo&id={$ticket.verifierid}">{$ticket.verifier_username|escape}</A>
 									{else}
 									{trans("none")}
 									{/if}
@@ -209,15 +209,15 @@
 									{icon name="queue" label="Queue"}
 								</TD>
 								<TD style="width: 99%;">
-									<A href="?m=rtqueueview&amp;id={$ticket.queueid}">{$ticket.queuename}</A>
+									<A href="?m=rtqueueview&amp;id={$ticket.queueid}">{$ticket.queuename|escape}</A>
 									{if empty($favorite_queues)}
 										{button type="link" icon="next" disabled=true tip="No favorite queues defined (check 'rt.favorite_queues' configuration setting)"}
 									{else}
 										{foreach $favorite_queues as $queueid => $name}
 										{if $queueid != $ticket.queueid}
-											{button type="link" icon="next" tip=trans('Move ticket to queue $a', $name)
+											{button type="link" icon="next" tip=trans('Move ticket to queue $a', $name|escape|escape)
 												data_href="?m=rtticketedit&action=queuechange&id={$ticket.ticketid}&queueid=$queueid"
-												data_confirmation_text=trans('Are you sure, you want to move ticket to $a?', $name)
+												data_confirmation_text=trans('Are you sure, you want to move ticket to $a?', $name|escape|escape)
 											}
 										{/if}
 										{/foreach}
@@ -354,7 +354,7 @@
 								</TD>
 								<TD>
 									<a href="?m=nodeinfo&id={$ticket.nodeid}">
-										{$ticket.node_name} ({$ticket.nodeid})
+										{$ticket.node_name|escape} ({$ticket.nodeid})
 									</a>
 								</TD>
 							</TR>
@@ -552,7 +552,7 @@
 				<a href="?m=customerinfo&amp;id={$ticket.customerid}">{icon name="customer" class="lms-ui-sortable-handle" label=$customerinfo.customername}</a>
 			</TD>
 			<TD style="width: 1%;" class="dark nobr">
-				{icon name="home"} {$customerinfo.address} &nbsp;{$customerinfo.zip} {$customerinfo.city}
+				{icon name="home"} {$customerinfo.address|escape} &nbsp;{$customerinfo.zip|escape} {$customerinfo.city|escape}
 				{if $customerinfo.phone}
 					<a class="phone_number" href="tel:{$customerinfo.phone|escape}">
 						{icon name="phone"}
@@ -564,7 +564,7 @@
 			</TD>
 			<TD style="width: 98%;" class="dark text-right red bold">
 				{if $customerinfo.groups}
-				({foreach from=$customerinfo.groups item=item name=groups}{$item.name}{if $smarty.foreach.groups.iteration < count($customerinfo.groups)}, {/if}{/foreach})
+				({foreach from=$customerinfo.groups item=item name=groups}{$item.name|escape}{if $smarty.foreach.groups.iteration < count($customerinfo.groups)}, {/if}{/foreach})
 				{/if}
 			</TD>
 		</TR>

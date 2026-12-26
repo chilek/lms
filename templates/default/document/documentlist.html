@@ -84,7 +84,7 @@
 		</TD>
 		<TD class="nobr"> <A href="?m=documentlist&amp;o=customer{if $filter.direction == "asc" && $filter.order == "customer"},desc{/if}">{trans("Customer:")}</A>{if $filter.order == "customer"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}</TD>
 		<TD class="text-right nobr">
-			{button icon="add" label="New Document" onclick="location.href = '?m=documentadd{if !empty($filter.customer)}&cid={$filter.customer}{/if}{if !empty($filter.type) && count($filter.type) == 1}&type={reset($filter.type)}{/if}';"}
+			{button icon="add" label="New Document" onclick="location.href = '?m=documentadd{if !empty($filter.customer)}&cid={$filter.customer|escape:"url"}{/if}{if !empty($filter.type) && count($filter.type) == 1}&type={reset($filter.type)}{/if}';"}
 		</TD>
 	</TR>
 	<TR>
@@ -144,7 +144,7 @@
 										{if empty($user.access)} data-blend{/if}
 										{if !empty($user.deleted)} data-crossed{/if}
 										{if is_array($filter.userid) && in_array($user.id, $filter.userid)} selected{/if}
-											>{$user.rname|trunescape:40} ({$user.login})</option>
+											>{$user.rname|trunescape:40} ({$user.login|escape})</option>
 								{/foreach}
 							</select>
 						{/if}
@@ -166,7 +166,7 @@
 						{date_period_preset from="#documentlist [name=\"from\"]" to="#documentlist [name=\"to\"]"}
 						<span>{trans("from")}</span>
 						<input type="text" name="from" size="10" maxlength="10"
-							value="{if $filter.from > 0}{$filter.from|date_format:"Y/m/d"}{/if}"
+							value="{if $filter.from > 0}{$filter.from|date_format:"Y/m/d"|escape}{/if}"
 							{tip class="lms-ui-date" text="Enter date in YYYY/MM/DD format (empty field means no limit) or click to choose it from calendar"}>
 						<span>{trans("to")}</span>
 						<input type="text" name="to" size="10" maxlength="10"
@@ -242,7 +242,7 @@
 		data-closed="{if $doc.closed}1{else}0{/if}"
 		data-senddate="{if $doc.senddate}{$doc.senddate|date_format:"Y-m-d H:i"}{else}{$doc.senddate}{/if}"
 		data-popup-menu-title="{t a=$doc.docid|string_format:"#%06d"}Document $a{/t}">
-		<TD class="nobr"{if $doc.description} {tip text=$doc.description}{/if}>
+		<TD class="nobr"{if $doc.description} {tip text=$doc.description|escape|escape}{/if}>
 			{$doc.cdate|date_format:"Y-m-d H:i"}{if $doc.sdate} / {$doc.sdate|date_format:"Y-m-d H:i"}{/if}
 			{if $doc.closed == $smarty.const.DOC_OPEN && $doc.confirmdate}
 				{hint text=$doc.confirmdate|date_format:"Y-m-d H:i" icon="wait"}
@@ -264,7 +264,7 @@
 			<BR><B>{assign var=type value=$doc.type}{$_DOCTYPES.$type}</B>
 		</TD>
 		<TD class="nobr">
-			{$doc.title|truncate:40:"&hellip;":true}
+			{$doc.title|trunescape:40}
 			{if $doc.description}
 				{hint icon="info" content=$doc.description|escape|replace:"\n":'<br>'}
 			{/if}
@@ -281,7 +281,7 @@
             {block name="documentlistpluginreference"}
             {/block}
 		</TD>
-		<TD class="nobr"><A href="?m=customerinfo&amp;id={$doc.customerid}">{$doc.name|truncate:40:"&hellip;":true}</A></TD>
+		<TD class="nobr"><A href="?m=customerinfo&amp;id={$doc.customerid}">{$doc.name|trunescape:40}</A></TD>
 		<TD class="lms-ui-buttons text-right nobr">
 			{buttons}
 				{if $doc.senddocuments && empty($doc.cancelled)}

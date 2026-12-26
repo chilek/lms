@@ -44,7 +44,7 @@
 		    		    </TD>
 				    <TD width="98%">
     					    {if !$account.ownerid}{trans("SYSTEM ACCOUNT")}
-					    {else}<A href="?m=customerinfo&id={$account.ownerid}">{$account.customername}</A>{/if}
+					    {else}<A href="?m=customerinfo&id={$account.ownerid}">{$account.customername|escape}</A>{/if}
 				    </TD>
 				</TR>
 				{if $account.realname}
@@ -56,7 +56,7 @@
 					<B>{trans("First/last or Company name:")}</B>
 				    </TD>
 				    <TD width="98%">
-					{$account.realname}
+					{$account.realname|escape}
 				    </TD>
 				</TR>
 				{/if}
@@ -68,7 +68,7 @@
 					<B>{trans("Homedir:")}</B>
 				    </TD>
 				    <TD width="98%">
-					{$account.home}
+					{$account.home|escape}
 				    </TD>
 				</TR>
 				<TR>
@@ -148,7 +148,7 @@
 					<TABLE WIDTH="100%" CELLPADDING="5">
 					    <TR>
 					        <TD CLASS="fall superlight">
-					            {$account.description|replace:"\n":"<BR>"}
+					            {$account.description|escape|replace:"\n":"<BR>"}
 					        </TD>
 					    </TR>
 					</TABLE>
@@ -235,14 +235,14 @@
 		});
 		$('.delete-alias').click(function() {
 			var aliasname = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete alias: '$a'?", aliasname), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete alias: '$a'?", escapeHtml(aliasname)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;
 		});
 		$('.delete-alias-bind').click(function() {
 			var aliasbindname = $(this).closest('tr').attr('data-bindname');
-			confirmDialog($t("Are you sure, you want to delete assignment with alias: '$a'?", aliasbindname), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete assignment with alias: '$a'?", escapeHtml(aliasbindname)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

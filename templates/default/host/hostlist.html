@@ -26,10 +26,10 @@
     <TBODY>
 	{cycle values="light,lucid" print=false}
 	{foreach from=$hostlist item=host}
-	<TR class="highlight {cycle}" data-name="{$host.name}">
+	<TR class="highlight {cycle}" data-name="{$host.name|escape}">
 		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';" nowrap>
 			<IMG src="img/host.gif" alt="">
-			<B>{$host.name}</B>
+			<B>{$host.name|escape}</B>
 		</TD>
 		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
 			({$host.id|string_format:"%04d"})
@@ -38,7 +38,7 @@
 			{if $host.lastreload}{$host.lastreload|date_format:"Y-m-d H:i:s"}{else}-{/if}
 		</TD>
 		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
-			{$host.description}
+			{$host.description|escape}
 		</TD>
 		<TD align="right" NOWRAP>
 			<A HREF="?m=hostedit&amp;id={$host.id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>
@@ -64,7 +64,7 @@
 	<script>
 		$('.delete-host').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove host '$a' and all assigned configuration?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove host '$a' and all assigned configuration?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

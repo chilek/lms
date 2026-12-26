@@ -24,7 +24,11 @@
  *  $Id$
  */
 
-$cid = $_GET['id'];
+$cid = intval($_GET['id']);
+if (!$LMS->checkUserCustomerPermission($cid)) {
+    access_denied();
+}
+
 $type = $_GET['type'];
 $value = $_GET['value'] ?? null;
 $Before = array ("%CID%", "%LongCID%");

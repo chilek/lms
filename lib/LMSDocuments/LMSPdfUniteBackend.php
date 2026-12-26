@@ -40,8 +40,14 @@ class LMSPdfUniteBackend
     public function AppendPage($contents = null)
     {
         if (isset($contents)) {
-            $tmpfname = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('LMS-PDF-UNITE-', true) . '.pdf';
-            file_put_contents($tmpfname, $contents);
+            $tmpfname = tempnam(sys_get_temp_dir(), 'LMS-PDF-UNITE-');
+            if ($tmpfname === false) {
+                throw new \RuntimeException('Unable to create temporary PDF file!');
+            }
+            if (file_put_contents($tmpfname, $contents) !== strlen($contents)) {
+                @unlink($tmpfname);
+                throw new \RuntimeException('Unable to write temporary PDF file!');
+            }
             $this->input_files[] = $tmpfname;
         }
     }
@@ -56,13 +62,17 @@ class LMSPdfUniteBackend
             foreach ($input_file_chunks as $input_file_chunk) {
                 $cmd = 'pdfunite';
                 if (isset($this->output_file)) {
-                    $cmd .= ' ' . $this->output_file;
+                    $cmd .= ' ' . escapeshellarg($this->output_file);
                 }
                 foreach ($input_file_chunk as $input_file) {
-                    $cmd .= ' ' . $input_file;
+                    $cmd .= ' ' . escapeshellarg($input_file);
                 }
-                $new_output_file = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('LMS-PDF-UNITE-', true) . '.pdf';
-                $cmd .= ' ' . $new_output_file;
+                $new_output_file = tempnam(sys_get_temp_dir(), 'LMS-PDF-UNITE-');
+                if ($new_output_file === false) {
+                    $this->removeOutputfile();
+                    break;
+                }
+                $cmd .= ' ' . escapeshellarg($new_output_file);
                 $result = 0;
                 system($cmd, $result);
                 if (isset($this->output_file)) {
@@ -70,7 +80,7 @@ class LMSPdfUniteBackend
                 }
                 $this->output_file = $new_output_file;
                 if (!empty($result)) {
-                    @unlink($this->output_file);
+                    $this->removeOutputfile();
                     break;
                 }
             }

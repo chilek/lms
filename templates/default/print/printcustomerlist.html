@@ -68,22 +68,22 @@
 					{/if}
 				</td>
 				<td>
-					<strong>{$customer.customername}</strong>
+					<strong>{$customer.customername|escape}</strong>
 					<br>
-					{$customer.zip} {$customer.city}{if $customer.city != ""},{/if}
-					{$customer.address}
+					{$customer.zip|escape} {$customer.city|escape}{if $customer.city != ""},{/if}
+					{$customer.address|escape}
 					<br>
 					{if $contactlist.$cid.type}
 						{trans("<!print>mobile")}
 					{else}
 						{trans("phone<!plural>")}
 					{/if}
-					{$contactlist.$cid.phone}
+					{$contactlist.$cid.phone|escape}
 				</td>
 				{if $customernodes}
 					<td class="text-right">
 						{foreach $customer.nodes as $node}
-							{$node.name} ({$node.ip} / {$node.mac})
+							{$node.name|escape} ({$node.ip} / {$node.mac})
 							{if !$node@last}<br>{/if}
 						{/foreach}
 					</td>
@@ -94,14 +94,14 @@
 						<br>
 					{/if}
 					{if $customer.email}
-						{$customer.email|replace:",":', '}
+						{$customer.email|escape|replace:",":', '}
 						<br>
 					{/if}
 					{if $customer.ten}{trans("TEN:")}
-						{$customer.ten}
+						{$customer.ten|escape}
 					{elseif $customer.ssn}{trans("SSN:")}
 						{if empty($listdata.hidessn)}
-							{$customer.ssn}
+							{$customer.ssn|escape}
 						{else}
 							{trans("(hidden)")}
 						{/if}

@@ -15,7 +15,7 @@
 	    <TD>
 		{icon name="queue"}
 	    </TD>
-	    <TD class="bold" colspan="2">{$queue.name} ({$queue.id|string_format:"%04d"})</TD>
+	    <TD class="bold" colspan="2">{$queue.name|escape} ({$queue.id|string_format:"%04d"})</TD>
 	</TR>
     </THEAD>
     <TBODY>
@@ -25,7 +25,7 @@
 		{icon name="mail"}
 	    </TD>
 	    <TD class="bold">{trans("E-mail:")}</TD>
-	    <TD>{$queue.email}</TD>
+	    <TD>{$queue.email|escape}</TD>
 	</TR>
 	{/if}
 	{if $queue.description}
@@ -40,7 +40,7 @@
 		<TABLE cellpadding="5">
 		    <TR>
 			<TD class="fall superlight">
-			    {$queue.description|replace:"\n":"<BR>"}
+			    {$queue.description|escape|replace:"\n":"<BR>"}
 			</TD>
 		    </TR>
 		</TABLE>
@@ -54,7 +54,7 @@
 		<TD class="bold">{trans("<!rt>Verifier:")}</TD>
 		<TD>
 		{if $queue.verifierid}
-			<a href="?m=userinfo&id={$queue.verifier.id}">{$queue.verifier.name}</a>
+			<a href="?m=userinfo&id={$queue.verifier.id}">{$queue.verifier.name|escape}</a>
 		{else}
 			{trans("None")}
 		{/if}
@@ -70,7 +70,7 @@
 			</TD>
 			<TD>
 				<FIELDSET>
-					{foreach $queue.categories as $category}{if !$category@first}, {/if}<a href="?m=rtqueueview&catid={$category.categoryid}">{$category.name}</a>{/foreach}
+					{foreach $queue.categories as $category}{if !$category@first}, {/if}<a href="?m=rtqueueview&catid={$category.categoryid}">{$category.name|escape}</a>{/foreach}
 				</FIELDSET>
 			</TD>
 		</TR>
@@ -119,8 +119,8 @@
 							<tr class="highlight{if empty($right.access)} blend{/if}"
 								{if empty($right.access) && $hide_disabled_users} style="display: none;"{/if}>
 								<td>
-									<a href="?m=userinfo&id={$right.id}">{$right.name}</a>
-									<input type="hidden" name="queue[usernames][{$right.id}]" value="{$right.name}">
+									<a href="?m=userinfo&id={$right.id}">{$right.name|escape}</a>
+									<input type="hidden" name="queue[usernames][{$right.id}]" value="{$right.name|escape}">
 								</td>
 								{foreach $_RT_RIGHTS as $rightvalue => $label}
 									<td class="text-center">
@@ -146,7 +146,7 @@
 		</TD>
 		<TD class="bold nobr">{trans("New ticket customer notification subject")}</TD>
 		<TD>
-			{$queue.newticketsubject|replace:"\n":"<BR>"}
+			{$queue.newticketsubject|escape|replace:"\n":"<BR>"}
 		</TD>
 	</TR>
 	{/if}
@@ -160,7 +160,7 @@
 			<TABLE width="100%" cellpadding="5">
 				<TR>
 					<TD class="fall superlight">
-						{$queue.newticketbody|replace:"\n":"<BR>"}
+						{$queue.newticketbody|escape|replace:"\n":"<BR>"}
 					</TD>
 				</TR>
 			</TABLE>
@@ -174,7 +174,7 @@
 		</TD>
 		<TD class="bold nobr">{trans("New message customer notification subject")}</TD>
 		<TD>
-			{$queue.newmessagesubject|replace:"\n":"<BR>"}
+			{$queue.newmessagesubject|escape|replace:"\n":"<BR>"}
 		</TD>
 	</TR>
 	{/if}
@@ -188,7 +188,7 @@
 			<TABLE cellpadding="5">
 				<TR>
 					<TD class="fall superlight">
-						{$queue.newmessagebody|replace:"\n":"<BR>"}
+						{$queue.newmessagebody|escape|replace:"\n":"<BR>"}
 					</TD>
 				</TR>
 			</TABLE>
@@ -202,7 +202,7 @@
 		</TD>
 		<TD class="bold nobr">{trans("Resolve ticket customer notification subject:")}</TD>
 		<TD>
-			{$queue.resolveticketsubject|replace:"\n":"<BR>"}
+			{$queue.resolveticketsubject|escape|replace:"\n":"<BR>"}
 		</TD>
 	</TR>
 	{/if}
@@ -216,7 +216,7 @@
 			<TABLE cellpadding="5">
 				<TR>
 					<TD class="fall superlight">
-						{$queue.resolveticketbody|replace:"\n":"<BR>"}
+						{$queue.resolveticketbody|escape|replace:"\n":"<BR>"}
 					</TD>
 				</TR>
 			</TABLE>
@@ -233,7 +233,7 @@
 			<TABLE cellpadding="5">
 				<TR>
 					<TD class="fall superlight">
-						{$queue.verifierticketsubject|replace:"\n":"<BR>"}
+						{$queue.verifierticketsubject|escape|replace:"\n":"<BR>"}
 					</TD>
 				</TR>
 			</TABLE>
@@ -250,7 +250,7 @@
 			<TABLE cellpadding="5">
 				<TR>
 					<TD class="fall superlight">
-						{$queue.verifierticketbody|replace:"\n":"<BR>"}
+						{$queue.verifierticketbody|escape|replace:"\n":"<BR>"}
 					</TD>
 				</TR>
 			</TABLE>
@@ -276,21 +276,21 @@
 	$(function() {
 		$('#delete-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtqueuedel&qaction=delete&id=' + $(this).attr('data-resource-id');
 			});
 		});
 
 		$('#restore-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtrestore&qaction=restore&id=' + $(this).attr('data-resource-id');
 			});
 		});
 
 		$('#remove-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtremove&qaction=delperm&id=' + $(this).attr('data-resource-id');
 			});
 		});

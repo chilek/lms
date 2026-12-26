@@ -15,7 +15,7 @@
 			<B>{trans("Name:")}</B>
 		</TD>
 		<TD width="98%">
-			<INPUT type="text" size="40" name="hostedit[name]" value="{$hostedit.name}" {tip text="Enter host name" trigger="name" bold=1}>
+			<INPUT type="text" size="40" name="hostedit[name]" value="{$hostedit.name|escape}" {tip text="Enter host name" trigger="name" bold=1}>
 		</TD>
 	</TR>
     </THEAD>
@@ -28,7 +28,7 @@
 			<B>{trans("Description:")}</B>
 		</TD>
 		<TD width="98%">
-			<TEXTAREA rows="5" cols="50" name="hostedit[description]" {tip text="Enter additional information (optional)" trigger="value"}>{$hostedit.description}</TEXTAREA>
+			<TEXTAREA rows="5" cols="50" name="hostedit[description]" {tip text="Enter additional information (optional)" trigger="value"}>{$hostedit.description|escape}</TEXTAREA>
 		</TD>
 	</TR>
 	<TR>

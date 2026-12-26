@@ -228,7 +228,7 @@
 				</td>
 
 				<td nowrap>
-					{if !empty($record.callerownerid)}
+					{if !empty($record.callerownerid) && (!empty($record.caller_lastname) || !empty($record.caller_name))}
 						<a href="?m=customerinfo&id={$record.callerownerid}"
 							class="lms-ui-hint-rollover"
 							data-url="?m=customerinfoshort&id={$record.callerownerid}">
@@ -242,7 +242,7 @@
 				<td nowrap>
 					{trans("to")}
 
-					{if !empty($record.calleeownerid)}
+					{if !empty($record.calleeownerid) && (!empty($record.callee_lastname) || !empty($record.callee_name))}
 						<a href="?m=customerinfo&id={$record.calleeownerid}"
 							class="lms-ui-hint-rollover"
 							data-url="?m=customerinfoshort&id={$record.calleeownerid}">
@@ -254,7 +254,7 @@
 				</td>
 
 				<td>
-					{if !empty($record.callerownerid)}
+					{if !empty($record.callerownerid) && (!empty($record.caller_lastname) || !empty($record.caller_name))}
 						<a href="?m=voipaccountinfo&amp;id={$record.callervoipaccountid}">{$record.caller}</a>
 					{else}
 						{$record.caller}
@@ -262,7 +262,7 @@
 				</td>
 
 				<td>
-					{if !empty($record.calleeownerid)}
+					{if !empty($record.calleeownerid) && (!empty($record.callee_lastname) || !empty($record.callee_name))}
 						<a href="?m=voipaccountinfo&amp;id={$record.calleevoipaccountid}">{$record.callee}</a>
 					{elseif !empty($record.callee)}
 						{$record.callee}

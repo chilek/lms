@@ -15,7 +15,7 @@
 	    <TD>
 		{icon name="queue"}
 	    </TD>
-	    <TD class="bold" colspan="2">{$category.name} ({$category.id|string_format:"%04d"})</TD>
+	    <TD class="bold" colspan="2">{$category.name|escape} ({$category.id|string_format:"%04d"})</TD>
 	</TR>
     </THEAD>
     <TBODY>
@@ -29,7 +29,7 @@
 		<TABLE cellpadding="5">
 		    <TR>
 			<TD class="fall superlight">
-			    {$category.description|replace:"\n":"<BR>"}
+			    {$category.description|escape|replace:"\n":"<BR>"}
 			</TD>
 		    </TR>
 		</TABLE>
@@ -45,7 +45,7 @@
 			</td>
 			<td>
 				<div class="lms-ui-category-label" style="{$category.style}">
-					<strong>{$category.name}</strong>
+					<strong>{$category.name|escape}</strong>
 				</div>
 			</td>
 		</tr>
@@ -74,8 +74,8 @@
 								<tr class="highlight{if empty($users[$owner.id].access)} blend{/if}"
 									{if empty($users[$owner.id].access) && $hide_disabled_users} style="display: none;"{/if}>
 									<td>
-										<a href="?m=userinfo&id={$owner.id}">{$owner.name}</a>
-										<input type="hidden" name="category[usernames][{$right.id}]" value="{$right.name}">
+										<a href="?m=userinfo&id={$owner.id}">{$owner.name|escape}</a>
+										<input type="hidden" name="category[usernames][{$right.id}]" value="{$right.name|escape}">
 									</td>
 									<td class="text-center">
 										{if $owner.owner > 0}
@@ -98,7 +98,7 @@
 		<TD COLSPAN="3" class="lms-ui-box-buttons">
 			{button icon="helpdesk" label="Tickets" onclick="location.href = '?m=rtqueueview&catid={$category.id}';"}
 			{button icon="save" label="Edit" onclick="location.href = '?m=rtcategoryedit&id={$category.id}';"}
-			{button id="delete-rtcategory" icon="delete" label="Delete" data_name="{$category.name}"
+			{button id="delete-rtcategory" icon="delete" label="Delete" data_name="{$category.name|escape}"
 				data_resource_id=$category.id}
 		</TD>
 	</TR>
@@ -109,7 +109,7 @@
 	$(function() {
 		$('#delete-rtcategory').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove category '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove category '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtcategorydel&id=' + $(this).attr('data-resource-id');
 			});
 			return false;

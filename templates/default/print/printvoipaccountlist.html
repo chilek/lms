@@ -45,16 +45,16 @@
 			{$voipaccountlist[voipaccountlist].id|string_format:"%04d"}
 		</TD>
 		<TD ALIGN="RIGHT">
-			<B>{$voipaccountlist[voipaccountlist].login}</B>
+			<B>{$voipaccountlist[voipaccountlist].login|escape}</B>
 		</TD>
 		<TD ALIGN="CENTER">
-			{$voipaccountlist[voipaccountlist].passwd}
+			{$voipaccountlist[voipaccountlist].passwd|escape}
 		</TD>
 		<TD ALIGN="CENTER">
-			{$voipaccountlist[voipaccountlist].phone}
+			{$voipaccountlist[voipaccountlist].phone|escape}
 		</TD>
 		<TD ALIGN="LEFT">
-			{$voipaccountlist[voipaccountlist].owner}
+			{$voipaccountlist[voipaccountlist].owner|escape}
 		</TD>
 	</TR>
 	{sectionelse}

@@ -22,7 +22,7 @@
 		</TD>
 		<TD class="bold">{trans("Name:")}</TD>
 		<TD>
-			<INPUT TYPE="TEXT" NAME="registry[name]" VALUE="{$registry.name}" SIZE="40" {tip text="Enter name" trigger="name" bold=1}>
+			<INPUT TYPE="TEXT" NAME="registry[name]" VALUE="{$registry.name|escape}" SIZE="40" {tip text="Enter name" trigger="name" bold=1}>
 		</TD>
 	</TR>
     </THEAD>
@@ -37,7 +37,7 @@
 				<OPTION value="0"{if ! $registry.in_numberplanid} SELECTED{/if}>{trans("— select numbering plan —")}</OPTION>
 				{foreach item=plan from=$numberplanlist}
 				{assign var=period value=$plan.period}
-				<OPTION value="{$plan.id}"{if $plan.id==$registry.in_numberplanid} SELECTED{/if}>{$plan.template} ({$_NUM_PERIODS.$period})</OPTION>
+				<OPTION value="{$plan.id}"{if $plan.id==$registry.in_numberplanid} SELECTED{/if}>{$plan.template|escape} ({$_NUM_PERIODS.$period})</OPTION>
 				{/foreach}
 			</SELECT>
 		</TD>
@@ -52,7 +52,7 @@
 				<OPTION value="0"{if ! $registry.out_numberplanid} SELECTED{/if}>{trans("— select numbering plan —")}</OPTION>
 				{foreach item=plan from=$numberplanlist}
 				{assign var=period value=$plan.period}
-				<OPTION value="{$plan.id}"{if $plan.id==$registry.out_numberplanid} SELECTED{/if}>{$plan.template} ({$_NUM_PERIODS.$period})</OPTION>
+				<OPTION value="{$plan.id}"{if $plan.id==$registry.out_numberplanid} SELECTED{/if}>{$plan.template|escape} ({$_NUM_PERIODS.$period})</OPTION>
 				{/foreach}
 			</SELECT>
 		</TD>
@@ -63,7 +63,7 @@
 		</TD>
 		<TD class="bold">{trans("Description")}:</TD>
 		<TD>
-			<TEXTAREA NAME="registry[description]" COLS="50" ROWS="3" {tip text="Enter additional information (optional)"}>{$registry.description}</TEXTAREA>
+			<TEXTAREA NAME="registry[description]" COLS="50" ROWS="3" {tip text="Enter additional information (optional)"}>{$registry.description|escape}</TEXTAREA>
 		</TD>
 	</TR>
 	<tr>
@@ -178,7 +178,7 @@
 						<tr class="highlight lms-ui-row-all-check{if empty($right.access)} blend{/if}{if !empty($right.deleted)} crossed{/if}"
 							{if empty($right.access) && $hide_disabled_users || !empty($right.deleted) && $hide_deleted_users} style="display: none;"{/if}>
 							<td>
-								<a href="?m=userinfo&id={$right.id}">{$right.rname|trunescape:40} ({$right.login})</a>
+								<a href="?m=userinfo&id={$right.id}">{$right.rname|trunescape:40} ({$right.login|escape})</a>
 							</td>
 							<td class="text-center">
 								<input type="checkbox" name="registry[users][{$right.id}][1]" value="1"{if ($right.rights & 1)} checked{/if}>

@@ -164,7 +164,7 @@
 									<td>
 										<textarea rows="5" cols="50" name="config[value]" {tip class="lms-ui-wysiwyg-editor" text="Enter option value" trigger="value"}
 											data-wysiwyg="{if $config.type == $smarty.const.CONFIG_TYPE_RICHTEXT || (isset($config.wysiwyg.value) && ConfigHelper::checkValue($config.wysiwyg.value))}true{else}false{/if}"
-											>{$config.value}</textarea>
+											>{$config.value|escape}</textarea>
 									</td>
 								</tr>
 								<tr>
@@ -284,7 +284,7 @@ $(function() {
 
 	$('#delete-config').click(function() {
 		var name = '{$config.section}.{$config.var}';
-		confirmDialog($t("Are you sure, you want to delete option '$a' from database?", name), this).done(function() {
+		confirmDialog($t("Are you sure, you want to delete option '$a' from database?", escapeHtml(name)), this).done(function() {
 			location.href = $(this).attr('data-href');
 		});
 		return false;

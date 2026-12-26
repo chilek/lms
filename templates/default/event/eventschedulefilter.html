@@ -61,7 +61,7 @@
 									{if !$user.access} data-blend{/if}
 									{if $user.deleted} data-crossed{/if}
 								>{strip}
-									{$user.rname|trunescape:40} ({$user.login})
+									{$user.rname|trunescape:40} ({$user.login|escape})
 								{/strip}</option>
 							{/foreach}
 						</SELECT>

@@ -77,7 +77,7 @@ $SESSION->save('crlo', $o);
 if (!isset($_GET['regid'])) {
     $SESSION->restore('crlr', $regid);
 } else {
-    $regid = $_GET['regid'];
+    $regid = intval($_GET['regid']);
 }
 $SESSION->save('crlr', $regid);
 
@@ -115,7 +115,7 @@ $SESSION->save('crlp', $page);
 $SESSION->add_history_entry();
 
 $layout['pagetitle'] = trans('Cash History of Registry:').
-        ' <A href="?m=receiptlist&regid='.$regid.'">'.$DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid)).'</A>';
+        ' <A href="?m=receiptlist&regid='.$regid.'">' . htmlspecialchars($DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid))) . '</A>';
 
 $SMARTY->assign('pagelimit', $pagelimit);
 $SMARTY->assign('page', $page);

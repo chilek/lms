@@ -89,7 +89,7 @@ if (isset($_POST['config'])) {
 
 $instance = $DB->GetRow('SELECT daemoninstances.name AS name, hosts.name AS hostname FROM daemoninstances, hosts WHERE hosts.id=hostid AND daemoninstances.id=?', array($config['instanceid']));
 
-$layout['pagetitle'] = trans('Option Edit: $a/$b/$c', $config['var'], $instance['name'], $instance['hostname']);
+$layout['pagetitle'] = trans('Option Edit: $a/$b/$c', htmlspecialchars($config['var']), htmlspecialchars($instance['name']), htmlspecialchars($instance['hostname']));
 
 $SESSION->add_history_entry();
 

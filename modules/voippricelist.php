@@ -68,7 +68,7 @@ function buildGroups(&$result)
 function clearPricelist($id)
 {
     $DB = LMSDB::getInstance();
-    $DB->Execute(
+    return $DB->Execute(
         "DELETE FROM
                      voip_prefix_groups
                   WHERE
@@ -109,6 +109,7 @@ function loadFromFile($list_id)
 {
     $prefixList = array();
     $error      = array();
+    $result     = [];
     $lines      = file($_FILES['file']['tmp_name']);
 
     if (empty($lines)) {
@@ -116,11 +117,17 @@ function loadFromFile($list_id)
     }
 
     while (($line = next($lines)) !== false) {
-        if (empty($line)) {
+        if (trim($line) === '') {
             continue;
         }
 
         $row    = parseRow($line);
+        if (!isset($row['prefix'], $row['name'], $row['sell'])
+            || strlen($row['prefix']) > 30 || !is_numeric($row['sell'])
+            || !is_finite((float) $row['sell'])
+        ) {
+            return 1;
+        }
         $name   = $row['name'];
         $prefix = $row['prefix'];
         $sell   = $row['sell'];
@@ -138,6 +145,9 @@ function loadFromFile($list_id)
     if ($error) {
         return $error;
     }
+    if (!$result) {
+        return 1;
+    }
 
     $DB = LMSDB::getInstance();
     $groups = buildGroups($result);
@@ -145,45 +155,67 @@ function loadFromFile($list_id)
     // -----------------------------------------------------
     // GENERATE INSERT QUERY TO `voip_prefix_groups` TABLE
     // -----------------------------------------------------
-    $voip_prefix_group = 'INSERT INTO voip_prefix_groups (name, description) VALUES ';
+    $values = [];
     foreach ($groups as $groupName => $prefixArray) {
-        $voip_prefix_group .= "('$groupName', ''),";
+        $values[] = (string) $groupName;
+        $values[] = '';
+    }
+    if ($DB->Execute(
+        'INSERT INTO voip_prefix_groups (name, description) VALUES '
+            . implode(',', array_fill(0, count($groups), '(?, ?)')),
+        $values
+    ) <= 0) {
+        return 1;
     }
 
-    $voip_prefix_group = rtrim($voip_prefix_group, ',') . ';';
-    $DB->execute($voip_prefix_group);
-
     // -----------------------------------------------------
-    // GENERATE INSERT QUERY TO `voip_prefix_groups` TABLE
+    // GENERATE INSERT QUERY TO `voip_prefixes` TABLE
     // -----------------------------------------------------
     $groupHelperArray = $DB->GetAllByKey("SELECT id, name FROM voip_prefix_groups", "name");
-    $voip_prefix = 'INSERT INTO voip_prefixes (prefix, groupid) VALUES ';
-
+    $values = [];
     foreach ($groups as $groupName => $v) {
+        if (!isset($groupHelperArray[$groupName]['id'])) {
+            return 1;
+        }
         foreach ($v as $prefixArray) {
             foreach ($prefixArray as $singlePrefix) {
-                $voip_prefix .= "('$singlePrefix', " . $groupHelperArray[$groupName]['id'] . "),";
+                $values[] = $singlePrefix;
+                $values[] = $groupHelperArray[$groupName]['id'];
             }
         }
     }
-
-    $voip_prefix = rtrim($voip_prefix, ',') . ';';
-    $DB->execute($voip_prefix);
+    if ($DB->Execute(
+        'INSERT INTO voip_prefixes (prefix, groupid) VALUES '
+            . implode(',', array_fill(0, intdiv(count($values), 2), '(?, ?)')),
+        $values
+    ) <= 0) {
+        return 1;
+    }
 
     // -----------------------------------------------------
     // CREATE TARIFFS
     // -----------------------------------------------------
-    $voip_tariff = 'INSERT INTO voip_price_groups (prefix_group_id, voip_tariff_id, price, unitsize) VALUES ';
-
+    $values = [];
     foreach ($groups as $groupName => $prefixArray) {
-        $price = key($prefixArray);
-        $voip_tariff .= '(' . $groupHelperArray[$groupName]['id'] . ", $list_id, $price, 60),";
+        $values[] = $groupHelperArray[$groupName]['id'];
+        $values[] = $list_id;
+        $values[] = key($prefixArray);
+        $values[] = 60;
+    }
+    if ($DB->Execute(
+        'INSERT INTO voip_price_groups (prefix_group_id, voip_tariff_id, price, unitsize) VALUES '
+            . implode(',', array_fill(0, count($groups), '(?, ?, ?, ?)')),
+        $values
+    ) <= 0) {
+        return 1;
     }
 
-    $voip_tariff = rtrim($voip_tariff, ',') . ';';
-    $DB->execute($voip_tariff);
-
     return 0;
+}
+
+if ((!empty($pricelist) || isset($_GET['action']) && $_GET['action'] == 'delete')
+    && !AccessRights::getInstance()->checkRights('voiptariffrules', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
 }
 
 if (isset($_GET['action']) && $_GET['action'] == 'delete') {
@@ -227,14 +259,15 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete') {
 
         $file_err = 0;
         if (!empty($_FILES['file']['name'])) {
-            clearPricelist($pricelist_id);
-            $file_err = loadFromFile($pricelist_id);
+            $affected = clearPricelist($pricelist_id);
+            $file_err = $affected === false || $affected < 0 ? 1 : loadFromFile($pricelist_id);
         }
 
         if (!$file_err) {
             $DB->CommitTrans();
         } else {
             $SMARTY->assign('file_err', $file_err);
+            $error['file'] = trans("Incorrect value!");
             $DB->RollbackTrans();
         }
     }

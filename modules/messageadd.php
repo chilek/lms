@@ -1028,7 +1028,13 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
 
             if (isset($recipients) && count($recipients) == 1 && !empty($message['nodeid'])) {
                 $recipient = array_shift($recipients);
-                $recipient['node'] = $LMS->GetNode($message['nodeid']);
+                $nodeId = intval($message['nodeid']);
+                if ($LMS->NodeExists($nodeId)) {
+                    $node = $LMS->GetNode($nodeId);
+                    if (!empty($node) && intval($node['ownerid']) == intval($recipient['id'])) {
+                        $recipient['node'] = $node;
+                    }
+                }
                 $recipients[$recipient['id']] = $recipient;
             }
 
@@ -1143,7 +1149,8 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
 
             if (!empty($message['file-container']['files'])) {
                 foreach ($message['file-container']['files'] as $file) {
-                    if (!empty($file['deleted'])) {
+                    if (!empty($file['deleted'])
+                        || !$LMS->checkFileContainerPermission('messageid', $message['file-container']['id'] ?? null, $file['id'])) {
                         continue;
                     }
                     $fileData = $LMS->GetFile($file['id']);

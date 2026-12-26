@@ -194,7 +194,7 @@
 					</td>
 				</tr>
 			{/if}
-			{if $event.customerid}
+			{if $event.customerid && !empty($event.customername)}
 				<tr>
 					<td class="valign-top">
 						{icon name="customer"}
@@ -208,7 +208,7 @@
 							<br>
 							{foreach $event.phones as $phone}
 								{icon name="phone"}
-								<a href="tel:{$phone.contact}">{$phone.fullname}</a>
+								<a href="tel:{$phone.contact|escape}">{$phone.fullname|escape}</a>
 								{if !$phone@last}
 									<br>
 								{/if}
@@ -331,7 +331,7 @@
 					{hint icon="info" mode="toggle" url="?m=rtticketinfo&id={$event.ticketid}"}
 					#{$event.ticketid}
 					<a href="?m=rtticketview&id={$event.ticketid}">
-						{$event.ticket.name}
+						{$event.ticket.name|escape}
 					</a>
 				</td>
 			</tr>

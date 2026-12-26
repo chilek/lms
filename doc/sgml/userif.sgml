@@ -966,8 +966,8 @@ older than month will be approximated to one hour.</para></listitem>
 	    It's possible to do database compacting with cron. Compacting page 
 	    can be viewed (executed) directly by web browser in following way:
 <screen>
-links -dump \
-"http://lms/?m=trafficdbcompact&amp;level=low&amp;removeold=1&amp;removedeleted=1&amp;loginform[login]=login&amp;loginform[pwd]=pass&amp;override=1"
+wget -q -O - --post-data "loginform[login]=login&amp;loginform[pwd]=pass" \
+"http://lms/?m=trafficdbcompact&amp;level=low&amp;removeold=1&amp;removedeleted=1"
 </screen>
 	    </para>
 	</sect2>

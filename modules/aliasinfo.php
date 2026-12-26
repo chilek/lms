@@ -32,6 +32,14 @@ if (!$alias) {
     $SESSION->redirect_to_history_entry();
 }
 
+$ownerId = $DB->GetOne(
+    'SELECT d.ownerid FROM aliases a JOIN domains d ON d.id = a.domainid WHERE a.id = ?',
+    [intval($_GET['id'])]
+);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 $alias['accounts'] = $DB->GetAllByKey('SELECT p.id, p.login, d.name AS domain
 		FROM passwd p JOIN domains d ON (p.domainid = d.id)
 		WHERE p.id IN (SELECT accountid FROM aliasassignments

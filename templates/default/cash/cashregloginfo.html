@@ -40,7 +40,7 @@
 	    </TD>
 	    <TD width="1%"><B>{trans("User:")}</B></TD>
 	    <TD width="98%">
-		<A href="?m=userinfo&id={$reglog.userid}">{$reglog.username}</A>
+		<A href="?m=userinfo&id={$reglog.userid}">{$reglog.username|escape}</A>
 	    </TD>
 	</TR>
 	{if $reglog.description}
@@ -53,7 +53,7 @@
 		    <TABLE WIDTH="100%" CELLPADDING="5">
 	                    <TR>
 			            <TD CLASS="fall superlight">
-					    {$reglog.description|replace:"\n":"<BR>"}
+					    {$reglog.description|escape|replace:"\n":"<BR>"}
 				    </TD>
 			    </TR>
 		    </TABLE>

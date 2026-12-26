@@ -148,7 +148,7 @@
 	function messageTemplatesReceived(templates) {
 		var options = '<OPTION value="0">' + $t("— none —") + '</OPTION>';
 		$.each(templates, function(index, template) {
-			options += '<option value="' + template.id + '">' + template.name + '</option>';
+			options += '<option value="' + template.id + '">' + escapeHtml(template.name) + '</option>';
 		});
 		$('#msgtmplid').html(options).prop('disabled', false);
 		updateAdvancedSelectsTest('#msgtmplid');
@@ -189,12 +189,12 @@
 				}
 
 				html += '<div class="documentviewdialog" id="documentviewdialog-' + attachment.id + '"' +
-					' title="' + attachment.filename + '"' +
+					' title="' + escapeHtml(attachment.filename) + '"' +
 					' style="display: none;"' +
 					' data-url="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"></div>';
 
 				html += '<a href="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"'
-						+ ' data-title="' + attachment.filename + '"';
+						+ ' data-title="' + escapeHtml(attachment.filename) + '"';
 				if (!contentType.length) {
 					html += ' class="lms-ui-button" rel="external"';
 				} else {
@@ -205,7 +205,7 @@
 
 				var size = get_size_unit(attachment.size);
 
-				html +=  '>' + attachment.filename + ' (' + size.size + ' ' + size.unit + ')' +
+				html +=  '>' + escapeHtml(attachment.filename) + ' (' + size.size + ' ' + size.unit + ')' +
 					' <i class="lms-ui-icon-view' +
 					(attachment.contenttype.match(/pdf/)
 						? ' pdf'
@@ -305,7 +305,7 @@
 						<span id="customer-data"{if $message.type != $smarty.const.MSG_ANYSMS} style="display: none;"{/if}>{trans("Customer data:")}</span>
 					</td>
 					<td class="bold">
-						{$customer.name} ({$customer.customerid|string_format:"%04d"})
+						{$customer.name|escape} ({$customer.customerid|string_format:"%04d"})
 						<br>
 						{if empty($nodes)}
 							<input type="hidden" name="message[nodeid]" value="">
@@ -314,7 +314,7 @@
 							<select name="message[nodeid]">
 								<option value="">{trans("— none —")}</option>
 								{foreach $nodes as $node}
-									<option value="{$node.id}"{if $node.id == $message.nodeid} selected{/if}>{$node.name}: {$node.location}</option>
+									<option value="{$node.id}"{if $node.id == $message.nodeid} selected{/if}>{$node.name|escape}: {$node.location|escape}</option>
 								{/foreach}
 							</select>
 						{/if}
@@ -494,7 +494,7 @@
 								<select name="message[netdev]" id="netdev" {tip class="lms-ui-advanced-select-test" trigger="netdev" text="Select network device"}>
 									<option value="">{trans("— none —")}</option>
 									{foreach $netdevices as $netdev}
-										<option value="{$netdev.id}"{if isset($message.netdev) && $netdev.id == $message.netdev} selected{/if}>{$netdev.name}</option>
+										<option value="{$netdev.id}"{if isset($message.netdev) && $netdev.id == $message.netdev} selected{/if}>{$netdev.name|escape}</option>
 									{/foreach}
 								</select>
 								<label>
@@ -529,13 +529,13 @@
 						{foreach $message.customers as $customerid => $customer}
 							{if !empty($customer.emails)}
 								<div class="customer-list-item">
-									<a href="?m=customerinfo&id={$customerid}">(#{$customerid|string_format:"%04d"}) {$customer.name|truncate:50:"&hellip;"}</a>
+									<a href="?m=customerinfo&id={$customerid}">(#{$customerid|string_format:"%04d"}) {$customer.name|trunescape:50}</a>
 									{foreach $customer.emails as $email}
 										{if !empty($email.checked)}{$selected_contacts = $selected_contacts + 1}{/if}
 										<div class="customer-contact-wrapper">
 											<input type="hidden" name="message[customers][{$customerid}][emails][{$email.id}]" value="0">
 											<input type="checkbox" name="message[customers][{$customerid}][emails][{$email.id}]"
-												value="{$email.contact}" id="customer-contact-{$email.id}" class="customer-contact"
+												value="{$email.contact|escape}" id="customer-contact-{$email.id}" class="customer-contact"
 												{if !empty($email.checked)}checked{/if}>
 											<label for="customer-contact-{$email.id}">
 												{$email.contact|escape}{if $email.name} ({$email.name|escape}){/if}
@@ -581,13 +581,13 @@
 						{foreach $message.customers as $customerid => $customer}
 							{if !empty($customer.phones)}
 								<div class="customer-list-item">
-									<a href="?m=customerinfo&id={$customerid}">(#{$customerid|string_format:"%04d"}) {$customer.name|truncate:50:"&hellip;"}</a>
+									<a href="?m=customerinfo&id={$customerid}">(#{$customerid|string_format:"%04d"}) {$customer.name|trunescape:50}</a>
 									{foreach $customer.phones as $phone}
 										{if !empty($phone.checked)}{$selected_contacts = $selected_contacts + 1}{/if}
 										<div class="customer-contact-wrapper">
 											<input type="hidden" name="message[customers][{$customerid}][phones][{$phone.id}]" value="0">
 											<input type="checkbox" name="message[customers][{$customerid}][phones][{$phone.id}]"
-												value="{$phone.contact}" id="customer-contact-{$phone.id}" class="customer-contact"
+												value="{$phone.contact|escape}" id="customer-contact-{$phone.id}" class="customer-contact"
 												{if !empty($phone.checked)}checked{/if}>
 											<label for="customer-contact-{$phone.id}">
 												{$phone.contact|escape}{if $phone.name} ({$phone.name|escape}){/if}
@@ -657,7 +657,7 @@
 			</td>
 			<td>
 				<input type="email" name="message[sender]" size="40"
-					value="{if $message.sender}{$message.sender}{/if}"
+					value="{if $message.sender}{$message.sender|escape}{/if}"
 					{tip trigger="sender"}
 					{if $division_count > 1}style="display: none;"{/if}>
 				<label {tip trigger="copytosender" text="Check if you want do send message copy to sender"}>
@@ -675,7 +675,7 @@
 				<strong>{trans("Sender")}</strong>
 			</td>
 			<td>
-				<input type="text" name="message[from]" size="40"  value="{if $message.from}{$message.from}{else}{$sender_name}{/if}"
+				<input type="text" name="message[from]" size="40"  value="{if $message.from}{$message.from|escape}{else}{$sender_name|escape}{/if}"
 					{tip trigger="from" text="Enter sender name"}>
 			</td>
 		</tr>
@@ -701,7 +701,7 @@
 				<strong>{trans("Reply to")}</strong>
 			</td>
 			<td>
-				<input type="email" name="message[reply-email]" size="40"  value="{if !empty($message['reply-email'])}{$message['reply-email']}{/if}">
+				<input type="email" name="message[reply-email]" size="40"  value="{if !empty($message['reply-email'])}{$message['reply-email']|escape}{/if}">
 			</td>
 		</tr>
 		<tr class="additional-email-address{if empty($message['cc-email']) && empty($message['bcc-email']) && empty($message['reply-email'])} hidden{/if}"{if $message.type > $smarty.const.MSG_MAIL} style="display: none;"{/if}>
@@ -712,7 +712,7 @@
 				<strong>{trans("Carbon copy")}</strong>
 			</td>
 			<td>
-				<input type="email" multiple name="message[cc-email]" size="40"  value="{if !empty($message['cc-email'])}{$message['cc-email']}{/if}">
+				<input type="email" multiple name="message[cc-email]" size="40"  value="{if !empty($message['cc-email'])}{$message['cc-email']|escape}{/if}">
 			</td>
 		</tr>
 		<tr class="additional-email-address{if empty($message['cc-email']) && empty($message['bcc-email']) && empty($message['reply-email'])} hidden{/if}"{if $message.type > $smarty.const.MSG_MAIL} style="display: none;"{/if}>
@@ -723,7 +723,7 @@
 				<strong>{trans("Blind carbon copy")}</strong>
 			</td>
 			<td>
-				<input type="email" multiple name="message[bcc-email]" size="40"  value="{if !empty($message['bcc-email'])}{$message['bcc-email']}{/if}">
+				<input type="email" multiple name="message[bcc-email]" size="40"  value="{if !empty($message['bcc-email'])}{$message['bcc-email']|escape}{/if}">
 			</td>
 		</tr>
 		{if $users}
@@ -746,7 +746,7 @@
 					<option value="" data-users="[{implode(',', array_keys($users))}]">{trans("— all —")}</option>
 					{foreach $usergroups as $usergroup}
 						<option value="{$usergroup.id}" data-users="[{$usergroup.users}]"
-							{if $message.usergroup == $usergroup.id} selected{/if}>{$usergroup.name}</option>
+							{if $message.usergroup == $usergroup.id} selected{/if}>{$usergroup.name|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -760,7 +760,7 @@
 				<strong>{trans("Phone number")}</strong>
 			</td>
 			<td>
-				<input type="tel" name="message[phonenumber]" size="60" value="{$message.phonenumber}"
+				<input type="tel" name="message[phonenumber]" size="60" value="{$message.phonenumber|escape}"
 					{tip trigger="phonenumber" text="Enter phone numbers separated by commas"}>
 			</td>
 		</tr>
@@ -797,7 +797,7 @@
 				<strong>{trans("Subject")}</strong>
 			</td>
 			<td>
-				<input type="text" name="message[subject]" id="subject" size="60" value="{$message.subject}"
+				<input type="text" name="message[subject]" id="subject" size="60" value="{$message.subject|escape}"
 					{tip trigger="subject"}>
 				{hint text=trans("Enter message subject.")|cat:"<br><br>"|cat:trans($content_hint)}
 			</td>
@@ -813,7 +813,7 @@
 				<select name="message[tmplid]" id="msgtmplid" {tip class="lms-ui-advanced-select-test" trigger="msgtmplid" text="Select message template"}>
 					<option value="0">{trans("— none —")}</option>
 					{foreach $messagetemplates as $msgtmpl}
-						<option value="{$msgtmpl.id}"{if $message.tmplid == $msgtmpl.id} selected{/if}>{$msgtmpl.name}</option>
+						<option value="{$msgtmpl.id}"{if $message.tmplid == $msgtmpl.id} selected{/if}>{$msgtmpl.name|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -829,7 +829,7 @@
 				<div class="valign-middle">
 					<textarea name="message[mailbody]" id="mailtext" cols="80" rows="20"
 						{tip class="lms-ui-wysiwyg-editor" trigger="mailbody"}
-						{if isset($message.wysiwyg.mailbody)} data-wysiwyg="{$message.wysiwyg.mailbody}"{/if}>{$message.body}</textarea>
+						{if isset($message.wysiwyg.mailbody)} data-wysiwyg="{$message.wysiwyg.mailbody}"{/if}>{$message.body|escape}</textarea>
 					<div class="lms-ui-util-buttons">
 						{hint text=trans("Enter message body.")|cat:"<br><br>"|cat:trans($content_hint)}
 						{speech_recognition target="#mailtext"}
@@ -848,7 +848,7 @@
 				<div class="valign-middle">
 					<textarea name="message[smsbody]" id="smstext" cols="60" rows="5" onkeydown="countChars(this)"
 						onkeyup="countChars(this)" {tip trigger="smsbody"}
-						>{$message.body}</textarea>
+						>{$message.body|escape}</textarea>
 					<div class="lms-ui-util-buttons">
 						{hint text=trans("Enter message body.")|cat:"<br><br>"|cat:trans($content_hint)}
 						{speech_recognition target="#smstext"}

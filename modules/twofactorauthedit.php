@@ -52,6 +52,8 @@ if (isset($_POST['userinfo'])) {
                 $error['twofactorauthsecretkey'] = trans('Secret key contains invalid characters!');
             }
         }
+    } elseif ($userinfo['twofactorauth'] != -1 && ConfigHelper::checkConfig('phpui.two_factor_auth_required')) {
+        $error['twofactorauthdisabled'] = trans('Two factor authentication is required in system configuration!');
     }
 
     if (!$error) {

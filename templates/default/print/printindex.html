@@ -145,7 +145,7 @@
 									<SELECT size="1" name="network" {tip text="Select network"}>
 										<OPTION value="0" selected>{trans("— all networks —")}</OPTION>
 										{section name="networks" loop=$networks}
-										<OPTION value="{$networks[networks].id}">{$networks[networks].name|truncate:40:"&hellip;":true}</OPTION>
+										<OPTION value="{$networks[networks].id}">{$networks[networks].name|trunescape:40}</OPTION>
 										{/section}
 									</SELECT>
 								</TD>
@@ -157,7 +157,7 @@
 									<SELECT size="1" name="customergroup" {tip text="Select group"}>
 										<OPTION value="0" selected>{trans("— all groups —")}</OPTION>
 										{section name="customergroups" loop=$customergroups}
-										<OPTION value="{$customergroups[customergroups].id}">{$customergroups[customergroups].name|truncate:40:"&hellip;":true}</OPTION>
+										<OPTION value="{$customergroups[customergroups].id}">{$customergroups[customergroups].name|trunescape:40}</OPTION>
 										{/section}
 									</SELECT>
 								</TD>
@@ -169,7 +169,7 @@
 									<SELECT size="1" name="nodegroup" {tip text="Select group"}>
 										<OPTION value="" selected>{trans("— all groups —")}</OPTION>
 										{foreach from=$nodegroups item=nodegroup}
-										<OPTION value="{$nodegroup.id}">{$nodegroup.name|truncate:30:"&hellip;":true}</OPTION>
+										<OPTION value="{$nodegroup.id}">{$nodegroup.name|trunescape:30}</OPTION>
 										{/foreach}
 									</SELECT>
 								</TD>
@@ -181,7 +181,7 @@
 									<SELECT name="stateid" {tip text="Select country state"}>
 										<OPTION value="0">{trans("— all states —")}</OPTION>
 										{foreach from=$cstateslist item=item key=key}
-										<OPTION value="{$key}">{$item.name}</OPTION>
+										<OPTION value="{$key}">{$item.name|escape}</OPTION>
 										{/foreach}
 									</SELECT>
 								</TD>
@@ -263,7 +263,7 @@
 											<option value="">{trans("— any —")}</option>
 											{foreach $promotions as $promotion}
 												<optgroup title="{$promotion.description|trunescape:512}"
-													label="{$promotion.name}" data-valid="{$promotion.valid}"
+													label="{$promotion.name|escape}" data-valid="{$promotion.valid}"
 													{if !$promotion.valid} class="blend"{/if}>
 													{foreach $promotion.schemas as $schemaid => $schema}
 														<option title="{$schema.description|trunescape:512}"
@@ -467,7 +467,7 @@
 												<option value="0">{trans("— all sources —")}</option>
 												<option value="-1">{trans("— none —")}</option>
 												{foreach $sourcelist as $item}
-													<option value="{$item.id}">{$item.name}</option>
+													<option value="{$item.id}">{$item.name|escape}</option>
 												{/foreach}
 											</select>
 										</td>
@@ -1009,7 +1009,7 @@
 											{tip text="Select cash registry"}>
 											<option value="0">{trans("— all —")}</option>
 											{foreach $cashreglist as $c}
-												<option value="{$c.id}">{$c.name|truncate:40:"&hellip;":true} ({$c.id|string_format:"%04d"})</option>
+												<option value="{$c.id}">{$c.name|trunescape:40} ({$c.id|string_format:"%04d"})</option>
 											{/foreach}
 										</select>
 									</td>
@@ -1025,7 +1025,7 @@
 										<select size="1" name="group" form="printreceiptlist">
 											<option value="0" selected>{trans("— all groups —")}</option>
 											{foreach $customergroups as $customergroup}
-												<option value="{$customergroup.id}">{$customergroup.name|truncate:30:"&hellip;":true}</option>
+												<option value="{$customergroup.id}">{$customergroup.name|trunescape:30}</option>
 											{/foreach}
 										</select>
 										<label>
@@ -1047,7 +1047,7 @@
 											{tip text="You can select user to limit results"}>
 											<option value="">{trans("— all users —")}</option>
 											{foreach $users as $user}
-												<option value="{$user.id}">{$user.name|truncate:40:"&hellip;":true}</option>
+												<option value="{$user.id}">{$user.name|trunescape:40}</option>
 											{/foreach}
 										</select>
 									</td>
@@ -1498,7 +1498,7 @@
 							<SELECT size="1" name="customergroup">
 							    <OPTION value="0" SELECTED>{trans("— all groups —")}</OPTION>
 			    				    {section name="customergroups" loop=$customergroups}
-							    <OPTION value="{$customergroups[customergroups].id}">{$customergroups[customergroups].name|truncate:30:"&hellip;":true}</OPTION>
+							    <OPTION value="{$customergroups[customergroups].id}">{$customergroups[customergroups].name|trunescape:30}</OPTION>
 							    {/section}
 							</SELECT>
     							<INPUT type="checkbox" name="groupexclude" id="printforms-groupexclude" {if $listdata.groupexclude} CHECKED{/if}><label for="printforms-groupexclude">{trans("exclude group")}</label>
@@ -1751,7 +1751,7 @@
 						<SELECT size="1" name="source" {tip text="You can select import source to limit results"}>
 						<OPTION value="0">{trans("— all sources —")}</OPTION>
 						{foreach from=$sourcelist item=item}
-						<OPTION value="{$item.id}">{$item.name}</OPTION>
+						<OPTION value="{$item.id}">{$item.name|escape}</OPTION>
 						{/foreach}
 						</SELECT>
 					</TD>
@@ -1844,7 +1844,7 @@
 								{tip text="Select network"}>
 								<option value="0">{trans("— all networks —")}</option>
 								{foreach $networks as $network}
-									<option value="{$network.id}">{$network.name|truncate:40:"&hellip;":true}</option>
+									<option value="{$network.id}">{$network.name|trunescape:40}</option>
 								{/foreach}
 							</select>
 						</td>
@@ -1860,7 +1860,7 @@
 								{tip text="Select group"}>
 								<option value="0">{trans("— all groups —")}</option>
 								{foreach $customergroups as $customergroup}
-									<option value="{$customergroup.id}">{$customergroup.name|truncate:40:"&hellip;":true}</option>
+									<option value="{$customergroup.id}">{$customergroup.name|trunescape:40}</option>
 								{/foreach}
 							</select>
 						</td>
@@ -2080,7 +2080,7 @@
 										multiple {tip text="Select group"}
 										data-default-value="{trans("— all groups —")}">
 									{foreach $customergroups as $customergroup}
-										<OPTION value="{$customergroup.id}">{$customergroup.name|truncate:30:"&hellip;":true}</OPTION>
+										<OPTION value="{$customergroup.id}">{$customergroup.name|trunescape:30}</OPTION>
 									{/foreach}
 								</SELECT>
 							</TD>

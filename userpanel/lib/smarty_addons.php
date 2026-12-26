@@ -83,8 +83,8 @@ function _smarty_function_userpaneltip($params, $template)
 
     $tpl = $template->getTemplateVars('error');
     if (isset($params['trigger']) && isset($tpl[$params['trigger']])) {
-        $error = str_replace("'", '\\\'', $tpl[$params['trigger']]);
-        $error = str_replace('"', '&quot;', $error);
+        $error = htmlspecialchars($tpl[$params['trigger']], ENT_QUOTES, 'UTF-8', false);
+        $error = htmlspecialchars(addcslashes($error, '\\'));
         $error = str_replace("\r", '', $error);
         $error = str_replace("\n", '<BR>', $error);
     }

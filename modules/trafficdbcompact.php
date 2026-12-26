@@ -101,7 +101,7 @@ if (isset($_GET['level'])) {
 
                 // all records for this node has been already compacted
                 if (empty($data)) {
-                    echo $node['name'].': '.trans('$a - removed, $b - inserted<BR>', 0, 0);
+                    echo htmlspecialchars($node['name']) . ': ' . trans('$a - removed, $b - inserted<BR>', 0, 0);
                     flush();
                     continue;
                 }
@@ -144,7 +144,7 @@ if (isset($_GET['level'])) {
 
                 $DB->CommitTrans();
 
-                echo $node['name'].': '.trans('$a - removed, $b - inserted<BR>', $deleted, $inserted);
+                echo htmlspecialchars($node['name']) . ': ' . trans('$a - removed, $b - inserted<BR>', $deleted, $inserted);
                 flush();
             }
         }

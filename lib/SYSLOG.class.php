@@ -363,6 +363,11 @@ class SYSLOG
         //$this->transid = $this->DB->GetLastInsertID('logtransactions');
     }
 
+    private static function isUserSecretProperty($name)
+    {
+        return in_array($name, ['passwd', 'netpasswd', 'twofactorauthsecretkey'], true);
+    }
+
     public function AddMessage($resource, $operation, $data = null, $keys = null)
     {
         if (empty($this->transid) && empty($this->module)) {
@@ -378,7 +383,22 @@ class SYSLOG
 			VALUES(?, ?, ?)', array($this->transid, $resource, $operation));
         $id = $this->DB->GetLastInsertID('logmessages');
         if (!empty($data) && is_array($data)) {
+            if (($resource == self::RES_UICONF || $resource == self::RES_DAEMONCONF)
+                && array_key_exists('value', $data)) {
+                $var = $data['var'] ?? $this->DB->GetOne(
+                    $resource == self::RES_UICONF
+                        ? 'SELECT var FROM uiconfig WHERE id = ?'
+                        : 'SELECT var FROM daemonconfig WHERE id = ?',
+                    [$data[$resource] ?? 0]
+                );
+                if (!is_string($var) || $var === '' || preg_match('/pass|token|key|secret/i', $var)) {
+                    $data['value'] = '***';
+                }
+            }
             foreach ($data as $resourcetype => $val) {
+                if ($resource == self::RES_USER && self::isUserSecretProperty($resourcetype)) {
+                    $val = '***';
+                }
                 if (((is_int($resourcetype) && isset(self::$resource_keys[$resourcetype]))
                 || (!is_int($resourcetype) && is_array($keys) && in_array($resourcetype, $keys)))
                 && (is_int($val) || !isset($val) || preg_match('/^[0-9]+$/', $val))) {
@@ -431,6 +451,10 @@ class SYSLOG
             $where[] = 'lmd.name = ? AND lmd.value ?LIKE? ?';
             $args[] = $propname;
             $args[] = '%' . $propvalue . '%';
+            if (self::isUserSecretProperty($propname)) {
+                $where[] = 'lm.resource <> ?';
+                $args[] = self::RES_USER;
+            }
         }
         if ($resource) {
             $where[] = 'lm.resource = ?';
@@ -539,6 +563,11 @@ class SYSLOG
 
         if (!isset($data['name'])) {
             $data['name'] = '';
+        }
+
+        if (($data['resource'] ?? null) == self::RES_USER && self::isUserSecretProperty($data['name'])) {
+            $data['value'] = '***';
+            return;
         }
 
         switch ($data['name']) {
@@ -720,6 +749,10 @@ class SYSLOG
 
     public function GetResourcePropertyValues($type, $name)
     {
+        if ($type == self::RES_USER && self::isUserSecretProperty($name)) {
+            return [];
+        }
+
         $values = $this->DB->GetCol(
             'SELECT DISTINCT value FROM logmessagedata lmd
 			JOIN logmessages lm ON lm.id = lmd.logmessageid

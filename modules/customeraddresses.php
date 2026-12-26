@@ -33,7 +33,7 @@ switch (strtolower($_GET['action'])) {
      * \return json
      */
     case 'getcustomeraddresses':
-        if (empty($_GET['id'])) {
+        if (empty($_GET['id']) || !$LMS->checkUserCustomerPermission(intval($_GET['id']))) {
             die;
         }
 
@@ -61,7 +61,7 @@ switch (strtolower($_GET['action'])) {
         $params = array();
 
         if (!empty($_GET['prefix'])) {
-            $params['data']['prefix'] = $_GET['prefix'];
+            $params['data']['prefix'] = htmlspecialchars($_GET['prefix']);
         }
 
         if (!empty($_GET['show'])) {

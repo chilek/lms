@@ -64,7 +64,7 @@
                     {trans("Login:")}
                 </td>
                 <td>
-                    <input type="text" id="voip-login" name="voipaccountdata[login]" value="{$voipaccountdata.login}" maxlength="32" size="20" {tip text="Enter VoIP account login" trigger="login" bold=1} required>
+                    <input type="text" id="voip-login" name="voipaccountdata[login]" value="{$voipaccountdata.login|escape}" maxlength="32" size="20" {tip text="Enter VoIP account login" trigger="login" bold=1} required>
                 </td>
             </tr>
             {/block}
@@ -88,7 +88,7 @@
                                                     {trans("Password:")}
                                                 </td>
                                                 <td>
-                                                    <input type="{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}password{else}text{/if}" name="voipaccountdata[passwd]" value="{$voipaccountdata.passwd}" {tip text="Enter password" trigger="passwd"} required>
+                                                    <input type="{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}password{else}text{/if}" name="voipaccountdata[passwd]" value="{$voipaccountdata.passwd|escape}" {tip text="Enter password" trigger="passwd"} required>
                                                     <a href="#" id="genpasswd"  {tip text="Click to generate random password"}>&raquo;&raquo;&raquo;</a>
                                                 </td>
                                             </tr>
@@ -105,7 +105,7 @@
                                                             <td>
                                                                 {strip}
                                                                 <input type="tel" name="voipaccountdata[numbers][0][phone]"
-                                                                    value="{$voipaccountdata.numbers[0].phone}"
+                                                                    value="{$voipaccountdata.numbers[0].phone|escape}"
                                                                     placeholder="{trans("<!phone>number")}"
                                                                     {tip class="phone-number" trigger="phone-number-0"} required>
                                                                 <input type="search" name="voipaccountdata[numbers][0][info]"
@@ -130,7 +130,7 @@
                                                                     <td>
                                                                         {strip}
                                                                         <input type="tel" name="voipaccountdata[numbers][{$k}][phone]"
-                                                                            value="{$v.phone}" placeholder="{trans("<!phone>number")}"
+                                                                            value="{$v.phone|escape}" placeholder="{trans("<!phone>number")}"
                                                                             {tip class="phone-number" trigger="phone-number-{$k}"} required>
                                                                         <input type="search" name="voipaccountdata[numbers][{$k}][info]"
                                                                             value="{$v.info|default:""|escape}"
@@ -172,7 +172,7 @@
                                                     <input id="costlimit"
                                                            name="voipaccountdata[cost_limit]"
                                                            type="text"
-                                                           value="{$voipaccountdata.cost_limit}"
+                                                           value="{$voipaccountdata.cost_limit|escape}"
                                                            placeholder="{trans("default")}: {ConfigHelper::getConfig('voip.default_cost_limit')|money_format}"
                                                             {tip text="Enter max cost limit for VoIP account" trigger="cost_limit"}>
                                                 </td>
@@ -185,7 +185,7 @@
                                                     {trans("Balance:<!voip>")}
                                                 </td>
                                                 <td>
-                                                    <input name="voipaccountdata[balance]" type="text" value="{$voipaccountdata.balance}" {tip text="Funds on account" trigger="balance"}>
+                                                    <input name="voipaccountdata[balance]" type="text" value="{$voipaccountdata.balance|escape}" {tip text="Funds on account" trigger="balance"}>
                                                 </td>
                                             </tr>
                                         {/block}

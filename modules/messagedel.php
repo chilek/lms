@@ -24,6 +24,8 @@
  *  $Id$
  */
 
+$customerFilter = ' AND (customerid IS NULL OR customerid IN (SELECT id FROM customerview))';
+
 if (isset($_GET['id'])) {
     $id = intval($_GET['id']);
     if ($id) {
@@ -32,14 +34,14 @@ if (isset($_GET['id'])) {
             $DB->Execute(
                 'DELETE FROM messageitems
                 WHERE messageid = ?
-                    AND customerid = ?',
+                    AND customerid = ?' . $customerFilter,
                 array(
                     $id,
                     $_GET['customerid'],
                 )
             );
         } else {
-            $DB->Execute('DELETE FROM messageitems WHERE messageid = ?', array($id));
+            $DB->Execute('DELETE FROM messageitems WHERE messageid = ?' . $customerFilter, array($id));
         }
         if (!$DB->GetOne('SELECT 1 FROM messageitems WHERE messageid = ?', array($id))) {
             $LMS->DeleteFileContainers('messageid', $id);
@@ -60,7 +62,7 @@ if (isset($_GET['id'])) {
             $DB->Execute(
                 'DELETE FROM messageitems
                 WHERE messageid IN ?
-                    AND customerid = ?',
+                    AND customerid = ?' . $customerFilter,
                 array(
                     $ids,
                     $_GET['customerid'],
@@ -68,7 +70,7 @@ if (isset($_GET['id'])) {
             );
         } else {
             $DB->Execute(
-                'DELETE FROM messageitems WHERE messageid IN ?',
+                'DELETE FROM messageitems WHERE messageid IN ?' . $customerFilter,
                 array(
                     $ids,
                 )

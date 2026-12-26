@@ -57,7 +57,7 @@ if (!empty($stateedit)) {
     $state = $stateedit;
 }
 
-$layout['pagetitle'] = trans('State Edit: $a', $name);
+$layout['pagetitle'] = trans('State Edit: $a', htmlspecialchars($name));
 
 $SESSION->add_history_entry();
 

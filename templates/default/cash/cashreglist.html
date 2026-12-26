@@ -39,9 +39,9 @@
     </THEAD>
     <TBODY>
 	{foreach $reglist as $reg}
-	<TR class="highlight {if $reg.disabled} blend{/if}" data-target-url="?m=receiptlist&regid={$reg.id}" data-name="{$reg.name}">
+	<TR class="highlight {if $reg.disabled} blend{/if}" data-target-url="?m=receiptlist&regid={$reg.id}" data-name="{$reg.name|escape}">
 		<TD class="nobr bold">
-			<IMG src="img/queue.gif" ALT=""> {$reg.name}
+			<IMG src="img/queue.gif" ALT=""> {$reg.name|escape}
 		</TD>
 		<TD class="text-right">
 			({$reg.id|string_format:"%04d"})
@@ -52,11 +52,11 @@
 			{/if}
 		</TD>
 		<TD class="text-right">
-			{$reg.in_template|default:"%N/LMS/%Y"}<BR>
-			{$reg.out_template|default:"%N/LMS/%Y"}
+			{$reg.in_template|default:"%N/LMS/%Y"|escape}<BR>
+			{$reg.out_template|default:"%N/LMS/%Y"|escape}
 		</TD>
 		<TD>
-			{$reg.description}
+			{$reg.description|escape}
 		</TD>
 		<TD class="lms-ui-buttons text-right nobr">
 			<A HREF="?m=receiptadd&type=in&action=init&regid={$reg.id}"><IMG SRC="img/kp.png" alt="New Cash-in Receipt")}" title="{trans("New Cash-in Receipt")}"></A>
@@ -97,7 +97,7 @@
 	<script>
 		$('.delete-cashreg').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove registry '$a' and all assigned receipts?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove registry '$a' and all assigned receipts?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

@@ -100,8 +100,8 @@ function togglelogin()
 		</TD>
 		<TD WIDTH="98%">
 			{foreach from=$alias.mailforwards item=mailforward}
-			{$mailforward}
-			<A href="javascript:delmailforward('{$mailforward}')"><IMG src="img/delete.gif" alt="" {tip text="Delete"}></A><BR>
+			{$mailforward|escape}
+			<A href="javascript:delmailforward('{$mailforward|escape:'javascript'|escape}')"><IMG src="img/delete.gif" alt="" {tip text="Delete"}></A><BR>
 			{/foreach}
 			<INPUT type="text" name="alias[mailforward]" value="" {tip text="Enter destination e-mail address for redirect (optional)" trigger="mailforward"} size="25">
 			<A href="javascript:addmailforward()"><IMG src="img/add.gif" alt="" {tip text="Add"}></A>

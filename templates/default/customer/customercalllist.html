@@ -42,10 +42,10 @@
 
 <h1>
 	{if $cid}
-		{capture assign="customerlink"}<a href="?m=customerinfo&id={$cid}">{$customername}</a>{/capture}
+		{capture assign="customerlink"}<a href="?m=customerinfo&id={$cid}">{$customername|escape}</a>{/capture}
 	{/if}
 	{if $uid}
-		{capture assign="userlink"}<a href="?m=userinfo&id={$uid}">{$username}</a>{/capture}
+		{capture assign="userlink"}<a href="?m=userinfo&id={$uid}">{$username|escape}</a>{/capture}
 	{/if}
 	{if $cid && $uid}
 		{t a=$customerlink b=$userlink}Call List: $a / $b{/t}
@@ -203,7 +203,7 @@
 									{$direction}
 								</td>
 								<td class="nobr">
-									<strong>{$call.phone}</strong>
+									<strong>{$call.phone|escape}</strong>
 									<ul class="customer-list">
 										{foreach $call.customers as $customer}
 											<li data-customer-id="{$customer.id}">
@@ -237,7 +237,7 @@
 									</span>
 									<span class="customer-call-view customer-call-note-more"
 										{if $call.notes && mb_strlen($call.notes) <= 50} style="display: none;"{/if}>
-										{hint mode="toggle" icon="view" class="customer-call-note-hint" text=$call.notes|default:""|@nl2br}
+										{hint mode="toggle" icon="view" class="customer-call-note-hint" text=$call.notes|default:""|escape|@nl2br}
 									</span>
 									<span class="customer-call-edit" style="display: none;">
 										<textarea type="text" class="customer-call-note lms-ui-autogrow"
@@ -256,7 +256,7 @@
 										{button type="link" icon="cancel" tip="Cancel" class="customer-call-edit customer-call-cancel-button"}
 										{button type="link" icon="download" tip="<!customer-call>Download"
 											href="?m=customercall&id={$call.id}"
-											download="{trans("phone-call")}-{$direction}-{$call.dt|date_format:"Y_m_d_H_i_s"}-{$call.phone}"}
+											download="{trans("phone-call")}-{$direction}-{$call.dt|date_format:"Y_m_d_H_i_s"}-{$call.phone|escape}"}
 									{/if}
 									{if ConfigHelper::checkPrivilege('customer_call_management')}
 										{button type="link" icon="delete" tip="Delete"

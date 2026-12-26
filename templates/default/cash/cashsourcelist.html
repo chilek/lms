@@ -37,10 +37,10 @@
     </thead>
     <tbody>
 		{foreach $sourcelist as $source}
-			<tr class="highlight{if $source.deleted == 1} blend{/if}" data-name="{$source.name}">
+			<tr class="highlight{if $source.deleted == 1} blend{/if}" data-name="{$source.name|escape}">
 				<td data-target-url="?m=cashsourceedit&id={$source.id}" class="nobr">
 					{icon name="cashsource"}
-					<strong>{$source.name}</strong>
+					<strong>{$source.name|escape}</strong>
 				</td>
 				<td data-target-url="?m=cashsourceedit&id={$source.id}">
 					({$source.id|string_format:"%04d"})
@@ -88,7 +88,7 @@
 	$(function() {
 		$('.delete-cashsource').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove source '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove source '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=cashsourcedel&id=' + $(this).attr('data-resource-id');
 			});
 			return false;

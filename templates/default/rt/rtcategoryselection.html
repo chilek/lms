@@ -6,7 +6,7 @@
     <select id="{$id}" name="{$name_prefix}[]" multiple {tip class="lms-ui-advanced-select-test" trigger=$id} data-options='{ "allow_single_deselect": true }'
         {if isset($form)} form="{$form}"{/if}>
         {foreach $categories as $category}
-            <option value="{$category.id}"{if $category.checked > 0} selected{/if}>{$category.name}</option>
+            <option value="{$category.id}"{if $category.checked > 0} selected{/if}>{$category.name|escape}</option>
         {/foreach}
     </select>
 {else}
@@ -16,7 +16,7 @@
                 value="{$category.id}"
                 {if isset($form)} form="{$form}"{/if}
                 {if $category.checked > 0}checked{/if} {tip trigger=$id}>
-            {$category.name}
+            {$category.name|escape}
         </label>
     {/foreach}
 {/if}

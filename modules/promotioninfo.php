@@ -77,7 +77,7 @@ if (!empty($promotion['schemas'])) {
     );
 }
 
-$layout['pagetitle'] = trans('Promotion Info: $a', $promotion['name']);
+$layout['pagetitle'] = trans('Promotion Info: $a', htmlspecialchars($promotion['name']));
 
 $SESSION->add_history_entry();
 

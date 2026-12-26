@@ -120,6 +120,8 @@ function select_location($what, $id)
 
 function connect_nodes($nodeids, $deviceid, $linktype, $linktechnology, $linkspeed)
 {
+    $nodeids = array_filter(Utils::filterIntegers($nodeids), [LMS::getInstance(), 'NodeExists']);
+
     global $DB;
 
     $JSResponse = new xajaxResponse();
@@ -140,6 +142,8 @@ function connect_nodes($nodeids, $deviceid, $linktype, $linktechnology, $linkspe
 
 function assign_nodes($nodeids, $nodegroupid)
 {
+    $nodeids = array_filter(Utils::filterIntegers($nodeids), [LMS::getInstance(), 'NodeExists']);
+
     $JSResponse = new xajaxResponse();
 
     $DB = LMSDB::getInstance();
@@ -158,6 +162,8 @@ function assign_nodes($nodeids, $nodegroupid)
 
 function unassign_nodes($nodeids, $nodegroupid)
 {
+    $nodeids = array_filter(Utils::filterIntegers($nodeids), [LMS::getInstance(), 'NodeExists']);
+
     $JSResponse = new xajaxResponse();
 
     $DB = LMSDB::getInstance();
@@ -176,6 +182,8 @@ function unassign_nodes($nodeids, $nodegroupid)
 
 function assign_nodes_to_customer_group($nodeids, $customergroupid)
 {
+    $nodeids = array_filter(Utils::filterIntegers($nodeids), [LMS::getInstance(), 'NodeExists']) ?: [0];
+
     $JSResponse = new xajaxResponse();
 
     $DB = LMSDB::getInstance();
@@ -201,6 +209,8 @@ function assign_nodes_to_customer_group($nodeids, $customergroupid)
 
 function unassign_nodes_from_customer_group($nodeids, $customergroupid)
 {
+    $nodeids = array_filter(Utils::filterIntegers($nodeids), [LMS::getInstance(), 'NodeExists']) ?: [0];
+
     $JSResponse = new xajaxResponse();
 
     $DB = LMSDB::getInstance();
@@ -280,9 +290,18 @@ $nodesearch['mac'] = empty($nodesearch['mac']) ? '' : macformat($nodesearch['mac
 $LMS->InitXajax();
 
 if (isset($_GET['search'])) {
-    $LMS->RegisterXajaxFunction(
-        array('connect_nodes', 'assign_nodes', 'unassign_nodes', 'assign_nodes_to_customer_group', 'unassign_nodes_from_customer_group')
-    );
+    $userRights = (array) $LMS->GetUserRights(Auth::GetCurrentUser());
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)) {
+        $LMS->RegisterXajaxFunction('connect_nodes');
+    }
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)
+        || AccessRights::getInstance()->checkRights('nodegroup', $userRights)) {
+        $LMS->RegisterXajaxFunction(['assign_nodes', 'unassign_nodes']);
+    }
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)
+        || AccessRights::getInstance()->checkRights('customergroup', $userRights)) {
+        $LMS->RegisterXajaxFunction(['assign_nodes_to_customer_group', 'unassign_nodes_from_customer_group']);
+    }
     $SMARTY->assign('xajax', $LMS->RunXajax());
 
     $error = null;

@@ -60,11 +60,11 @@
 
 {$default_printpage = ConfigHelper::getConfig('receipts.default_printpage')}
 <form name="setcustomer" id="setcustomer" method="POST"
-	action="?m=receiptadd{if $receipt.type}&type={$receipt.type}{/if}&action={if $receipt.regid && !$error.regid}setcustomer{else}setreg{/if}">
+	action="?m=receiptadd{if $receipt.type}&type={$receipt.type|escape}{/if}&action={if $receipt.regid && !$error.regid}setcustomer{else}setreg{/if}">
 	<input type="submit" class="hiddenbtn">
 	<input type="hidden" name="receipt[divisionid]" value="{$receipt.divisionid}"
 		{if $receipt.type && !isset($customer.id) && empty($receipt.customerid)} disabled{/if}>
-	<input type="hidden" name="receipt[type]" value="{$receipt.type}">
+	<input type="hidden" name="receipt[type]" value="{$receipt.type|escape}">
 	<input type="hidden" name="receipt[numberplanid]" value="{$receipt.numberplanid}">
 <TABLE class="lmsbox">
 	<colgroup>
@@ -109,7 +109,7 @@
 			<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{if $receipt.number}{$receipt.number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="number"}{if ($rights & 256) != 256 } readonly{/if}>
 		{if $receipt.extnumber || $receipt.extended}
 			{trans("Additional number:")}
-			<INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
+			<INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber|escape}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
 		{/if}
 		</TD>
 	</TR>
@@ -205,7 +205,7 @@
 								</label>
 							</td>
 							<td>
-								<input type="text" name="receipt[adv_name]" value="{$receipt.adv_name}" size="70"
+								<input type="text" name="receipt[adv_name]" value="{$receipt.adv_name|escape}" size="70"
 									{tip text="Enter recipient" trigger="adv_name"}
 									onclick="document.getElementById('radio_advance').checked=true">
 							</td>
@@ -222,7 +222,7 @@
 							</label>
 						</td>
 						<td>
-							<input type="text" name="receipt[other_name]" value="{$receipt.other_name}" size="70"
+							<input type="text" name="receipt[other_name]" value="{$receipt.other_name|escape}" size="70"
 								{if $receipt.type=="out"}{tip text="Enter recipient" trigger="o_name"}{else}{tip text="Enter payer" trigger="other_name"}{/if}
 								onclick="document.getElementById('radio_other').checked=true">
 						</td>
@@ -252,14 +252,14 @@
 			<IMG SRC="img/customer.gif" ALT=""> <B>{trans("Customer:")}</B>
 		</TD>
 		<TD WIDTH="1%" nowrap>
-			<B>{$customer.customername}</B>
-			&nbsp;&raquo;&nbsp; {if $customer.postoffice && $customer.postoffice != $customer.city && $customer.street}{$customer.city}, {/if}{$customer.address},
-				{$customer.zip} {if $customer.postoffice}{$customer.postoffice}{else}{$customer.city}{/if}
+			<B>{$customer.customername|escape}</B>
+			&nbsp;&raquo;&nbsp; {if $customer.postoffice && $customer.postoffice != $customer.city && $customer.street}{$customer.city|escape}, {/if}{$customer.address|escape},
+				{$customer.zip|escape} {if $customer.postoffice}{$customer.postoffice|escape}{else}{$customer.city|escape}{/if}
 			&nbsp;&raquo;&nbsp; {if $customer.balance < 0}<span class="red">{/if}{$customer.balance|money_format}{if $customer.balance < 0}</span>{/if}
 		</TD>
 		<TD WIDTH="98%" align="right">
 			{if $customer.groups}<span class="red bold">
-			({foreach from=$customer.groups item=item name=groups}{$item.name}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
+			({foreach from=$customer.groups item=item name=groups}{$item.name|escape}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
 			</span>{/if}
 		</TD>
 	</TR>
@@ -360,7 +360,7 @@
 				<OPTION VALUE="0">{trans("— select registry —")}</OPTION>
 				{foreach from=$cashreglist item=c}
 				{if $c.id != $receipt.regid}
-				<OPTION VALUE="{$c.id}">{$c.name|truncate:40:"&hellip;":true} ({$c.id|string_format:"%04d"})</OPTION>
+				<OPTION VALUE="{$c.id}">{$c.name|trunescape:40} ({$c.id|string_format:"%04d"})</OPTION>
 				{/if}
 				{/foreach}
 			</SELECT>
@@ -465,7 +465,7 @@
 			<B>{counter}.</B>
 		</TD>
 		<TD WIDTH="93%">
-			{$item.description}
+			{$item.description|escape}
 		</TD>
 		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
 			{$item.value|string_format:"%01.2f"}<BR>
@@ -537,11 +537,11 @@
 						{if preg_match('/copy/i', $default_printpage)} checked{/if}>
 					{$_DOCENTITIES[$smarty.const.DOC_ENTITY_COPY]}
 				</label>
-				<a href="?m=receiptlist&regid={$receipt.regid}">
+				<a href="?m=receiptlist&regid={$receipt.regid|escape}">
 					{trans("Cancel")}
 					<img src="img/cancel.gif">
 				</a>
-				<a href="?m=receiptadd&action=init&type={$receipt.type}">
+				<a href="?m=receiptadd&action=init&type={$receipt.type|escape}">
 					{trans("Clear Contents")}
 					<img src="img/delete.gif">
 				</a>

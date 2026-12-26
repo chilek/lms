@@ -40,7 +40,7 @@
     </THEAD>
     <TBODY>
 	{foreach $promotionlist as $promo}
-	<TR class="highlight {if $promo.disabled} blend{/if}{if $promo.deleted} lms-ui-resource-deleted{/if}" data-name="{$promo.name}">
+	<TR class="highlight {if $promo.disabled} blend{/if}{if $promo.deleted} lms-ui-resource-deleted{/if}" data-name="{$promo.name|escape}">
 		<td class="nobr" data-target-url="?m=promotioninfo&id={$promo.id}">
 			{icon name="money"} <strong>{$promo.name|escape}</strong>
 			{if $promo.datefrom || $promo.dateto}
@@ -112,7 +112,7 @@
 	<script>
 		$('.delete-promotion').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove promotion '$a'?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove promotion '$a'?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

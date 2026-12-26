@@ -97,12 +97,20 @@
 						{if $layout.module == 'eventedit' || (empty($event.ticketid) && empty($event.customerid))}
 							{$customer_selector='[name=&quot;event[custid]&quot;]'}
 							{$address_selector='[name=&quot;event[address_id]&quot;]'}
-							{customerlist form="event" customers=$customerlist selected=$event.customerid version=2
+							{$selectedCustomerId = ''}
+							{if !empty($customerAccessible)}
+								{$selectedCustomerId = $event.customerid}
+							{/if}
+							{customerlist form="event" customers=$customerlist selected=$selectedCustomerId version=2
 								selectname="event[customerid]" inputname="event[custid]" customOnChange="change_customer('{$customer_selector}', '{$address_selector}');"}
 						{else}
 							{if !empty($event.customerid)}
-								{$event.customername} ({$event.customerid})
-								<input type="hidden" name="event[custid]" value="{$event.customerid}">
+								{if !empty($event.customername)}
+									{$event.customername|escape} ({$event.customerid})
+								{/if}
+								{if !empty($customerAccessible)}
+									<input type="hidden" name="event[custid]" value="{$event.customerid}">
+								{/if}
 							{else}
 								{trans("Request not assigned to any customer.")}
 							{/if}
@@ -113,7 +121,7 @@
 						{if !isset($event.ticketid) || empty($event.ticket.address_id)}
 							{include file="customer/customeraddresses.html" id="customer_addresses" name="event[address_id]" trigger="address_id"}
 						{else}
-							{t a=$event.ticket.location}$a (location cannot be changed as it is assigned to ticket){/t}
+							{t a=$event.ticket.location|escape}$a (location cannot be changed as it is assigned to ticket){/t}
 						{/if}
 					{/box_row}
 
@@ -152,12 +160,12 @@
 							<select class="node-list" name="event[nodeid]" {tip text="Select node"}>
 								<option value="">{trans("— none —")}</option>
 								{foreach $nodes as $node}
-									<option value="{$node.id}"{if $node.id == $event.nodeid || count($nodes) == 1} selected{/if}>{$node.name}: {$node.location}</option>
+									<option value="{$node.id}"{if $node.id == $event.nodeid || count($nodes) == 1} selected{/if}>{$node.name|escape}: {$node.location|escape}</option>
 								{/foreach}
 							</select>
 						{else}
 							{if !empty($event.ticket.nodeid)}
-								{$event.ticket.node_name} ({$event.ticket.nodeid})
+								{$event.ticket.node_name|escape} ({$event.ticket.nodeid})
 								<input type="hidden" name="event[nodeid]" value="{$event.ticket.nodeid}">
 							{else}
 								{trans("Request not assigned to any node.")}
@@ -178,13 +186,13 @@
 									<option value="{$user.id}"
 										class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 										{if is_array($event.userlist) && in_array($user.id, $event.userlist)}selected{/if}>
-											{$user.rname|trunescape:40} ({$user.login})
+											{$user.rname|trunescape:40} ({$user.login|escape})
 									</option>
 								{else}
 									<option value="{$user.id}"
 										class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 										{if is_array($event.userlist) && in_array($user.id, $event.userlist)}selected{/if}>
-											{$user.rname|trunescape:40} ({$user.login})
+											{$user.rname|trunescape:40} ({$user.login|escape})
 									</option>
 								{/if}
 							{/foreach}
@@ -205,7 +213,7 @@
 						{foreach $usergroups as $group}
 							<label>
 								<input type="radio" name="event[usergroup]" id="usergroup_{$group.id}" value="{$group.id}" onClick="xajax_getUsersForGroup({$group.id})"{if $event.usergroup == $group.id} checked{/if}>
-								{$group.name}<br>
+								{$group.name|escape}<br>
 							</label>
 						{/foreach}
 					{/box_row}

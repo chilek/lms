@@ -95,7 +95,7 @@
 										<select name="setwarnings[tmplid]" id="msgtmplid" {tip trigger="msgtmplid" text="Select message template"} onChange="javascript:change_message_template(this.options[this.selectedIndex].value);">
 											<option value="0">{trans("— none —")}</option>
 											{foreach $messagetemplates as $msgtmpl}
-											<option value="{$msgtmpl.id}">{$msgtmpl.name}</option>
+											<option value="{$msgtmpl.id}">{$msgtmpl.name|escape}</option>
 											{/foreach}
 										</select>
 									</label>
@@ -103,7 +103,7 @@
 							</tr>
 							<tr>
 								<td colspan="2">
-									<TEXTAREA NAME="setwarnings[message]" class="lms-ui-wysiwyg-editor" ROWS="20" COLS="75" {tip text="Enter notice content"}>{$warnmessage}</TEXTAREA>
+									<TEXTAREA NAME="setwarnings[message]" class="lms-ui-wysiwyg-editor" ROWS="20" COLS="75" {tip text="Enter notice content"}>{$warnmessage|escape}</TEXTAREA>
 								</td>
 							</tr>
 							<tr>

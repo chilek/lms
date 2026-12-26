@@ -128,7 +128,7 @@
 
 <form name="setheader" method="POST" action="?m={$layout.module}&action=setheader">
 	<input type="submit" class="hiddenbtn">
-	<input type="hidden" name="cnote[netflag]" value="{$cnote.netflag}">
+	<input type="hidden" name="cnote[netflag]" value="{$cnote.netflag|escape}">
 
 	<table class="lmsbox">
 		<colgroup>
@@ -337,7 +337,7 @@
 					{trans("Reason:")}
 				</td>
 				<td class="nobr">
-					<textarea name="cnote[reason]" rows="4" cols="50" {tip text="Enter reason (optional)" trigger="reason"}>{$cnote.reason}</textarea>
+					<textarea name="cnote[reason]" rows="4" cols="50" {tip text="Enter reason (optional)" trigger="reason"}>{$cnote.reason|escape}</textarea>
 				</td>
 			</tr>
 			<tr>
@@ -426,14 +426,14 @@
 				<td>
 					<div class="servicetype-taxcategory">
 						{if $item.deleted}
-							<input type="hidden" value="{$item.servicetype}" name="servicetype[{$itemid}]">
+							<input type="hidden" value="{$item.servicetype|escape}" name="servicetype[{$itemid}]">
 							{if isset($_SERVICETYPES[$item.servicetype])}
 								<span class="invoice-contents-field-value">{$_SERVICETYPES[$item.servicetype]}</span>
 							{else}
 								{trans("— none —")}
 							{/if}
 
-							<input type="hidden" value="{$item.taxcategory}" name="taxcategory[{$itemid}]">
+							<input type="hidden" value="{$item.taxcategory|escape}" name="taxcategory[{$itemid}]">
 
 							{if $item.taxcategory}
 								<span {tip text=$_TAX_CATEGORIES[$item.taxcategory].description}>{strip}
@@ -466,11 +466,11 @@
 					{if $item.deleted}
 						<input type="hidden" value="{$item.count}" name="count[{$itemid}]">
 						{$item.count|string_format:"%.3f"}
-						<input type="hidden" value="{$item.content}" name="content[{$itemid}]">
-						{$item.content}
+						<input type="hidden" value="{$item.content|escape}" name="content[{$itemid}]">
+						{$item.content|escape}
 					{else}
 						<input type="text" value="{$item.count}" name="count[{$itemid}]" size="3">
-						<input type="text" value="{$item.content}" name="content[{$itemid}]" size="3">
+						<input type="text" value="{$item.content|escape}" name="content[{$itemid}]" size="3">
 					{/if}
 				</td>
 				<td class="text-right nobr">
@@ -527,7 +527,7 @@
 				</td>
 				<td class="text-right nobr">
 					{if $item.deleted}
-						<input type="hidden" value="{$item.valuenetto}" name="valuenetto[{$itemid}]">
+						<input type="hidden" value="{$item.valuenetto|escape}" name="valuenetto[{$itemid}]">
 						{$item.valuenetto|money_format}
 					{else}
 						<input type="text" class="invoice-contents-field-netprice" name="valuenetto[{$itemid}]" size="6"
@@ -562,7 +562,7 @@
 				</td>
 				<td class="text-right nobr">
 					{if $item.deleted}
-						<input type="hidden" value="{if !empty($item.valuebrutto)}{$item.valuebrutto}{/if}" name="valuebrutto[{$itemid}]">
+						<input type="hidden" value="{if !empty($item.valuebrutto)}{$item.valuebrutto|escape}{/if}" name="valuebrutto[{$itemid}]">
 						{if !empty($item.valuebrutto)}
 							{$item.valuebrutto|money_format}
 						{/if}
@@ -637,14 +637,14 @@
 													data-tariffvalue="{$tariff.value}"
 													data-tariffnetvalue="{$tariff.netvalue}"
 													data-tariffpricevariants='{json_encode($tariff.price_variants)}'
-												>{$tariff.name} ({moneyf($tariff.value, $tariff.currency, 3)})</option>
+												>{$tariff.name|escape} ({moneyf($tariff.value, $tariff.currency, 3)})</option>
 											{/if}
 										{/foreach}
 									</select>
 								{/block}
 								{*
 								<input type="text" name="name" size="40" style="width:300px"
-									   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name}{/if}"
+									   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name|escape}{/if}"
 									   placeholder="{trans('... or enter description')}"
 								>
 								*}
@@ -681,7 +681,7 @@
 						</td>
 						<td class="text-right">
 							<input type="text" id="discount_value" name="discount" size="6" {tip text="Enter discount percentage or amount"}
-								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.discount}{/if}"
+								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.discount|escape}{/if}"
 							>
 							<select id="discount_type" name="discount_type">
 								{foreach from=$_DISCOUNTTYPES item=item key=key}
@@ -691,7 +691,7 @@
 						</td>
 						<td class="text-right nobr">
 							<input type="text" id="netprice" name="valuenetto" size="6" {tip text="Enter unitary value without discount"}
-								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuenetto}{/if}"
+								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuenetto|escape}{/if}"
 									{if !$invoice.netflag} disabled{/if}
 							>
 						</td>
@@ -713,7 +713,7 @@
 						</td>
 						<td class="text-right nobr">
 							<input type="text" id="grossprice" name="valuebrutto" size="6" {tip text="Enter unitary value without discount"}
-								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuebrutto}{/if}"
+								   value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuebrutto|escape}{/if}"
 									{if $invoice.netflag} disabled{/if}
 							>
 						</td>
@@ -785,7 +785,7 @@
 			if (index == {$tariff.id}) {
 				let grossPrice = '{$tariff.value}';
 				let netPrice = '{$tariff.netvalue}';
-				e.name.innerHTML = '{str_replace("'", "\\'", $tariff.name)}';
+				e.name.innerHTML = '{$tariff.name|escape|escape:'javascript'}';
 				e.taxid.value = '{$tariff.taxid}';
 				e.prodid.value = '{$tariff.prodid}';
 				e.tariffid.value = '{$tariff.id}';

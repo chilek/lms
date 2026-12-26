@@ -68,7 +68,7 @@ $registry['rights'] = $DB->GetAllByKey(
     array($id)
 );
 
-$layout['pagetitle'] = trans('Cash Registry Info: $a', $registry['name']);
+$layout['pagetitle'] = trans('Cash Registry Info: $a', htmlspecialchars($registry['name']));
 
 $SESSION->add_history_entry();
 

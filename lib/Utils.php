@@ -54,14 +54,7 @@ class Utils
             return [];
         }
         return array_filter($params, function ($value) {
-            if (!isset($value)) {
-                return false;
-            }
-            $string = strval($value);
-            if (strlen($string) && $string[0] == '-') {
-                $string = ltrim($string, '-');
-            }
-            return ctype_digit($string);
+            return is_int($value) || (is_string($value) && preg_match('/\A-?[0-9]+\z/', $value));
         });
     }
 
@@ -250,7 +243,7 @@ class Utils
 
     public static function getDebugBacktrace($context = 1)
     {
-        $stack = debug_backtrace();
+        $stack = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         $backtrace = array();
 
         for ($i = 0; $i < $context; $i++) {
@@ -924,7 +917,7 @@ class Utils
         }
 
         $url = str_replace('%phone', $phone, $call_phone_url);
-        return '<a href="' . $url . '"><i class="lms-ui-icon-phone"></i></a>';
+        return '<a href="' . htmlspecialchars($url) . '"><i class="lms-ui-icon-phone"></i></a>';
     }
 
     public static function strftime($format, $date)
@@ -2114,6 +2107,23 @@ class Utils
         $trustedProxies = ConfigHelper::getConfig('phpui.trusted_proxies');
 
         return !empty($trustedProxies) && self::isAllowedIP($_SERVER['REMOTE_ADDR'] ?? '', $trustedProxies);
+    }
+
+    public static function getRasterImageFormat(string $fileName): ?string
+    {
+        static $formats = [
+            IMAGETYPE_BMP => 'bmp',
+            IMAGETYPE_GIF => 'gif',
+            IMAGETYPE_JPEG => 'jpeg',
+            IMAGETYPE_PNG => 'png',
+            IMAGETYPE_TIFF_II => 'tiff',
+            IMAGETYPE_TIFF_MM => 'tiff',
+            IMAGETYPE_WEBP => 'webp',
+        ];
+
+        $imageInfo = @getimagesize($fileName);
+
+        return $imageInfo ? ($formats[$imageInfo[2]] ?? null) : null;
     }
 
     public static function checkMimeType(string $mimeType): bool

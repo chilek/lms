@@ -57,6 +57,12 @@ if (isset($_GET['action']) && $_GET['action'] == 'eventmove') {
     if (!isset($_GET['id']) || !isset($_GET['delta'])) {
         die;
     }
+    if (!AccessRights::getInstance()->checkRights('eventedit', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+        access_denied();
+    }
+    if (!$LMS->checkUserEventPermission(intval($_GET['id']))) {
+        access_denied();
+    }
     $LMS->MoveEvent($_GET['id'], $_GET['delta']);
     header('Content-Type: application/json');
     die('[]');

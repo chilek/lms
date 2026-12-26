@@ -80,6 +80,7 @@ function smarty_function_documentview($params, $template)
             return $result;
         }
     }
+    $name = htmlspecialchars($name, ENT_QUOTES, 'UTF-8', false);
     $external = isset($params['external']) && $params['external'] == 'true';
     $doctype = empty($params['doctype']) ? 0 : intval($params['doctype']);
 
@@ -98,7 +99,7 @@ function smarty_function_documentview($params, $template)
     $result .= '<div class="documentviewdialog" id="documentviewdialog-' . $id . '" title="' . $name . '" style="display: none;"'
         . ' data-url="' . $url . '"></div>';
 
-    $result .= '<a href="' . $url . '" data-title="' . $name . '" data-name="' . $name . '" data-type="' . htmlspecialchars($type) . '"';
+    $result .= '<a href="' . $url . '" data-title="' . htmlspecialchars($name) . '" data-name="' . $name . '" data-type="' . htmlspecialchars($type) . '"';
     if (empty($preview_type)) {
         $result .=  ' class="lms-ui-button"'
             . (!empty($office2pdf_command) && !empty($office_document) ? ' data-office2pdf="0"' : ($external ? ' rel="external"' : ''));

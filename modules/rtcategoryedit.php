@@ -77,7 +77,7 @@ if (isset($_POST['category'])) {
     $category = $LMS->GetCategory($_GET['id']);
 }
 
-$layout['pagetitle'] = trans('Category Edit: $a', $category['name']);
+$layout['pagetitle'] = trans('Category Edit: $a', htmlspecialchars($category['name']));
 
 $SESSION->add_history_entry();
 

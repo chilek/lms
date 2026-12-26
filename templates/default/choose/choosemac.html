@@ -40,7 +40,7 @@
 				{if $smarty.server.REMOTE_ADDR == $maclist.ip[maclist]}</span>{/if}
 			</A>
 			{else}
-			<span class="blend">{$maclist.nodename[maclist]}</span>
+			<span class="blend">{$maclist.nodename[maclist]|escape}</span>
 			{/if}
 	</TR>
 	{sectionelse}

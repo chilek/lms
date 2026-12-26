@@ -13,7 +13,7 @@
 				{icon name="netnode"}
 			</td>
 			<td class="nobr">
-				<strong>{$nodeinfo.name} ({$nodeinfo.id|string_format:"%04d"})</strong>
+				<strong>{$nodeinfo.name|escape} ({$nodeinfo.id|string_format:"%04d"})</strong>
 			</td>
 		</tr>
 	</thead>
@@ -97,7 +97,7 @@
 											<strong>{trans("Location")}</strong>
 										</td>
 										<td>
-											{if $nodeinfo.location_name}{$nodeinfo.location_name}, {/if}{$nodeinfo.location}
+											{if $nodeinfo.location_name}{$nodeinfo.location_name}, {/if}{$nodeinfo.location|escape}
 											{if $nodeinfo.location_borough_name}
 												({$nodeinfo.location_state_name} / {$nodeinfo.location_district_name} / {$_BOROUGHTYPES[$nodeinfo.location_borough_type]} {$nodeinfo.location_borough_name})
 											{/if}
@@ -169,16 +169,16 @@
 										{if ($nodeinfo.ownership>= $smarty.const.NET_ELEMENT_OWNERSHIP_SHARED)}
 											({strip}
 											{if empty($foreign_entity)}
-												{$nodeinfo.coowner}
+												{$nodeinfo.coowner|escape}
 											{else}
-												{$foreign_entity.name}
+												{$foreign_entity.name|escape}
 												{if !empty($foreign_entity.type)}, {trans("TEN")} {$foreign_entity.id}{/if}
 											{/if}
 											{/strip})
 										{/if}
 									</td>
 								</tr>
-								{if !empty($nodeinfo.ownerid)}
+								{if !empty($nodeinfo.ownerid) && !empty($nodeinfo.owner)}
 									<tr>
 										<td>
 											{icon name="customer"}
@@ -392,7 +392,7 @@
 			<td colspan="2" class="lms-ui-box-buttons">
 				{/if}
 				{button icon="edit" label="Edit" href="?m=netnodeedit&id={$nodeinfo.id}"}
-				{button icon="delete" label="Delete" id="delete-netnode" data_name=$nodeinfo.name
+				{button icon="delete" label="Delete" id="delete-netnode" data_name=$nodeinfo.name|escape
 					data_href="?m=netnodedel&id={$nodeinfo.id}"}
 			</td>
 		</tr>
@@ -412,7 +412,7 @@
 	$(function() {
 		$('#delete-netnode').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('data-href');
 			});
 		});

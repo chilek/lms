@@ -836,7 +836,7 @@
 									<select name="seller-ten" id="seller-ten" form="ksef-invoices-form" class="lms-ui-advanced-select-test">
 										<option value="">{trans("— all —")}</option>
 										{foreach $sellers as $seller}
-											<option value="{$seller.ten}">{t a=$seller.name|escape b=$seller.ten}<!ksef>$a (TEN $b){/t}</option>
+											<option value="{$seller.ten|escape}">{t a=$seller.name|escape b=$seller.ten|escape}<!ksef>$a (TEN $b){/t}</option>
 										{/foreach}
 									</select>
 								</label>
@@ -935,7 +935,7 @@
 					data-tags="{implode(',', array_keys($invoice.tags))}"
 					data-posting="{if empty($invoice.posting)}0{else}1{/if}"
 					data-settled="{if empty($invoice.settled)}0{else}1{/if}"
-					data-seller-ten="{$invoice.seller_ten}"
+					data-seller-ten="{$invoice.seller_ten|escape}"
 					class="{if empty($invoice.posting)} cancel{/if}{if !empty($invoice.settled)} blend{/if}">
 					<td>
 						<span class="nobr">
@@ -944,13 +944,13 @@
 						<br>
 						<span class="nobr">
 							{capture assign="document_type_number"}{strip}
-								{$invoice.invoice_type_name}&nbsp;{$invoice.invoice_number}
+								{$invoice.invoice_type_name}&nbsp;{$invoice.invoice_number|escape}
 							{/strip}{/capture}
 							{$document_type_number}
 							{*icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$document_type_number*}
-							{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.invoice_number}
+							{icon name="copy" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$invoice.invoice_number|escape}
 						</span>
-						<pre class="nobr">{$invoice.ksef_number}</pre>
+						<pre class="nobr">{$invoice.ksef_number|escape}</pre>
 						<span class="ksef-invoice-tags">{strip}
 							{if !empty($invoice.tags)}
 								{foreach $invoice.tags as $tagId => $tagName}
@@ -1041,7 +1041,7 @@
 						{else}
 							{$class = "notes-info"}
 						{/if}
-						{hint mode=LMSSmartyPlugins::HINT_TYPE_ROLLOVER icon="more-info" text=$invoice.notes|nl2br class=$class}
+						{hint mode=LMSSmartyPlugins::HINT_TYPE_ROLLOVER icon="more-info" text=$invoice.notes|escape|nl2br class=$class}
 					</td>
 					<td class="text-right nobr lms-ui-multi-check-ignore">
 						{hint url="?m=ksefpurchaseinvoicenotes&id={$invoice.id}" icon="info" class="lms-ui-link-button notes-button" tip="Invoice textual description"}

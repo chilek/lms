@@ -48,7 +48,7 @@
                                                 <OPTION value=""{if $listdata.customer == ""} SELECTED{/if}>{trans("— all owners —")}</OPTION>
                                                 <OPTION value="0"{if $listdata.customer == "0"} SELECTED{/if}>{trans("SYSTEM ACCOUNT")}</OPTION>
                                                 {foreach from=$customerlist item=customer}
-                                                <OPTION value="{$customer.id}"{if $customer.id == $listdata.customer} SELECTED{/if}>{$customer.customername|truncate:35:"&hellip;":true}</OPTION>
+                                                <OPTION value="{$customer.id}"{if $customer.id == $listdata.customer} SELECTED{/if}>{$customer.customername|trunescape:35}</OPTION>
                                                 {/foreach}
                                         </SELECT>
                                         {trans("Type:")}
@@ -74,7 +74,7 @@
                                 </FORM>
                 </TD>
                 <TD class="text-right nobr">
-                                <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer}{/if}{if $listdata.domain}&did={$listdata.domain}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
+                                <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer|escape}{/if}{if $listdata.domain}&did={$listdata.domain|escape}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
 	{if $listdata.total != 0}
@@ -97,7 +97,7 @@
 			{if $accountlist[accountlist].ownerid}
 			<BR><IMG src="img/customer.gif" alt="">
 			<A href="?m=customerinfo&id={$accountlist[accountlist].ownerid}">
-			{$accountlist[accountlist].customername|truncate:40:"&hellip;":true} ({$accountlist[accountlist].ownerid|string_format:"%04d"})
+			{$accountlist[accountlist].customername|trunescape:40} ({$accountlist[accountlist].ownerid|string_format:"%04d"})
 			</A>
 			{/if}
 		</TD>
@@ -157,7 +157,7 @@
 			{/foreach}
 		</TD>
 		<TD colspan="2" class="text-right nobr">
-                        <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer}{/if}{if $listdata.domain}&did={$listdata.domain}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
+                        <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer|escape}{/if}{if $listdata.domain}&did={$listdata.domain|escape}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
     </TFOOT>
@@ -165,7 +165,7 @@
 	<script>
 		$('.delete-account').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete account '$a' and all assigned to them aliases?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete account '$a' and all assigned to them aliases?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

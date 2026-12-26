@@ -25,7 +25,7 @@
  */
 
 $id = intval($_GET['id']);
-if (!$LMS->CustomerExists($id)) {
+if (!$LMS->CustomerExists($id) || !$LMS->checkUserCustomerPermission($id)) {
     $SESSION->redirect('?m=customerlist');
 }
 
@@ -33,7 +33,7 @@ $SESSION->add_history_entry();
 
 $customername = $LMS->GetCustomerName($id);
 
-$layout['pagetitle'] = trans('Customer Balance: $a', '<a href="?m=customerinfo&id=' . $id . '">' . $customername . '</a>');
+$layout['pagetitle'] = trans('Customer Balance: $a', '<a href="?m=customerinfo&id=' . $id . '">' . htmlspecialchars($customername) . '</a>');
 
 if (isset($_GET['aggregate_documents'])) {
     $aggregate_documents = !empty($_GET['aggregate_documents']);

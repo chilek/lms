@@ -48,7 +48,7 @@
                     <select id="producer_sel" name="producerid" onchange="change_producer(this)" {tip text="Select producer"} style="width: 100%">
                         <option value="0">{trans('None')}</option>
                         {foreach from=$producers item=item}
-                        <option value="{$item.id}"{if $item.id == $data.producerid} selected{/if}>{$item.name}</option>
+                        <option value="{$item.id}"{if $item.id == $data.producerid} selected{/if}>{$item.name|escape}</option>
                         {/foreach}
                     </select>
                 </td>
@@ -58,7 +58,7 @@
                 <td>
                     <select id="model_sel" name="modelid" {tip text="Select model"} style="width: 100%">
                         {foreach from=$models item=item}
-                        <option value="{$item.id}"{if $item.id == $data.modelid} selected{/if}>{$item.name}</option>
+                        <option value="{$item.id}"{if $item.id == $data.modelid} selected{/if}>{$item.name|escape}</option>
                         {/foreach}
                     </select>
                 </td>
@@ -144,8 +144,8 @@
             }
 
             var win = window.parent;
-            var varname = '{$data.varname}';
-            var formname = '{$data.formname}';
+            var varname = '{$data.varname|escape:"javascript"}';
+            var formname = '{$data.formname|escape:"javascript"}';
             var netdevmodelform = win.document.forms[formname];
 
             resize_frame();

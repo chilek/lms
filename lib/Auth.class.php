@@ -110,9 +110,7 @@ class Auth
         }
         $this->ip = str_replace('::ffff:', '', $ip);
 
-        if (isset($_GET['override'])) {
-            $loginform = $_GET['loginform'];
-        } elseif (isset($_POST['loginform'])) {
+        if (isset($_POST['loginform'])) {
             $loginform = $_POST['loginform'];
         } elseif (isset($_POST['authcodeform'])) {
             $loginform = $_POST['authcodeform'];
@@ -126,7 +124,11 @@ class Auth
             $this->authcoderequired = false;
         }
 
-        if ($this->login && !$this->SESSION->hasAuthenticatedUser()) {
+        if ($this->login && (!$this->SESSION->hasAuthenticatedUser() || !$this->DB->GetOne(
+            'SELECT 1 FROM users WHERE login = ? AND deleted = 0 AND access = 1
+                AND accessfrom <= ?NOW? AND (accessto = 0 OR accessto >= ?NOW?)',
+            [$this->login]
+        ))) {
             $this->SESSION->finish();
             $this->login = null;
             $this->targetLogin = null;
@@ -144,6 +146,8 @@ class Auth
                 writesyslog('Login attempt (authentication code) by ' . $this->login, LOG_INFO);
             } elseif (isset($loginform['login'])) {
                 $this->SESSION->save('session_browser_fingerprint', null);
+                $this->SESSION->save('session_target_login', null);
+                $this->targetLogin = null;
                 $components = array_map('trim', explode('#', $loginform['login']));
                 $this->login = $login = $components[0];
                 $targetLogin = count($components) == 2 ? $components[1] : null;
@@ -157,7 +161,8 @@ class Auth
                 if (!empty($targetLogin)
                     && $this->DB->GetOne(
                         'SELECT 1 FROM users WHERE login = ? AND deleted = 0 AND access = 1 AND '
-                        . $this->DB->RegExp('rights', 'full_access'),
+                        . $this->DB->RegExp('rights', 'full_access')
+                        . ' AND NOT (' . $this->DB->RegExp('rights', 'user_management_forbidden') . ')',
                         array($login)
                     )
                 ) {
@@ -434,17 +439,16 @@ class Auth
                 if ($this->authcoderequired) {
                     $this->DB->Execute(
                         'DELETE FROM twofactorauthcodehistory
-                            WHERE userid = ? AND success = ? AND uts < ?NOW? - 3 * 60 AND (INET_NTOA(ipaddr) = ? OR ipaddr IS NULL)',
-                        array($this->id, 0, $this->lastip)
+                            WHERE userid = ? AND success = ? AND uts < ?NOW? - 3 * 60',
+                        array($this->id, 0)
                     );
 
                     if ($this->DB->GetOne(
                         'SELECT COUNT(*) FROM twofactorauthcodehistory
-                            WHERE userid = ? AND success = ? AND INET_NTOA(ipaddr) = ?',
+                            WHERE userid = ? AND success = ?',
                         array(
                                 $this->id,
-                                0,
-                                $this->lastip
+                                0
                             )
                     ) < 10) {
                         $this->SESSION->restore('session_passverified', $this->passverified);
@@ -477,7 +481,7 @@ class Auth
                                         $this->id,
                                         empty($this->authcode) ? '' : $this->authcode,
                                         1,
-                                        empty($this->lastip) ? null : ip2long($this->lastip),
+                                        ip2long($this->ip) ?: null,
                                     )
                                 );
 
@@ -494,7 +498,7 @@ class Auth
                                 array(
                                     $this->id,
                                     empty($this->authcode) ? '' : $this->authcode,
-                                    empty($this->lastip) ? null : ip2long($this->lastip),
+                                    ip2long($this->ip) ?: null,
                                 )
                             );
 

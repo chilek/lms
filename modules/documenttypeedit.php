@@ -101,7 +101,7 @@ $type = array(
     'id' => $id
 );
 
-$layout['pagetitle'] = trans('Document Type Edit: $a', $type['name']);
+$layout['pagetitle'] = trans('Document Type Edit: $a', htmlspecialchars($type['name']));
 
 $SESSION->add_history_entry();
 

@@ -24,6 +24,10 @@
  *  $Id$
  */
 
+if (!$LMS->checkUserEventPermission(intval($_GET['id']))) {
+    access_denied();
+}
+
 $aet = ConfigHelper::getConfig('rt.allow_modify_resolved_tickets_newer_than', 86400);
 
 $event = $LMS->GetEvent(intval($_GET['id']));

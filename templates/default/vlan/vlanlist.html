@@ -36,14 +36,14 @@
             <td data-template-vlanid="{$v.vlanid}" data-order="{$v.vlanid}">
                 {$v.vlanid}
             </td>
-            <td data-template-description="{$v.description}" {tip text=$v.description}>
+            <td data-template-description="{$v.description|escape}" {tip text=$v.description|escape|escape}>
                 {$v.description|trunescape:40}
             </td>
-            <td data-template-customerid="{$v.customerid}" {tip text=$v.customername}>
-                <a href="?m=customerinfo&id={$v.customerid}">{$v.customername|truncate:20:"&hellip;":true}</a>
+            <td data-template-customerid="{$v.customerid}" {tip text=$v.customername|escape|escape}>
+                <a href="?m=customerinfo&id={$v.customerid}">{$v.customername|trunescape:20}</a>
             </td>
-            <td data-template-netnodeid="{$v.netnodeid}" {tip text=$v.netnodename}>
-                <a href="?m=netnodeinfo&id={$v.netnodeid}">{$v.netnodename|truncate:20:"&hellip;":true}</a>
+            <td data-template-netnodeid="{$v.netnodeid}" {tip text=$v.netnodename|escape|escape}>
+                <a href="?m=netnodeinfo&id={$v.netnodeid}">{$v.netnodename|trunescape:20}</a>
             </td>
             <td class="buttons">
                 {button type="link" icon="edit" tip="Edit" onclick="open_modify_dialog({$v.id})"}

@@ -214,6 +214,7 @@ switch ($action) {
         $cnote['oldnumber'] = $oldnumber;
         $cnote['oldnumberplanid'] = $oldnumberplanid;
         $cnote['oldcustomerid'] = $oldcustomerid;
+        $cnote['customerid'] = $oldcnote['customerid'];
         $cnote['oldflags'] = $oldflags;
         $cnote['oldcurrency'] = $oldcurrency;
         $cnote['oldcurrencyvalue'] = $oldcurrencyvalue;

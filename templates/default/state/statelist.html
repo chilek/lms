@@ -77,7 +77,7 @@
 	$(function() {
 		$('.delete-state').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete state '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to delete state '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('data-href');
 			});
 			return false;

@@ -26,7 +26,7 @@
 
 $customerid = intval($_GET['customerid']);
 
-if (!$LMS->CustomerExists($customerid)) {
+if (!$LMS->CustomerExists($customerid) || !$LMS->checkUserCustomerPermission($customerid)) {
     $SESSION->redirect('?m=customerlist');
 }
 

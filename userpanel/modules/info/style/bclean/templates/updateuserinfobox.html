@@ -21,7 +21,7 @@
 				{else}
 					<tr>
 						<td class="font-weight-bold">{trans("Name:")}</td>
-						<td>{$userinfo.customername} ({$userinfo.id|string_format:"%04d"})</td>
+						<td>{$userinfo.customername|escape:'html':'UTF-8':false} ({$userinfo.id|string_format:"%04d"})</td>
 					</tr>
 				{/if}
 				{if $rights.info.edit_contact || $rights.info.edit_contact_ack}
@@ -69,7 +69,7 @@
 					</tr>
 				{else}
 					<tr>
-						<td colspan="2">{$userinfo.address}, {$userinfo.zip|escape:'html':'UTF-8':false} {$userinfo.city|escape:'html':'UTF-8':false}</td>
+						<td colspan="2">{$userinfo.address|escape:'html':'UTF-8':false}, {$userinfo.zip|escape:'html':'UTF-8':false} {$userinfo.city|escape:'html':'UTF-8':false}</td>
 					</tr>
 				{/if}
 

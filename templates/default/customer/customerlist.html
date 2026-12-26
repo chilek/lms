@@ -80,34 +80,34 @@
 	<TR {tip text="Click on column name to change sorting order"}>
 		<td scope="col" class="nobr">
 			{icon name="customer"}
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=customername{if $filter.direction == "asc" && $filter.order == "customername"},desc{/if}">
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=customername{if $filter.direction == "asc" && $filter.order == "customername"},desc{/if}">
 				{trans("First/last or Company name")}
 			</A>
 			{if $filter.order == "customername"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			/
 			{icon name="karma"}
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=karma{if $filter.direction == "asc" && $filter.order == "karma"},desc{/if}">
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=karma{if $filter.direction == "asc" && $filter.order == "karma"},desc{/if}">
 				{trans("Karma")}
 			</A>
 			{if $filter.order == "karma"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			<br>
 			{icon name="home"}
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=address{if $filter.direction == "asc" && $filter.order == "address"},desc{/if}">
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=address{if $filter.direction == "asc" && $filter.order == "address"},desc{/if}">
 				{trans("Address")}
 			</A>
 			{if $filter.order == "address"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</td>
 		<td scope="col" class="text-right nobr">
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=extid{if $filter.direction == "asc" && $filter.order == "extid"},desc{/if}"><span class="bold">{trans("External ID")}</span></A> {if $filter.order == "extid"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=extid{if $filter.direction == "asc" && $filter.order == "extid"},desc{/if}"><span class="bold">{trans("External ID")}</span></A> {if $filter.order == "extid"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			/
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=id{if $filter.direction == "asc" && $filter.order == "id"},desc{/if}"><span class="bold">{trans("ID")}</span></A> {if $filter.order == "id"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=id{if $filter.direction == "asc" && $filter.order == "id"},desc{/if}"><span class="bold">{trans("ID")}</span></A> {if $filter.order == "id"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			<BR>
 			{trans("Services")}
 		</td>
 		<td scope="col" class="text-right">
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=balance{if $filter.direction == "asc" && $filter.order == "balance"},desc{/if}">{trans("Balance")}</A>&nbsp;{if $filter.order == "balance"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
-			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)}{/if}&o=tariff{if $filter.direction == "asc" && $filter.order == "tariff"},desc{/if}">{trans("Subscription")}</A>&nbsp;{if $filter.order == "tariff"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=balance{if $filter.direction == "asc" && $filter.order == "balance"},desc{/if}">{trans("Balance")}</A>&nbsp;{if $filter.order == "balance"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
+			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=tariff{if $filter.direction == "asc" && $filter.order == "tariff"},desc{/if}">{trans("Subscription")}</A>&nbsp;{if $filter.order == "tariff"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		{/if}
 		</td>
 		<td scope="col" class="text-right nobr">
@@ -200,7 +200,7 @@
 			<SELECT SIZE="1" NAME="n" ONCHANGE="document.choosefilter.submit();">
 				<OPTION value="0" {if !$filter.network} SELECTED {/if}>{trans("— all networks —")}</OPTION>
 				{section name=networks loop=$networks}
-				<OPTION value="{$networks[networks].id}" {if $filter.network == $networks[networks].id} SELECTED {/if}>{$networks[networks].name|truncate:30:"&hellip;":true}</OPTION>
+				<OPTION value="{$networks[networks].id}" {if $filter.network == $networks[networks].id} SELECTED {/if}>{$networks[networks].name|trunescape:30}</OPTION>
 				{/section}
 			</SELECT>
 			</label>
@@ -348,7 +348,7 @@
 				(<span class="lms-ui-counter">{$customer.karma}</span>)
 			{/if}
 			<BR>
-			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customer.full_address}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
+			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customer.full_address|escape}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
 		</TD>
 		<TD class="text-right nobr">
 			({if $customer.extid}{$customer.extid|escape} / {/if}{$customer.id|string_format:"%04d"})
@@ -445,7 +445,7 @@
 
 		$('.balanceok-customer').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to account ALL debts of customer \'$a\'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to account ALL debts of customer \'$a\'?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('href');
 			});
 			return false;
@@ -453,7 +453,7 @@
 
 		$('.delete-customer').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove customer '$a' from database?\n\nIf that customer have some nodes, they will be also removed and data definitely lost!", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove customer '$a' from database?\n\nIf that customer have some nodes, they will be also removed and data definitely lost!", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('href');
 			});
 			return false;
@@ -461,7 +461,7 @@
 
 		$('.remove-button').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Do you want to permanently remove $a customer?", name), this).done(function() {
+			confirmDialog($t("Do you want to permanently remove $a customer?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

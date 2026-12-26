@@ -46,18 +46,18 @@
 	</thead>
 	<tbody>
 		{foreach $categories as $category}
-			<tr class="highlight" data-target-url="?m=rtqueueview&catid={$category.id}" data-name="{$category.name}">
+			<tr class="highlight" data-target-url="?m=rtqueueview&catid={$category.id}" data-name="{$category.name|escape}">
 				<td colspan="2">
 					{icon name="queue"}
-					<strong>{$category.name}</strong>
+					<strong>{$category.name|escape}</strong>
 					<br>
 					{if $category.description}
-						{icon name="optional-info"} {$category.description}
+						{icon name="optional-info"} {$category.description|escape}
 					{/if}
 				</td>
 				<td class="bold text-center">
 					<div class="lms-ui-category-label" style="{$category.style}">
-						{$category.name}
+						{$category.name|escape}
 					</div>
 				</td>
 				<td class="lms-ui-buttons">
@@ -111,7 +111,7 @@
 	$(function() {
 		$('.delete-rtcategory').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove category '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove category '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('href');
 			});
 			return false;

@@ -535,7 +535,8 @@ switch ($action) {
         }
 
         if (!$error) {
-            if (!$LMS->CustomerExists($invoice['customerid'])) {
+            if (!$LMS->CustomerExists($invoice['customerid'])
+                || $invoice['customerid'] != $invoice['oldcustomerid'] && !$LMS->checkUserCustomerPermission($invoice['customerid'])) {
                 unset($invoice['customerid']);
             }
         }

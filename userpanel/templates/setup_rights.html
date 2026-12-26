@@ -105,7 +105,7 @@
 					<TD>
 						<SELECT size="20" name="setrights[mcustomerid][]" multiple {tip text="Select customers"}>
 							{foreach $customerlist as $item}
-							<OPTION value="{$item.id}">{$item.customername|truncate:50:" ..."} ({$item.id|string_format:"%04d"})</OPTION>
+							<OPTION value="{$item.id}">{$item.customername|truncate:50:" ..."|escape:'html':'UTF-8':false} ({$item.id|string_format:"%04d"})</OPTION>
 							{/foreach}
 						</SELECT>
 					</TD>

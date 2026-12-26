@@ -113,7 +113,7 @@
 					{tip text="Select document template" trigger="templ"}>
 					<option value="0">... {trans("select template")} ...</option>
 					{foreach $docengines as $docengine}
-						<option value="{$docengine.name}"{if $document.templ == $docengine.name} selected{/if}>{$docengine.title}</option>
+						<option value="{$docengine.name|escape}"{if $document.templ == $docengine.name} selected{/if}>{$docengine.title|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -126,7 +126,7 @@
 				<strong>{trans("Title")}</strong>
 			</td>
 			<td class="nobr">
-				<input type="text" id="title" name="document[title]" value="{$document.title}"
+				<input type="text" id="title" name="document[title]" value="{$document.title|escape}"
 					{tip text="Enter document title" trigger="title"} size="40" required>
 			</td>
 		</tr>
@@ -168,7 +168,7 @@
 						<label>
 							{trans("from")}
 							<input type="text" name="document[fromdate]" id="fromdate"
-								value="{if $document.fromdate}{$document.fromdate}{/if}"
+								value="{if $document.fromdate}{$document.fromdate|escape}{/if}"
 								placeholder="{trans("yyyy/mm/dd")}"
 								{tip class="lms-ui-date lms-ui-date-unix" text="Enter start date in YYYY/MM/DD format (optional)" trigger="fromdate"}
 								{if !$allow_past_date}data-min-date="{date('Y-m-d')}"{/if}
@@ -177,7 +177,7 @@
 						<label>
 							{trans("to")}
 							<input type="text" name="document[todate]" id="todate"
-								value="{if $document.todate}{$document.todate}{/if}"
+								value="{if $document.todate}{$document.todate|escape}{/if}"
 								placeholder="{trans("yyyy/mm/dd")}"
 								{tip class="lms-ui-date lms-ui-date-unix" text="Enter end date in YYYY/MM/DD format (optional)" trigger="todate"}
 								{if !$allow_past_date}data-min-date="{date('Y-m-d')}"{/if}
@@ -197,7 +197,7 @@
 			</td>
 			<td>
 				<textarea name="document[description]" rows="5" cols="50"
-					{tip text="Enter additional information (optional)"}>{$document.description}</textarea>
+					{tip text="Enter additional information (optional)"}>{$document.description|escape}</textarea>
 			</td>
 		</tr>
 		<tr id="document-file-row"{if !$document.type} style="display: none;"{/if}>
@@ -319,7 +319,7 @@
 					<option value="0">{trans("— all networks —")}</option>
 					{foreach $networks as $net}
 						<option value="{$net.id}"{if $network == $net.id} selected{/if}
-							>{$net.name|truncate:40:"&hellip;":true}</option>
+							>{$net.name|trunescape:40}</option>
 					{/foreach}
 				</select>
 			</td>

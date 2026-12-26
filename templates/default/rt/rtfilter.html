@@ -15,7 +15,7 @@
             <input type="hidden" name="id" value="all">
             <SELECT size="1" name="id[]" OnChange="document.filter.submit();" multiple class="lms-ui-multiselect lms-ui-multiselect-filter" data-default-value="{trans("— all —")}">
                 {foreach $queues as $q}
-                    <OPTION value="{$q.id}"{if is_array($filter.ids) && in_array($q.id, $filter.ids)} SELECTED{/if}>{$q.name}</OPTION>
+                    <OPTION value="{$q.id}"{if is_array($filter.ids) && in_array($q.id, $filter.ids)} SELECTED{/if}>{$q.name|escape}</OPTION>
                 {/foreach}
             </SELECT>
             </label>
@@ -43,7 +43,7 @@
             <SELECT size="1" name="catid[]" OnChange="document.filter.submit();" multiple class="lms-ui-multiselect lms-ui-multiselect-filter" data-default-value="{trans("— all —")}">
                     <option value="-1" {if !empty($filter.catids) && in_array(-1, $filter.catids)} selected{/if}>{trans('— no categories —')}</option>
                     {foreach $categories as $c}
-                    <OPTION value="{$c.id}"{if !empty($filter.catids) && in_array($c.id, $filter.catids)} SELECTED{/if}>{$c.name}</OPTION>
+                    <OPTION value="{$c.id}"{if !empty($filter.catids) && in_array($c.id, $filter.catids)} SELECTED{/if}>{$c.name|escape}</OPTION>
                     {/foreach}
             </SELECT>
             </label>
@@ -106,7 +106,7 @@
                             value="{$user.id}"
                             {if is_array($filter.owner) && in_array($user.id, $filter.owner)} selected{/if}
                         >{strip}
-                            {$user.rname|trunescape:40} ({$user.login})
+                            {$user.rname|trunescape:40} ({$user.login|escape})
                         {/strip}</option>
                     {/foreach}
                 </select>
@@ -130,7 +130,7 @@
                             value="{$user.id}"
                             {if is_array($filter.verifierids) && in_array($user.id, $filter.verifierids)} selected{/if}
                         >{strip}
-                            {$user.rname|trunescape:40} ({$user.login})
+                            {$user.rname|trunescape:40} ({$user.login|escape})
                         {/strip}</option>
                     {/foreach}
                 </select>
@@ -186,7 +186,7 @@
                     <option value="-1" data-exclusive{if is_array($filter.netnodeids) && in_array(-1, $filter.netnodeids)} selected{/if}>{trans("Unassigned")}</option>
                     <option value="-2" data-exclusive{if is_array($filter.netnodeids) && in_array(-2, $filter.netnodeids)} selected{/if}>{trans("Assigned")}</option>
                     {foreach $netnodelist as $idx => $netnode}
-                    <option value="{$netnode.id}" {if is_array($filter.netnodeids) && in_array($netnode.id, $filter.netnodeids)} selected{/if}>{$netnode.name}</OPTION>
+                    <option value="{$netnode.id}" {if is_array($filter.netnodeids) && in_array($netnode.id, $filter.netnodeids)} selected{/if}>{$netnode.name|escape}</OPTION>
                     {/foreach}
                 </select>
             </label>
@@ -195,7 +195,7 @@
                 <input type="hidden" name="pids" value="all">
                 <SELECT size="1" name="pids[]" OnChange="document.filter.submit();" multiple class="lms-ui-multiselect" data-default-value="{trans("No filter")}">
                 {foreach $projects as $project}
-                    <OPTION value="{$project.id}"{if is_array($filter.projectids) && in_array($project.id, $filter.projectids)} selected{/if}>{$project.name|truncate:40:"&hellip;":true}</OPTION>
+                    <OPTION value="{$project.id}"{if is_array($filter.projectids) && in_array($project.id, $filter.projectids)} selected{/if}>{$project.name|trunescape:40}</OPTION>
                 {/foreach}
                 </SELECT>
             </label>

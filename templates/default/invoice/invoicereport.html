@@ -81,13 +81,13 @@
 		</TD>
 		<TD>
 			{strip}
-			<strong>{$invoice.custname}</strong>
+			<strong>{$invoice.custname|escape}</strong>
 			{if !$printcustomerid}&nbsp;(#{$invoice.customerid}){/if}
 			{if $invoice.ctype == $smarty.const.CTYPES_COMPANY || !$printcustomerssn}
-				{if $invoice.ten}, {$invoice.ten}{/if}
+				{if $invoice.ten}, {$invoice.ten|escape}{/if}
 			{/if}
 			<br>
-			{$invoice.custaddress}
+			{$invoice.custaddress|escape}
 			{/strip}
 		</TD>
 		{if $printextid}

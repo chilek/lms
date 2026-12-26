@@ -35,12 +35,12 @@ if (is_array($_POST['id'])) {
 
 $customernames = array();
 foreach ($ids as $id) {
-    if (!($id = intval($id))) {
+    if (!($id = intval($id)) || !$LMS->checkUserCustomerPermission($id)) {
         continue;
     }
     $customername = $LMS->GetCustomerName($id);
     if (!empty($customername)) {
-        $customernames[$id] = $customername;
+        $customernames[$id] = htmlspecialchars($customername);
     }
 }
 header('Content-Type: application/json');

@@ -197,22 +197,22 @@ switch ($mode) {
                     } else if ((empty($properties) || isset($properties['location_address'])) && preg_match('~' . $regexSearch . '~i', $row['location_address'])) {
                         $description = trans('Address:') . ' ' . htmlspecialchars($row['location_address']);
                     } else if ((empty($properties) || isset($properties['email'])) && preg_match('~' . $regexSearch . '~i', $row['email'])) {
-                        $description = trans('E-mail:') . ' ' . $row['email'];
+                        $description = trans('E-mail:') . ' ' . htmlspecialchars($row['email']);
                     } else if ((empty($properties) || isset($properties['bankaccount']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['bankaccount']))) {
                         $description = trans('Alternative bank account:') . ' ' . format_bankaccount($row['bankaccount']);
                     } else if ((empty($properties) || isset($properties['ten']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['ten']))) {
-                        $description = trans('TEN:') . ' ' . $row['ten'];
+                        $description = trans('TEN:') . ' ' . htmlspecialchars($row['ten']);
                     } else if ((empty($properties) || isset($properties['ssn']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['ssn']))) {
-                        $description = trans('SSN:') . ' ' . $row['ssn'];
+                        $description = trans('SSN:') . ' ' . htmlspecialchars($row['ssn']);
                     } else if ((empty($properties) || isset($properties['additional-info'])) && preg_match('~' . $regexSearch . '~i', $row['info'])) {
-                        $description = trans('Additional information:') . ' ' . $row['info'];
+                        $description = trans('Additional information:') . ' ' . htmlspecialchars($row['info']);
                     } else if ((empty($properties) || isset($properties['notes'])) && preg_match('~' . $regexSearch . '~i', $row['notes'])) {
-                        $description = trans('Notes:') . ' ' . $row['notes'];
+                        $description = trans('Notes:') . ' ' . htmlspecialchars($row['notes']);
                     } else if ((empty($properties) || isset($properties['documentmemo'])) && preg_match('~' . $regexSearch . '~i', $row['documentmemo'])) {
-                        $description = trans('Document memo:') . ' ' . $row['documentmemo'];
+                        $description = trans('Document memo:') . ' ' . htmlspecialchars($row['documentmemo']);
                     }
 
                     $result[$row['id']] = array_merge(
@@ -355,11 +355,11 @@ switch ($mode) {
                     $action = '?m=customerinfo&id=' . $row['id'];
 
                     if ((empty($properties) || isset($properties['default'])) && empty($row['serviceprovidername'])) {
-                        $description = trans('default:') . ' ' . $row['extid'];
+                        $description = trans('default:') . ' ' . htmlspecialchars($row['extid']);
                     } elseif (!empty($row['serviceprovidername']) && (empty($properties) || isset($properties[$row['serviceprovidername']]))) {
                         foreach ($serviceproviders as $serviceprovider) {
                             if (empty($properties) || isset($properties[$serviceprovider['name']])) {
-                                $description = $serviceprovider['name'] . ': ' . $row['extid'];
+                                $description = htmlspecialchars($serviceprovider['name']) . ': ' . htmlspecialchars($row['extid']);
                                 break;
                             }
                         }
@@ -544,7 +544,8 @@ switch ($mode) {
 			    AND NOT EXISTS (
                     SELECT 1 FROM vcustomerassignments a
                     JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
-			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)";
+			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)
+                AND (n.ownerid IS NULL OR n.ownerid IN (SELECT id FROM customerview))";
 
             $candidates = $DB->GetAll(
                 str_replace('%where', $sql_where, $sql_query),
@@ -577,9 +578,9 @@ switch ($mode) {
                     if ((empty($properties) || isset($properties['id'])) && preg_match('~^' . $regexSearch . '$~i', $row['id'])) {
                         $description = trans('Id') . ': ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
-                        $description = trans('Name') . ': ' . $row['name'];
+                        $description = trans('Name') . ': ' . htmlspecialchars($row['name']);
                     } else if ((empty($properties) || isset($properties['login'])) && isset($row['login']) && preg_match('~' . $regexSearch . '~i', $row['login'])) {
-                        $description = trans('<!node>Login') . ': ' . $row['login'];
+                        $description = trans('<!node>Login') . ': ' . htmlspecialchars($row['login']);
                     } else if ((empty($properties) || isset($properties['ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip'])) {
                         $description = trans('IP') . ': ' . $row['ip'];
                     } else if ((empty($properties) || isset($properties['public_ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip_pub'])) {
@@ -1062,7 +1063,7 @@ switch ($mode) {
                     if ((empty($properties) || isset($properties['id'])) && preg_match('~^' . $regexSearch . '$~i', $row['id'])) {
                         $description = trans('Id:') . ' ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
-                        $description = trans('Network name:') . ' ' . $row['name'];
+                        $description = trans('Network name:') . ' ' . htmlspecialchars($row['name']);
                     } else if ((empty($properties) || isset($properties['address'])) && preg_match('~' . $regexSearch . '~i', $row['address'])) {
                         $description = trans('Network address:') . ' ' . $row['address'];
                     }
@@ -1115,12 +1116,15 @@ switch ($mode) {
 					FROM passwd p
 					JOIN domains d ON (p.domainid = d.id)
 					WHERE p.login ?LIKE? LOWER($username)
+					AND (p.ownerid IS NULL OR p.ownerid IN (SELECT id FROM customerview))
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					UNION 
 					(SELECT a.id, a.login, d.name AS domain, 1 AS type 
 					FROM aliases a
 					JOIN domains d ON (a.domainid = d.id)
 					WHERE a.login ?LIKE? LOWER($username)
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					ORDER BY login, domain
 					LIMIT ?", array(intval(ConfigHelper::getConfig('phpui.quicksearch_limit', 15))));

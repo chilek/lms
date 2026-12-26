@@ -17,7 +17,7 @@
 
 	{box_container id="netdev"}
 		{box_header icon="netdev" icon_class="fa-fw" label="Name"}
-			<input type="text" name="netdev[name]" value="{$netdev.name}" maxlength="100" required
+			<input type="text" name="netdev[name]" value="{$netdev.name|escape}" maxlength="100" required
 				{tip class="lms-ui-autogrow" trigger="name" bold=1}>
 		{/box_header}
 
@@ -48,13 +48,13 @@
 					<input type="hidden" id="producer-value" name="netdev[producer]">
 					<input type="hidden" id="producerid-value" name="netdev[producerid]">
 					<select id="producer" maxlength="100"
-							data-value="{$netdev.producer}"
+							data-value="{$netdev.producer|escape}"
 							data-id-value="{$netdev.producerid}"
 							data-alt-field="#producerid-value"
 							data-alt-invalid-field="#producer-value"
 							{tip class="lms-ui-combobox" trigger="producer"}>
 						{foreach $producers as $producer}
-							<option value="{$producer.id}" {if $producer.id == $netdev.producerid} selected{/if}>{$producer.name}</option>
+							<option value="{$producer.id}" {if $producer.id == $netdev.producerid} selected{/if}>{$producer.name|escape}</option>
 						{/foreach}
 					</select>
 				{/box_row}
@@ -63,7 +63,7 @@
 					<input type="hidden" id="model-value" name="netdev[model]">
 					<input type="hidden" id="modelid-value" name="netdev[modelid]">
 					<select id="model" maxlength="100"
-							data-value="{$netdev.model}"
+							data-value="{$netdev.model|escape}"
 							data-id-value="{$netdev.modelid}"
 							data-alt-field="#modelid-value"
 							data-alt-invalid-field="#model-value"
@@ -71,7 +71,7 @@
 				{/box_row}
 
 				{box_row icon="sn" icon_class="fa-fw" label="Serial number"}
-					<input type="text" name="netdev[serialnumber]" value="{$netdev.serialnumber}"
+					<input type="text" name="netdev[serialnumber]" value="{$netdev.serialnumber|escape}"
 						{tip}>
 				{/box_row}
 
@@ -147,7 +147,7 @@
 
 {if ConfigHelper::checkConfig('phpui.radius')}
 				{box_row icon="radius" icon_class="fa-fw" label="Shortname"}
-					<input type="text" name="netdev[shortname]" value="{$netdev.shortname}" maxlength="32"
+					<input type="text" name="netdev[shortname]" value="{$netdev.shortname|escape}" maxlength="32"
 							{tip trigger="shortname"}>
 				{/box_row}
 
@@ -155,7 +155,7 @@
 					<select name="netdev[nastype]" {tip trigger="nastype"}>
 						<option value="0"></option>
 						{foreach $nastypes as $key => $item}
-							<option value="{$key}"{if $key == $netdev.nastype} selected{/if}>{$item.name}</option>
+							<option value="{$key}"{if $key == $netdev.nastype} selected{/if}>{$item.name|escape}</option>
 						{/foreach}
 					</select>
 				{/box_row}
@@ -166,15 +166,15 @@
 				{/box_row}
 
 				{box_row icon="radius" icon_class="fa-fw" label="<!radius>Login"}
-					<input type="text" name="netdev[login]" value="{$netdev.login}" maxlength="60">
+					<input type="text" name="netdev[login]" value="{$netdev.login|escape}" maxlength="60">
 				{/box_row}
 
 				{box_row icon="radius" icon_class="fa-fw" label="Secret"}
-					<input type="text" name="netdev[secret]" value="{$netdev.secret}" maxlength="60">
+					<input type="text" name="netdev[secret]" value="{$netdev.secret|escape}" maxlength="60">
 				{/box_row}
 
 				{box_row icon="radius" icon_class="fa-fw" label="Community"}
-					<input type="text" name="netdev[community]" value="{$netdev.community}" maxlength="50">
+					<input type="text" name="netdev[community]" value="{$netdev.community|escape}" maxlength="50">
 				{/box_row}
 {/if}
 
@@ -184,7 +184,7 @@
 						<option value="">{trans("— none —")}</option>
 						{foreach $channels as $item}
 							<option value="{$item.id}"
-								{if $item.id == $netdev.channelid} selected{/if}>{$item.name}</option>
+								{if $item.id == $netdev.channelid} selected{/if}>{$item.name|escape}</option>
 						{/foreach}
 					</select>
 				{/box_row}
@@ -224,7 +224,7 @@
 						<option value="1" {if $netdev.invprojectid == 1} selected{/if}>{trans("From root device")}</option>
 						{foreach $NNprojects as $project}
 							<option value="{$project.id}"
-								{if ($netdev.invprojectid == $project.id)} selected{/if}>{$project.name}</option>
+								{if ($netdev.invprojectid == $project.id)} selected{/if}>{$project.name|escape}</option>
 						{/foreach}
 					</select>
 				{/box_row}
@@ -234,7 +234,7 @@
 						<option value="-1">{trans("None")}</option>
 						{foreach $NNnodes as $node}
 							<option value="{$node.id}"
-								{if ($netdev.netnodeid == $node.id)} selected{/if}>{$node.name}</option>
+								{if ($netdev.netnodeid == $node.id)} selected{/if}>{$node.name|escape}</option>
 						{/foreach}
 					</select>
 				{/box_row}
@@ -253,7 +253,7 @@
 
 <script>
 
-	var models = JSON.parse('{json_encode($models)}');
+	var models = {json_encode($models)};
 
 	function initModels(producerid) {
 		var values = [];
@@ -323,9 +323,9 @@
 
 		{if $netdev.producerid}
 			initModels({$netdev.producerid});
-			$('#model').scombobox('val', '{if $netdev.modelid}{$netdev.modelid}{else}{$netdev.model}{/if}');
+			$('#model').scombobox('val', '{if $netdev.modelid}{$netdev.modelid}{else}{$netdev.model|escape:'javascript'}{/if}');
 		{else}
-			$('#producer').scombobox('val', '{$netdev.producer}');
+			$('#producer').scombobox('val', '{$netdev.producer|escape:'javascript'}');
 		{/if}
 	});
 

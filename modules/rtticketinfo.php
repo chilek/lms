@@ -42,6 +42,18 @@ $ticket = $LMS->GetTicketContents($id);
 $ticket['relatedtickets'] = $LMS->GetRelatedTickets($id);
 $ticket['childtickets'] = $LMS->GetChildTickets($id);
 
+if (!empty($ticket['childtickets'])) {
+    $ticket['childtickets'] = array_values(array_filter($ticket['childtickets'], function ($childTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($childTicket['id'], RT_RIGHT_READ);
+    }));
+}
+
+if (!empty($ticket['relatedtickets'])) {
+    $ticket['relatedtickets'] = array_filter($ticket['relatedtickets'], function ($relatedTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ);
+    });
+}
+
 $ticket = array_merge(
     $ticket,
     $DB->GetRow(

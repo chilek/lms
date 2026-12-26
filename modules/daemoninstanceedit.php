@@ -27,7 +27,7 @@
 $id = intval($_GET['id']);
 $instance = $DB->GetRow('SELECT id, name, hostid, description, module, crontab, priority, disabled FROM daemoninstances WHERE id=?', array($id));
 
-$layout['pagetitle'] = trans('Instance Edit: $a', $instance['name']);
+$layout['pagetitle'] = trans('Instance Edit: $a', htmlspecialchars($instance['name']));
 
 if (isset($_POST['instance'])) {
     $instedit = $_POST['instance'];

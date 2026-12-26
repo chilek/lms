@@ -42,7 +42,7 @@
 			{trans("(please note: it HAVE TO start with http://, otherwise, it will be considered invalid)")}
 		</td>
 		<td width="50%">
-			<input type="text" name="url" value="{$regdata.url}" size="32">
+			<input type="text" name="url" value="{$regdata.url|escape}" size="32">
 		</td>
 	</tr>
 	<tr>

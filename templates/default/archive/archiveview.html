@@ -194,7 +194,7 @@
 				var html;
 				if (data.length > 19) {
 					html = '<input type="text" size="20" name="propertyvalue" form="filter" data-default-value=""' +
-							(propertyValue.length ? ' value="' + propertyValue + '"' : '') + '>';
+							(propertyValue.length ? ' value="' + escapeHtml(propertyValue) + '"' : '') + '>';
 				} else {
 					html = '<select size="1" name="propertyvalue" form="filter" data-default-value="">' +
 						'<option value="">{trans('— all —')}</option>';
@@ -259,7 +259,7 @@
 		});
 	});
 
-	GetPropertyNames( { propertyname: '{$listdata.propertyname}', propertyvalue: '{$listdata.propertyvalue}' } );
+	GetPropertyNames( { propertyname: '{$listdata.propertyname|escape:'javascript'}', propertyvalue: '{$listdata.propertyvalue|escape:'javascript'}' } );
 
 </script>
 {/block}

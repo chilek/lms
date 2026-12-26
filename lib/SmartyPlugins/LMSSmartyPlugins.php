@@ -298,7 +298,7 @@ class LMSSmartyPlugins
                 if ($customer['id'] == $params['selected']) {
                     $result .= ' selected';
                 }
-                $result .= '>' . mb_substr($customer['customername'], 0, 40) . ' (' . sprintf("%04d", $customer['id']) . ')</option>' . PHP_EOL;
+                $result .= '>' . htmlspecialchars(mb_substr($customer['customername'], 0, 40), ENT_QUOTES, 'UTF-8', false) . ' (' . sprintf("%04d", $customer['id']) . ')</option>' . PHP_EOL;
             }
             $result .= '</select>' . PHP_EOL
                 . '<div class="lms-ui-customer-select">' . PHP_EOL
@@ -449,7 +449,7 @@ class LMSSmartyPlugins
                         <a href="#" class="file-delete"><i class="fas fa-trash"></i></a>
                             <span>' . htmlspecialchars($file['name']) . ' (' . htmlspecialchars($file['sizestr']) . ')</span>
                         <input type="hidden" name="fileupload[' . $id . '][' . $fileidx . '][name]" value="' . htmlspecialchars($file['name']) . '" ' . ($form ? ' form="' . $form . '"' : '') . '>
-                        <input type="hidden" class="fileupload-file-size" name="fileupload[' . $id . '][' . $fileidx . '][size]" value="' . $file['size'] . '" ' . ($form ? ' form="' . $form . '"' : '') . '>
+                        <input type="hidden" class="fileupload-file-size" name="fileupload[' . $id . '][' . $fileidx . '][size]" value="' . htmlspecialchars($file['size']) . '" ' . ($form ? ' form="' . $form . '"' : '') . '>
                         <input type="hidden" name="fileupload[' . $id . '][' . $fileidx . '][type]" value="' . htmlspecialchars($file['type']) . '" ' . ($form ? ' form="' . $form . '"' : '') . '>
                     </div>
                     ' . (isset($item_custom_contents[$fileidx]) ? '<div class="fileupload-file-options">' . $item_custom_contents[$fileidx] . '</div>' : '') . '
@@ -548,7 +548,7 @@ class LMSSmartyPlugins
         echo '<fieldset class="lms-ui-address-box" id="' . $LOCATION_ID . '">';
 
         if (isset($params['address_id']) && $params['address_id'] != null) {
-            echo '<input type="hidden" value="' . $params['address_id']  . '" name="' . $input_name_address_id . '">';
+            echo '<input type="hidden" value="' . htmlspecialchars($params['address_id']) . '" name="' . $input_name_address_id . '">';
         }
 
         echo '<div class="lms-ui-address-box-container">';
@@ -560,7 +560,7 @@ class LMSSmartyPlugins
               <td>' . trans('Name') . '</td>
               <td>
                   <input type="text"   value="' . (!empty($params['location_name']) ? htmlspecialchars($params['location_name']) : '' ) . '" name="' . $input_name_location . '" size="' . self::LOCATION_BOX_INPUT_SIZE . '" data-address="location-name">
-                  <input type="hidden" value="' . ($params['location'] ?? '') . '" name="' . $input_name . '" data-address="location">
+                  <input type="hidden" value="' . htmlspecialchars($params['location'] ?? '') . '" name="' . $input_name . '" data-address="location">
               </td>
           </tr>';
 
@@ -623,7 +623,7 @@ class LMSSmartyPlugins
             $tmp_state = isset($params['location_state_name']) ? mb_strtolower($params['location_state_name']) : '';
 
             foreach ($states as $v) {
-                echo '<option ' . (!empty($v) && mb_strtolower($v['name']) == $tmp_state ? 'selected' : '')  . '>' . $v['name'] . '</option>';
+                echo '<option ' . (!empty($v) && mb_strtolower($v['name']) == $tmp_state ? 'selected' : '')  . '>' . htmlspecialchars($v['name']) . '</option>';
             }
 
             unset($tmp_state);
@@ -639,8 +639,8 @@ class LMSSmartyPlugins
                  ' . (empty($params['teryt']) ? 'style="display:none;"' : '') . '
                  maxlength="64">
 
-          <input type="hidden" value="' . (!empty($params['location_state']) ? $params['location_state'] : '' ) . '" data-address="state-hidden" name="' . $input_name_state_id . '">
-          <input type="hidden" value="' . (!empty($params['location_state']) ? $params['terc'] : '' ) . '" data-address="terc">
+          <input type="hidden" value="' . (!empty($params['location_state']) ? htmlspecialchars($params['location_state']) : '' ) . '" data-address="state-hidden" name="' . $input_name_state_id . '">
+          <input type="hidden" value="' . (!empty($params['location_state']) ? htmlspecialchars($params['terc'] ?? '') : '' ) . '" data-address="terc">
           </td>
           </tr>';
 
@@ -651,8 +651,8 @@ class LMSSmartyPlugins
                     . (!empty($params['location_city_name']) ? htmlspecialchars($params['location_city_name']) : '' )
                     . '" size="' . self::LOCATION_BOX_INPUT_SIZE . '" data-address="city" name="' . $input_name_city . '" maxlength="32"'
                     . (isset($params['location_address_type']) && $params['location_address_type'] == BILLING_ADDRESS ? ' required' : '') . '>
-                  <input type="hidden" value="' . (!empty($params['location_city'])      ? $params['location_city']      : '' ) . '" data-address="city-hidden" name="' . $input_name_city_id . '">
-                  <input type="hidden" value="' . (!empty($params['location_city']) ? $params['simc'] : '' ) . '" data-address="simc">
+                  <input type="hidden" value="' . (!empty($params['location_city'])      ? htmlspecialchars($params['location_city']) : '' ) . '" data-address="city-hidden" name="' . $input_name_city_id . '">
+                  <input type="hidden" value="' . (!empty($params['location_city']) ? htmlspecialchars($params['simc'] ?? '') : '' ) . '" data-address="simc">
               </td>
           </tr>';
 
@@ -660,8 +660,8 @@ class LMSSmartyPlugins
               <td>' . trans('Street') . '</td>
               <td>
                   <input type="text"   value="' . (!empty($params['location_street_name']) ? htmlspecialchars($params['location_street_name']) : '' ) . '" size="' . self::LOCATION_BOX_INPUT_SIZE . '" data-address="street" name="' . $input_name_street . '" maxlength="255">
-                  <input type="hidden" value="' . (!empty($params['location_street'])      ? $params['location_street']      : '' ) . '" data-address="street-hidden" name="' . $input_name_street_id . '">
-                  <input type="hidden" value="' . (!empty($params['location_street']) ? $params['ulic'] : '' ) . '" data-address="ulic">
+                  <input type="hidden" value="' . (!empty($params['location_street'])      ? htmlspecialchars($params['location_street']) : '' ) . '" data-address="street-hidden" name="' . $input_name_street_id . '">
+                  <input type="hidden" value="' . (!empty($params['location_street']) ? htmlspecialchars($params['ulic'] ?? '') : '' ) . '" data-address="ulic">
               </td>
           </tr>';
 
@@ -678,7 +678,7 @@ class LMSSmartyPlugins
         echo '<tr>
               <td class="nobr">' . trans('Postcode') . '</td>
               <td>
-                <input type="text" value="' . (!empty($params['location_zip']) ? $params['location_zip'] : '' ) . '" name="' . $input_name_zip
+                <input type="text" value="' . (!empty($params['location_zip']) ? htmlspecialchars($params['location_zip']) : '' ) . '" name="' . $input_name_zip
                     . '" data-address="zip" size="7" maxlength="10"' . (!empty($params['location_city_name']) && $zipcode_required ? ' required' : '')
                     . ($zipcode_required ? ' data-required="1"' : '') . '>
                 <a class="zip-code-button" href="#" title="' . trans('Click here to autocomplete zip code') . '">&raquo;&raquo;&raquo;</a>
@@ -866,7 +866,7 @@ class LMSSmartyPlugins
         echo '</div>';
 
         if (isset($params['data']['location_address_type'])) {
-            echo '<input type="hidden" value="' . $params['data']['location_address_type']  . '" name="' . $params['data']['prefix'] . '[location_address_type]" data-address="address_type">';
+            echo '<input type="hidden" value="' . htmlspecialchars($params['data']['location_address_type']) . '" name="' . $params['data']['prefix'] . '[location_address_type]" data-address="address_type">';
         } else {
             echo '<input type="hidden" value="' . LOCATION_ADDRESS .                          '" name="' . $params['data']['prefix'] . '[location_address_type]" data-address="address_type">';
         }
@@ -903,7 +903,7 @@ class LMSSmartyPlugins
         foreach ($params['macs'] as $key => $mac) {
             $result .= '<tr id="mac' . $key . '" class="mac">
 			<td style="width: 100%;">
-				<input type="text" name="' . $form . '[macs][' . $key . ']" value="' . $mac . '" '
+				<input type="text" name="' . $form . '[macs][' . $key . ']" value="' . htmlspecialchars($mac) . '" '
                 . 'id="mac-input-' . $key . '" ' . (!$i && !strlen($node_empty_mac) ? 'required ' : '')
                 . ' placeholder="' . trans('MAC address') . '" '  . self::tipFunction(array(
                     'trigger' => 'mac-input-' . $key,
@@ -950,8 +950,7 @@ class LMSSmartyPlugins
             }
             $errors = $template->getTemplateVars('error');
             if (isset($params['trigger']) && isset($errors[$params['trigger']])) {
-                $error = str_replace("'", '\\\'', $errors[$params['trigger']]);
-                $error = str_replace('"', '&quot;', $error);
+                $error = htmlspecialchars(htmlspecialchars($errors[$params['trigger']], ENT_NOQUOTES, 'UTF-8', false));
                 $error = str_replace("\r", '', $error);
                 $error = str_replace("\n", '<BR>', $error);
 
@@ -960,8 +959,7 @@ class LMSSmartyPlugins
             } else {
                 $warnings = $template->getTemplateVars('warning');
                 if (isset($params['trigger']) && isset($warnings[$params['trigger']])) {
-                    $error = str_replace("'", '\\\'', $warnings[$params['trigger']]);
-                    $error = str_replace('"', '&quot;', $error);
+                    $error = htmlspecialchars(htmlspecialchars($warnings[$params['trigger']], ENT_NOQUOTES, 'UTF-8', false));
                     $error = str_replace("\r", '', $error);
                     $error = str_replace("\n", '<BR>', $error);
 
@@ -1364,7 +1362,7 @@ class LMSSmartyPlugins
 
         return '
             <div class="lms-ui-deadline-selection" data-cdate-selector="' . $cdate_selector . '">
-                <input type="text" name="' . $name . '" value="' . $value . '"
+                <input type="text" name="' . $name . '" value="' . htmlspecialchars($value) . '"
                     size="12" placeholder="' . trans('yyyy/mm/dd') . '"' . (isset($id) ? ' id="' . $id . '"' : '') . '
                     ' . self::tipFunction(
                         array(
@@ -1496,7 +1494,7 @@ class LMSSmartyPlugins
                 . (isset($selected[$item['id']]) ? ' selected' : '')
                 . (empty($classes) ? '' : ' class="' . implode(' ', $classes) . '"')
                 . (empty($item['hidden']) ? '' : ' style="display: none;"')
-                . '>' . htmlspecialchars(substr(trans($item['rname']), 0, 40)) . ' (' . $item['login'] . ')</option>';
+                . '>' . htmlspecialchars(substr(trans($item['rname']), 0, 40)) . ' (' . htmlspecialchars($item['login']) . ')</option>';
         }
         $options .= '<option value="-1"' . (isset($selected['-1']) ? ' selected' : '') . ' data-exclusive> ' . trans('— unassigned —') . '</option>';
 
@@ -1547,7 +1545,7 @@ class LMSSmartyPlugins
         $options = '<option value=""' . (!$selected ? ' selected' : '') . '> ' . trans("— none —") . '</option>';
         foreach ($netdevicelist as $item) {
             $options .= '<option value="' . $item['id'] . '"' . ($selected == $item['id'] ? ' selected' : '') . '>'
-                . trans($item['name']) . ' (#' . $item['id'] . ')</option>';
+                . htmlspecialchars(trans($item['name'])) . ' (#' . $item['id'] . ')</option>';
         }
 
         return '<select ' . $elemname . $onchange . $id . $class . $tip . '>' . $options . '</select>';
@@ -1584,7 +1582,7 @@ class LMSSmartyPlugins
         $options = '<option value=""' . (!$selected ? ' selected' : '') . '> ' . trans("— none —") . '</option>';
         foreach ($netnodelist as $item) {
             $options .= '<option value="' . $item['id'] . '"' . ($selected == $item['id'] ? ' selected' : '') . '>'
-                . trans($item['name']) . ' (#' . $item['id'] . ')</option>';
+                . htmlspecialchars(trans($item['name'])) . ' (#' . $item['id'] . ')</option>';
         }
 
         return '<select data-placeholder="' . trans("— none —") . '" data-allow-clear="true" '
@@ -1672,7 +1670,7 @@ class LMSSmartyPlugins
                 . (isset($params['cdate_selector']) ? ' data-cdate-selector="' . $params['cdate_selector'] . '"' : '')
                 . (isset($params['reference_selector']) ? ' data-reference-selector="' . $params['reference_selector'] . '"' : '')
                 . ' data-plan-document-type="'. $params['planDocumentType'] .'"'
-                . ' data-plan-customer-id="'. $params['customer_id'] .'"'
+                . ' data-plan-customer-id="' . htmlspecialchars($params['customer_id'] ?? '') . '"'
                 . '>' . PHP_EOL;
 
         //<editor-fold desc="number">
@@ -1680,7 +1678,7 @@ class LMSSmartyPlugins
             $result .= '<input type="text" size="12"'
                 . ' name="' . $params['input_name'] . '"'
                 . (empty($params['input_id']) ? '' : ' id="' . $params['input_id'] . '"')
-                . (empty($params['input_value']) ? '' : ' value="' . $params['input_value'] . '"')
+                . (empty($params['input_value']) ? '' : ' value="' . htmlspecialchars($params['input_value']) . '"')
                 . ' placeholder="— auto —"'
                 . (isset($form) ? ' form="' . $form . '"' : '')
                 . ' ' . self::tipFunction(
@@ -2019,7 +2017,7 @@ class LMSSmartyPlugins
                     array(
                         'name' => 'copy',
                         'class' => 'lms-ui-button-clipboard',
-                        'data_clipboard_text' => $text,
+                        'data_clipboard_text' => htmlspecialchars($text ?? ''),
                     ),
                     $template
                 );

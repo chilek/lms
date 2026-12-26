@@ -130,7 +130,7 @@
 					<TD class="valign-top">
 						{icon name="money" class="drag-icon"}
 						<input type="hidden" name="form[{$tariff.id}][tariffid]" value="{$tariff.tariffid}" form="tariffs">
-						<A href="?m=tariffinfo&id={$tariff.tariffid}" class="bold">{$tariff.name}</A>
+						<A href="?m=tariffinfo&id={$tariff.tariffid}" class="bold">{$tariff.name|escape}</A>
 						{if ($tariff.flags & $smarty.const.TARIFF_FLAG_ALL_REWARD_PENALTY_FLAGS) > 0}
 							{capture assign="reward_flags"}
 								{if $tariff.value < 0}
@@ -193,8 +193,8 @@
 					</TD>
 					<TD class="text-right valign-top nobr">
 						<SPAN class="tariff-view"{if $error && $formdata.aid == $tariff.id} style="display: none;"{/if}
-							data-selectable="{$tariff.label}">
-							{if $tariff.label}{$tariff.label}{/if}
+							data-selectable="{$tariff.label|escape}">
+							{if $tariff.label}{$tariff.label|escape}{/if}
 						</SPAN>
 						<span class="tariff-edit"{if !$error || $formdata.aid != $tariff.id} style="display: none;"{/if}>
 							<select name="form[{$tariff.id}][selectable]" class="selectable selectable-edit" {tip text="Choose tag from list"}
@@ -207,7 +207,7 @@
 							</select>
 							<br>
 							<input type="text" size="15" name="form[{$tariff.id}][label]" class="label-edit" form="tariffs"
-									value="{if isset($formdata[$tariff.id].label)}{$formdata[$tariff.id].label}{/if}"
+									value="{if isset($formdata[$tariff.id].label)}{$formdata[$tariff.id].label|escape}{/if}"
 									{if !isset($formdata[$tariff.id].selectable) || $formdata[$tariff.id].selectable != -1} style="display: none;"{/if}
 									{tip text="<!promotionassignment>Enter new label"}>
 						</span>
@@ -330,7 +330,7 @@
 															data-tarifftags="{$tariff.tags}" data-valid="{$tariff.valid}"
 															{if !$tariff.valid} class="blend"{if !$formdata.alltariffs} style="display: none;"{/if}{/if}
 													>
-														{$tariff.name|truncate:40:"&hellip;":true} ({Utils::smartFormatMoney($tariff.value, $tariff.currency)}{if $tariff.upceil || $tariff.downceil}, {convert_to_units($tariff.downceil * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}/{convert_to_units($tariff.upceil * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}{/if})
+														{$tariff.name|trunescape:40} ({Utils::smartFormatMoney($tariff.value, $tariff.currency)}{if $tariff.upceil || $tariff.downceil}, {convert_to_units($tariff.downceil * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}/{convert_to_units($tariff.upceil * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}{/if})
 													</OPTION>
 												{/foreach}
 											</select>
@@ -372,7 +372,7 @@
 								<br>
 								<input type="text" size="15" name="form[label]"{if $formdata.selectable != -1} style="display: none;"{/if}
 									form="tariffs"
-									value="{$formdata.label}" {tip text="<!promotionassignment>Enter new label"}>
+									value="{$formdata.label|escape}" {tip text="<!promotionassignment>Enter new label"}>
 							</TD>
 							{foreach $schema.periods as $key => $period}
 							<TD class="ftop text-right valign-top nobr">

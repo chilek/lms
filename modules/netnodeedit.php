@@ -55,6 +55,11 @@ if ($api) {
     }
 }
 
+$ownerId = $DB->GetOne('SELECT ownerid FROM netnodes WHERE id = ?', array($id));
+if (!empty($ownerId) && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'customercontacttypes.php');
 
 if (isset($netnodedata)) {
@@ -119,7 +124,7 @@ if (isset($netnodedata)) {
         $error['lastinspectiontime'] = trans('Date from the future not allowed!');
     }
 
-    if (!empty($netnodedata['ownerid']) && !$LMS->CustomerExists($netnodedata['ownerid'])) {
+    if (!empty($netnodedata['ownerid']) && (!$LMS->CustomerExists($netnodedata['ownerid']) || !$LMS->checkUserCustomerPermission($netnodedata['ownerid']))) {
         $error['ownerid'] = trans('Customer doesn\'t exist!');
     }
 
@@ -191,7 +196,7 @@ if (isset($netnodedata)) {
     }
 }
 
-$layout['pagetitle'] = trans('Net Device Node Edit: $a', $netnodedata['name']);
+$layout['pagetitle'] = trans('Net Device Node Edit: $a', htmlspecialchars($netnodedata['name']));
 
 if (!empty($subtitle)) {
     $layout['pagetitle'] .= ' - ' . $subtitle;
@@ -201,7 +206,7 @@ if (!ConfigHelper::checkConfig('phpui.big_networks')) {
     $SMARTY->assign('customers', $LMS->GetCustomerNames());
 }
 
-if (!empty($netnodedata['ownerid'])) {
+if (!empty($netnodedata['ownerid']) && $LMS->checkUserCustomerPermission($netnodedata['ownerid'])) {
     $addresses = $LMS->getCustomerAddresses($netnodedata['ownerid']);
     $LMS->determineDefaultCustomerAddress($addresses);
     $SMARTY->assign('addresses', $addresses);

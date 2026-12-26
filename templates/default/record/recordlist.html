@@ -28,7 +28,7 @@
 				</FORM>
 			    </TD>
 			    <TD width="99%" align="right" nowrap>
-                        	<A href="?m=recordadd&d={$listdata.domain}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
+                        	<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
             		    </TD>
 			</TR>
 		    </TABLE>
@@ -44,12 +44,12 @@
     </THEAD>
     <TBODY>
 	{section name=recordslist loop=$recordslist start=$start max=$pagelimit}
-	<TR class="highlight" data-name="{$recordslist[recordslist].name}">
-		<TD NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name}</TD>
+	<TR class="highlight" data-name="{$recordslist[recordslist].name|escape}">
+		<TD NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name|escape}</TD>
 		<TD align="center">{$recordslist[recordslist].ttl}</TD>
 		<TD align="center" NOWRAP>{$recordslist[recordslist].type}</TD>
 		<TD align="center" NOWRAP>{$recordslist[recordslist].prio}</TD>
-		<TD align="left" NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content}</TD>
+		<TD align="left" NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content|escape}</TD>
 		<TD class="nobr text-right">
 			{if $showaddedit}
 			<A href="?m=recordedit&id={$recordslist[recordslist].id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>
@@ -79,7 +79,7 @@
         	<TD colspan="3" align="right" valign="top"></TD>
 		<TD colspan="3" align="right">
 		{if $showaddedit}
-			<A href="?m=recordadd&d={$listdata.domain}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
+			<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
 		{/if}
 		</TD>
 	</TR>
@@ -88,7 +88,7 @@
 	<script>
 		$('.delete-record').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure you want to delete this record '$a'?", name), this).done(function() {
+			confirmDialog($t("Are you sure you want to delete this record '$a'?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

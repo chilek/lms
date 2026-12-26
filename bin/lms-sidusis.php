@@ -74,7 +74,6 @@ $apiEndPoints = array(
 );
 
 $sidusisSelectedDivision = ConfigHelper::getConfig('sidusis.selected_division', 1);
-$sidusisTemporaryFilePath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'lms-sidusis-' . time() . '.zip';
 $sidusisOperatorOfferUrl = ConfigHelper::getConfig('uke.sidusis_operator_offer_url', ConfigHelper::getConfig('sidusis.operator_offer_url', 'http://firma.pl/offer/'));
 $sidusisOperatorPhone = ConfigHelper::getConfig('uke.sidusis_operator_phone', ConfigHelper::getConfig('sidusis.operator_project_phone', ''));
 
@@ -280,8 +279,9 @@ if (array_key_exists('import-demands', $options)) {
 
 if (array_key_exists('export-ranges', $options)) {
     $export = getSidusisRangesReport($did);
+    $sidusisTemporaryFilePath = tempnam(sys_get_temp_dir(), 'lms-sidusis-');
     $zip = new ZipArchive();
-    if ($zip->open($sidusisTemporaryFilePath, ZipArchive::CREATE)) {
+    if ($zip->open($sidusisTemporaryFilePath, ZipArchive::OVERWRITE) === true) {
         $zip->addFromString('lms-sidusis.csv', $export);
         $zip->close();
     }
@@ -292,7 +292,7 @@ if (array_key_exists('export-ranges', $options)) {
         'file' => curl_file_create(
             $sidusisTemporaryFilePath,
             'application/zip',
-            basename($sidusisTemporaryFilePath)
+            'lms-sidusis.zip'
         ),
     );
 

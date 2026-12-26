@@ -27,6 +27,13 @@
 $id = $_GET['id'];
 
 if ($id) {
+    $ownerId = $DB->GetOne('SELECT ownerid FROM passwd WHERE id = ?', [intval($id)]);
+    if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+        access_denied();
+    }
+}
+
+if ($id) {
     $DB->BeginTrans();
 
     if ($DB->Execute('DELETE FROM passwd WHERE id = ?', array($id))) {

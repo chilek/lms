@@ -24,9 +24,9 @@
 			{else}
 				<i class="lms-ui-icon-nodeunk"></i>
 			{/if}
-			<B>{$node.name}</B><BR>
+			<B>{$node.name|escape}</B><BR>
 			{$node.ip} {if $node.ip_pub!="0.0.0.0"} ({$node.ip_pub}) {/if} / {$node.mac}<BR>
-			{$node.info|truncate:40:"&hellip;":true}
+			{$node.info|escape|truncate:40:"&hellip;":true}
 		</TD>
 	</TR>
 	{foreachelse}

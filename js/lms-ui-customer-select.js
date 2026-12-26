@@ -155,7 +155,7 @@ function initCustomerList(selector)
                     autoSubmitForm: false,
                     onSubmit: function (data) {
                         suggestionInput.val('');
-                        customerNameLink.find('a').attr('href', data.action).html(data.name);
+                        customerNameLink.find('a').attr('href', data.action).text(data.name);
                         input.val(data.id).trigger('change');
                     }
                 });

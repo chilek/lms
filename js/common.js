@@ -831,9 +831,6 @@ function getCustomerAddresses( id, on_success ) {
         dataType: "json",
         async  : async
     }).done(function(data) {
-        $.each( data, function( i, v ) {
-            data[i].location = $("<div/>").html( v.location ).text();
-        });
         if (async) {
             on_success(data);
         } else {
@@ -1129,7 +1126,7 @@ function get_revdns(search) {
 		data: search
 	}).done(function(data) {
 		$.each(data, function(key, value) {
-			$(key).html(value);
+			$(key).text(value);
 		});
 	});
 }

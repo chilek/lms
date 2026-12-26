@@ -102,7 +102,7 @@
 					{foreach $files as $file}
 						<tr>
 							<td>
-								{$file.name}
+								{$file.name|escape}
 							</td>
 							<td>
 								{if isset($file.fullnumber)}
@@ -118,7 +118,7 @@
 										<li class="blend">
 											<input type="checkbox" class="checkbox-placeholder">
 											{capture assign="customerlink"}
-												<a href="?m=customerinfo&id={$document.customerid}">{$document.name} (#{$document.customerid})</a>
+												<a href="?m=customerinfo&id={$document.customerid}">{$document.name|escape} (#{$document.customerid})</a>
 											{/capture}
 											{t a=$_DOCTYPES[$document.type] b=$document.cdate|date_format:"Y-m-d" c=$customerlink}$a issued on $b for $c (already assigned){/t}
 										</li>
@@ -130,7 +130,7 @@
 									{if count($file.documents) > 1}
 										{$first = reset($file.documents)}
 										<input type="checkbox" class="lms-ui-multi-check radio-buttons"
-											   name="documents[{$file.name}]" value="{$first.id}">
+											   name="documents[{$file.name|escape}]" value="{$first.id}">
 									{/if}
 									<ul class="document-list{if count($file.documents) > 1} lms-ui-multi-check-ignore{/if}">
 										{foreach $file.documents as $document}
@@ -138,16 +138,16 @@
 												{if count($file.documents) == 1}
 													<input type="checkbox" class="lms-ui-multi-check"
 														id="document-{$file@index}-{$document@index}"
-														name="documents[{$file.name}]" value="{$document.id}">
+														name="documents[{$file.name|escape}]" value="{$document.id}">
 												{else}
-													<input type="radio" name="radio[{$file.name}]"
+													<input type="radio" name="radio[{$file.name|escape}]"
 														id="document-{$file@index}-{$document@index}"
 														class="document-selector" value="{$document.id}"
 														{if $document@first} checked{/if}>
 												{/if}
 												<label class="lms-ui-multi-check-ignore" for="document-{$file@index}-{$document@index}">
 													{capture assign="customerlink"}
-														<a href="?m=customerinfo&id={$document.customerid}">{$document.name} (#{$document.customerid})</a>
+														<a href="?m=customerinfo&id={$document.customerid}">{$document.name|escape} (#{$document.customerid})</a>
 													{/capture}
 													{t a=$_DOCTYPES[$document.type] b=$document.cdate|date_format:"Y-m-d" c=$customerlink}$a issued on $b for $c{/t}
 												</label>

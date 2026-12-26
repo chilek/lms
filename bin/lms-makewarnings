@@ -317,8 +317,8 @@ while (my $row = $dbq->fetchrow_hashref())
 				my $networkscount = 0;
 				foreach my $key (@networks)
 				{
-					my $sdbq2 = $dbase->prepare("SELECT address, mask FROM networks WHERE name = UPPER('$key')");
-					$sdbq2->execute();
+					my $sdbq2 = $dbase->prepare("SELECT address, mask FROM networks WHERE name = UPPER(?)");
+					$sdbq2->execute($key);
 					while (my $srow2 = $sdbq2->fetchrow_hashref()) 
 					{
 						my $net = u32todotquad($srow2->{'address'});

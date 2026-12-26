@@ -44,9 +44,9 @@
 		<p style="display: none;">
 			<input type="submit" class="hiddenbtn">
 		</p>
-		<input type="hidden" name="invoice[proforma]" value="{$invoice.proforma}">
+		<input type="hidden" name="invoice[proforma]" value="{$invoice.proforma|escape}">
 		<input type="hidden" name="invoice[proformaid]" value="{$invoice.proformaid}">
-		<input type="hidden" name="invoice[proformanumber]" value="{$invoice.proformanumber}">
+		<input type="hidden" name="invoice[proformanumber]" value="{$invoice.proformanumber|escape}">
 
 		<table class="lmsbox">
 			<colgroup>
@@ -247,7 +247,7 @@
 						{trans("Comment:")}
 					</td>
 					<td>
-						<textarea NAME="invoice[comment]" rows="4" cols="50" {tip text="Enter invoice comment"}>{$invoice.comment}</textarea>
+						<textarea NAME="invoice[comment]" rows="4" cols="50" {tip text="Enter invoice comment"}>{$invoice.comment|escape}</textarea>
 					</td>
 				</tr>
 				<tr>

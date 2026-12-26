@@ -5,16 +5,16 @@
 	<TR>
 		<TD WIDTH="535" VALIGN="TOP">
 			<P class="hdf"><B>{$layout.pagetitle}</B>
-			{if $net}<BR><span class="sdr"><B>{trans("Network:")} {$net}</B></span>{/if}
+			{if $net}<BR><span class="sdr"><B>{trans("Network:")} {$net|escape}</B></span>{/if}
 			{if !empty($groups)}
 				<br>
 				<span class="sdr">
-					<strong>{trans("Groups:")} {implode(', ', $groups)}</strong>
+					<strong>{trans("Groups:")} {implode(', ', $groups)|escape}</strong>
 				</span>
 			{/if}
-			{if $division}<BR><span class="sdr"><B>{trans("Division")}: {$division}</B></span>{/if}
+			{if $division}<BR><span class="sdr"><B>{trans("Division")}: {$division|escape}</B></span>{/if}
 			{if strlen($typetxt)}<BR><span class="sdr"><B>{trans("Type:")} {$typetxt}</B></span>{/if}
-			{if $source}<BR><span class="sdr"><B>{trans("Source:")} {$source}</B></span>{/if}
+			{if $source}<BR><span class="sdr"><B>{trans("Source:")} {$source|escape}</B></span>{/if}
 			</P>
 		</TD>
 		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
@@ -91,25 +91,25 @@
 				{/if}
 			</TD>
 			<TD ALIGN="LEFT">
-				<b>{$item.customername}</b>
+				<b>{$item.customername|escape}</b>
 				{if !$hideid}(#{$item.customerid}){/if}
 				{if !$hideaddress}
 					<br>
-					{$item.address}, {if strlen($item.zip)}{$item.zip} {/if}{$item.city}
+					{$item.address|escape}, {if strlen($item.zip)}{$item.zip|escape} {/if}{$item.city|escape}
 				{/if}
 				{if !$hidessnten
 					&& ($item.ctype == $smarty.const.CTYPES_PRIVATE && strlen($item.ssn)
 						|| $item.ctype == $smarty.const.CTYPES_COMPANY && strlen($item.ten))}
 					<br>
 					{if $item.ctype == $smarty.const.CTYPES_PRIVATE}
-						{t a=$item.ssn}SSN: $a{/t}
+						{t a=$item.ssn|escape}SSN: $a{/t}
 					{else}
-						{t a=$item.ten}TEN: $a{/t}
+						{t a=$item.ten|escape}TEN: $a{/t}
 					{/if}
 				{/if}
 			</TD>
 			<TD ALIGN="LEFT">
-				{$item.comment|wordwrap:42:"<br />\n"}
+				{$item.comment|escape|wordwrap:42:"<br />\n"}
 			</TD>
 		</TR>
 	{foreachelse}

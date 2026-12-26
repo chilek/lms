@@ -60,7 +60,7 @@ $voipaccountdata['ownerid'] = null;
 
 if (isset($_GET['ownerid'])) {
     if ($LMS->CustomerExists($_GET['ownerid']) == true) {
-        $voipaccountdata['ownerid'] = $_GET['ownerid'];
+        $voipaccountdata['ownerid'] = intval($_GET['ownerid']);
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {
@@ -136,7 +136,7 @@ if (isset($_POST['voipaccountdata'])) {
     if (!$voipaccountdata['ownerid']) {
         $error['voipaccountdata[customerid]'] = trans('Customer not selected!');
         $error['voipaccountdata[ownerid]'] = trans('Customer not selected!');
-    } elseif (!$LMS->CustomerExists($voipaccountdata['ownerid'])) {
+    } elseif (!$LMS->CustomerExists($voipaccountdata['ownerid']) || !$LMS->checkUserCustomerPermission($voipaccountdata['ownerid'])) {
         $error['voipaccountdata[customerid]'] = trans('Inexistent owner selected!');
         $error['voipaccountdata[ownerid]'] = trans('Inexistent owner selected!');
     } else {

@@ -51,7 +51,7 @@
 		</TD>
 		<TD width="98%">
 			{foreach from=$alias.mailforwards item=mailforward}
-			{$mailforward}<BR>
+			{$mailforward|escape}<BR>
 			{/foreach}
 		</TD>
 	</TR>
