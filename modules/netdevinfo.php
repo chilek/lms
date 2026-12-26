@@ -36,7 +36,7 @@ $SMARTY->assign('xajax', $LMS->RunXajax());
 
 if (!isset($_POST['xjxfun'])) {                  // xajax was called and handled by netdevxajax.inc.php
     $netdev = $LMS->GetNetDev($id);
-    if (!empty($netdev['ownerid'])) {
+    if (!empty($netdev['ownerid']) && $LMS->checkUserCustomerPermission($netdev['ownerid'])) {
         $assignments = $LMS->GetCustomerAssignments($netdev['ownerid'], true, false);
         $assignments = $LMS->GetNetDevCustomerAssignments($id, $assignments);
         $SMARTY->assign(array(
