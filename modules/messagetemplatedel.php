@@ -25,7 +25,7 @@
  */
 
 if (isset($_GET['id'])) {
-    $LMS->DeleteMessageTemplates(array($_GET['id']));
+    $LMS->DeleteMessageTemplates(array(intval($_GET['id'])));
 } elseif (isset($_POST['marks'])) {
     $ids = Utils::filterIntegers($_POST['marks']);
     if (!empty($ids)) {
