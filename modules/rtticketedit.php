@@ -1133,4 +1133,17 @@ $SMARTY->assign(
     )
 );
 
+if (!empty($ticket['relatedtickets'])) {
+    foreach ($ticket['relatedtickets'] as &$relatedTicket) {
+        if (!$LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ)) {
+            $relatedTicket['name'] = '';
+        }
+    }
+    unset($relatedTicket);
+}
+
+if (!empty($ticket['parent']['id']) && !$LMS->CheckTicketAccess($ticket['parent']['id'], RT_RIGHT_READ)) {
+    $ticket['parent']['name'] = '';
+}
+
 $SMARTY->display('rt/rtticketedit.html');
