@@ -49,7 +49,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
     if ($importlist = $DB->GetAll('SELECT i.date, i.value, i.customer, i.description,
 		i.customerid, c.divisionid, '.$DB->Concat('UPPER(lastname)', "' '", 'name').' AS customername
 		FROM cashimport i
-		LEFT JOIN customers c ON (i.customerid = c.id)
+		LEFT JOIN customerview c ON (i.customerid = c.id)
 		WHERE i.closed = 0 AND i.value > 0'
         .$div
         .' ORDER BY i.date')) {
@@ -74,7 +74,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
     if ($importlist = $DB->GetAll('SELECT i.date, i.value, i.customer, i.description,
 		i.customerid, '.$DB->Concat('UPPER(lastname)', "' '", 'name').' AS customername
 		FROM cashimport i
-		LEFT JOIN customers c ON (i.customerid = c.id)
+		LEFT JOIN customerview c ON (i.customerid = c.id)
 		WHERE i.closed = 0 AND i.value > 0'
         .' ORDER BY i.date')) {
         foreach ($importlist as $idx => $row) {

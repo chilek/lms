@@ -345,7 +345,10 @@ switch ($action) {
     case 'additemlist':
         if ($marks = $_POST['marks']) {
             foreach ($marks as $id) {
-                $cash = $DB->GetRow('SELECT value, comment, taxid FROM cash WHERE id = ?', array($id));
+                $cash = $DB->GetRow('SELECT value, comment, taxid FROM cash WHERE id = ? AND customerid IN (SELECT id FROM customerview)', array($id));
+                if (empty($cash)) {
+                    continue;
+                }
 
                 $taxvalue = isset($itemdata['taxid']) ? $taxeslist[$itemdata['taxid']]['value'] : 0;
 
@@ -540,6 +543,11 @@ switch ($action) {
             break;
         }
 
+        if (!empty($invoice['proformaid']) && (!$LMS->checkUserDocumentPermission($invoice['proformaid'])
+            || !$DB->GetOne('SELECT 1 FROM documents WHERE id = ? AND type = ?', array($invoice['proformaid'], DOC_INVOICE_PRO)))) {
+            access_denied();
+        }
+
         $error = array();
 
         $contents = changeContents($contents, $_POST['invoice-contents']);
@@ -720,6 +728,10 @@ switch ($action) {
             if (!empty($item['cashid'])) {
                 $ids[] = intval($item['cashid']);
             }
+        }
+
+        if (!empty($ids)) {
+            $ids = $DB->GetCol('SELECT id FROM cash WHERE id IN ? AND customerid IN (SELECT id FROM customerview)', array($ids));
         }
 
         if (!empty($ids)) {
