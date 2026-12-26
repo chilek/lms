@@ -510,15 +510,16 @@ class LMSNetNodeManager extends LMSManager implements LMSNetNodeManagerInterface
         }
 
         // if location is empty and owner is set then heirdom address from owner
-        if (!$result['location'] && $result['ownerid']) {
-            global $LMS;
-
-            $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
-        }
-
         if ($result['ownerid']) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            if ($customer_manager->checkUserCustomerPermission($result['ownerid'])) {
+                if (!$result['location']) {
+                    global $LMS;
+
+                    $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
+                }
+                $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            }
         }
 
         $result['contacts'] = $this->db->GetAll(
