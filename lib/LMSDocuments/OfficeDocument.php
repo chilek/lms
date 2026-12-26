@@ -66,12 +66,25 @@ class OfficeDocument
             throw new \Exception('Unsupported file type!');
         }
 
-        if ($this->clone) {
-            $this->tempFileName = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-            @copy($this->fileName, $this->tempFileName);
-            $this->fileName = $this->tempFileName;
-        }
+        try {
+            if ($this->clone) {
+                $this->tempFileName = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
+                if ($this->tempFileName === false || !@copy($this->fileName, $this->tempFileName)) {
+                    throw new \Exception('Could not copy office file!');
+                }
+                $this->fileName = $this->tempFileName;
+            }
 
+            $this->loadDocument();
+        } catch (\Throwable $e) {
+            $this->za = null;
+            $this->removeTempFile();
+            throw $e;
+        }
+    }
+
+    private function loadDocument()
+    {
         if ($this->type === self::TYPE_RTF) {
             $this->mainDocumentContent = file_get_contents($this->fileName);
 
@@ -204,11 +217,13 @@ class OfficeDocument
     {
         if (!empty($this->tempFileName)) {
             @unlink($this->tempFileName);
+            $this->tempFileName = null;
         }
     }
 
-    public function __destructor()
+    public function __destruct()
     {
+        $this->za = null;
         $this->removeTempFile();
     }
 }
