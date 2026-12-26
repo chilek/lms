@@ -28,6 +28,8 @@
 // *EXACTLY* WHAT ARE YOU DOING!!!
 // *******************************************************************
 
+header('Cache-Control: private, no-store');
+
 ini_set('error_reporting', E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 
 if (!isset($_SERVER['HTTP_HOST'])) {
