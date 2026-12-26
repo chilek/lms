@@ -158,7 +158,7 @@ if (isset($_POST['netadd'])) {
         }
     }
 
-    if (!empty($netadd['ownerid']) && !$LMS->CustomerExists($netadd['ownerid'])) {
+    if (!empty($netadd['ownerid']) && (!$LMS->CustomerExists($netadd['ownerid']) || !$LMS->checkUserCustomerPermission($netadd['ownerid']))) {
         $error['ownerid'] = trans('Customer with the specified ID does not exist');
     }
 
@@ -186,7 +186,7 @@ if (isset($_POST['netadd'])) {
     $SMARTY->assign('warning', $warning);
     $SMARTY->assign('netadd', $netadd);
 } elseif (isset($_GET['ownerid'])) {
-    if ($LMS->CustomerExists($_GET['ownerid']) == true) {
+    if ($LMS->CustomerExists($_GET['ownerid']) && $LMS->checkUserCustomerPermission(intval($_GET['ownerid']))) {
         $netadd['ownerid'] = $_GET['ownerid'];
         $SMARTY->assign('netadd', $netadd);
     }
