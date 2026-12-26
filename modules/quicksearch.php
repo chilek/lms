@@ -578,9 +578,9 @@ switch ($mode) {
                     if ((empty($properties) || isset($properties['id'])) && preg_match('~^' . $regexSearch . '$~i', $row['id'])) {
                         $description = trans('Id') . ': ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
-                        $description = trans('Name') . ': ' . $row['name'];
+                        $description = trans('Name') . ': ' . htmlspecialchars($row['name']);
                     } else if ((empty($properties) || isset($properties['login'])) && isset($row['login']) && preg_match('~' . $regexSearch . '~i', $row['login'])) {
-                        $description = trans('<!node>Login') . ': ' . $row['login'];
+                        $description = trans('<!node>Login') . ': ' . htmlspecialchars($row['login']);
                     } else if ((empty($properties) || isset($properties['ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip'])) {
                         $description = trans('IP') . ': ' . $row['ip'];
                     } else if ((empty($properties) || isset($properties['public_ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip_pub'])) {
