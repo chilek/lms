@@ -1143,7 +1143,8 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
 
             if (!empty($message['file-container']['files'])) {
                 foreach ($message['file-container']['files'] as $file) {
-                    if (!empty($file['deleted'])) {
+                    if (!empty($file['deleted'])
+                        || !$LMS->checkFileContainerPermission('messageid', $message['file-container']['id'] ?? null, $file['id'])) {
                         continue;
                     }
                     $fileData = $LMS->GetFile($file['id']);

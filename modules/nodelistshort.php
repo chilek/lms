@@ -24,6 +24,10 @@
  *  $Id$
  */
 
+if (!$LMS->checkUserCustomerPermission(intval($_GET['id']))) {
+    access_denied();
+}
+
 $customernodes = $LMS->GetCustomerNodes($_GET['id']);
 
 $SMARTY->assign('customernodes', $customernodes);

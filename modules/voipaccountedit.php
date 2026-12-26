@@ -46,6 +46,7 @@ $layout['pagetitle'] = trans('VoIP Account Edit: $a', $voipaccountinfo['login'])
 
 if (isset($_POST['voipaccountedit'])) {
     $voipaccountedit = $_POST['voipaccountedit'];
+    $voipaccountedit['id'] = $voipaccountid;
     //$voipaccountedit['address_id'] = $voipaccountinfo['address_id'];
 
     foreach ($voipaccountedit as $key => $value) {
@@ -104,7 +105,7 @@ if (isset($_POST['voipaccountedit'])) {
     if (!$voipaccountedit['ownerid']) {
         $error['voipaccountedit[customerid]'] = trans('Customer not selected!');
         $error['voipaccountedit[ownerid]'] = trans('Customer not selected!');
-    } elseif (!$LMS->CustomerExists($voipaccountedit['ownerid'])) {
+    } elseif (!$LMS->CustomerExists($voipaccountedit['ownerid']) || !$LMS->checkUserCustomerPermission($voipaccountedit['ownerid'])) {
         $error['voipaccountedit[customerid]'] = trans('Inexistent owner selected!');
         $error['voipaccountedit[ownerid]'] = trans('Inexistent owner selected!');
     } else {

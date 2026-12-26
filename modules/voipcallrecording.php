@@ -29,6 +29,10 @@ define('VOIP_CALL_DIR', ConfigHelper::getConfig(
     STORAGE_DIR . DIRECTORY_SEPARATOR . 'voipcalls'
 ));
 
+if (!$LMS->getVoipBillings(['count' => true, 'custom_sql_conditions' => ['cdr.id = ' . intval($_GET['id'])]])) {
+    access_denied();
+}
+
 $cdr = $DB->GetRow("SELECT uniqueid, caller, callee, call_start_time, totaltime FROM voip_cdr WHERE id = ?", array($_GET['id']));
 $filename = $cdr['uniqueid'];
 $filepath = VOIP_CALL_DIR . DIRECTORY_SEPARATOR . $filename;

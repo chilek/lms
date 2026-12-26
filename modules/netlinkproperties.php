@@ -43,6 +43,10 @@ function update_netlink_properties($id, $devid, $link)
         }
         $LMS->SetNetDevLinkType($id, $devid, $link);
     } else {
+        $devid = intval($devid);
+        if (!$LMS->NodeExists($devid)) {
+            return $result;
+        }
         $res = $LMS->ValidateNodeLink($devid, $link);
         if (is_string($res)) {
             $result->script("$('[name=\"port\"]').addClass('lms-ui-error').removeAttr('data-tooltip').attr('title', '" . $res . "');");
@@ -176,6 +180,8 @@ $isnetlink = isset($_GET['isnetlink']) ? intval($_GET['isnetlink']) : 0;
 
 if ($isnetlink) {
     $link = $LMS->GetNetDevLinkType($id, $devid);
+} elseif (!$LMS->NodeExists($devid)) {
+    access_denied();
 } else {
     $link = $LMS->GetNodeLinkType($id, $devid);
 }

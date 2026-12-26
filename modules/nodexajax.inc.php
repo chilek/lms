@@ -248,9 +248,13 @@ function getThroughput($ip)
 
 function getNodeStats($nodeid)
 {
-    global $SMARTY, $DB;
+    global $SMARTY, $DB, $LMS;
 
     $nodeid = intval($nodeid);
+
+    if (!$LMS->NodeExists($nodeid)) {
+        access_denied();
+    }
 
     $nodestats['hour'] = NodeStats($nodeid, 60 * 60);
     $nodestats['day'] = NodeStats($nodeid, 60 * 60 * 24);

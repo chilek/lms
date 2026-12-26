@@ -38,11 +38,16 @@ $cdr = $DB->GetRow('SELECT
 					FROM
 						voip_cdr c
 						LEFT JOIN voipaccounts a1 ON a1.id = c.callervoipaccountid
-						LEFT JOIN customers c1 ON c1.id = a1.ownerid
+						LEFT JOIN customerview c1 ON c1.id = a1.ownerid
 						LEFT JOIN voipaccounts a2 ON a2.id = c.calleevoipaccountid
-						LEFT JOIN customers c2 ON c2.id = a2.ownerid
+						LEFT JOIN customerview c2 ON c2.id = a2.ownerid
 					WHERE
-						c.id = ?', array($billing_id));
+						c.id = ?
+						AND (a1.ownerid IS NULL AND a2.ownerid IS NULL OR c1.id IS NOT NULL OR c2.id IS NOT NULL)', array($billing_id));
+
+if (empty($cdr)) {
+    access_denied();
+}
 
 $SMARTY->assign('cdr', $cdr);
 $SMARTY->display('voipaccount/voipaccountbillinginfo.html');

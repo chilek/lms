@@ -233,6 +233,12 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         $ids = $LMS->GetDocumentsForBalanceRecords($ids, array(DOC_INVOICE, DOC_CNOTE, DOC_INVOICE_PRO));
     }
 
+    $ids = array_values(array_filter($ids, [$LMS, 'checkUserDocumentPermission']));
+    if (empty($ids)) {
+        $SESSION->close();
+        die;
+    }
+
     $layout['pagetitle'] = trans('Invoices');
 
     $which = isset($_GET['which']) ? intval($_GET['which']) : 0;

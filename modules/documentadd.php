@@ -44,7 +44,7 @@ if (isset($_POST['document'])) {
 
     $error = array();
 
-    if (!$LMS->CustomerExists(intval($document['customerid']))) {
+    if (!$LMS->CustomerExists(intval($document['customerid'])) || !$LMS->checkUserCustomerPermission(intval($document['customerid']))) {
         $error['customer'] = trans('Customer not selected!');
         $error['customerid'] = trans('Customer not selected!');
     }
@@ -225,8 +225,10 @@ if (isset($_POST['document'])) {
                     dc.todate
                 FROM documents d
                 JOIN documentcontents dc ON dc.docid = d.id
+                JOIN docrights r ON r.doctype = d.type AND r.userid = ? AND (r.rights & ?) > 0
+                JOIN customerview c ON c.id = d.customerid
                 WHERE d.id = ?',
-                array($document['reference'])
+                array(Auth::GetCurrentUser(), DOCRIGHT_VIEW, $document['reference'])
             );
         }
 

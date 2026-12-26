@@ -438,7 +438,11 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
                 FROM vcustomerassignments a
                 JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
                 WHERE e.userid = lms_current_user() AND a.customerid = v.ownerid
-            )',
+            )
+                AND (lms_current_user() = 0 OR EXISTS (
+                    SELECT 1 FROM customers c
+                    JOIN userdivisions ud ON ud.divisionid = c.divisionid
+                    WHERE c.id = v.ownerid AND ud.userid = lms_current_user()))',
             array($id)
         );
         return (bool)$voip_account;
@@ -883,7 +887,9 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
             $where = array_merge($where, $params['custom_sql_conditions']);
         }
 
-        $where_string = empty($where) ? '' : ' WHERE ' . implode(' AND ', $where);
+        $where[] = '(vacc.ownerid IS NULL AND vacc2.ownerid IS NULL OR c1.id IS NOT NULL OR c2.id IS NOT NULL)';
+
+        $where_string = ' WHERE ' . implode(' AND ', $where);
 
         $DB = $this->db;
 
@@ -893,8 +899,8 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
                                      voip_cdr cdr
                                      LEFT JOIN voipaccounts      vacc ON cdr.callervoipaccountid = vacc.id
                                      LEFT JOIN voipaccounts     vacc2 ON cdr.calleevoipaccountid = vacc2.id
-                                     LEFT JOIN customers           c1 ON c1.id = vacc.ownerid
-                                     LEFT JOIN customers           c2 ON c2.id = vacc2.ownerid
+                                     LEFT JOIN customerview        c1 ON c1.id = vacc.ownerid
+                                     LEFT JOIN customerview        c2 ON c2.id = vacc2.ownerid
                                      LEFT JOIN customer_addresses ca1 ON ca1.customer_id = c1.id AND ca1.type = ' . BILLING_ADDRESS . '
                                      LEFT JOIN        addresses addr1 ON ca1.address_id = addr1.id
                                      LEFT JOIN customer_addresses ca2 ON ca2.customer_id = c2.id AND ca2.type = ' . BILLING_ADDRESS . '
@@ -916,8 +922,8 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
                 voip_cdr cdr
                 LEFT JOIN voipaccounts      vacc ON cdr.callervoipaccountid = vacc.id
                 LEFT JOIN voipaccounts     vacc2 ON cdr.calleevoipaccountid = vacc2.id
-                LEFT JOIN customers           c1 ON c1.id = vacc.ownerid
-                LEFT JOIN customers           c2 ON c2.id = vacc2.ownerid
+                LEFT JOIN customerview        c1 ON c1.id = vacc.ownerid
+                LEFT JOIN customerview        c2 ON c2.id = vacc2.ownerid
                 LEFT JOIN customer_addresses ca1 ON ca1.customer_id = c1.id AND ca1.type = ' . BILLING_ADDRESS . '
                 LEFT JOIN        addresses addr1 ON ca1.address_id = addr1.id
                 LEFT JOIN customer_addresses ca2 ON ca2.customer_id = c2.id AND ca2.type = ' . BILLING_ADDRESS . '
@@ -946,8 +952,8 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
                                      voip_cdr cdr
                                      LEFT JOIN voipaccounts      vacc ON cdr.callervoipaccountid = vacc.id
                                      LEFT JOIN voipaccounts     vacc2 ON cdr.calleevoipaccountid = vacc2.id
-                                     LEFT JOIN customers           c1 ON c1.id = vacc.ownerid
-                                     LEFT JOIN customers           c2 ON c2.id = vacc2.ownerid
+                                     LEFT JOIN customerview        c1 ON c1.id = vacc.ownerid
+                                     LEFT JOIN customerview        c2 ON c2.id = vacc2.ownerid
                                      LEFT JOIN customer_addresses ca1 ON ca1.customer_id = c1.id AND ca1.type = ' . BILLING_ADDRESS . '
                                      LEFT JOIN        addresses addr1 ON ca1.address_id = addr1.id
                                      LEFT JOIN customer_addresses ca2 ON ca2.customer_id = c2.id AND ca2.type = ' . BILLING_ADDRESS . '

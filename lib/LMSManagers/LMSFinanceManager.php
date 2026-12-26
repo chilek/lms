@@ -2876,7 +2876,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
 				LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.status IN ?
 				LEFT JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
-				WHERE d.id = ? AND (d.type = ? OR d.type = ? OR d.type = ?)',
+				WHERE d.id = ? AND (d.type = ? OR d.type = ? OR d.type = ?)'
+                . (empty($userid) ? '' : ' AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca JOIN excludedgroups e ON e.customergroupid = ca.customergroupid WHERE ca.customerid = d.customerid AND e.userid = ' . $userid . ')'),
                 [
                     DOC_FLAG_SPLIT_PAYMENT,
                     DOC_FLAG_NET_ACCOUNT,
@@ -2977,7 +2978,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
 				LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.status IN ?
 				LEFT JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
-				WHERE d.id = ? AND (d.type = ? OR d.type = ? OR d.type = ?)',
+				WHERE d.id = ? AND (d.type = ? OR d.type = ? OR d.type = ?)'
+                . (empty($userid) ? '' : ' AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca JOIN excludedgroups e ON e.customergroupid = ca.customergroupid WHERE ca.customerid = d.customerid AND e.userid = ' . $userid . ')'),
                 [
                     DOC_FLAG_SPLIT_PAYMENT,
                     DOC_FLAG_NET_ACCOUNT,
@@ -3488,7 +3490,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				LEFT JOIN numberplans n ON (d.numberplanid = n.id)
 				LEFT JOIN vaddresses a2 ON a2.id = d.post_address_id
 				LEFT JOIN countries cp ON (d.post_address_id IS NOT NULL AND cp.id = a2.country_id) OR (d.post_address_id IS NULL AND cp.id = c.post_countryid)
-				WHERE d.id = ? AND d.type = ?',
+				WHERE d.id = ? AND d.type = ?'
+                . (empty($userid) ? '' : ' AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca JOIN excludedgroups e ON e.customergroupid = ca.customergroupid WHERE ca.customerid = d.customerid AND e.userid = ' . $userid . ')'),
             array(
                 CCONSENT_BALANCE_ON_DOCUMENTS,
                 $id,

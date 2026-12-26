@@ -136,7 +136,7 @@ if (isset($_POST['voipaccountdata'])) {
     if (!$voipaccountdata['ownerid']) {
         $error['voipaccountdata[customerid]'] = trans('Customer not selected!');
         $error['voipaccountdata[ownerid]'] = trans('Customer not selected!');
-    } elseif (!$LMS->CustomerExists($voipaccountdata['ownerid'])) {
+    } elseif (!$LMS->CustomerExists($voipaccountdata['ownerid']) || !$LMS->checkUserCustomerPermission($voipaccountdata['ownerid'])) {
         $error['voipaccountdata[customerid]'] = trans('Inexistent owner selected!');
         $error['voipaccountdata[ownerid]'] = trans('Inexistent owner selected!');
     } else {

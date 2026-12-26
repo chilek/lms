@@ -1047,7 +1047,11 @@ class LMSNodeManager extends LMSManager implements LMSNodeManagerInterface
 			WHERE n.id = ? AND n.ownerid IS NOT NULL AND NOT EXISTS (
 		        	SELECT 1 FROM vcustomerassignments a
 			        JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
-				WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)',
+				WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)
+                AND (lms_current_user() = 0 OR EXISTS (
+                    SELECT 1 FROM customers c
+                    JOIN userdivisions ud ON ud.divisionid = c.divisionid
+                    WHERE c.id = n.ownerid AND ud.userid = lms_current_user()))',
             array($id)
         );
     }

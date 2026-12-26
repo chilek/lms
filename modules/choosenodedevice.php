@@ -45,6 +45,7 @@ if (isset($_POST['searchnodedev']) && $_POST['searchnodedev']) {
 											inet_ntoa(n.ipaddr) ?LIKE? ' . $DB->Escape('%'.$search.'%') . ' OR
 											inet_ntoa(n.ipaddr_pub) ?LIKE? ' . $DB->Escape('%'.$search.'%') . ')
 											AND n.netdev IS NULL
+											AND (n.ownerid IS NULL OR c.id IS NOT NULL)
 										ORDER BY
 											n.name');
 

@@ -1597,7 +1597,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             ) vn ON vn.customerid = d.customerid
             LEFT JOIN vusers u ON u.id = d.userid
             WHERE ' . ($check_close_flag ? 'd.closed = ' . DOC_OPEN : '1 = 1')
-                . ' AND d.type < 0 AND d.id IN (' . implode(',', $ids) . ')' . ($userid ? ' AND r.userid = ' . intval($userid) . ' AND (r.rights & ' . DOCRIGHT_CONFIRM . ') > 0' : ''),
+                . ' AND d.type < 0 AND d.id IN (' . implode(',', $ids) . ')' . ($userid ? ' AND r.userid = ' . intval($userid) . ' AND (r.rights & ' . DOCRIGHT_CONFIRM . ') > 0 AND (d.customerid IS NULL OR d.customerid IN (SELECT id FROM customerview))' : ''),
             'id',
             array(
                 MSG_MAIL,
@@ -2380,7 +2380,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             WHERE ' . ($allowUnapprovedDocumentArchiving ? '1 = 1' : 'd.closed > ' . DOC_OPEN) . '
                 AND d.archived = 0
                 AND d.id IN (' . implode(',', $ids) . ')
-                ' . ($userid ? ' AND r.userid = ' . $userid . ' AND (r.rights & ' . DOCRIGHT_ARCHIVE . ') > 0' : '')
+                ' . ($userid ? ' AND r.userid = ' . $userid . ' AND (r.rights & ' . DOCRIGHT_ARCHIVE . ') > 0 AND (d.customerid IS NULL OR d.customerid IN (SELECT id FROM customerview))' : '')
         );
         if (empty($docs)) {
             return;
@@ -3891,7 +3891,8 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             JOIN docrights r ON r.doctype = d.type
             WHERE d.id = ?
                 AND r.userid = ?
-                AND (r.rights & ?) > 0',
+                AND (r.rights & ?) > 0
+                AND (d.customerid IS NULL OR d.customerid IN (SELECT id FROM customerview))',
             [
                 $docid,
                 Auth::GetCurrentUser(),
@@ -4121,6 +4122,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             FROM documents d
             JOIN docrights r ON r.doctype = d.type AND r.userid = ? AND (r.rights & ?) > 0
             JOIN documentattachments a ON a.docid = d.id
+            JOIN customerview c ON c.id = d.customerid
             WHERE d.id = (SELECT documents.reference FROM documents WHERE documents.id = ?)
             ORDER BY d.id, a.type DESC',
             array(
@@ -4140,6 +4142,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             FROM documents d
             JOIN docrights r ON r.doctype = d.type AND r.userid = ? AND (r.rights & ?) > 0
             JOIN documentattachments a ON a.docid = d.id
+            JOIN customerview c ON c.id = d.customerid
             WHERE d.reference = ?
             ORDER BY d.id, a.type DESC',
             'id',
@@ -4186,9 +4189,9 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             'SELECT
                 d.id
             FROM documents d'
-                . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userId . ' LEFT JOIN excludedgroups e ON e.userid = ' . $userId . ' LEFT JOIN vcustomerassignments ca ON ca.customergroupid = e.customergroupid AND ca.customerid = d.customerid')
+                . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userId)
                 . ' WHERE d.id = ?'
-                    . (empty($userId) ? '' : ' AND e.id IS NULL'),
+                    . (empty($userId) ? '' : ' AND NOT EXISTS (SELECT 1 FROM vcustomerassignments ca JOIN excludedgroups e ON e.customergroupid = ca.customergroupid WHERE ca.customerid = d.customerid AND e.userid = ' . $userId . ')'),
             [
                 $docId,
             ]

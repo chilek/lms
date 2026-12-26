@@ -312,7 +312,7 @@ if (isset($_POST['nodedata'])) {
     if (!$nodedata['ownerid']) {
         $error['nodedata[customerid]'] = trans('Customer not selected!');
         $error['nodedata[ownerid]']    = trans('Customer not selected!');
-    } else if (! $LMS->CustomerExists($nodedata['ownerid'])) {
+    } else if (!$LMS->CustomerExists($nodedata['ownerid']) || !$LMS->checkUserCustomerPermission($nodedata['ownerid'])) {
         $error['nodedata[customerid]'] = trans('Inexistent owner selected!');
         $error['nodedata[ownerid]'] = trans('Inexistent owner selected!');
     } else {

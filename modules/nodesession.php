@@ -32,6 +32,11 @@ if (!isset($_GET['action']) || !isset($_GET['id'])) {
 
 switch ($_GET['action']) {
     case 'disconnect':
+        $customerId = $DB->GetOne('SELECT customerid FROM nodesessions WHERE id = ?', [intval($_GET['id'])]);
+        if ($customerId && !$LMS->checkUserCustomerPermission($customerId)) {
+            access_denied();
+        }
+
         $nodesession = $LMS->getRadiusParams(array(
             'nodesessionid' => $_GET['id'],
         ));
