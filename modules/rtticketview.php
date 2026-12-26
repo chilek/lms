@@ -76,6 +76,22 @@ if (!empty($ticket['parentid'])) {
     }
 }
 
+if (!empty($ticket['childtickets'])) {
+    $ticket['childtickets'] = array_values(array_filter($ticket['childtickets'], function ($childTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($childTicket['id'], RT_RIGHT_READ);
+    }));
+}
+
+if (!empty($ticket['relatedtickets'])) {
+    $ticket['relatedtickets'] = array_filter($ticket['relatedtickets'], function ($relatedTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ);
+    });
+}
+
+if (!empty($ticket['parent']['id']) && !$LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
+    $ticket['parent']['name'] = '';
+}
+
 $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());
 if (empty($categories)) {
     $categories = array();
