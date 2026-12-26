@@ -30,7 +30,7 @@ $SESSION->add_history_entry();
 
 $result = $LMS->GetNetNode($id);
 
-$layout['pagetitle'] = trans('Net Device Node Info: $a', $result['name']);
+$layout['pagetitle'] = trans('Net Device Node Info: $a', htmlspecialchars($result['name']));
 
 if (!$result) {
     $SESSION->redirect('?m=netnodelist');

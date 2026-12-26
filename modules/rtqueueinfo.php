@@ -30,7 +30,7 @@ if (! $LMS->QueueExists($_GET['id'])) {
 
 $queue = $LMS->GetQueue($_GET['id']);
 
-$layout['pagetitle'] = trans('Queue Info: $a', $queue['name']);
+$layout['pagetitle'] = trans('Queue Info: $a', htmlspecialchars($queue['name']));
 
 $SESSION->add_history_entry();
 

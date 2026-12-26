@@ -80,7 +80,7 @@
 									<td class="cell-flex">
 										<span>
 											<a href="?m=netinfo&id={$nodeipdata.netid}">
-												{$nodeipdata.netname}
+												{$nodeipdata.netname|escape}
 											</a>
 										</span>
 									</td>
@@ -124,7 +124,7 @@
 											{tip text="Change the format of presentation of the MAC address."}>
 											{if empty($item.mac)}{trans("<!mac>— none —")}{else}{$item.mac}{/if}
 										</span>
-										{if $item.producer}({$item.producer}){/if}
+										{if $item.producer}({$item.producer|escape}){/if}
 									</td>
 								</tr>
 								{/foreach}

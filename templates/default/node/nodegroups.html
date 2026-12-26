@@ -47,7 +47,7 @@
 					</div>
 					<div class="lms-ui-tab-table-wrapper col-2">
 						<div class="lms-ui-tab-table-column description">
-							{$nodegroup.description}
+							{$nodegroup.description|escape}
 						</div>
 						<div class="lms-ui-tab-table-column id">
 							({$nodegroup.id|string_format:"%04d"})

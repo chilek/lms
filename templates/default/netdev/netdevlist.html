@@ -79,7 +79,7 @@
 							<option value="-1"{if $listdata.netnode == -1} selected{/if}>{trans("— all —")}</option>
 							<option value="-2"{if $listdata.netnode == -2} selected{/if}>{trans("— none —")}</option>
 							{foreach $netnodes as $netnode}
-								<option value="{$netnode.id}"{if $listdata.netnode == $netnode.id} selected{/if}>{$netnode.name}</option>
+								<option value="{$netnode.id}"{if $listdata.netnode == $netnode.id} selected{/if}>{$netnode.name|escape}</option>
 							{/foreach}
 						</select>
 					</label>
@@ -93,7 +93,7 @@
 							<option value="-1"{if $listdata.producer == -1} selected{/if}>{trans("— all —")}</option>
 							<option value="-2"{if $listdata.producer == -2} selected{/if}>{trans("— none —")}</option>
 							{foreach $producers as $producer}
-								<option value="{$producer}"{if $listdata.producer == $producer} selected{/if}>{$producer}</option>
+								<option value="{$producer|escape}"{if $listdata.producer == $producer} selected{/if}>{$producer|escape}</option>
 							{/foreach}
 						</select>
 					</label>
@@ -103,7 +103,7 @@
 							<option value="-1"{if $listdata.model == -1} selected{/if}>{trans("— all —")}</option>
 							<option value="-2"{if $listdata.model == -2} selected{/if}>{trans("— none —")}</option>
 							{foreach $models as $model}
-								<option value="{$model}"{if $listdata.model == $model} selected{/if}>{$model}</option>
+								<option value="{$model|escape}"{if $listdata.model == $model} selected{/if}>{$model|escape}</option>
 							{/foreach}
 						</select>
 					</label>
@@ -137,7 +137,7 @@
     </THEAD>
     <TBODY>
 	{foreach $netdevlist as $netdev}
-	<TR class="highlight" data-target-url="?m=netdevinfo&id={$netdev.id}" data-name="{$netdev.name}" data-id="{$netdev.id}">
+	<TR class="highlight" data-target-url="?m=netdevinfo&id={$netdev.id}" data-name="{$netdev.name|escape}" data-id="{$netdev.id}">
 		<TD class="valign-top">
 			{if $netdev.lastonline}
 				{if ($smarty.now-$netdev.lastonline) > $lastonline_limit}
@@ -149,12 +149,12 @@
 				<i class="lms-ui-icon-netdevunk"></i>
 			{/if}
 			<A href="?m=netdevinfo&amp;id={$netdev.id}" name="{$netdev.id}"
-					title="{$netdev.description|replace:"\n":"<br>"|default:trans("— no description —")}">
-				<B>{$netdev.name}</B></A>
+					title="{$netdev.description|escape|escape|replace:"\n":"<br>"|default:trans("— no description —")}">
+				<B>{$netdev.name|escape}</B></A>
 			<br>
 			{if $netdev.producer}
 				{icon name="type"}
-				{$netdev.producer} {if $netdev.model}/ {$netdev.model}{/if}
+				{$netdev.producer|escape} {if $netdev.model}/ {$netdev.model|escape}{/if}
 				{if !empty($netdev.devtype)}
 					({strip}
 						{trans($netdev.devtypename)}
@@ -176,7 +176,7 @@
 				{/if}
 			{elseif $netdev.netnodeid && $netnodes[$netdev.netnodeid].location}
 				{$netnodeid=$netdev.netnodeid}
-				{$netnodes[$netnodeid].location} {trans("(from network node)")}
+				{$netnodes[$netnodeid].location|escape} {trans("(from network node)")}
 				{if $netnodes[$netnodeid].location_borough_name}
 					<div class="blend">
 						({$netnodes[$netnodeid].location_state_name} / {$netnodes[$netnodeid].location_district_name} / {$_BOROUGHTYPES[$netnodes[$netnodeid].location_borough_type]} {$netnodes[$netnodeid].location_borough_name})
@@ -188,7 +188,7 @@
 			{/if}
 		</TD>
 		<TD class="nobr valign-top">
-			{if $netdev.netnode}<IMG src="img/netnode.png" alt=""><a href="?m=netnodeinfo&amp;id={$netdev.netnodeid}"> {$netdev.netnode}</a>{/if}
+			{if $netdev.netnode}<IMG src="img/netnode.png" alt=""><a href="?m=netnodeinfo&amp;id={$netdev.netnodeid}"> {$netdev.netnode|escape}</a>{/if}
 			{if $netdev.customerid}<IMG src="img/customer.png" alt=""><a href="?m=customerinfo&amp;id={$netdev.customerid}"> {$netdev.customerid}</a>{/if}
 		</TD>
 		<TD class="text-right valign-top">

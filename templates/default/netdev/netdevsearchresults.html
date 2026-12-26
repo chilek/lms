@@ -55,7 +55,7 @@
 	<TBODY>
 	{section name=netdevlist loop=$netdevlist start=$start max=$pagelimit}
 	{$netdev=$netdevlist[netdevlist]}
-	<TR class="highlight" data-target-url="?m=netdevinfo&id={$netdev.id}" data-name="{$netdev.name}">
+	<TR class="highlight" data-target-url="?m=netdevinfo&id={$netdev.id}" data-name="{$netdev.name|escape}">
 		<TD class="valign-top">
 			{if $netdev.lastonline}
 				{if ($smarty.now-$netdev.lastonline) > $lastonline_limit}
@@ -67,11 +67,11 @@
 				<i class="lms-ui-icon-netdevunk"></i>
 			{/if}
 			<a name="{$netdev.id}"
-					title="{$netdev.description|replace:"\n":"<br>"|default:trans("— no description —")}{if $netdev.filecontainers}<br><br><i class='lms-ui-icon-fileupload'></i>&nbsp;{implode('<br><i class=\'lms-ui-icon-fileupload\'></i>&nbsp;', $netdev.filecontainers)}{/if}"
-					><B>{$netdev.name}</B></A>
+					title="{$netdev.description|escape|escape|replace:"\n":"<br>"|default:trans("— no description —")}{if $netdev.filecontainers}<br><br><i class='lms-ui-icon-fileupload'></i>&nbsp;{implode('<br><i class=\'lms-ui-icon-fileupload\'></i>&nbsp;', $netdev.filecontainers)}{/if}"
+					><B>{$netdev.name|escape}</B></A>
 			<BR>
 			<IMG src="img/producer.gif" ALT="">
-			{$netdev.producer} {if $netdev.model}/ {$netdev.model}{/if}
+			{$netdev.producer|escape} {if $netdev.model}/ {$netdev.model|escape}{/if}
 			{if !empty($netdev.devtypename)}{strip}
 				(
 				{trans($netdev.devtypename)}
@@ -82,7 +82,7 @@
 		</TD>
 		<TD class="valign-top nobr">
 			{if $netdev.location}
-				{$netdev.location}
+				{$netdev.location|escape}
 				{if $netdev.borough_name}
 					<div class="blend">
 						({$netdev.state_name} / {$netdev.district_name} / {$_BOROUGHTYPES[$netdev.borough_type]} {$netdev.borough_name})
@@ -90,7 +90,7 @@
 				{/if}
 			{elseif $netdev.netnodeid && $netnodes[$netdev.netnodeid].location}
 				{$netnodeid=$netdev.netnodeid}
-				{$netnodes[$netnodeid].location} {trans("(from network node)")}
+				{$netnodes[$netnodeid].location|escape} {trans("(from network node)")}
 				{if $netnodes[$netnodeid].location_borough_name}
 					<div class="blend">
 						({$netnodes[$netnodeid].location_state_name} / {$netnodes[$netnodeid].location_district_name} / {$_BOROUGHTYPES[$netnodes[$netnodeid].location_borough_type]} {$netnodes[$netnodeid].location_borough_name})
@@ -99,7 +99,7 @@
 			{/if}
 		</TD>
 		<TD class="nobr valign-top">
-			{if $netdev.netnode}<IMG src="img/netnode.png" alt=""><a href="?m=netnodeinfo&id={$netdev.netnodeid}"> {$netdev.netnode}</a>{/if}
+			{if $netdev.netnode}<IMG src="img/netnode.png" alt=""><a href="?m=netnodeinfo&id={$netdev.netnodeid}"> {$netdev.netnode|escape}</a>{/if}
 			{if $netdev.customerid}<IMG src="img/customer.png" alt=""><a href="?m=customerinfo&id={$netdev.customerid}"> {$netdev.customerid}</a>{/if}
 		</TD>
 		<TD class="valign-top text-right">
@@ -107,7 +107,7 @@
 		</TD>
 		<TD class="nobr">
 			<IMG src="img/port.gif" ALT=""> {$netdev.ports} ({$netdev.takenports})<BR>
-			<IMG src="img/serialnumber.gif" ALT=""> {$netdev.serialnumber}
+			<IMG src="img/serialnumber.gif" ALT=""> {$netdev.serialnumber|escape}
 		</TD>
 		<TD class="text-right nobr">
 			<a class="delete-netdev" href="?m=netdevdel&id={$netdev.id}&is_sure=1"><IMG src="img/delete.gif" alt="{trans("Delete")}" title="{trans("Delete")}"></A>

@@ -179,7 +179,7 @@
 								form="ticketlist" data-default-value="{trans("— all —")}">
 								<option value="-1" data-exclusive>{trans('— no categories —')}</option>
 								{foreach $categories as $c}
-									<option value="{$c.id}">{$c.name}</option>
+									<option value="{$c.id}">{$c.name|escape}</option>
 								{/foreach}
 							</select>
 						</td>
@@ -325,7 +325,7 @@
 								form="stats" data-default-value="{trans("— all —")}">
 								<option value="-1" data-exclusive>{trans('— no categories —')}</option>
 								{foreach $categories as $c}
-									<option value="{$c.id}">{$c.name}</option>
+									<option value="{$c.id}">{$c.name|escape}</option>
 								{/foreach}
 							</select>
 						</td>

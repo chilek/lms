@@ -45,9 +45,9 @@
 				</td>
 				<td width="99%" class="sdr">
 					<b>
-						{$receipt.name}
+						{$receipt.name|escape}
 						{if $receipt.address}
-						<br>{$receipt.zip} {$receipt.city}, {$receipt.address}
+						<br>{$receipt.zip|escape} {$receipt.city|escape}, {$receipt.address|escape}
 						{/if}
 						{if !empty($receipt.countryid) && !empty($receipt.d_countryid)
 						&& $receipt.countryid != $receipt.d_countryid}
@@ -75,7 +75,7 @@
 	{cycle values="grey,white" print=false name=one}
 	{foreach item="row" from=$receipt.contents}
 	<tr class="{cycle name=one}">
-		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=one}.</b> {$row.description|replace:"\n":"<BR>"}</td>
+		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=one}.</b> {$row.description|escape|replace:"\n":"<BR>"}</td>
 		<td class="flr sdr" align="right" valign="top" nowrap>
 			{moneyf($row.value, $receipt.currency)}
 		</td>
@@ -203,9 +203,9 @@
 				</td>
 				<td width="99%" class="sdr">
 					<b>
-						{$receipt.name}
+						{$receipt.name|escape}
 						{if $receipt.address}
-						<br>{$receipt.zip} {$receipt.city}, {$receipt.address}
+						<br>{$receipt.zip|escape} {$receipt.city|escape}, {$receipt.address|escape}
 						{/if}
 						{if !empty($receipt.countryid) && !empty($receipt.d_countryid)
 						&& $receipt.countryid != $receipt.d_countryid}
@@ -233,7 +233,7 @@
 	{cycle values="grey,white" print=false name=two}
 	{foreach item="row" from=$receipt.contents}
 	<tr class="{cycle name=two}">
-		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=two}.</b> {$row.description|replace:"\n":"<BR>"}</td>
+		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=two}.</b> {$row.description|escape|replace:"\n":"<BR>"}</td>
 		<td class="flr sdr" align="right" valign="top" nowrap>{moneyf($row.value, $receipt.currency)}</td>
 		<td class="flr"></td>
 	</tr>

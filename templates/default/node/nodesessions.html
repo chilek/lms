@@ -93,7 +93,7 @@
 								{$producer = EtherCodes::GetProducer($nodesession.mac)}
 								{if $producer}
 									<span class="lms-ui-font-smaller">
-										({$producer})
+										({$producer|escape})
 									</span>
 								{/if}
 							</div>
@@ -141,7 +141,7 @@
 									<strong>{$nodesession.duration}</strong>
 								</div>
 								<div class="lms-ui-tab-table-column cause">
-									<strong>{$nodesession.terminatecause|default:"-"}</strong>
+									<strong>{$nodesession.terminatecause|escape|default:"-"}</strong>
 								</div>
 							</div>
 						</div>

@@ -180,7 +180,7 @@ $start = ($page - 1) * $pagelimit;
 $logentry = $DB->GetRow('SELECT * FROM cashreglog WHERE regid = ?
 			ORDER BY time DESC LIMIT 1', array($regid));
 
-$layout['pagetitle'] = trans('Cash Registry: $a', $DB->GetOne('SELECT name FROM cashregs WHERE id=?', array($regid)));
+$layout['pagetitle'] = trans('Cash Registry: $a', htmlspecialchars($DB->GetOne('SELECT name FROM cashregs WHERE id=?', array($regid))));
 
 $SESSION->add_history_entry();
 

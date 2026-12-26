@@ -70,7 +70,7 @@ switch ($type) {
 
         $aggregate_documents = !empty($_POST['aggregate_documents']);
 
-        $layout['pagetitle'] = trans('Customer $a Balance Sheet ($b to $c)', $LMS->GetCustomerName($id), ($from ?: ''), $to);
+        $layout['pagetitle'] = trans('Customer $a Balance Sheet ($b to $c)', htmlspecialchars($LMS->GetCustomerName($id)), htmlspecialchars($from ?: ''), htmlspecialchars($to));
 
         $list['balance'] = 0;
         $list['income'] = 0;
@@ -237,9 +237,9 @@ switch ($type) {
         }
 
         if ($user = $_POST['user']) {
-            $layout['pagetitle'] = trans('Balance Sheet of User: $a ($b to $c)', $LMS->GetUserName($user), ($from ?: ''), $to);
+            $layout['pagetitle'] = trans('Balance Sheet of User: $a ($b to $c)', $LMS->GetUserName($user), htmlspecialchars($from ?: ''), htmlspecialchars($to));
         } else {
-            $layout['pagetitle'] = trans('Balance Sheet ($a to $b)', ($from ?: ''), $to);
+            $layout['pagetitle'] = trans('Balance Sheet ($a to $b)', htmlspecialchars($from ?: ''), htmlspecialchars($to));
         }
 
         $typetxt = array();
@@ -436,7 +436,7 @@ switch ($type) {
             $date['to'] = mktime(23, 59, 59); // end of today
         }
 
-        $layout['pagetitle'] = trans('Total Invoiceless Income ($a to $b)', ($from ?: ''), $to);
+        $layout['pagetitle'] = trans('Total Invoiceless Income ($a to $b)', htmlspecialchars($from ?: ''), htmlspecialchars($to));
 
         $incomelist = $DB->GetAll(
             'SELECT floor(time/86400)*86400 AS date, SUM(value * currencyvalue) AS value
@@ -490,7 +490,7 @@ switch ($type) {
             $date['to'] = mktime(23, 59, 59); // end of today
         }
 
-        $layout['pagetitle'] = trans('Cash Import History ($a to $b)', $from, $to);
+        $layout['pagetitle'] = trans('Cash Import History ($a to $b)', htmlspecialchars($from), htmlspecialchars($to));
 
         $importlist = $DB->GetAll('SELECT c.time, c.value, c.customerid, '
             .$DB->Concat('upper(v.lastname)', "' '", 'v.name').' AS customername

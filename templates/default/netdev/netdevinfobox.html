@@ -25,7 +25,7 @@
 				{icon name="netdev"}
 			</td>
 			<td>
-				<strong>{$netdev.name} (#{$netdev.id})</strong>
+				<strong>{$netdev.name|escape} (#{$netdev.id})</strong>
 			</td>
 		</tr>
 	</thead>
@@ -68,7 +68,7 @@
 										</td>
 										<td>
 											<a href="?m=customerinfo&id={$netdev.ownerid}">
-												{$netdev.owner} (#{$netdev.ownerid})
+												{$netdev.owner|escape} (#{$netdev.ownerid})
 											</a>
 										</td>
 									</tr>
@@ -93,7 +93,7 @@
 											<strong>{trans("Producer")}</strong>
 										</td>
 										<td>
-											{$netdev.producer}
+											{$netdev.producer|escape}
 										</td>
 									</tr>
 								{/if}
@@ -119,7 +119,7 @@
 											<strong>{trans("Model")}</strong>
 										</td>
 										<td>
-											{$netdev.model}
+											{$netdev.model|escape}
 											{if !empty($netdev.devtypename)}{strip}
 												(
 												{trans($netdev.devtypename)}
@@ -139,7 +139,7 @@
 											<strong>{trans("Serial number")}</strong>
 										</td>
 										<td>
-											{$netdev.serialnumber}
+											{$netdev.serialnumber|escape}
 										</td>
 									</tr>
 								{/if}
@@ -175,7 +175,7 @@
 										</td>
 										<td>
 											{if $netdev.location}
-												{if $netdev.location_name}{$netdev.location_name}, {/if}{$netdev.location}
+												{if $netdev.location_name}{$netdev.location_name}, {/if}{$netdev.location|escape}
 												{if $netdev.borough_name}
 													({$netdev.state_name} / {$netdev.district_name} / {$_BOROUGHTYPES[$netdev.borough_type]} {$netdev.borough_name})
 												{/if}
@@ -183,7 +183,7 @@
 													<span class="lms-ui-alert bold">{trans("<!node-location>(implicit)")}</span>
 												{/if}
 											{else}
-												{$netdev.netnode.location}
+												{$netdev.netnode.location|escape}
 												{if $netdev.netnode.location_borough_name}
 													({$netdev.netnode.location_state_name} / {$netdev.netnode.location_district_name} / {$_BOROUGHTYPES[$netdev.netnode.location_borough_type]} {$netdev.netnode.location_borough_name})
 												{/if}
@@ -271,7 +271,7 @@
 												<strong>{trans("Shortname")}</strong>
 											</td>
 											<td>
-												{$netdev.shortname}
+												{$netdev.shortname|escape}
 											</td>
 										</tr>
 									{/if}
@@ -310,7 +310,7 @@
 												<strong>{trans("<!radius>Login")}</strong>
 											</td>
 											<td>
-												{$netdev.login}
+												{$netdev.login|escape}
 											</td>
 										</tr>
 									{/if}
@@ -324,10 +324,10 @@
 											</td>
 											<td>
 												{if ConfigHelper::checkConfig('phpui.protect_passwords')}
-													{button class="lms-ui-button-clipboard" data_clipboard_text="{$netdev.secret}"
+													{button class="lms-ui-button-clipboard" data_clipboard_text="{$netdev.secret|escape}"
 														icon="copy" label="Copy"}
 												{else}
-													{$netdev.secret}
+													{$netdev.secret|escape}
 												{/if}
 											</td>
 										</tr>
@@ -341,7 +341,7 @@
 												<strong>{trans("Community")}</strong>
 											</td>
 											<td>
-												{$netdev.community}
+												{$netdev.community|escape}
 											</td>
 										</tr>
 									{/if}
@@ -427,7 +427,7 @@
 										<strong>{trans("Investment project")}</strong>
 									</td>
 									<td>
-										{$netdev.projectname}
+										{$netdev.projectname|escape}
 									</td>
 								</tr>
 								{if $netdev.netnodeid}
@@ -440,7 +440,7 @@
 										</td>
 										<td>
 											<a href="?m=netnodeinfo&id={$netdev.netnodeid}">
-												<strong>{$netdev.netnode.name}</strong>
+												<strong>{$netdev.netnode.name|escape}</strong>
 											</a>
 										</td>
 									</tr>
@@ -459,7 +459,7 @@
 					{block name="netdevinfobox-buttons"}
 						{button icon="clone" id="clone-netdev" onclick="location.href = '?m=netdevadd&id={$netdev.id}&clone=1';" label="Clone"}
 						{button icon="edit" id="edit-netdev" onclick="location.href = '?m=netdevedit&id={$netdev.id}';" label="Edit" accesskey="E"}
-						{button icon="delete" id="delete-netdev" label="Delete" data_name="{$netdev.name}"}
+						{button icon="delete" id="delete-netdev" label="Delete" data_name="{$netdev.name|escape}"}
 					{/block}
 				</div>
 				{if !empty($targetnetdevs)}
@@ -468,9 +468,9 @@
 						<select id="target-netdev" class="lms-ui-advanced-select-test">
 							<option value="">{trans("— select target network device —")}</option>
 							{foreach $targetnetdevs as $targetnetdev}
-								<option value="{$targetnetdev.id}" title="{$targetnetdev.producer} / {$targetnetdev.model}"
+								<option value="{$targetnetdev.id}" title="{$targetnetdev.producer|escape} / {$targetnetdev.model|escape}"
 									{if $netdev.ports > $targetnetdev.ports}disabled{/if}
-									>{$targetnetdev.name}{if !empty($targetnetdev.location)} ({$targetnetdev.location}){/if}</option>
+									>{$targetnetdev.name|escape}{if !empty($targetnetdev.location)} ({$targetnetdev.location|escape}){/if}</option>
 							{/foreach}
 						</select>
 					</div>

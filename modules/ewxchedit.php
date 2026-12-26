@@ -44,7 +44,7 @@ if (!($channel = $DB->GetRow('SELECT * FROM ewx_channels WHERE id = ?', array($_
         $SESSION->redirect('?m=ewxchlist');
 }
 
-$layout['pagetitle'] = trans('Channel Edit: $a', $channel['name']);
+$layout['pagetitle'] = trans('Channel Edit: $a', htmlspecialchars($channel['name']));
 
 if (isset($_POST['channel'])) {
     $channel = $_POST['channel'];

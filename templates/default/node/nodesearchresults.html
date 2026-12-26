@@ -65,7 +65,7 @@
 					{if ! $nodelist[nodelist].access}
 						<span class="blend">
 					{/if}
-					{$nodelist[nodelist].owner|truncate:60:"&hellip;"|replace:" ":"&nbsp;"}
+					{$nodelist[nodelist].owner|trunescape:60|replace:" ":"&nbsp;"}
 					{if ! $nodelist[nodelist].access}
 						</span>
 					{/if}

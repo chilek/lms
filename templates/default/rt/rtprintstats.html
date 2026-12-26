@@ -41,19 +41,19 @@
 			{counter}
 		</TD>
 		<TD>
-			<B>{$list[list].customername|truncate:"50":"&hellip;":true} ({$list[list].customerid|string_format:"%04d"})</B>
+			<B>{$list[list].customername|trunescape:50} ({$list[list].customerid|string_format:"%04d"})</B>
 		</TD>
 		<TD ALIGN="RIGHT">
 			{$list[list].total}
 		</TD>
 		<TD ALIGN="RIGHT">
-			{$list[list].customer}
+			{$list[list].customer|escape}
 		</TD>
 		<TD ALIGN="RIGHT">
 			{$list[list].company}
 		</TD>
 		<TD ALIGN="RIGHT">
-			{$list[list].other}
+			{$list[list].other|escape}
 		</TD>
 	</TR>
 	{sectionelse}

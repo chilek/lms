@@ -21,7 +21,7 @@
 				<strong>{trans("Name:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="category[name]" value="{$category.name}"
+				<input type="text" name="category[name]" value="{$category.name|escape}"
 					{tip text="Enter name" trigger="name" bold=1}>
 			</td>
 		</tr>
@@ -36,7 +36,7 @@
 			</td>
 			<td>
 				<textarea name="category[description]" cols="50" rows="2"
-					{tip text="Enter additional information (optional)"}>{$category.description}</textarea>
+					{tip text="Enter additional information (optional)"}>{$category.description|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -92,7 +92,7 @@
 							<tr class="highlight{if empty($users[$user.id].access)} blend{/if}"
 								{if empty($users[$user.id].access) && $hide_disabled_users} style="display: none;"{/if}>
 								<td>
-									<a href="?m=userinfo&id={$user.id}">{$user.rname|escape} ({$user.login})</a>
+									<a href="?m=userinfo&id={$user.id}">{$user.rname|escape} ({$user.login|escape})</a>
 								</td>
 								<td class="text-center">
 									<input type="checkbox" name="category[users][{$user.id}]"

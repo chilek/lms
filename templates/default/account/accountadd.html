@@ -62,7 +62,7 @@
 					<SELECT SIZE="1" NAME="account[ownerid]" {tip text="Select owner or 'SYSTEM ACCOUNT' if you don't want to assign it to any customer" trigger="ownerid"}>
     					    <OPTION VALUE="0"{if !$account.ownerid} SELECTED{/if}>{trans("SYSTEM ACCOUNT")}</OPTION>
 					    {foreach from=$customers item=customer}
-					    <OPTION VALUE="{$customer.id}"{if $account.ownerid == $customer.id} SELECTED{/if}>{$customer.customername|truncate:40:"&hellip;":true} ({$customer.id|string_format:"%04d"})</OPTION>
+					    <OPTION VALUE="{$customer.id}"{if $account.ownerid == $customer.id} SELECTED{/if}>{$customer.customername|trunescape:40} ({$customer.id|string_format:"%04d"})</OPTION>
 					    {/foreach}
 					</SELECT>
 				    </TD>
@@ -75,7 +75,7 @@
 					<B>{trans("First/last or Company name:")}</B>
 				    </TD>
 				    <TD width="98%">
-					<input type="text" name="account[realname]" value="{$account.realname}" {tip text="Enter optional account name" trigger="realname"}>
+					<input type="text" name="account[realname]" value="{$account.realname|escape}" {tip text="Enter optional account name" trigger="realname"}>
 				    </TD>
 				</TR>
 				<TR>
@@ -86,7 +86,7 @@
 					<B>{trans("Homedir:")}</B>
 				    </TD>
 				    <TD width="98%">
-					<input type="text" name="account[home]" value="{if $account.home}{$account.home}{else}{ConfigHelper::getConfig('phpui.homedir_prefix')}{/if}" {tip text="Enter home directory" trigger="home"}>
+					<input type="text" name="account[home]" value="{if $account.home}{$account.home|escape}{else}{ConfigHelper::getConfig('phpui.homedir_prefix')}{/if}" {tip text="Enter home directory" trigger="home"}>
 				    </TD>
 				</TR>
 				<TR>
@@ -176,7 +176,7 @@
 					<img src="img/info.gif" alt="">
 				    </TD>
 				    <TD width="19%" colspan="2">
-					<textarea name="account[description]" rows="5" cols="50" {tip text="Enter additional information (optional)"}>{$account.description}</textarea>
+					<textarea name="account[description]" rows="5" cols="50" {tip text="Enter additional information (optional)"}>{$account.description|escape}</textarea>
 				    </TD>
 				</TR>
 			    </TABLE>

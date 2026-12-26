@@ -40,7 +40,7 @@
 				{foreach $promotion.tariffs as $tariff}
 				<TR class="highlight">
 					<TD class="bold nobr" onClick="return self.location.href='?m=tariffinfo&id={$tariff.id}';">
-						{$tariff.name}
+						{$tariff.name|escape}
 						{if ($tariff.flags & $smarty.const.TARIFF_FLAG_NET_ACCOUNT) > 0}
 							{trans("(net)")}
 						{else}

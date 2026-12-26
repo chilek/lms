@@ -104,7 +104,7 @@
 				<strong>{trans("E-mail:")}</strong>
 			</>
 			<td>
-				<input type="email" name="useradd[email]" value="{$useradd.email}" size="40"
+				<input type="email" name="useradd[email]" value="{$useradd.email|escape}" size="40"
 					{tip text="Enter e-mail address (optional)" trigger="email"} autocomplete="new-password">
 			</td>
 		</tr>
@@ -114,7 +114,7 @@
 				<strong>{trans("Phone:")}</strong>
 			</td>
 			<td>
-				<input type="tel" name="useradd[phone]" value="{$useradd.phone}" size="40"
+				<input type="tel" name="useradd[phone]" value="{$useradd.phone|escape}" size="40"
 					{tip text="Enter phone number for SMS notification (optional)" trigger="phone"}>
 			</td>
 		</tr>

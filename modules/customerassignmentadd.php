@@ -230,7 +230,7 @@ if (isset($_POST['assignment'])) {
     $a['currency'] = Localisation::getDefaultCurrency();
 }
 
-$layout['pagetitle'] = trans('New Liability: $a', '<A href="?m=customerinfo&id='.$customer['id'].'">'.$customer['name'].'</A>');
+$layout['pagetitle'] = trans('New Liability: $a', '<A href="?m=customerinfo&id=' . $customer['id'] . '">' . htmlspecialchars($customer['name']) . '</A>');
 
 $SESSION->add_history_entry();
 

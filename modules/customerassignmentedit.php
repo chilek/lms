@@ -606,7 +606,7 @@ if (isset($_POST['assignment'])) {
     }
 }
 
-$layout['pagetitle'] = trans('Liability Edit: $a', '<A href="?m=customerinfo&id='.$customer['id'].'">'.$customer['name'].'</A>');
+$layout['pagetitle'] = trans('Liability Edit: $a', '<A href="?m=customerinfo&id=' . $customer['id'] . '">' . htmlspecialchars($customer['name']) . '</A>');
 
 $SESSION->add_history_entry();
 

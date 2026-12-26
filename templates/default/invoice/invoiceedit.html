@@ -26,10 +26,10 @@
 
 <form name="setcustomer" id="setcustomer" method="POST" action="?m=invoiceedit&action=setcustomer">
 	<input type="submit" class="hiddenbtn">
-	<input type="hidden" name="invoice[template]" value="{$invoice.template}">
-	<input type="hidden" name="invoice[doctype]" value="{$invoice.doctype}">
+	<input type="hidden" name="invoice[template]" value="{$invoice.template|escape}">
+	<input type="hidden" name="invoice[doctype]" value="{$invoice.doctype|escape}">
 	{if $invoice.proforma}
-		<input type="hidden" name="invoice[proforma]" value="{$invoice.proforma}">
+		<input type="hidden" name="invoice[proforma]" value="{$invoice.proforma|escape}">
 	{/if}
 
 	<table class="lmsbox">
@@ -247,7 +247,7 @@
 					{trans("Comment:")}
 				</td>
 				<td>
-					<textarea name="invoice[comment]" rows="4" cols="50" {tip text="Enter invoice comment"}>{$invoice.comment}</textarea>
+					<textarea name="invoice[comment]" rows="4" cols="50" {tip text="Enter invoice comment"}>{$invoice.comment|escape}</textarea>
 				</td>
 			</tr>
 			<tr>

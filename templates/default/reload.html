@@ -45,9 +45,9 @@
 				{foreach $hosts as $host}
 				<TR class="highlight">
 					<TD class="bold nobr">
-						<IMG src="img/host.gif" ALT=""> {$host.name}
+						<IMG src="img/host.gif" ALT=""> {$host.name|escape}
 					</TD>
-					<TD>{$host.description}</TD>
+					<TD>{$host.description|escape}</TD>
 					<TD class="text-center nobr">
 						{if $host.lastreload}{$host.lastreload|date_format:"Y-m-d H:i"}{else}-{/if}
 					</TD>

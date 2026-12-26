@@ -592,7 +592,7 @@ if (!isset($_POST['xjxfun'])) {
         );
     }
 
-    $layout['pagetitle'] = trans('Customer Edit: $a', $customerinfo['customername']);
+    $layout['pagetitle'] = trans('Customer Edit: $a', htmlspecialchars($customerinfo['customername']));
 
     $customerid = $customerinfo['id'];
 

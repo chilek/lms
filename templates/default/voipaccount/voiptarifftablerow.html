@@ -7,8 +7,8 @@
 		</span>
 	</td>
 	<td>
-		<input type="hidden" name="rule[group][{$row_id}][name]" value="{$group.name}">
-		{$group.name} (#{$group.groupid})
+		<input type="hidden" name="rule[group][{$row_id}][name]" value="{$group.name|escape}">
+		{$group.name|escape} (#{$group.groupid})
 	</td>
 	<td>
 		<input type="number"

@@ -30,7 +30,7 @@ if (! $LMS->CategoryExists($_GET['id'])) {
 
 $category = $LMS->GetCategory($_GET['id']);
 
-$layout['pagetitle'] = trans('Category Info: $a', $category['name']);
+$layout['pagetitle'] = trans('Category Info: $a', htmlspecialchars($category['name']));
 
 $SESSION->add_history_entry();
 

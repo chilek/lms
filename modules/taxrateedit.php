@@ -121,7 +121,7 @@ if (is_array($taxrateedit) && count($taxrateedit)) {
     }
 }
 
-$layout['pagetitle'] = trans('Tax Rate Edit: $a', $label);
+$layout['pagetitle'] = trans('Tax Rate Edit: $a', htmlspecialchars($label));
 
 $SESSION->add_history_entry();
 

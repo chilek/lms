@@ -30,7 +30,7 @@ if (!$LMS->PaymentExists($_GET['id'])) {
 
 $payment = $LMS->GetPayment($_GET['id']);
 
-$layout['pagetitle'] = trans('Payment Info: $a', $payment['name']);
+$layout['pagetitle'] = trans('Payment Info: $a', htmlspecialchars($payment['name']));
 
 $SESSION->add_history_entry();
 

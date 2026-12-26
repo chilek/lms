@@ -84,7 +84,7 @@
 										<td class="cell-flex">
 											<span>
 												<a href="?m=netinfo&id={$nodeinfo.netid}">
-													{$nodeinfo.netname}
+													{$nodeinfo.netname|escape}
 												</a>
 											</span>
 										</td>
@@ -130,7 +130,7 @@
 													{tip text="Change the format of presentation of the MAC address."}>
 													{$item.mac}
 												</span>
-												{if $item.producer}({$item.producer}){/if}
+												{if $item.producer}({$item.producer|escape}){/if}
 												{$macs[]=$item.mac}
 											</td>
 										</tr>
@@ -182,10 +182,10 @@
 											<td class="cell-flex">
 												<div>
 												{if $nodeinfo.teryt}
-													{if $nodeinfo.location_name}{$nodeinfo.location_name} ,{/if}
-													{t a=$nodeinfo.location}$a (TERYT){/t}
+													{if $nodeinfo.location_name}{$nodeinfo.location_name|escape} ,{/if}
+													{t a=$nodeinfo.location|escape}$a (TERYT){/t}
 												{else}
-													{if $nodeinfo.location_name}{$nodeinfo.location_name} ,{/if}{$nodeinfo.location}
+													{if $nodeinfo.location_name}{$nodeinfo.location_name|escape} ,{/if}{$nodeinfo.location|escape}
 												{/if}
 												{if empty($nodeinfo.address_id)}
 													<span class="lms-ui-alert bold">{trans("<!node-location>(implicit)")}</span>
@@ -216,9 +216,9 @@
 													{if $nodeinfo.netdev}
 														<a href="?m=netdevinfo&id={$netdevices.id}">
 															<strong>
-																{$netdevices.name} {$netdevices.producer}
+																{$netdevices.name|escape} {$netdevices.producer|escape}
 																{if $netdevices.location}
-																	/ {$netdevices.location}
+																	/ {$netdevices.location|escape}
 																{/if}
 															</strong>
 														</a>
@@ -244,7 +244,7 @@
 																	{assign var=netdevname value=$netdevices[netdev].name}
 																	{if $netdevices[netdev].producer}{assign var=netdevname value=$netdevname|cat:" / "|cat:$netdevices[netdev].producer}{/if}
 																	{if $netdevices[netdev].location}{assign var=netdevname value=$netdevname|cat:" ("|cat:$netdevices[netdev].location|cat:")"}{/if}
-																	<option value="{$netdevices[netdev].id}" {if $netdevices[netdev].id==$netdevice}SELECTED{/if}>{$netdevname|truncate:120:"&hellip;":true}</option>
+																	<option value="{$netdevices[netdev].id}" {if $netdevices[netdev].id==$netdevice}SELECTED{/if}>{$netdevname|trunescape:120}</option>
 																{/section}
 															</select>
 
@@ -594,7 +594,7 @@
 														{$producer = EtherCodes::GetProducer($nodesession.mac)}
 														{if $producer}
 															<span class="lms-ui-font-smaller">
-																({$producer})
+																({$producer|escape})
 															</span>
 														{/if}
 													</div>

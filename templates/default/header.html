@@ -2,7 +2,7 @@
 <!--// $Id$ //-->
 <html>
 <head>
-	<title>{block name=title}LMS{/block}</title>
+	{capture name=title}{block name=title}LMS{/block}{/capture}<title>{$smarty.capture.title|escape:'html':'UTF-8':false}</title>
 	<meta name="GENERATOR" content="LMS {$layout.lmsv}">
 	{include file="language.html"}
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">

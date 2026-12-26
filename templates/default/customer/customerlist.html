@@ -200,7 +200,7 @@
 			<SELECT SIZE="1" NAME="n" ONCHANGE="document.choosefilter.submit();">
 				<OPTION value="0" {if !$filter.network} SELECTED {/if}>{trans("— all networks —")}</OPTION>
 				{section name=networks loop=$networks}
-				<OPTION value="{$networks[networks].id}" {if $filter.network == $networks[networks].id} SELECTED {/if}>{$networks[networks].name|truncate:30:"&hellip;":true}</OPTION>
+				<OPTION value="{$networks[networks].id}" {if $filter.network == $networks[networks].id} SELECTED {/if}>{$networks[networks].name|trunescape:30}</OPTION>
 				{/section}
 			</SELECT>
 			</label>
@@ -348,7 +348,7 @@
 				(<span class="lms-ui-counter">{$customer.karma}</span>)
 			{/if}
 			<BR>
-			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customer.full_address}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
+			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customer.full_address|escape}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
 		</TD>
 		<TD class="text-right nobr">
 			({if $customer.extid}{$customer.extid|escape} / {/if}{$customer.id|string_format:"%04d"})

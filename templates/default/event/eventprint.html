@@ -78,15 +78,15 @@
 			{icon name='netnode' label=$event.netnode_name}
 			{icon name='location' label=$event.netnode_location}
 		{else}
-			{$event.customername|truncate:"40":"&hellip;":true}{if !empty($event.customerid)} ({$event.customerid}){/if}<BR>
+			{$event.customername|trunescape:40}{if !empty($event.customerid)} ({$event.customerid}){/if}<BR>
 			{if !empty($event.address_id)}
-				{$event.location}
+				{$event.location|escape}
 			{elseif !empty($event.nodeid)}
-				{$event.nodelocation}
+				{$event.nodelocation|escape}
 			{else}
-				{$event.customerlocation}
+				{$event.customerlocation|escape}
 			{/if}
-			<br>{$event.customerphone}
+			<br>{$event.customerphone|escape}
 		{/if}
 		{if $event.netdevid}
 			{icon name='netdevice' label=$event.netdev_name}

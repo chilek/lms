@@ -145,7 +145,7 @@
 							{trans("Address:")}
 						</td>
 						<td>
-							{$ticket.city}{if $ticket.address}, {$ticket.address}{/if}
+							{$ticket.city|escape}{if $ticket.address}, {$ticket.address|escape}{/if}
 							{if $ticket.phones}
 								({trans("phone:")} {$ticket.phones|escape})
 							{/if}
@@ -187,7 +187,7 @@
 														{elseif $item.phonefrom}
 															{icon name="sms"}
 														{/if}
-														{$item.customername} (#{$item.customerid})
+														{$item.customername|escape} (#{$item.customerid})
 													{elseif $item.userid}
 														{icon name="user"}
 														{$item.username|escape}
@@ -202,7 +202,7 @@
 													{/if}
 													{if $item.phonefrom}
 														{icon name="phone"}
-														{$item.phonefrom}
+														{$item.phonefrom|escape}
 													{/if}
 												{else}
 													{$item.username|escape}
@@ -226,7 +226,7 @@
 					{/if}
 					<tr>
 						<td class="{if !$comment_details}ftop{/if}{if $item.note} blend{/if}">
-							{if $message.contenttype == 'text/plain'}
+							{if $item.contenttype == 'text/plain'}
 								{trim($item.body)|escape|regex_replace:"/\r?\n/":'<br>'|message_quote}
 							{else}
 								{$item.body|message_quote}

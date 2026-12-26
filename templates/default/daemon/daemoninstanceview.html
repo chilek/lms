@@ -23,10 +23,10 @@
     <TBODY>
 	{cycle values="light,lucid" print=false}
 	{foreach from=$optionlist item=option}
-	<TR class="highlight {cycle}{if $option.disabled} blend{/if}" data-name="{$option.var}">
+	<TR class="highlight {cycle}{if $option.disabled} blend{/if}" data-name="{$option.var|escape}">
 		<TD valign="top" onClick="return self.location.href='?m=daemonconfigedit&id={$option.id}';" nowrap>
 			<IMG src="img/settings.gif" alt="">
-			<B>{$option.var}</B>
+			<B>{$option.var|escape}</B>
 		</TD>
 		<TD valign="top" onClick="return self.location.href='?m=daemonconfigedit&id={$option.id}';" nowrap>
 			<PRE>{$option.value|escape}</PRE>

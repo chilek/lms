@@ -118,7 +118,7 @@
 						inputname="customer"
 						selected=$listdata.customer
 					}
-					<input type="text" name="search" value="{$listdata.search}" size="15"
+					<input type="text" name="search" value="{$listdata.search|escape}" size="15"
 						{tip text="Enter value of searching data and select category"}>
 					<select size="1" name="cat">
 						<option value=""{if $listdata.cat == ""} selected{/if}>{trans("— select filter category —")}</option>
@@ -270,7 +270,7 @@
 			{/if}
 		</TD>
 		<TD>
-			<A HREF="?m=customerinfo&id={$invoice.customerid}"{if $invoice.closed} class="blend"{/if}>{$invoice.name}, {$invoice.address}, {$invoice.zip} {$invoice.city}{if $invoice.country != ""}, {t}{$invoice.country}{/t}{/if}</A>
+			<A HREF="?m=customerinfo&id={$invoice.customerid}"{if $invoice.closed} class="blend"{/if}>{$invoice.name|escape}, {$invoice.address|escape}, {$invoice.zip|escape} {$invoice.city|escape}{if $invoice.country != ""}, {t}{$invoice.country}{/t}{/if}</A>
 		</TD>
 		<TD class="text-right nobr">
 			{foreach $invoice.customlinks as $link}

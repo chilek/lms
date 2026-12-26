@@ -45,8 +45,8 @@
         {assign var=size value=$pool.poolend-$pool.poolstart+1}
 
         <TR data-pool-id="{$pool.id}" {if $pool.disabled == 1} CLASS="blend"{/if}>
-            <TD data-role="name" CLASS="nobr">{$pool.name}</TD>
-            <TD data-role="desc">{$pool.description}</TD>
+            <TD data-role="name" CLASS="nobr">{$pool.name|escape}</TD>
+            <TD data-role="desc">{$pool.description|escape}</TD>
             <TD data-role="type" data-typeid="{$pool.typeid}">{$pool.type}</TD>
             <TD data-role="pstart">{$pool.poolstart}</TD>
             <TD data-role="pend">{$pool.poolend}</TD>

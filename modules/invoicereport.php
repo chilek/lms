@@ -65,7 +65,7 @@ if ($to) {
     $unixto = mktime(23, 59, 59); //today
 }
 
-$layout['pagetitle'] = trans('Sale Registry for period $a - $b', $from, $to);
+$layout['pagetitle'] = trans('Sale Registry for period $a - $b', htmlspecialchars($from), htmlspecialchars($to));
 
 $listdata = array('tax' => 0, 'brutto' => 0, 'tax_receipt' => 0, 'brutto_receipt' => 0, 'brutto_correction_note_receipt' => 0, 'tax_correction_note_receipt' => 0);
 $invoicelist = array();

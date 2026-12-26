@@ -34,7 +34,7 @@ $id = intval($_GET['id']);
 
 $host = $DB->GetRow('SELECT id, name, description FROM hosts WHERE id=?', array($id));
 
-$layout['pagetitle'] = trans('Host Edit: $a', $host['name']);
+$layout['pagetitle'] = trans('Host Edit: $a', htmlspecialchars($host['name']));
 
 if (isset($_POST['hostedit'])) {
     $hostedit = $_POST['hostedit'];

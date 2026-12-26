@@ -77,9 +77,9 @@ if (empty($netid)) {
 }
 
 if (isset($_POST['page'])) {
-    $page = $_POST['page'];
+    $page = intval($_POST['page']);
 } elseif (isset($_GET['page'])) {
-    $page = $_GET['page'];
+    $page = intval($_GET['page']);
 } elseif ($SESSION->is_set('ntlp.page.'.$netid)) {
     $SESSION->restore('ntlp.page.'.$netid, $page);
 } else {

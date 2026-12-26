@@ -10,7 +10,7 @@
 			<IMG SRC="img/payment.gif" ALT="">
 		</TD>
 		<TD WIDTH="98%" COLSPAN="2">
-			<B>{$payment.name} ({$payment.id|string_format:"%04d"})</B>
+			<B>{$payment.name|escape} ({$payment.id|string_format:"%04d"})</B>
 		</TD>
 	</TR>
     </THEAD>
@@ -23,7 +23,7 @@
 			<B>{trans("Creditor:")}</B>
 		</TD>
 		<TD WIDTH="98%">
-			{$payment.creditor}
+			{$payment.creditor|escape}
 		</TD>
 	</TR>
 	<TR>
@@ -56,7 +56,7 @@
 		<TD WIDTH="98%" COLSPAN="2">
 			<TABLE WIDTH="100%" CELLPADDING="5">
 			    <TR><TD CLASS="fall superlight">
-				    {$payment.description|replace:"\n":"<BR>"}
+				    {$payment.description|escape|replace:"\n":"<BR>"}
 			    </TD></TR>
 			</TABLE>
 		</TD>
@@ -68,7 +68,7 @@
 			<INPUT type="submit" class="hiddenbtn">
 			<INPUT TYPE="HIDDEN" NAME="m" VALUE="balanceadd">
 			<INPUT TYPE="HIDDEN" NAME="addbalance[value]" VALUE="{$payment.value * -1}">
-			<INPUT TYPE="HIDDEN" NAME="addbalance[comment]" VALUE="{$payment.name} / {$payment.creditor}">
+			<INPUT TYPE="HIDDEN" NAME="addbalance[comment]" VALUE="{$payment.name|escape} / {$payment.creditor|escape}">
 			<A HREF="javascript:document.addbalance.submit();">{trans("Account payment")} <IMG SRC="img/pay.gif" alt=""></A>
 			<A HREF="?m=paymentedit&id={$payment.id}">{trans("Edit")} <IMG SRC="img/edit.gif" alt=""></A>
 			<A id="delete-payment" HREF="?m=paymentdel&id={$payment.id}">{trans("Delete")} <IMG SRC="img/delete.gif" ALT=""></A>

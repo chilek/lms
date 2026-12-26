@@ -35,7 +35,7 @@
 				<SELECT size="1" name="id" OnChange="document.filter.submit();">
 					<OPTION value="0"{if ! $hostid} SELECTED{/if}>{trans("— all hosts —")}</OPTION>
 					{section name=hosts loop=$hosts}
-					<OPTION value="{$hosts[hosts].id}"{if $hosts[hosts].id == $hostid} SELECTED{/if}>{$hosts[hosts].name}</OPTION>
+					<OPTION value="{$hosts[hosts].id}"{if $hosts[hosts].id == $hostid} SELECTED{/if}>{$hosts[hosts].name|escape}</OPTION>
 					{/section}
 				</SELECT>
 			</FORM>
@@ -45,22 +45,22 @@
     <TBODY>
 	{cycle values="light,lucid" print=false}
 	{foreach from=$instancelist item=instance}
-	<TR class="highlight {cycle}{if $instance.disabled} blend{/if}" data-name="{$instance.name}">
+	<TR class="highlight {cycle}{if $instance.disabled} blend{/if}" data-name="{$instance.name|escape}">
 		<TD onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';" nowrap>
 			<IMG src="img/settings.gif" alt="">
-			<B>{$instance.name}</B>
+			<B>{$instance.name|escape}</B>
 		</TD>
 		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
-			{$instance.hostname}
+			{$instance.hostname|escape}
 		</TD>
 		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			{$instance.priority}
 		</TD>
 		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';" nowrap>
-			{$instance.module}<BR>{$instance.crontab}
+			{$instance.module|escape}<BR>{$instance.crontab|escape}
 		</TD>
 		<TD onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
-			{$instance.description}
+			{$instance.description|escape}
 		</TD>
 		<TD align="right" NOWRAP>
 			<A HREF="?m=daemoninstanceview&amp;id={$instance.id}"><IMG SRC="img/view.gif" alt="{trans("Browse Configuration")}" title="{trans("Browse Configuration")}"></A>

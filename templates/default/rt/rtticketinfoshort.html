@@ -17,7 +17,7 @@
 			{icon name="user" label="Created by"}
 		</TD>
 		<TD>
-			<A href="?m=userinfo&id={$ticket.creatorid}">{$ticket.creator}</a>
+			<A href="?m=userinfo&id={$ticket.creatorid}">{$ticket.creator|escape}</a>
 		</TD>
 	</TR>
 	{/if}
@@ -37,7 +37,7 @@
 			{icon name="money" label="Investment project"}
 		</TD>
 		<TD>
-			{$ticket.invproject_name} ({$ticket.invprojectid})
+			{$ticket.invproject_name|escape} ({$ticket.invprojectid})
 		</TD>
 	</TR>
 	{/if}

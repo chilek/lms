@@ -331,7 +331,7 @@
 					{hint icon="info" mode="toggle" url="?m=rtticketinfo&id={$event.ticketid}"}
 					#{$event.ticketid}
 					<a href="?m=rtticketview&id={$event.ticketid}">
-						{$event.ticket.name}
+						{$event.ticket.name|escape}
 					</a>
 				</td>
 			</tr>

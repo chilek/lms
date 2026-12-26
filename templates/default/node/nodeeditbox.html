@@ -65,7 +65,7 @@
 		<tr>
 			<td style="width: 99%;" colspan="3">
 				{icon name="node"}
-				<input type="text" name="nodeedit[name]" value="{$nodeinfo.name}" maxlength="32" size="30"
+				<input type="text" name="nodeedit[name]" value="{$nodeinfo.name|escape}" maxlength="32" size="30"
 					required {tip trigger="name" bold=1}>
 				<strong>(#{$nodeinfo.id})</strong>
 			</td>
@@ -135,7 +135,7 @@
 										</td>
 										<td class="cell-flex">
 											<div>
-												<input type="text" name="nodeedit[ipaddr]" id="ipaddr" value="{$nodeinfo.ipaddr}" required
+												<input type="text" name="nodeedit[ipaddr]" id="ipaddr" value="{$nodeinfo.ipaddr|escape}" required
 													data-manually-changed="0"
 													{tip trigger="ipaddr"}>
 												{button type="link" onClick="return ipchoosewin({
@@ -164,7 +164,7 @@
 													<input type="hidden" name="nodeedit[pubnetid]"
 														value="{if $nodeinfo.pubnetid}{$nodeinfo.pubnetid}{else}0{/if}">
 													<input type="text" name="nodeedit[ipaddr_pub]"
-														{if $nodeinfo.ipaddr_pub != "0.0.0.0"} value="{$nodeinfo.ipaddr_pub}"{/if}
+														{if $nodeinfo.ipaddr_pub != "0.0.0.0"} value="{$nodeinfo.ipaddr_pub|escape}"{/if}
 														{tip trigger="ipaddr_pub"}>
 													{button type="link" onClick="return ipchoosewin({
 															ipelem: document.editnode['nodeedit[ipaddr_pub]'],
@@ -238,7 +238,7 @@
 														{foreach $netdevices as $netdev}
 															<option value="{$netdev.id}"
 																{if $nodeinfo.netdev == $netdev.id} selected{/if}
-																>{$netdev.name}{if $netdev.producer} / {$netdev.producer}{/if}{if $netdev.location} ({$netdev.location}){/if}</option>
+																>{$netdev.name|escape}{if $netdev.producer} / {$netdev.producer|escape}{/if}{if $netdev.location} ({$netdev.location|escape}){/if}</option>
 														{/foreach}
 													</select>
 
@@ -248,7 +248,7 @@
 
 {*
 													<input type="text" name="nodeedit[port]"
-														value="{if $nodeinfo.port}{$nodeinfo.port}{/if}" size="2"
+														value="{if $nodeinfo.port}{$nodeinfo.port|escape}{/if}" size="2"
 														{tip text="Enter port number in device (optional)" trigger="port"}>
 *}
 													<select name="nodeedit[port]"{if empty($nodeinfo.ports)} disabled{/if}
@@ -276,7 +276,7 @@
 														{foreach $nodeinfo.radiosectors as $radiosector}
 															<option value="{$radiosector.id}"
 																{if $radiosector.id == $nodeinfo.linkradiosector} selected{/if}
-																>{$radiosector.name}</option>
+																>{$radiosector.name|escape}</option>
 														{/foreach}
 													</select>
 
@@ -483,7 +483,7 @@
 												cols="50" rows="5"
 												{tip text="Enter additional information (optional)"}
 												{if isset($nodeinfo.wysiwyg.info)} data-wysiwyg="{$nodeinfo.wysiwyg.info}"{/if}
-												>{$nodeinfo.info}</textarea>
+												>{$nodeinfo.info|escape:'html':'UTF-8':false}</textarea>
 										</td>
 									</tr>
 

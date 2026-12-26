@@ -37,7 +37,7 @@
 {$default_printpage = ConfigHelper::getConfig('receipts.default_printpage')}
 <form name="setcustomer" id="setcustomer" method="POST" action="?m=receiptedit&action=setcustomer">
 <INPUT type="submit" class="hiddenbtn">
-<INPUT type="hidden" name="receipt[type]" value="{$receipt.type}">
+<INPUT type="hidden" name="receipt[type]" value="{$receipt.type|escape}">
 <INPUT type="hidden" name="receipt[numberplanid]" value="{$receipt.numberplanid}">
 <TABLE class="lmsbox">
     <THEAD>
@@ -55,7 +55,7 @@
 		<TD WIDTH="99%" NOWRAP>
 			<SELECT SIZE="1" NAME="receipt[regid]" {tip text="Select cash registry" trigger="regid"}>
 				{foreach from=$cashreglist item=c}
-				<OPTION VALUE="{$c.id}"{if $c.id == $receipt.regid} SELECTED{/if}>{$c.name|truncate:40:"&hellip;":true} ({$c.id|string_format:"%04d"})</OPTION>
+				<OPTION VALUE="{$c.id}"{if $c.id == $receipt.regid} SELECTED{/if}>{$c.name|trunescape:40} ({$c.id|string_format:"%04d"})</OPTION>
 				{/foreach}
 			</SELECT>
 		</TD>
@@ -68,7 +68,7 @@
 			<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{$receipt.number}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS!" trigger="number"}>
 			{if $receipt.extnumber || $receipt.extended}
 			        {trans("Additional number:")}
-				<INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
+				<INPUT TYPE="TEXT" NAME="receipt[extnumber]" VALUE="{$receipt.extnumber|escape}" SIZE="40" {tip text="Enter additional document number" trigger="extnumber"}>
 			{/if}
 
 		</TD>
@@ -122,7 +122,7 @@
 				<INPUT TYPE="radio" NAME="receipt[o_type]" VALUE="advance" id="radio_advance" {if $receipt.o_type=="advance"} checked{/if}> <label for="radio_advance">{trans("advance")}:</label>
 			    </TD>
 			    <TD width="99%">
-				<INPUT TYPE="text" NAME="receipt[adv_name]" VALUE="{$receipt.adv_name}" SIZE="70" {tip text="Enter recipient" trigger="adv_name"} onclick="document.getElementById('radio_advance').checked=true">
+				<INPUT TYPE="text" NAME="receipt[adv_name]" VALUE="{$receipt.adv_name|escape}" SIZE="70" {tip text="Enter recipient" trigger="adv_name"} onclick="document.getElementById('radio_advance').checked=true">
 			    </TD>
 			</TR>
 			<TR>
@@ -130,7 +130,7 @@
 				<INPUT TYPE="radio" NAME="receipt[o_type]" VALUE="other" id="radio_other" {if $receipt.o_type=="other"} checked{/if}> <label for="radio_other">{trans("other")}:</label>
 			    </TD>
 			    <TD width="99%">
-				<INPUT TYPE="text" NAME="receipt[other_name]" VALUE="{$receipt.other_name}" SIZE="70" {if $receipt.type=="out"}{tip text="Enter recipient" trigger="other_name"}{else}{tip text="Enter payer" trigger="other_name"}{/if} onclick="document.getElementById('radio_other').checked=true">
+				<INPUT TYPE="text" NAME="receipt[other_name]" VALUE="{$receipt.other_name|escape}" SIZE="70" {if $receipt.type=="out"}{tip text="Enter recipient" trigger="other_name"}{else}{tip text="Enter payer" trigger="other_name"}{/if} onclick="document.getElementById('radio_other').checked=true">
 			    </TD>
 			</TR>
 		    </TABLE>
@@ -154,13 +154,13 @@
 		        <IMG SRC="img/customer.gif" ALT=""> <B>{trans("Customer:")}</B>
 		</TD>
 		<TD WIDTH="1%" nowrap>
-		        <B>{$customer.customername}</B>
-		        &nbsp;&raquo;&nbsp; {$customer.address} &nbsp; {$customer.zip} {$customer.city}
+		        <B>{$customer.customername|escape}</B>
+		        &nbsp;&raquo;&nbsp; {$customer.address|escape} &nbsp; {$customer.zip|escape} {$customer.city|escape}
 		        &nbsp;&raquo;&nbsp; {if $customer.balance < 0}<span class="red">{/if}{$customer.balance|money_format}{if $customer.balance < 0}</span>{/if}
                 </TD>
 		<TD WIDTH="98%" align="right">
                         {if $customer.groups}<span class="red bold">
-			({foreach from=$customer.groups item=item name=groups}{$item.name}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
+			({foreach from=$customer.groups item=item name=groups}{$item.name|escape}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
 			</span>{/if}
 		</TD>
         </TR>
@@ -252,7 +252,7 @@
 			<B>{counter}.</B>
 		</TD>
 		<TD WIDTH="93%">
-			{$item.description}
+			{$item.description|escape}
 		</TD>
 		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
 			{$item.value|string_format:"%01.2f"}<BR>

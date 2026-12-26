@@ -37,6 +37,11 @@ function smarty_function_document_address($params, $template)
         'city' => $params['city'],
     ));
 
+    foreach ($lines as &$line) {
+        $line = htmlspecialchars($line, ENT_QUOTES, 'UTF-8', false);
+    }
+    unset($line);
+
     $result .= implode('<br>', $lines);
 
     return $result;

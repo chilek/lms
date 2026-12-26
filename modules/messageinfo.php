@@ -246,7 +246,7 @@ if (($page - 1) * $pagelimit >= $listdata['total']) {
 }
 $SESSION->save('milp', $page);
 
-$layout['pagetitle'] = trans('Message Info: $a', $subject);
+$layout['pagetitle'] = trans('Message Info: $a', htmlspecialchars($subject));
 
 $SESSION->add_history_entry();
 

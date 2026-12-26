@@ -100,7 +100,7 @@ if ($nodeinfo['netdev'] == 0) {
     $netdevices = $LMS->GetNetDev($nodeinfo['netdev']);
 }
 
-$layout['pagetitle'] = trans('Node Info: $a', $nodeinfo['name']);
+$layout['pagetitle'] = trans('Node Info: $a', htmlspecialchars($nodeinfo['name']));
 
 $nodeinfo['projectname'] = trans('none');
 if ($nodeinfo['invprojectid']) {

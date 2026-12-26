@@ -174,7 +174,7 @@
 					{/if}
 					>
 					<TD class="nobr" data-order="{$item@index}">{$item.date}</TD>
-					<TD class="nobr">{$item.username|truncate:16:"&hellip;":true}</TD>
+					<TD class="nobr">{$item.username|trunescape:16}</TD>
 					<TD class="text-right nobr" data-order="{$item.value}">{if !$item.type}{Utils::formatMoney($item.value*-1, $item.currency)}{else}-{/if}</TD>
 					<TD class="text-right nobr{if $item.type && $item.value > 0} green{/if}" data-order="{$item.value}">{if $item.type && $item.value > 0}+{Utils::formatMoney($item.value, $item.currency)}{else}-{/if}</TD>
 					<TD class="text-right nobr" data-order="{$item.value}">{if $item.type && $item.value < 0}{Utils::formatMoney($item.value*-1, $item.currency)}{else}-{/if}</TD>
@@ -203,7 +203,7 @@
 						{/strip}
 					</td>
 					<td class="comment"
-						{if $item.doctype == $smarty.const.DOC_INVOICE && !empty($item.reference) && $aggregate_documents && !empty($item.documentcomment)} title="{$item.documentcomment}"{/if}>{strip}
+						{if $item.doctype == $smarty.const.DOC_INVOICE && !empty($item.reference) && $aggregate_documents && !empty($item.documentcomment)} title="{$item.documentcomment|escape|escape}"{/if}>{strip}
 						{if empty($item.cashregid) && empty($item.cashsourceid)}
 							{$item.comment|escape}
 						{else}
@@ -626,7 +626,7 @@
 								<option value="-1">{trans("<!cash-source>— default —")}</option>
 								<option value="0">{trans("— none —")}</option>
 								{foreach $sourcelist as $source}
-									<option value="{$source.id}"{if $source.id == $sourceid} selected{/if}>{$source.name}</option>
+									<option value="{$source.id}"{if $source.id == $sourceid} selected{/if}>{$source.name|escape}</option>
 								{/foreach}
 							</select>
 						</div>
@@ -634,7 +634,7 @@
 					</div>
 
 					<div class="addbalance-form-cell">
-						<input type="text" form="addbalance-form" size="30" name="addbalance[comment]" value="{$comment}" {tip text="Enter short description of transaction"}>
+						<input type="text" form="addbalance-form" size="30" name="addbalance[comment]" value="{$comment|escape}" {tip text="Enter short description of transaction"}>
 					</div>
 				{/tab_buttons}
 			{/tab_button_panel}

@@ -30,7 +30,7 @@
 									<strong>{trans("Name:")}</strong>
 									<br>
 									<i class="lms-ui-icon-wireless"></i>
-									<input type="text" size="20" name="name" id="name" value="{$formdata.name}"
+									<input type="text" size="20" name="name" id="name" value="{$formdata.name|escape}"
 											class="radio-sector-edit-field"
 											{tip text="Enter name" trigger="name"}
 											form="radiosectoradd">
@@ -81,7 +81,7 @@
 									<label>
 										<strong>{trans("License number:")}</strong>
 										<br>
-										<input type="text" size="18" name="license" id="license" value="{$formdata.license}"
+										<input type="text" size="18" name="license" id="license" value="{$formdata.license|escape}"
 												class="radio-sector-edit-field"
 												{tip text="Enter radio license number" trigger="license"}
 												form="radiosectoradd">
@@ -152,7 +152,7 @@
 									<label>
 										<strong>{trans("Encryption key:")}</strong>
 										<br>
-										<input type="text" size="14" name="secret" id="secret" value="{$formdata.secret}"
+										<input type="text" size="14" name="secret" id="secret" value="{$formdata.secret|escape}"
 												class="radio-sector-edit-field"
 												{tip text="Enter encryption key" trigger="secret"}
 												form="radiosectoradd">

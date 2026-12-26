@@ -40,7 +40,7 @@
                                                 <OPTION value=""{if $listdata.customer == ""} SELECTED{/if}>{trans("— all owners —")}</OPTION>
                                                 <OPTION value="0"{if $listdata.customer == "0"} SELECTED{/if}>{trans("SYSTEM DOMAIN")}</OPTION>
                                                 {foreach from=$customerlist item=customer}
-                                                <OPTION value="{$customer.id}"{if $customer.id == $listdata.customer} SELECTED{/if}>{$customer.customername|truncate:40:"&hellip;"}</OPTION>
+                                                <OPTION value="{$customer.id}"{if $customer.id == $listdata.customer} SELECTED{/if}>{$customer.customername|trunescape:40}</OPTION>
                                                 {/foreach}
                                         </SELECT>&nbsp;
                                         {trans("Domain:")}
@@ -76,7 +76,7 @@
 		</TD>
 		<TD onclick="return self.location.href='?m=aliasinfo&id={$aliaslist[aliaslist].id}';">
 			{if $aliaslist[aliaslist].accounts}<IMG src="img/account.gif" alt="">{$aliaslist[aliaslist].accounts|replace:",":"<BR><IMG src=\"img/account.gif\" alt=\"\">"}{/if}<BR>
-			{if $aliaslist[aliaslist].forwards}<IMG src="img/forward.gif" alt="">{$aliaslist[aliaslist].forwards|replace:",":"<BR><IMG src=\"img/forward.gif\" alt=\"\">"}{/if}
+			{if $aliaslist[aliaslist].forwards}<IMG src="img/forward.gif" alt="">{$aliaslist[aliaslist].forwards|escape|replace:",":"<BR><IMG src=\"img/forward.gif\" alt=\"\">"}{/if}
 		</TD>
 		<TD class="text-right">
 			{assign var=alias value="`$aliaslist[aliaslist].login`@`$aliaslist[aliaslist].domain`"}

@@ -46,9 +46,9 @@
 			<div class="lms-ui-tab-table-row" data-target-url="?m=netnodeinfo&id={$customernetnode.id}">
 				<div class="lms-ui-tab-table-wrapper col-3">
 					<div class="lms-ui-tab-table-column name">
-						<i class="lms-ui-icon-netnode"></i> <strong>{$customernetnode.name}</strong>
+						<i class="lms-ui-icon-netnode"></i> <strong>{$customernetnode.name|escape}</strong>
 						{if $customernetnode.location}
-							<BR>{$customernetnode.location|truncate:60:"&hellip;":true}
+							<BR>{$customernetnode.location|trunescape:60}
 						{/if}
 					</div>
 					<div class="lms-ui-tab-table-wrapper col-2">

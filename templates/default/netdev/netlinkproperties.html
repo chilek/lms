@@ -102,7 +102,7 @@
 					form="netlinkproperties">
 					<OPTION value="0">{trans("— none —")}</OPTION>
 					{foreach $radiosectors.src as $radiosector}
-					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $radiosectors.srcradiosector == $radiosector.id} selected{/if}>{$radiosector.name}</OPTION>
+					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $radiosectors.srcradiosector == $radiosector.id} selected{/if}>{$radiosector.name|escape}</OPTION>
 					{/foreach}
 				</SELECT>
 			</td>
@@ -114,7 +114,7 @@
 					form="netlinkproperties">
 					<OPTION value="0">{trans("— none —")}</OPTION>
 					{foreach $radiosectors.dst as $radiosector}
-					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $radiosectors.dstradiosector == $radiosector.id} selected{/if}>{$radiosector.name}</OPTION>
+					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $radiosectors.dstradiosector == $radiosector.id} selected{/if}>{$radiosector.name|escape}</OPTION>
 					{/foreach}
 				</SELECT>
 			</td>
@@ -135,7 +135,7 @@
 					form="netlinkproperties">
 					<OPTION value="0">{trans("— none —")}</OPTION>
 					{foreach $radiosectors as $radiosector}
-					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $link.radiosector == $radiosector.id} selected{/if}>{$radiosector.name}</OPTION>
+					<OPTION value="{$radiosector.id}"{if $link.type == 1 && $link.radiosector == $radiosector.id} selected{/if}>{$radiosector.name|escape}</OPTION>
 					{/foreach}
 				</SELECT>
 			</td>
@@ -187,7 +187,7 @@
 					{foreach $foreign_entities as $foreign_entity}
 						<option value="{$foreign_entity.id|escape}"
 							{if $foreign_entity.name == $link.foreignentity} selected{/if}
-							>{$foreign_entity.name}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
+							>{$foreign_entity.name|escape}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
 					{/foreach}
 				</select>
 			</td>

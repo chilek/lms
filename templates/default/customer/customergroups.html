@@ -54,7 +54,7 @@
 							<strong>
 								<A href="?m=customergroupinfo&id={$customergroup.id}">
 									<i class="lms-ui-icon-cg"></i>
-									{$customergroup.name}
+									{$customergroup.name|escape}
 								</A>
 							</strong>
 						</div>
@@ -107,7 +107,7 @@
 						<select name="customergroupid[]" {tip text="Select group to attribute to customer" class="lms-ui-multiselect"}
 							form="customergroupassignment" multiple>
 							{foreach $othercustomergroups as $customergroup}
-								<option value="{$customergroup.id}">{$customergroup.name} (#{$customergroup.id})</option>
+								<option value="{$customergroup.id}">{$customergroup.name|escape} (#{$customergroup.id})</option>
 							{/foreach}
 						</select>
 					{/if}

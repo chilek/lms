@@ -63,7 +63,7 @@
                                     {if !empty($price_list)}
                                         {foreach from=$price_list item=list}
                                         <option value="{$list.id}" {if !empty($pricelist.id) && $pricelist.id == $list.id}SELECTED{/if}>
-                                            {$list.name}
+                                            {$list.name|escape}
                                         </option>
                                         {/foreach}
                                     {/if}
@@ -84,7 +84,7 @@
                                 <input type="text"
                                        id="pricelist_name"
                                        name="pricelist[name]"
-                                       value="{if isset($pricelist.name)}{$pricelist.name}{/if}"
+                                       value="{if isset($pricelist.name)}{$pricelist.name|escape}{/if}"
                                        style="width: 200px;"
                                        maxlength="100"
                                        {tip text="Enter tariff name" trigger="name"}>
@@ -94,7 +94,7 @@
                             <td><img src="img/desc.gif" alt=""></td>
                             <td><b>{trans("Description:")}</b></td>
                             <td>
-                                <textarea name="pricelist[description]" style="width: 200px;">{if isset($pricelist.description)}{$pricelist.description}{/if}</textarea>
+                                <textarea name="pricelist[description]" style="width: 200px;">{if isset($pricelist.description)}{$pricelist.description|escape}{/if}</textarea>
                             </td>
                         </tr>
                     </table>

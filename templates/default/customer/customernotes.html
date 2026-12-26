@@ -101,8 +101,8 @@
                         <td class="date text-center">
                             {$customernote.dt|date_format:"Y-m-d H:i"}
                         </td>
-                        <td class="username text-center" data-order="{$customernote.rusername}">
-                            {$customernote.username}
+                        <td class="username text-center" data-order="{$customernote.rusername|escape}">
+                            {$customernote.username|escape}
                         </td>
                         <td class="moddate text-center">
                             {if empty($customernote.moddate)}
@@ -111,11 +111,11 @@
                                 {$customernote.moddate|date_format:"Y-m-d H:i"}
                             {/if}
                         </td>
-                        <td class="modusername text-center"{if !empty($customernote.modusername)} data-order="{$customernote.modrusername}"{/if}>
+                        <td class="modusername text-center"{if !empty($customernote.modusername)} data-order="{$customernote.modrusername|escape}"{/if}>
                             {if empty($customernote.modusername)}
                                 -
                             {else}
-                                {$customernote.modusername}
+                                {$customernote.modusername|escape}
                             {/if}
                         </td>
                         <td class="note">

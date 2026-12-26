@@ -328,7 +328,7 @@ if (isset($_POST['tariff'])) {
     $SESSION->save('tariff_taxid', $tariff['taxid'], true);
 }
 
-$layout['pagetitle'] = trans('Subscription Edit: $a', $tariff['name']);
+$layout['pagetitle'] = trans('Subscription Edit: $a', htmlspecialchars($tariff['name']));
 
 $SMARTY->assign('voip_tariffs', $LMS->getVoipTariffs());
 $SMARTY->assign('voip_tariffrules', $LMS->getVoipTariffRuleGroups());

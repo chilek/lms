@@ -87,7 +87,7 @@
 				(<span class="lms-ui-counter">{$customerlist[customerlist].karma}</span>)
 			{/if}
 			<br>
-			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customerlist[customerlist].full_address}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
+			<i class="lms-ui-icon-home fa-fw"></i>&nbsp;{$customerlist[customerlist].full_address|escape}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
 		</TD>
 		<TD valign="top" align="right" NOWRAP>
 			({$customerlist[customerlist].id|string_format:"%04d"})
@@ -248,7 +248,7 @@
 					<SELECT SIZE="1" class="lms-ui-multiselect-deferred" NAME="setwarnings[customergroup][]"
 							id="customergroups" style="display: none;" multiple>
 						{foreach $customergroups as $customergroup}
-							<OPTION value="{$customergroup.id}"{if isset($groups[$customergroup.id])} selected{/if}>{$customergroup.name|truncate:50:"&hellip;":true}</OPTION>
+							<OPTION value="{$customergroup.id}"{if isset($groups[$customergroup.id])} selected{/if}>{$customergroup.name|trunescape:50}</OPTION>
 						{/foreach}
 					</SELECT>
 				{/if}
@@ -320,7 +320,7 @@
 	$(function() {
 		var customergroups = [];
 		{foreach $customergroups as $customergroup}
-			customergroups.push('{$customergroup.name}');
+			customergroups.push('{$customergroup.name|escape:'javascript'}');
 		{/foreach}
 
 		function setWarnings(on) {

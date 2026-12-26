@@ -43,8 +43,8 @@ $instance = $DB->GetRow(
 
 $layout['pagetitle'] = trans(
     'Configuration of Instance: $a/$b',
-    $instance['name'],
-    '<A href="?m=daemoninstancelist&id='.$instance['hostid'].'">'.$instance['hostname'].'</A>'
+    htmlspecialchars($instance['name']),
+    '<A href="?m=daemoninstancelist&id='.$instance['hostid'].'">' . htmlspecialchars($instance['hostname']) . '</A>'
 );
 
 $optionlist = GetOptionList($instance['id']);

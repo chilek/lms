@@ -21,7 +21,7 @@
 				<strong>{trans("Name:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="category[name]" value="{$category.name}"
+				<input type="text" name="category[name]" value="{$category.name|escape}"
 					{tip text="Enter category name" trigger="name" bold=1}>
 				<strong>({$category.id|string_format:"%04d"})</strong>
 			</td>
@@ -37,7 +37,7 @@
 			</td>
 			<td>
 				<textarea name="category[description]" cols="50" rows="2"
-					{tip text="Enter additional information (optional)"}>{$category.description}</textarea>
+					{tip text="Enter additional information (optional)"}>{$category.description|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -97,7 +97,7 @@
 								{if empty($users[$user.id].access) && $hide_disabled_users} style="display: none;"{/if}>
 								<td>
 									<a href="?m=userinfo&id={$user.id}">
-										{$user.rname|escape} ({$user.login})
+										{$user.rname|escape} ({$user.login|escape})
 									</a>
 								</td>
 								<td class="text-center">
@@ -128,8 +128,8 @@
 		<tr>
 			<td colspan="3" class="lms-ui-box-buttons">
 				{button type="submit" icon="save" label="Submit"}
-				{button id="delete-rtcategory" icon="delete" label="Delete" data_name="{$category.name}"
-					href="?m=rtcategorydel&id={$category.id}" data-name="{$category.name}"}
+				{button id="delete-rtcategory" icon="delete" label="Delete" data_name="{$category.name|escape}"
+					href="?m=rtcategorydel&id={$category.id}" data-name="{$category.name|escape}"}
 				{button icon="cancel" label="Cancel" href="?m=rtcategorylist"}
 			</td>
 		</tr>

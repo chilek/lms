@@ -516,7 +516,7 @@ if (isset($_POST['schema'])) {
 
 $schema['selection'] = array(1,3,6,9,12,18,24,30,36,42,48,60);
 
-$layout['pagetitle'] = trans('Schema Edit: $a', $oldschema['name']);
+$layout['pagetitle'] = trans('Schema Edit: $a', htmlspecialchars($oldschema['name']));
 
 $SMARTY->assign('error', $error);
 $SMARTY->assign('warning', $warning);

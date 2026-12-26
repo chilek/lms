@@ -22,8 +22,8 @@
             <IMG src="img/producer.gif" ALT="">
 	    </TD>
 		<TD onClick="parent.location.href='?m=netdevinfo&id={$devices[devices].id}';" NOWRAP>
-            <B>{$devices[devices].name}</B><BR>
-            {$devices[devices].producer} {if $devices[devices].model}/ {$devices[devices].model}{/if}{if $devices[devices].location} / {$devices[devices].location}{/if}
+            <B>{$devices[devices].name|escape}</B><BR>
+            {$devices[devices].producer|escape} {if $devices[devices].model}/ {$devices[devices].model|escape}{/if}{if $devices[devices].location} / {$devices[devices].location|escape}{/if}
 		</TD>
 	</TR>
 	{sectionelse}

@@ -13,7 +13,7 @@
 	    <TD width="1%">
 		<IMG src="img/queue.gif" ALT="">
 	    </TD>
-	    <TD width="99%" colspan="2"><B>{$registry.name} ({$registry.id|string_format:"%04d"})</B></TD>
+	    <TD width="99%" colspan="2"><B>{$registry.name|escape} ({$registry.id|string_format:"%04d"})</B></TD>
 	</TR>
     </THEAD>
     <TBODY>
@@ -22,14 +22,14 @@
 		<IMG src="img/id.gif" ALT="">
 	    </TD>
 	    <TD width="1%" nowrap><B>{trans("Cash-in receipt numbering plan:")}</B></TD>
-	    <TD width="98%">{$registry.in_template|default:"%N/LMS/%Y"}</TD>
+	    <TD width="98%">{$registry.in_template|default:"%N/LMS/%Y"|escape}</TD>
 	</TR>
 	<TR>
 	    <TD width="1%">
 		<IMG src="img/id.gif" ALT="">
 	    </TD>
 	    <TD width="1%" nowrap><B>{trans("Cash-out receipt numbering plan:")}</B></TD>
-	    <TD width="98%">{$registry.out_template|default:"%N/LMS/%Y"}</TD>
+	    <TD width="98%">{$registry.out_template|default:"%N/LMS/%Y"|escape}</TD>
 	</TR>
 	{if $registry.description}
 	<TR>
@@ -41,7 +41,7 @@
 		<TABLE width="100%" cellpadding="5">
 		    <TR>
 			<TD class="fall superlight">
-			    {$registry.description|replace:"\n":"<BR>"}
+			    {$registry.description|escape|replace:"\n":"<BR>"}
 			</TD>
 		    </TR>
 		</TABLE>
@@ -149,7 +149,7 @@
 							<tr class="highlight{if empty($right.access)} blend{/if}{if !empty($right.deleted)} crossed{/if}"
 								{if empty($right.access) && $hide_disabled_users || !empty($right.deleted) && $hide_deleted_users} style="display: none;"{/if}>
 								<td>
-									<a href="?m=userinfo&id={$right.id}">{$right.rname|trunescape:40} ({$right.login})</a>
+									<a href="?m=userinfo&id={$right.id}">{$right.rname|trunescape:40} ({$right.login|escape})</a>
 								</td>
 								<td class="text-center">
 									{if $right.rights > 0}

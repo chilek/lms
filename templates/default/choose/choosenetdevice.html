@@ -26,7 +26,7 @@
                 <tr>
                     <td class="fall dark" align="center" nowrap>
                         <img src="img/netdev.gif" alt="">
-                        <input type="text" name="searchnetdev" value="{$searchnetdev}" size="20" onkeyup="document.search.submit();">
+                        <input type="text" name="searchnetdev" value="{$searchnetdev|escape}" size="20" onkeyup="document.search.submit();">
                     </td>
                 </tr>
             </table>
@@ -76,7 +76,7 @@
                         <td>
                             <strong>{$netdevice.name|escape}</strong>
                         </td>
-                        <td>{$netdevice.location}</td>
+                        <td>{$netdevice.location|escape}</td>
                         <td>{$netdevice.producer|escape}</td>
                         <td class="text-center">{$netdevice.ports}</td>
                     </tr>

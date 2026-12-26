@@ -38,15 +38,15 @@
     </THEAD>
     <TBODY>
 	{foreach $paymentlist as $payment}
-	<TR class="highlight" data-target-url="?m=paymentinfo&id={$payment.id}" data-name="{$payment.name}">
+	<TR class="highlight" data-target-url="?m=paymentinfo&id={$payment.id}" data-name="{$payment.name|escape}">
 		<FORM NAME="addbalance{$payment@index}" METHOD="POST" ACTION="?m=balanceadd">
 		<TD>
 			<IMG SRC="img/payment.gif" ALT=""><BR>
 			<IMG SRC="img/creditor.gif" ALT="">
 		</TD>
 		<TD>
-			<B>{$payment.name}</B><BR>
-			{$payment.creditor}
+			<B>{$payment.name|escape}</B><BR>
+			{$payment.creditor|escape}
 		</TD>
 		<TD class="text-right">
 			({$payment.id|string_format:"%04d"})
@@ -61,7 +61,7 @@
 			<INPUT type="submit" class="hiddenbtn">
 			<INPUT TYPE="HIDDEN" NAME="m" VALUE="balanceadd">
 			<INPUT TYPE="HIDDEN" NAME="addbalance[value]" VALUE="{math equation="x*-1" x=$payment.value}">
-			<INPUT TYPE="HIDDEN" NAME="addbalance[comment]" VALUE="{$payment.name} / {$payment.creditor}">
+			<INPUT TYPE="HIDDEN" NAME="addbalance[comment]" VALUE="{$payment.name|escape} / {$payment.creditor|escape}">
 			<A HREF="javascript:document.addbalance{$payment@index}.submit();"><IMG src="img/pay.gif" alt="{trans("Account payment")}" title="{trans("Account payment")}"></A>
 			<A class="delete-payment" HREF="?m=paymentdel&id={$payment.id}"><IMG src="img/delete.gif" alt="{trans("Delete")}" title="{trans("Delete")}"></A>
 			<A HREF="?m=paymentedit&id={$payment.id}"><IMG SRC="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>

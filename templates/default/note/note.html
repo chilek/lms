@@ -66,13 +66,13 @@
 			<BR>
 			<BR>
 			<B>{trans("Note recipient:")}</B><BR>
-			{$note.name}<BR>
-			{$note.address}<BR>
-			{$note.zip} {$note.city}
+			{$note.name|escape}<BR>
+			{$note.address|escape}<BR>
+			{$note.zip|escape} {$note.city|escape}
 			{if $note.ten}
-				<BR>{t a=$note.ten}TEN $a{/t}
+				<BR>{t a=$note.ten|escape}TEN $a{/t}
 			{elseif !ConfigHelper::checkConfig('invoices.hide_ssn', true) && $note.ssn}
-				<br>{t a=$note.ssn}SSN $a{/t}
+				<br>{t a=$note.ssn|escape}SSN $a{/t}
 			{/if}
 			{if ConfigHelper::checkConfig('invoices.customer_credentials', true)}
 				{if $note.customerpin}
@@ -114,9 +114,9 @@
 					{if $note.post_name}{$name=$note.post_name}{else}{$name=$note.name}{/if}
 					{document_address name=$name address=$note.post_address street=$note.post_street zip=$note.post_zip postoffice=$note.post_postoffice city=$note.post_city}
 				{else}
-					{$note.name}<BR>
-					{$note.address}<BR>
-					{$note.zip} {$note.city}
+					{$note.name|escape}<BR>
+					{$note.address|escape}<BR>
+					{$note.zip|escape} {$note.city|escape}
 				{/if}</B>
 			{/if}
 		</TD>
@@ -141,7 +141,7 @@
     <TR class="{cycle name=cycle2}">
 	<TD CLASS="flr" ALIGN="RIGHT">{counter}.</TD>
 	<TD CLASS="flr">
-		{$item.description}
+		{$item.description|escape}
 	</TD>
 	<TD CLASS="flr" ALIGN="RIGHT" NOWRAP>
 		{$item.value|string_format:"%01.2f"}
@@ -216,7 +216,7 @@ customer's balance: {$note.customerbalancelist.balance}
 			    {moneyf($item.after)}
 			{if $item.after < 0}</STRONG>{/if}
 		</TD>
-		<TD width="93%">{$item.comment}</TD>
+		<TD width="93%">{$item.comment|escape}</TD>
         </TR>
 	{/section}
 </TABLE>

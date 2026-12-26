@@ -39,14 +39,14 @@
 			{$ticket.customername|escape} ({$ticket.customerid|string_format:"%04d"})
 			{if $ticket.location}
 				<br>
-				{$ticket.location}
+				{$ticket.location|escape}
 			{/if}
 			{if $ticket.requestor}<BR>{$ticket.requestor|escape}{/if}
 			{if $ticket.requestor_phone}<BR>{$ticket.requestor_phone|escape}{/if}
 			{if $ticket.requestor_mail}<BR>{$ticket.requestor_mail|escape}{/if}
 			{else}
 				{if $ticket.requestor_userid}
-				{$ticket.requestor_username}
+				{$ticket.requestor_username|escape}
 				{else}
 					{$ticket.requestor|escape}
 					{if $ticket.requestor_mail}
@@ -73,7 +73,7 @@
 			{trans("Owner:")}
 		</TD>
 		<TD class="nobr">
-			{$ticket.ownername}
+			{$ticket.ownername|escape}
 		</TD>
 	</TR>
 	{/if}
@@ -99,7 +99,7 @@
 			{trans("Queue:")}
 		</TD>
 		<TD class="nobr">
-			{$ticket.queuename}
+			{$ticket.queuename|escape}
 		</TD>
 	</TR>
 *}
@@ -161,7 +161,7 @@
 		<TD class="HEAD nobr">
 			{if $message.type == $smarty.const.RTMESSAGE_REGULAR}
 				{if $message.customerid}
-					{$message.customername}
+					{$message.customername|escape}
 				{elseif $message.userid}
 					{$message.username|escape}
 				{elseif $message.mailfrom}
@@ -181,7 +181,7 @@
 		<TD class="HEAD text-right">
 			{if $message.attachments}
 				{foreach $message.attachments as $attachment}
-					{$attachment.filename} {icon name="attachment"}<br>
+					{$attachment.filename|escape} {icon name="attachment"}<br>
 				{/foreach}
 			{/if}
 		</TD>

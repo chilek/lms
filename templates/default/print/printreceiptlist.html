@@ -5,7 +5,7 @@
 		<TD WIDTH="535" VALIGN="TOP">
 			<P class="hdf"><B>{$layout.pagetitle}</B>
 			{if $layout.username}<BR><span class="sdr"><B>{$layout.username}</B></span>{/if}
-			{if $layout.registry}<BR><span class="sdr"><B>{$layout.registry}</B></span>{/if}
+			{if $layout.registry}<BR><span class="sdr"><B>{$layout.registry|escape}</B></span>{/if}
 			{if $layout.group}<BR><span class="sdr"><B>{$layout.group}</B></span>{/if}
 			</P>
 		</TD>
@@ -58,11 +58,11 @@
 			{$receiptlist[receiptlist].number}
 		</TD>
 		<TD ALIGN="LEFT">
-			{$receiptlist[receiptlist].customer}
+			{$receiptlist[receiptlist].customer|escape}
 		</TD>
 		<TD ALIGN="LEFT">
 			{foreach from=$receiptlist[receiptlist].title item=title}
-				{$title}<BR>
+				{$title|escape}<BR>
 			{/foreach}
 		</TD>
 		<TD ALIGN="RIGHT" NOWRAP>

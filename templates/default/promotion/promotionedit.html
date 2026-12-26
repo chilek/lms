@@ -107,7 +107,7 @@
 							{trans("default checked")}
 						</label>
 						<input size="10" type="text" name="fileupload[attachments][{$fileidx}][label]"
-							value="{$file.label}" form="promotionedit" placeholder="{trans("text label")}">
+							value="{$file.label|escape}" form="promotionedit" placeholder="{trans("text label")}">
 					{/strip}{/capture}
 					{$item_custom_contents[] = $item_custom_content}
 				{/foreach}
@@ -163,7 +163,7 @@
 									{trans("default checked")}
 								</label>
 								<input size="10" type="text" name="promotion[attachments][{$promoattach.id}][label]"
-									value="{$promoattach.label}" form="promotionedit" placeholder="{trans("text label")}">
+									value="{$promoattach.label|escape}" form="promotionedit" placeholder="{trans("text label")}">
 							</div>
 						</div>
 					{/foreach}

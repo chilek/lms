@@ -544,7 +544,7 @@
 			<SELECT name="search[stateid]" {tip text="Select country state"}>
 				<OPTION value="">{trans("— all states —")}</OPTION>
 				{foreach from=$cstateslist item=item key=key}
-				<OPTION value="{$key}">{$item.name}</OPTION>
+				<OPTION value="{$key}">{$item.name|escape}</OPTION>
 				{/foreach}
 			</SELECT>
 		</TD>
@@ -613,7 +613,7 @@
 			<select size="1" name="search[netdevtype]">
 				<option value="">{trans("— any —")}</option>
 				{foreach Localisation::arraySort($netdevicetypes, 'name') as $type => $info}
-					<option value="{$type}">{$info.name}</option>
+					<option value="{$type}">{$info.name|escape}</option>
 				{/foreach}
 			</select>
 		</td>
@@ -625,7 +625,7 @@
 		<TD class="multiselect">
 			<select size="1" name="search[tariffs][]" class="lms-ui-multiselect" multiple data-default-value="{trans("— all —")}">
 				{foreach $tariffs as $item}
-					<option value="{$item.id}">{$item.name} ({Utils::formatMoney($item.value, $item.currency)})</option>
+					<option value="{$item.id}">{$item.name|escape} ({Utils::formatMoney($item.value, $item.currency)})</option>
 				{/foreach}
 			</select>
 			&nbsp;{trans("with end date:")}
@@ -659,7 +659,7 @@
 		</TD>
 		<TD>
 			<span>{trans("from")}</span>
-			<input type="text" name="search[{$speedFilter.from}]" value="{$search[$speedFilter.from]|escape}" size="6"
+			<input type="text" name="search[{$speedFilter.from|escape}]" value="{$search[$speedFilter.from]|escape}" size="6"
 				{tip text=$speedFilter.fromtip}>
 			<span>{trans("to")}</span>
 			<input type="text" name="search[{$speedFilter.to}]" value="{$search[$speedFilter.to]|escape}" size="6"
@@ -680,7 +680,7 @@
 					data-show-group-labels="true">
 					{foreach $promotions as $promotion}
 						<optgroup title="{$promotion.description|trunescape:512}"
-							label="{$promotion.name}" data-valid="{$promotion.valid}"
+							label="{$promotion.name|escape}" data-valid="{$promotion.valid}"
 							{if !$promotion.valid} class="blend"{/if}>
 							{foreach $promotion.schemas as $schemaid => $schema}
 								<option title="{$schema.description|trunescape:512}"
@@ -1003,7 +1003,7 @@
 			<input type="hidden" name="n" value="all">
 			<SELECT SIZE="1" name="n[]" class="lms-ui-multiselect" data-default-value="{trans("— all networks —")}" multiple>
 				{foreach $networks as $network}
-				<OPTION value="{$network.id}"{if $listdata.network && in_array($network.id, $listdata.network)} selected{/if}>{$network.name|truncate:50:"&hellip;":true}</OPTION>
+				<OPTION value="{$network.id}"{if $listdata.network && in_array($network.id, $listdata.network)} selected{/if}>{$network.name|trunescape:50}</OPTION>
 				{/foreach}
 			</SELECT>
 		</TD>
@@ -1029,7 +1029,7 @@
 				{foreach $customergroups as $customergroup}
 					<option value="{$customergroup.id}"
 						{if is_array($listdata.customergroup) && in_array($customergroup.id, $listdata.customergroup)}selected{/if}
-						>{$customergroup.name|truncate:50:"&hellip;":true}</option>
+						>{$customergroup.name|trunescape:50}</option>
 				{/foreach}
 			</select>
 			<label>

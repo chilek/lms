@@ -9,7 +9,7 @@
 	<input type="hidden" name="note[id]" value="{$note.id}">
 	<input type="hidden" name="note[number]" value="{$note.number}">
 	<input type="hidden" name="note[numberplanid]" value="{$note.numberplanid}">
-	<input type="hidden" name="note[template]" value="{$note.template}">
+	<input type="hidden" name="note[template]" value="{$note.template|escape}">
 </form>
 
 <table class="lmsbox">
@@ -78,7 +78,7 @@
 				<strong>{trans("Deadline:")}</strong>
 			</td>
 			<td class="nobr">
-				<input type="text" name="note[paytime]" value="{$note.paytime}"
+				<input type="text" name="note[paytime]" value="{$note.paytime|escape}"
 					size="10" form="setcustomer" {tip text="Enter deadline in days (optional)"}
 				>
 				({($note.cdate + $note.paytime * 86400)|date_format:"Y-m-d"})
@@ -135,9 +135,9 @@
 				<strong>{trans("Customer:")}</strong>
 			</td>
 			<td>
-				<strong>{$customer.customername}</strong>
+				<strong>{$customer.customername|escape}</strong>
 				{icon name="next"}
-				{$customer.address} &nbsp; {$customer.zip} {$customer.city}
+				{$customer.address|escape} &nbsp; {$customer.zip|escape} {$customer.city|escape}
 				{if $customer.balance < 0}
 					<span class="red">
 				{/if}
@@ -189,7 +189,7 @@
 					<strong>{counter}.</strong>
 				</td>
 				<td>
-					{$item.description}
+					{$item.description|escape}
 				</td>
 				<td class="text-right">
 					{if isset($_SERVICETYPES[$item.servicetype])}

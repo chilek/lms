@@ -46,6 +46,9 @@ function format_customer_account($contact)
 
 function format_customer_url($contact)
 {
+    if (!preg_match('#^https?://#i', $contact['contact'])) {
+        return htmlspecialchars($contact['contact']);
+    }
     return '<a href="' . htmlspecialchars($contact['contact']) . '">' . htmlspecialchars($contact['contact']) . '</a>';
 }
 

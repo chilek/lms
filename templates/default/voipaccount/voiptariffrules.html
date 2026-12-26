@@ -64,7 +64,7 @@
                                     {if !empty($rule_list)}
                                         {foreach from=$rule_list item=single_rule}
                                         <option value="{$single_rule.id}" {if !empty($rule.id) && $rule.id == $single_rule.id}SELECTED{/if}>
-                                            {$single_rule.name}
+                                            {$single_rule.name|escape}
                                         </option>
                                         {/foreach}
                                     {/if}
@@ -90,7 +90,7 @@
                                 <input type="text"
                                        id="rule_name"
                                        name="rule[name]"
-                                       value="{if isset($rule.name)}{$rule.name}{/if}"
+                                       value="{if isset($rule.name)}{$rule.name|escape}{/if}"
                                        style="width: 200px;"
                                        maxlength="100"
                                        {tip text="Enter tariff name" trigger="name"}>
@@ -100,7 +100,7 @@
                             <td><img src="img/desc.gif" alt=""></td>
                             <td><b>{trans("Description:")}</b></td>
                             <td>
-                                <textarea name="rule[description]" style="width: 200px;">{if isset($rule.description)}{$rule.description}{/if}</textarea>
+                                <textarea name="rule[description]" style="width: 200px;">{if isset($rule.description)}{$rule.description|escape}{/if}</textarea>
                             </td>
                         </tr>
                     </table>

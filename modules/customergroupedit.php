@@ -51,7 +51,7 @@ $othersnetid = $_GET['othersnetid'] ?? 0;
 $customergroup = $LMS->CustomergroupGet($_GET['id'], $membersnetid);
 $customers = $LMS->GetCustomerWithoutGroupNames($_GET['id'], $othersnetid);
 
-$layout['pagetitle'] = trans('Group Edit: $a', $customergroup['name']);
+$layout['pagetitle'] = trans('Group Edit: $a', htmlspecialchars($customergroup['name']));
 
 if (isset($_POST['customergroup'])) {
     $customergroupedit = $_POST['customergroup'];

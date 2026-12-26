@@ -44,7 +44,7 @@
 			<IMG src="img/node.gif" width="16" alt=""> {trans("Node name:")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[name]" value="{$nodesearch.name}" {tip text="Enter node name or it's fragment"}>
+			<INPUT TYPE="text" NAME="search[name]" value="{$nodesearch.name|escape}" {tip text="Enter node name or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
@@ -52,7 +52,7 @@
 			{icon name="login"} {trans("<!node>Login")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[login]" value="{$nodesearch.login}" {tip text="Enter node login or it's fragment"}>
+			<INPUT TYPE="text" NAME="search[login]" value="{$nodesearch.login|escape}" {tip text="Enter node login or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
@@ -60,7 +60,7 @@
 			<IMG src="img/mac.gif" width="16" alt=""> {trans("MAC address:")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[mac]" value="{$nodesearch.mac}" {tip text="Enter MAC address or it's fragment"}>
+			<INPUT TYPE="text" NAME="search[mac]" value="{$nodesearch.mac|escape}" {tip text="Enter MAC address or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
@@ -68,7 +68,7 @@
 			<IMG src="img/ip.gif" width="16" alt=""> {trans("IP address:")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[ipaddr]" value="{$nodesearch.ipaddr}" {tip text="Enter IP address or it's fragment"}>
+			<INPUT TYPE="text" NAME="search[ipaddr]" value="{$nodesearch.ipaddr|escape}" {tip text="Enter IP address or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
@@ -76,7 +76,7 @@
 			<IMG src="img/home.gif" width="16" alt=""> {trans("Location:")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[location]" value="{$nodesearch.location}" {tip text="Enter node location"}>
+			<INPUT TYPE="text" NAME="search[location]" value="{$nodesearch.location|escape}" {tip text="Enter node location"}>
 		</TD>
 	</TR>
 	<tr>
@@ -169,7 +169,7 @@
 			<IMG src="img/info1.gif" width="16" alt=""> {trans("Description:")}
 		</TD>
 		<TD>
-			<INPUT TYPE="text" NAME="search[info]" value="{$nodesearch.info}" {tip text="Enter additional information"}>
+			<INPUT TYPE="text" NAME="search[info]" value="{$nodesearch.info|escape}" {tip text="Enter additional information"}>
 		</TD>
 	</TR>
 	<TR>
@@ -177,7 +177,7 @@
 			<img src="img/netdev.gif"> {trans("Device:")}
 		</td>
 		<td>
-			<input type="text" name="search[netdev]" id="netdev" value="{$nodesearch.netdev}" {tip text="Enter network device name or ip address"}>
+			<input type="text" name="search[netdev]" id="netdev" value="{$nodesearch.netdev|escape}" {tip text="Enter network device name or ip address"}>
 		</td>
 	</TR>
 	<tr>
@@ -188,10 +188,10 @@
 		<td>
 			{date_period_preset from="#createdfrom" to="#createdto" time=true}
 			{trans("from")}
-			<input type="text" name="search[createdfrom]" id="createdfrom" value="{$nodesearch.createdfrom}"
+			<input type="text" name="search[createdfrom]" id="createdfrom" value="{$nodesearch.createdfrom|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 			{trans("to")}
-			<input type="text" name="search[createdto]" id="createdto" value="{$nodesearch.createdto}"
+			<input type="text" name="search[createdto]" id="createdto" value="{$nodesearch.createdto|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
@@ -203,10 +203,10 @@
 		<td>
 			{date_period_preset from="#modifiedfrom" to="#modifiedto" time=true}
 			{trans("from")}
-			<input type="text" name="search[modifiedfrom]" id="modifiedfrom" value="{$nodesearch.modifiedfrom}"
+			<input type="text" name="search[modifiedfrom]" id="modifiedfrom" value="{$nodesearch.modifiedfrom|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 			{trans("to")}
-			<input type="text" name="search[modifiedto]" id="modifiedto" value="{$nodesearch.modifiedto}"
+			<input type="text" name="search[modifiedto]" id="modifiedto" value="{$nodesearch.modifiedto|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
@@ -216,7 +216,7 @@
 			<strong>{trans("Last online earlier than")}</strong>
 		</td>
 		<td>
-			<input type="text" name="search[lastonlinebefore]" id="lastonlinebefore" value="{$nodesearch.lastonlinebefore}"
+			<input type="text" name="search[lastonlinebefore]" id="lastonlinebefore" value="{$nodesearch.lastonlinebefore|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
@@ -226,7 +226,7 @@
 			<strong>{trans("Last online later than")}</strong>
 		</td>
 		<td>
-			<input type="text" name="search[lastonlineafter]" id="lastonlineafter" value="{$nodesearch.lastonlineafter}"
+			<input type="text" name="search[lastonlineafter]" id="lastonlineafter" value="{$nodesearch.lastonlineafter|escape}"
 				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>

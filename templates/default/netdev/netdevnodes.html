@@ -98,7 +98,7 @@
 								<strong>{$node.name|escape}</strong>
 								{if $node.location}
 									/ <i class="lms-ui-icon-location"></i>
-									{$node.location}{if $node.borough_name} ({$node.state_name} / {$node.district_name} / {$_BOROUGHTYPES[$node.borough_type]} {$node.borough_name}){/if}
+									{$node.location|escape}{if $node.borough_name} ({$node.state_name} / {$node.district_name} / {$_BOROUGHTYPES[$node.borough_type]} {$node.borough_name}){/if}
 								{else}
 									-
 								{/if}
@@ -108,7 +108,7 @@
 								<A href="?m=customerinfo&id={$node.ownerid}"
 									class="lms-ui-hint-rollover"
 									data-url="?m=customerinfoshort&id={$node.ownerid}"
-									>{$node.owner}</A>
+									>{$node.owner|escape}</A>
 							</div>
 						</div>
 						<div class="lms-ui-tab-table-wrapper nodeid-ownerid col-2">
@@ -144,7 +144,7 @@
 								</span>
 							</div>
 							<div class="lms-ui-tab-table-column network" data-target-url="?m=nodeinfo&id={$node.id}">
-								<i class="lms-ui-icon-ipnetwork"></i> {$node.netname} / {$node.ip}
+								<i class="lms-ui-icon-ipnetwork"></i> {$node.netname|escape} / {$node.ip}
 								{if $node.ip_pub != "0.0.0.0"} ({$node.ip_pub}){/if}
 							</div>
 						</div>
@@ -210,7 +210,7 @@
 							form="connectnode-form">
 						<OPTION value="0">{trans("— none —")}</OPTION>
 						{foreach $netdev.radiosectors as $radiosector}
-							<OPTION value="{$radiosector.id}"{if $radiosector.id == $nodelinkradiosector} selected{/if}>{$radiosector.name}</OPTION>
+							<OPTION value="{$radiosector.id}"{if $radiosector.id == $nodelinkradiosector} selected{/if}>{$radiosector.name|escape}</OPTION>
 						{/foreach}
 					</SELECT>
 					<select name="linktype" id="devnodeslinktype" {tip trigger="devnodeslinktype" text="Select link type"}

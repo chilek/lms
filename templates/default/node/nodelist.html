@@ -229,7 +229,7 @@
 	<TBODY>
 	{block name="nodelist-list-body"}
 	{foreach $nodelist as $node}
-	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}" data-name="{$node.name}">
+	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}" data-name="{$node.name|escape}">
 		<TD class="nobr">
 			<span class="bold">
 			<A name="{$node.id}">
@@ -259,7 +259,7 @@
 			</span>
 		</TD>
 		<TD class="nobr">
-		{$node.location}{if $node.borough_name}<br><span class="blend">({$node.state_name} / {$node.district_name} / {$_BOROUGHTYPES[$node.borough_type]} {$node.borough_name})</span>{/if}
+		{$node.location|escape}{if $node.borough_name}<br><span class="blend">({$node.state_name} / {$node.district_name} / {$_BOROUGHTYPES[$node.borough_type]} {$node.borough_name})</span>{/if}
 		</TD>
 		<TD class="text-right">
 			({$node.id|string_format:"%04d"})<BR>
@@ -267,7 +267,7 @@
 		</TD>
 		<TD class="nobr">
 			{icon name="ipnetwork"}
-			{$node.netname} / {$node.ip} {if $node.ip_pub != "0.0.0.0"}({$node.ip_pub}){/if}
+			{$node.netname|escape} / {$node.ip} {if $node.ip_pub != "0.0.0.0"}({$node.ip_pub}){/if}
 			<br>
 			{icon name="mac"}
 			{$node.mac|replace:",":"</span><br><span class=\"nobr\"><i class=\"lms-ui-icon-mac fa-fw\"></i>"}

@@ -61,18 +61,18 @@
 					<tbody>
 						{foreach $netdevlist as $netdev}
 							<tr class="highlight"  id="ndsp{$netdev.id}" data-target-url="?m=netdevinfo&id={$netdev.id}"
-								data-name="{$netdev.name}">
+								data-name="{$netdev.name|escape}">
 								<td class="valign-top">
 									<span class="nobr">
 										{icon name="netdev"}
-										<strong>{$netdev.name}</strong>
+										<strong>{$netdev.name|escape}</strong>
 									</span>
 									<br>
 									<span class="nobr">
 										{icon name="hardware"}
-										{$netdev.producer}
+										{$netdev.producer|escape}
 										/
-										{if $netdev.model}{$netdev.model}{else}-{/if}
+										{if $netdev.model}{$netdev.model|escape}{else}-{/if}
 									</span>
 									<br>
 									<span class="nobr">
@@ -98,7 +98,7 @@
 									#{$netdev.id}
 								</td>
 								<td>
-									{$netdev.serialnumber}
+									{$netdev.serialnumber|escape}
 								</td>
 								<td class="nobr">
 									{button type="link" icon="delete" tip="Delete" class="delete-netnodedev"

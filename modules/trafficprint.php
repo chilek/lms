@@ -45,7 +45,7 @@ switch ($type) {
             access_denied();
         }
 
-        $layout['pagetitle'] = trans('Stats of Customer $a in month $b', $LMS->GetCustomerName($customer), date('F Y', mktime(0, 0, 0, $month, 1, $year)));
+        $layout['pagetitle'] = trans('Stats of Customer $a in month $b', htmlspecialchars($LMS->GetCustomerName($customer)), date('F Y', mktime(0, 0, 0, $month, 1, $year)));
 
         $SMARTY->assign('showavg', isset($_POST['showavg']) ? 1 : 0);
         $SMARTY->assign('showmax', isset($_POST['showmax']) ? 1 : 0);

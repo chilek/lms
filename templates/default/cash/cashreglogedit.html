@@ -33,7 +33,7 @@
 	    </TD>
 	    <TD width="1%"><B>{trans("Description")}:</B></TD>
 	    <TD width="98%">
-		<TEXTAREA NAME="reglog[description]" COLS="50" ROWS="3" {tip text="Enter additional information (optional)"}>{$reglog.description}</TEXTAREA>
+		<TEXTAREA NAME="reglog[description]" COLS="50" ROWS="3" {tip text="Enter additional information (optional)"}>{$reglog.description|escape}</TEXTAREA>
 	    </TD>
 	</TR>
 	<TR>

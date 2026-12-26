@@ -4,7 +4,7 @@
 	<TR>
 		<TD WIDTH="535" VALIGN="TOP">
 			<P class="hdf"><B>{$layout.pagetitle}</B>
-			{if $source}<BR><span class="sdr"><B>{trans("Source:")} {$source}</B></span>{/if}
+			{if $source}<BR><span class="sdr"><B>{trans("Source:")} {$source|escape}</B></span>{/if}
 			</P>
 		</TD>
 		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
@@ -44,7 +44,7 @@
 			{$importlist[importlist].value|money_format}
 		</TD>
 		<TD>
-			{$importlist[importlist].customername} ({$importlist[importlist].customerid|string_format:"%04d"})
+			{$importlist[importlist].customername|escape} ({$importlist[importlist].customerid|string_format:"%04d"})
 		</TD>
 	</TR>
 	{assign var=total value=$total+$importlist[importlist].value}

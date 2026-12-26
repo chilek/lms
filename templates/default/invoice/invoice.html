@@ -204,9 +204,9 @@
 				<div class="address-header">{trans("Purchaser:")}</div>
 				{$invoice.name|escape}
 				<br>
-				{$invoice.address}
+				{$invoice.address|escape}
 				<br>
-				{$invoice.zip} {$invoice.city}{if $invoice.export}, {trans($invoice.country)}{/if}
+				{$invoice.zip|escape} {$invoice.city|escape}{if $invoice.export}, {trans($invoice.country)}{/if}
 				<br>
 				{if $invoice.ten != ""}
 					{trans("TEN:")}
@@ -219,7 +219,7 @@
 					<br>
 					{Localisation::setSystemLanguage($currentSystemLanguage)}
 				{elseif !ConfigHelper::checkConfig('invoices.hide_ssn', true) && $invoice.ssn != ""}
-					{trans("SSN:")} {$invoice.ssn}
+					{trans("SSN:")} {$invoice.ssn|escape}
 					<br>
 				{/if}
 
@@ -253,11 +253,11 @@
 								street=$invoice.post_street zip=$invoice.post_zip
 								postoffice=$invoice.post_postoffice city=$invoice.post_city}
 					{else}
-						{$invoice.name}
+						{$invoice.name|escape}
 						<br>
-						{$invoice.address}
+						{$invoice.address|escape}
 						<br>
-						{$invoice.zip} {$invoice.city}
+						{$invoice.zip|escape} {$invoice.city|escape}
 					{/if}</strong>
 				{/if}
 			</td>
@@ -336,7 +336,7 @@
 						{counter}.
 					</td>
 					<td width="{-$cols + 101}%" class="flr">
-						{$item.description}
+						{$item.description|escape}
 					</td>
 					{if !$hide_prodid}
 						<td class="flr">
@@ -351,7 +351,7 @@
 						</td>
 					{/if}
 					<td class="flr" align="center">
-						{$item.content}
+						{$item.content|escape}
 					</td>
 					<td class="flr" align="center">
 						{floatval($item.count)}
@@ -446,7 +446,7 @@
 					{counter}.
 				</td>
 				<td width="{-$cols + 101}%" class="flr">
-					{$item.description}
+					{$item.description|escape}
 				</td>
 				{if !$hide_prodid}
 					<td class="flr">
@@ -461,7 +461,7 @@
 					</td>
 				{/if}
 				<td class="flr" align="center">
-					{$item.content}
+					{$item.content|escape}
 				</td>
 				<td class="flr" align="center">
 					{floatval($item.count)}
@@ -566,7 +566,7 @@
 		{if $invoice.reason}
 			<tr>
 				<td colspan="{if $invoice.reason}11{else}10{/if}">
-					<strong>{trans("Reason:")}</strong> {$invoice.reason}
+					<strong>{trans("Reason:")}</strong> {$invoice.reason|escape}
 				</td>
 			</tr>
 		{/if}
@@ -717,7 +717,7 @@
 				<td colspan="2">
 					<strong>{trans("Comment:")}</strong><br>
 					<blockquote>
-					{$invoice.comment}
+					{$invoice.comment|escape}
 					</blockquote>
 				</td>
 			</tr>
@@ -796,7 +796,7 @@
 						{moneyf($item.after)}
 					{if $item.after < 0}</STRONG>{/if}
 				</td>
-				<td width="93%">{$item.comment}</td>
+				<td width="93%">{$item.comment|escape}</td>
 				</tr>
 			{/section}
 		</table>

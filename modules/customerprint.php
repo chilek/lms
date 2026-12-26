@@ -125,10 +125,10 @@ switch ($type) {
 
         $param_labels = array();
         if ($_POST['network']) {
-            $param_labels[] = trans('Network: $a', $LMS->GetNetworkName($_POST['network']));
+            $param_labels[] = trans('Network: $a', htmlspecialchars($LMS->GetNetworkName($_POST['network'])));
         }
         if ($_POST['customergroup']) {
-            $param_labels[] = trans('Group: $a', $LMS->CustomergroupGetName($_POST['customergroup']));
+            $param_labels[] = trans('Group: $a', htmlspecialchars($LMS->CustomergroupGetName($_POST['customergroup'])));
         }
         $layout['pagetitle'] = trans(
             '$a Customer List $b',
@@ -207,7 +207,7 @@ switch ($type) {
 
         $layout['pagetitle'] = trans(
             'Customer $a Balance Sheet ($b to $c)',
-            $LMS->GetCustomerName($_POST['customer']),
+            htmlspecialchars($LMS->GetCustomerName($_POST['customer'])),
             ($from ?: ''),
             $to
         );

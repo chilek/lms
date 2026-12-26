@@ -23,7 +23,7 @@
 		    <td width="1%"><img src="img/info1.gif" alt=""></td>
 		    <td width="1%"><b>{trans("Description:")}</b></td>
 		    <td width="98%">
-			<textarea rows="5" cols="50" name="usergroup[description]" {tip text="Enter additional information (optional)"}>{$usergroup.description}</textarea>
+			<textarea rows="5" cols="50" name="usergroup[description]" {tip text="Enter additional information (optional)"}>{$usergroup.description|escape}</textarea>
 		    </td>
 		</tr>
 	</form>

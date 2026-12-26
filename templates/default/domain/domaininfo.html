@@ -27,7 +27,7 @@
 		</TD>
 		<TD width="98%"class="fright">
 			{if !$domain.ownerid}{trans("SYSTEM DOMAIN")}
-			{else}<A href="?m=customerinfo&id={$domain.ownerid}">{$domain.customername}</A>{/if}
+			{else}<A href="?m=customerinfo&id={$domain.ownerid}">{$domain.customername|escape}</A>{/if}
 		</TD>
 	</TR>
        <TR>
@@ -97,7 +97,7 @@
 			<TABLE WIDTH="100%" CELLPADDING="5">
                                 <TR>
 			                <TD CLASS="fall superlight">
-			                        {$domain.description|replace:"\n":"<BR>"}
+			                        {$domain.description|escape|replace:"\n":"<BR>"}
 			                </TD>
 			        </TR>
 			</TABLE>

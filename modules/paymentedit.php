@@ -144,7 +144,7 @@ if (isset($_POST['payment'])) {
     }
 }
     
-$layout['pagetitle'] = trans('Payment Edit: $a', $payment['name']);
+$layout['pagetitle'] = trans('Payment Edit: $a', htmlspecialchars($payment['name']));
 
 $SMARTY->assign('payment', $payment);
 $SMARTY->assign('error', $error);

@@ -84,7 +84,7 @@
 					<TD>
 						<SELECT size="30" name="setwarnings[mcustomerid][]" id="customerslist" multiple {tip text="Select customers"}>
 							{foreach from=$customerlist key=key item=item}
-							<OPTION value="{$key}"{if $item.warning} class="red"{/if}{if isset($selected.$key)} selected{/if}>{$item.customername|truncate:40:"&hellip;":true} ({$key|string_format:"%04d"})</OPTION>
+							<OPTION value="{$key}"{if $item.warning} class="red"{/if}{if isset($selected.$key)} selected{/if}>{$item.customername|trunescape:40} ({$key|string_format:"%04d"})</OPTION>
 							{/foreach}
 						</SELECT>
 					</TD>
@@ -97,7 +97,7 @@
 										<select name="setwarnings[tmplid]" id="msgtmplid" {tip trigger="msgtmplid" text="Select message template"} onChange="javascript:change_message_template(this.options[this.selectedIndex].value);">
 											<option value="0">{trans("— none —")}</option>
 											{foreach $messagetemplates as $msgtmpl}
-											<option value="{$msgtmpl.id}">{$msgtmpl.name}</option>
+											<option value="{$msgtmpl.id}">{$msgtmpl.name|escape}</option>
 											{/foreach}
 										</select>
 									</label>
@@ -105,7 +105,7 @@
 							</TR>
 							<TR>
 								<TD colspan="3" {tip text="Customer notice content"}>
-									<TEXTAREA name="setwarnings[message]" class="lms-ui-wysiwyg-editor" rows="20" cols="75">{$warnmessage}</TEXTAREA>
+									<TEXTAREA name="setwarnings[message]" class="lms-ui-wysiwyg-editor" rows="20" cols="75">{$warnmessage|escape}</TEXTAREA>
 								</TD>
 							</TR>
 							<TR>

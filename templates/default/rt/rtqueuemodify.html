@@ -292,7 +292,7 @@
 					{icon name="queue"}
 					<strong>{trans("Name")}</strong>
 				</label>
-				<input type="text" name="queue[name]" value="{$queue.name}"
+				<input type="text" name="queue[name]" value="{$queue.name|escape}"
 					id="queue-name" form="queue-form"
 					{tip text="Enter queue name" trigger="name" bold=1}>
 				{if isset($queue.id)}
@@ -310,7 +310,7 @@
 						<strong>{trans("E-mail")}</strong>
 					</div>
 					<input type="email" name="queue[email]" form="queue-form"
-						value="{$queue.email}" class="lms-ui-box-field-value"
+						value="{$queue.email|escape}" class="lms-ui-box-field-value"
 						{tip text="Enter e-mail address" trigger="email"}>
 				</div>
 			</div>
@@ -322,7 +322,7 @@
 					</div>
 					<textarea name="queue[description]" rows="1" id="queue-description" form="queue-form"
 						class="lms-ui-autogrow lms-ui-box-field-value"
-						{tip text="Enter additional information (optional)"}>{$queue.description}</textarea>
+						{tip text="Enter additional information (optional)"}>{$queue.description|escape}</textarea>
 				</div>
 			</div>
 			<div class="lms-ui-box-row">
@@ -336,7 +336,7 @@
 						<option value="">{trans("— select user —")}</option>
 						{foreach $userlist as $user}
 							<option value="{$user.id}" {if $user.id == $queue.verifierid} selected{/if}>{$user.rname|escape}
-								({$user.login})
+								({$user.login|escape})
 							</option>
 						{/foreach}
 					</select>
@@ -399,12 +399,12 @@
 								<div class="lms-ui-box-row highlight lms-ui-row-all-check{if empty($right.access)} blend{/if}"
 									{if empty($right.access) && $hide_disabled_users} style="display: none;"{/if}>
 									<div class="lms-ui-box-field username">
-										<a href="?m=userinfo&id={$right.id}">{$right.rname}</a>
-										<span class="user-login">({$right.login})</span>
+										<a href="?m=userinfo&id={$right.id}">{$right.rname|escape}</a>
+										<span class="user-login">({$right.login|escape})</span>
 										<input type="hidden" name="queue[usernames][{$right.id}]"
-											value="{$right.rname}" form="queue-form">
+											value="{$right.rname|escape}" form="queue-form">
 										<input type="hidden" name="queue[userlogins][{$right.id}]"
-											value="{$right.login}" form="queue-form">
+											value="{$right.login|escape}" form="queue-form">
 									</div>
 									{foreach $_RT_RIGHTS as $rightvalue => $label}
 										<div class="lms-ui-box-field permission">
@@ -465,7 +465,7 @@
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
 										{/capture}
 										<input type="text" name="queue[newticketsubject]"
-											form="queue-form" value="{$queue.newticketsubject}"
+											form="queue-form" value="{$queue.newticketsubject|escape}"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newticketsubject"}>
 									</div>
@@ -485,7 +485,7 @@
 										<textarea name="queue[newticketbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newticketbody"}
-											>{$queue.newticketbody}</textarea>
+											>{$queue.newticketbody|escape}</textarea>
 									</div>
 								</div>
 								<div class="lms-ui-box-row">
@@ -501,7 +501,7 @@
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
 										{/capture}
 										<input type="text" name="queue[newmessagesubject]"
-											form="queue-form" value="{$queue.newmessagesubject}"
+											form="queue-form" value="{$queue.newmessagesubject|escape}"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newmessagesubject"}>
 									</div>
@@ -521,7 +521,7 @@
 										<textarea name="queue[newmessagebody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newmessagebody"}
-											>{$queue.newmessagebody}</textarea>
+											>{$queue.newmessagebody|escape}</textarea>
 									</div>
 								</div>
 								<div class="lms-ui-box-row">
@@ -537,7 +537,7 @@
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
 										{/capture}
 										<input type="text" name="queue[resolveticketsubject]"
-											   form="queue-form" value="{$queue.resolveticketsubject}"
+											   form="queue-form" value="{$queue.resolveticketsubject|escape}"
 											   class="lms-ui-box-field-value"
 												{tip text=$tip trigger="resolveticketsubject"}>
 									</div>
@@ -557,7 +557,7 @@
 										<textarea name="queue[resolveticketbody]" rows="10" form="queue-form"
 												  class="lms-ui-box-field-value"
 											{tip text=$tip trigger="resolveticketbody"}
-											>{$queue.resolveticketbody}</textarea>
+											>{$queue.resolveticketbody|escape}</textarea>
 									</div>
 								</div>
 							</div>
@@ -579,7 +579,7 @@
 										<textarea name="queue[newticketsmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newticketsmsbody"}
-											>{$queue.newticketsmsbody}</textarea>
+											>{$queue.newticketsmsbody|escape}</textarea>
 									</div>
 								</div>
 								<div class="lms-ui-box-row">
@@ -597,7 +597,7 @@
 										<textarea name="queue[newmessagesmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="newmessagesmsbody"}
-											>{$queue.newmessagesmsbody}</textarea>
+											>{$queue.newmessagesmsbody|escape}</textarea>
 									</div>
 								</div>
 								<div class="lms-ui-box-row">
@@ -615,7 +615,7 @@
 										<textarea name="queue[resolveticketsmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
 											{tip text=$tip trigger="resolveticketsmsbody"}
-											>{$queue.resolveticketsmsbody}</textarea>
+											>{$queue.resolveticketsmsbody|escape}</textarea>
 									</div>
 								</div>
 							</div>
@@ -644,7 +644,7 @@
 										{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
 									{/capture}
 									<input type="text" name="queue[verifierticketsubject]"
-										form="queue-form" value="{$queue.verifierticketsubject}"
+										form="queue-form" value="{$queue.verifierticketsubject|escape}"
 										class="lms-ui-box-field-value"
 										{tip text=$tip trigger="verifierticketsubject"}>
 								</div>
@@ -664,7 +664,7 @@
 									<textarea name="queue[verifierticketbody]" rows="10" form="queue-form"
 										class="lms-ui-box-field-value"
 										{tip text=$tip trigger="verifierticketbody"}
-										>{$queue.verifierticketbody}</textarea>
+										>{$queue.verifierticketbody|escape}</textarea>
 								</div>
 							</div>
 						</div>

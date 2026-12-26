@@ -191,7 +191,7 @@ if (isset($netnodedata)) {
     }
 }
 
-$layout['pagetitle'] = trans('Net Device Node Edit: $a', $netnodedata['name']);
+$layout['pagetitle'] = trans('Net Device Node Edit: $a', htmlspecialchars($netnodedata['name']));
 
 if (!empty($subtitle)) {
     $layout['pagetitle'] .= ' - ' . $subtitle;

@@ -55,15 +55,15 @@
                             {$container.creationdate|date_format:"Y/m/d H:i:s"}
                         </div>
                         <div class="lms-ui-tab-table-column creator">
-                            <a href="?m=userinfo&id={$container.creatorid}">{$container.creatorname}</a>
+                            <a href="?m=userinfo&id={$container.creatorid}">{$container.creatorname|escape}</a>
                         </div>
                     </div>
                     <div class="lms-ui-tab-table-column description">
                         <span class="container-view lms-ui-autolinker">
-                            {$container.description|default:"---"}
+                            {$container.description|default:"---"|escape|replace:"&lt;br&gt;":"<br>"}
                         </span>
                         <span class="container-modify" style="display: none;">
-                            <input type="text" value="{$container.description}">
+                            <input type="text" value="{$container.description|escape}">
                         </span>
                     </div>
                 </div>
@@ -106,7 +106,7 @@
             {tab_button_panel}
                 {tab_buttons}
                     {trans("Description:")}
-                    <input type="text" name="upload[description]" size="50" value="{$upload.description}" form="upload-form-{$attachmenttype}">
+                    <input type="text" name="upload[description]" size="50" value="{$upload.description|escape}" form="upload-form-{$attachmenttype}">
                     <input type="hidden" name="upload[attachmenttype]" value="{$attachmenttype}" form="upload-form-{$attachmenttype}">
                     {* $restore is used i.e for netdevicemodels to force backto *}
                     {if isset($restore)}

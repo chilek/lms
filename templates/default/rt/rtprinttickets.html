@@ -48,8 +48,8 @@
 		</TD>
 		<TD NOWRAP>
 			{if $ticket.customerid}
-			{$ticket.customername|truncate:"50":"&hellip;":true} ({$ticket.customerid|string_format:"%04d"})
-			{if $ticket.city}<BR>{$ticket.city}{if $ticket.address}, {$ticket.address}{/if}{/if}
+			{$ticket.customername|trunescape:50} ({$ticket.customerid|string_format:"%04d"})
+			{if $ticket.city}<BR>{$ticket.city|escape}{if $ticket.address}, {$ticket.address|escape}{/if}{/if}
 			{if $ticket.phones}<BR>{trans("phone:")} {$ticket.phones|escape}{/if}
 			{if $ticket.emails}<BR>{trans("email:")} {$ticket.emails|escape}{/if}
 			{else}

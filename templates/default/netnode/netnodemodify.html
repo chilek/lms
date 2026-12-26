@@ -38,7 +38,7 @@
 
 {box_container id="netnode"}
 	{box_header icon="netnode" label="Name" content_id="netnode-name"}
-		<input type="text" name="netnode[name]" value="{$netnode.name}" maxlength="32" required
+		<input type="text" name="netnode[name]" value="{$netnode.name|escape}" maxlength="32" required
 			id="netnode-name"
 			{tip trigger="name" text="<!netnode>Enter node name" bold=1}>
 	{/box_header}
@@ -110,11 +110,11 @@
 
 			{box_row id="ownername" icon="division" icon_class="fa-fw" label="Foreign entity"}
 				<select name="netnode[coowner]" class="lms-ui-combobox" id="coowner"
-					data-value="{$netnode.coowner}">
+					data-value="{$netnode.coowner|escape}">
 					{foreach $foreign_entities as $foreign_entity}
 						<option value="{$foreign_entity.id|escape}"
 							{if $foreign_entity.name == $netnode.coowner} selected{/if}
-							>{$foreign_entity.name}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
+							>{$foreign_entity.name|escape}{if !empty($foreign_entity.type)} ({trans("TEN")} {$foreign_entity.id}){/if}</option>
 					{/foreach}
 				</select>
 			{/box_row}

@@ -165,7 +165,7 @@
 				{trans($config.reftypedescription)}
 			</td>
 			<td>
-				{if $config.userid}{$config.rusername} ({$config.login}){else}{trans('<!filter>— none —')}{/if}
+				{if $config.userid}{$config.rusername|escape} ({$config.login}){else}{trans('<!filter>— none —')}{/if}
 			</td>
 			<td>
 				{if $config.divisionid}{$config.shortname|escape}{else}{trans('<!filter>— none —')}{/if}

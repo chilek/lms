@@ -15,7 +15,7 @@
 			<B>{trans("Name:")}</B>
 		</TD>
 		<TD WIDTH="98%">
-			<INPUT TYPE="TEXT" NAME="payment[name]" VALUE="{$payment.name}" required {tip text="Enter standing payment name" trigger="name" bold=1}>
+			<INPUT TYPE="TEXT" NAME="payment[name]" VALUE="{$payment.name|escape}" required {tip text="Enter standing payment name" trigger="name" bold=1}>
 		</TD>
 	</TR>
     </THEAD>
@@ -28,7 +28,7 @@
 			<B>{trans("Creditor:")}</B>
 		</TD>
 		<TD WIDTH="98%">
-			<INPUT TYPE="TEXT" SIZE="50" NAME="payment[creditor]" VALUE="{$payment.creditor}" required {tip text="Enter creditor name" trigger="creditor"}>
+			<INPUT TYPE="TEXT" SIZE="50" NAME="payment[creditor]" VALUE="{$payment.creditor|escape}" required {tip text="Enter creditor name" trigger="creditor"}>
 		</TD>
 	</TR>
 	<TR>
@@ -66,7 +66,7 @@
 			<B>{trans("Description:")}</B>
 		</TD>
 		<TD WIDTH="98%">
-			<TEXTAREA NAME="payment[description]" COLS="50" ROWS="5" {tip text="Enter additional information (optional)"}>{$payment.description}</TEXTAREA>
+			<TEXTAREA NAME="payment[description]" COLS="50" ROWS="5" {tip text="Enter additional information (optional)"}>{$payment.description|escape}</TEXTAREA>
 		</TD>
 	</TR>
 	<TR>

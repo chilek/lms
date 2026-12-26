@@ -54,7 +54,7 @@
 									<OPTION value="nodeid"{if $filtertype == 'nodeid'} selected{/if}>{trans("<!nodesession-search>node ID")}</OPTION>
 									<option value="location"{if $filtertype == 'location'} selected{/if}>{trans("<!nodesession-search>location")}</option>
 								</SELECT>&nbsp;
-								<input type="text" size="16" maxlength="32" name="filtervalue" value="{$filtervalue}">
+								<input type="text" size="16" maxlength="32" name="filtervalue" value="{$filtervalue|escape}">
 							</label>
 						</td>
 						<td class="nobr">
@@ -137,14 +137,14 @@
 			</td>
 			<td class="nobr">
 				{if $session.customerid}
-				<a href="?m=customerinfo&id={$session.customerid}">{$session.lastname} {$session.name}</a>
+				<a href="?m=customerinfo&id={$session.customerid}">{$session.lastname|escape} {$session.name|escape}</a>
 				{else}-{/if}
 			</td>
 			<td>
 				{$session.mac}
 				{if !empty($session.producer)}
 					<span class="lms-ui-font-smaller">
-						({$session.producer})
+						({$session.producer|escape})
 					</span>
 				{/if}
 			</td>
@@ -175,7 +175,7 @@
 				{else}-{/if}
 			</td>
 			<TD class="bold nobr">{$session.duration}</TD>
-			<TD class="bold nobr">{$session.terminatecause}</TD>
+			<TD class="bold nobr">{$session.terminatecause|escape}</TD>
 			<TD class="nobr">{$session.download}</TD>
 			<TD class="nobr">{$session.upload}</TD>
 		</tr>

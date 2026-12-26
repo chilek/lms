@@ -1024,7 +1024,7 @@ unset($netdevlist['total']);
 unset($netdevlist['order']);
 unset($netdevlist['direction']);
 
-$layout['pagetitle'] = $netdev['pagetitle'];
+$layout['pagetitle'] = htmlspecialchars($netdev['pagetitle']);
 
 $hook_data = $LMS->executeHook(
     'netdevedit_before_display',

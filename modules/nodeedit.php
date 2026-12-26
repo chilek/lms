@@ -83,7 +83,7 @@ if (empty($nodeinfo['netdev'])) {
 
 $netdevices = $LMS->GetNetDevNames();
 
-$layout['pagetitle'] = trans('Node Edit: $a', $nodeinfo['name']);
+$layout['pagetitle'] = trans('Node Edit: $a', htmlspecialchars($nodeinfo['name']));
 
 if (isset($_POST['nodeedit'])) {
     $nodeedit = $_POST['nodeedit'];

@@ -319,7 +319,7 @@
                                                     <option value=""{if !$tariff.numberplanid} selected{/if}>— {trans("default")} —</option>
                                                     {foreach $numberplanlist as $plan}
                                                         {assign var=period value=$plan.period}
-                                                        <option value="{$plan.id}"{if $plan.id == $tariff.numberplanid} selected{/if}>{$plan.template} ({$_NUM_PERIODS.$period})</option>
+                                                        <option value="{$plan.id}"{if $plan.id == $tariff.numberplanid} selected{/if}>{$plan.template|escape} ({$_NUM_PERIODS.$period})</option>
                                                     {/foreach}
                                                 </select>
                                             </td>
@@ -545,7 +545,7 @@
                                         <select name="tariff[voip_pricelist]" {tip text="Price list assigned to tariff"}>
                                             <option value="0">{trans("select")}</option>
                                             {foreach from=$voip_tariffs item=v}
-                                                <option value="{$v.id}"{if $v.id == $tariff.voip_tariff_id}selected{/if}>{$v.name}</option>
+                                                <option value="{$v.id}"{if $v.id == $tariff.voip_tariff_id}selected{/if}>{$v.name|escape}</option>
                                             {/foreach}
                                         </select>
                                     {else}
@@ -562,7 +562,7 @@
                                         <select name="tariff[voip_tariffrule]" {tip text="Tariff rule assigned to tariff"}>
                                             <option value="0">{trans("select")}</option>
                                             {foreach from=$voip_tariffrules item=v}
-                                                <option value="{$v.id}"{if $v.id == $tariff.voip_tariff_rule_id}selected{/if}>{$v.name}</option>
+                                                <option value="{$v.id}"{if $v.id == $tariff.voip_tariff_rule_id}selected{/if}>{$v.name|escape}</option>
                                             {/foreach}
                                         </select>
                                     {else}

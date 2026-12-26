@@ -33,7 +33,7 @@
                 <tr class="highlight {cycle}" data-name="{$tarifftaglist[tarifftags].name}">
                     <td onClick="return self.location.href = '?m=tarifftaginfo&amp;id={$tarifftaglist[tarifftags].id}';">
                         <span class="bold">{$tarifftaglist[tarifftags].name}</span><br>
-                    {if $tarifftaglist[tarifftags].description}{$tarifftaglist[tarifftags].description}{/if}
+                    {if $tarifftaglist[tarifftags].description}{$tarifftaglist[tarifftags].description|escape}{/if}
                 </td>
                 <td class="text-right" onClick="return self.location.href = '?m=tarifftaginfo&amp;id={$tarifftaglist[tarifftags].id}';">
                     ({$tarifftaglist[tarifftags].id|string_format:"%04d"})

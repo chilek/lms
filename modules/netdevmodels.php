@@ -94,7 +94,7 @@ function edit_producer($id)
 
     $obj->script("xajax.$('div_produceredit').style.display='';");
     $obj->script("removeClass(xajax.$('id_producername'),'alert');");
-    $obj->assign("id_action_name", "innerHTML", trans('Producer edit: $a', $producer['name']));
+    $obj->assign("id_action_name", "innerHTML", trans('Producer edit: $a', htmlspecialchars($producer['name'])));
 
     $obj->assign("id_producer", "value", $producer['id']);
     $obj->assign("id_producername", "value", $producer['name']);
@@ -280,7 +280,7 @@ function edit_model($id)
 
     $obj->script("$('#div_modeledit').show();");
     $obj->script("$('#id_model_name').removeClass('alert');");
-    $obj->assign("id_model_action_name", "innerHTML", trans('Model edit: $a', $model['name']));
+    $obj->assign("id_model_action_name", "innerHTML", trans('Model edit: $a', htmlspecialchars($model['name'])));
     $obj->assign("id_model", "value", $model['id']);
     $obj->assign("id_model_name", "value", $model['name']);
     $obj->assign("id_model_alternative_name", "value", $model['alternative_name']);

@@ -90,7 +90,7 @@
 						{if isset($note.paytime_default) && !$note.paytime_default} checked{/if}>
 					{trans("other")}
 				</label>
-				<input type="text" name="note[paytime]" value="{$note.paytime}" size="5" form="setcustomer"
+				<input type="text" name="note[paytime]" value="{$note.paytime|escape}" size="5" form="setcustomer"
 					{if !isset($note.paytime_default) || $note.paytime_default} style="visibility: hidden"{/if}
 					{tip text="Enter deadline in days (optional)" trigger="paytime"}>
 					{* if $note.cdate}
@@ -149,10 +149,10 @@
 				<strong>{trans("Customer:")}</strong>
 			</td>
 			<td>
-				<strong>{$customer.customername}</strong>
+				<strong>{$customer.customername|escape}</strong>
 				{icon name="next"}
-				{if $customer.postoffice && $customer.postoffice != $customer.city && $customer.street}{$customer.city}, {/if}{$customer.address},
-				{$customer.zip} {if $customer.postoffice}{$customer.postoffice}{else}{$customer.city}{/if}
+				{if $customer.postoffice && $customer.postoffice != $customer.city && $customer.street}{$customer.city|escape}, {/if}{$customer.address|escape},
+				{$customer.zip|escape} {if $customer.postoffice}{$customer.postoffice|escape}{else}{$customer.city|escape}{/if}
 				{icon name="next"}
 				{if $customer.balance < 0}
 					<span class="red">
@@ -205,7 +205,7 @@
 					<strong>{counter}.</strong>
 				</td>
 				<td>
-					{$item.description}
+					{$item.description|escape}
 				</td>
 				<td class="text-right">
 					{if isset($_SERVICETYPES[$item.servicetype])}

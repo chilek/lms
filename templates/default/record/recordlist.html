@@ -44,12 +44,12 @@
     </THEAD>
     <TBODY>
 	{section name=recordslist loop=$recordslist start=$start max=$pagelimit}
-	<TR class="highlight" data-name="{$recordslist[recordslist].name}">
-		<TD NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name}</TD>
+	<TR class="highlight" data-name="{$recordslist[recordslist].name|escape}">
+		<TD NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name|escape}</TD>
 		<TD align="center">{$recordslist[recordslist].ttl}</TD>
 		<TD align="center" NOWRAP>{$recordslist[recordslist].type}</TD>
 		<TD align="center" NOWRAP>{$recordslist[recordslist].prio}</TD>
-		<TD align="left" NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content}</TD>
+		<TD align="left" NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content|escape}</TD>
 		<TD class="nobr text-right">
 			{if $showaddedit}
 			<A href="?m=recordedit&id={$recordslist[recordslist].id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>

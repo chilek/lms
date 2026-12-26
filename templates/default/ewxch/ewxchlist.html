@@ -49,7 +49,7 @@
 	{section name=channels loop=$channels}
 	<TR class="highlight {cycle}"  >
 		<TD onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
-			<IMG SRC="img/channel.gif" ALT="">&nbsp;{if $channels[channels].id}<B>{$channels[channels].name}</B>{else}[{$channels[channels].name}]{/if}
+			<IMG SRC="img/channel.gif" ALT="">&nbsp;{if $channels[channels].id}<B>{$channels[channels].name|escape}</B>{else}[{$channels[channels].name|escape}]{/if}
 		</TD>
 		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{if $channels[channels].id}({$channels[channels].id|string_format:"%04d"}){else}-{/if}

@@ -40,7 +40,7 @@
     </THEAD>
     <TBODY>
 	{foreach $promotionlist as $promo}
-	<TR class="highlight {if $promo.disabled} blend{/if}{if $promo.deleted} lms-ui-resource-deleted{/if}" data-name="{$promo.name}">
+	<TR class="highlight {if $promo.disabled} blend{/if}{if $promo.deleted} lms-ui-resource-deleted{/if}" data-name="{$promo.name|escape}">
 		<td class="nobr" data-target-url="?m=promotioninfo&id={$promo.id}">
 			{icon name="money"} <strong>{$promo.name|escape}</strong>
 			{if $promo.datefrom || $promo.dateto}
