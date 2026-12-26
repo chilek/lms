@@ -1070,7 +1070,9 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             if (!isset($customer_manager)) {
                 $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
             }
-            $network['vlancustomername'] = $customer_manager->GetCustomerName($network['vlancustomerid']);
+            if ($customer_manager->checkUserCustomerPermission($network['vlancustomerid'])) {
+                $network['vlancustomername'] = $customer_manager->GetCustomerName($network['vlancustomerid']);
+            }
         }
 
         if ($network['pubnetid']) {
@@ -1299,7 +1301,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             . $this->db->Concat('cv.lastname', "' '", 'cv.name') . ' AS customername
             FROM vlans AS vl
             LEFT JOIN customers cv ON (vl.customerid = cv.id)
-            LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)'
+            LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)
+            WHERE vl.customerid IS NULL OR vl.customerid IN (SELECT id FROM customerview)'
             . $orderby,
             'id'
         );
@@ -1313,7 +1316,8 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
             FROM vlans AS vl
             LEFT JOIN customers cv ON (vl.customerid = cv.id)
             LEFT JOIN netnodes nn ON (vl.netnodeid = nn.id)
-            WHERE vl.id = ?',
+            WHERE vl.id = ?
+                AND (vl.customerid IS NULL OR vl.customerid IN (SELECT id FROM customerview))',
             array($id)
         );
     }

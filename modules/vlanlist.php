@@ -49,6 +49,9 @@ switch ($action) {
         break;
     case 'modify':
         $vlaninfo = $LMS->GetVlanInfo($id);
+        if (empty($vlaninfo)) {
+            access_denied();
+        }
         $SMARTY->assign('vlaninfo', $vlaninfo);
         if (!empty($id) && isset($addvlan)) {
             $addvlan['id'] = $id;
@@ -58,6 +61,9 @@ switch ($action) {
         break;
     case 'delete':
         if (!empty($id)) {
+            if (!$LMS->GetVlanInfo($id)) {
+                access_denied();
+            }
             $LMS->DeleteVlan($id);
             $SESSION->redirect('?m=vlanlist');
         }
