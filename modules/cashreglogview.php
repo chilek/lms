@@ -77,7 +77,7 @@ $SESSION->save('crlo', $o);
 if (!isset($_GET['regid'])) {
     $SESSION->restore('crlr', $regid);
 } else {
-    $regid = $_GET['regid'];
+    $regid = intval($_GET['regid']);
 }
 $SESSION->save('crlr', $regid);
 

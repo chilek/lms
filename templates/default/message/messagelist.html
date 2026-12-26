@@ -38,7 +38,7 @@
 				<div class="lms-ui-filter-definition">
 					<label>
 						<strong>{trans("Filter:")}</strong>
-						<INPUT type="text" name="search" value="{$listdata.search}" {tip text="Enter value of searching data and select category"}>&nbsp;
+						<INPUT type="text" name="search" value="{$listdata.search|escape}" {tip text="Enter value of searching data and select category"}>&nbsp;
 						<SELECT size="1" name="cat">
 							<OPTION value=""{if $listdata.cat == ""} SELECTED{/if}>{trans("— select filter category —")}</OPTION>
 							<OPTION value="subject"{if $listdata.cat == "subject"} SELECTED{/if}>{trans("subject")}</OPTION>

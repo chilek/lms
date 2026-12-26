@@ -60,11 +60,11 @@
 
 {$default_printpage = ConfigHelper::getConfig('receipts.default_printpage')}
 <form name="setcustomer" id="setcustomer" method="POST"
-	action="?m=receiptadd{if $receipt.type}&type={$receipt.type}{/if}&action={if $receipt.regid && !$error.regid}setcustomer{else}setreg{/if}">
+	action="?m=receiptadd{if $receipt.type}&type={$receipt.type|escape}{/if}&action={if $receipt.regid && !$error.regid}setcustomer{else}setreg{/if}">
 	<input type="submit" class="hiddenbtn">
 	<input type="hidden" name="receipt[divisionid]" value="{$receipt.divisionid}"
 		{if $receipt.type && !isset($customer.id) && empty($receipt.customerid)} disabled{/if}>
-	<input type="hidden" name="receipt[type]" value="{$receipt.type}">
+	<input type="hidden" name="receipt[type]" value="{$receipt.type|escape}">
 	<input type="hidden" name="receipt[numberplanid]" value="{$receipt.numberplanid}">
 <TABLE class="lmsbox">
 	<colgroup>
@@ -537,11 +537,11 @@
 						{if preg_match('/copy/i', $default_printpage)} checked{/if}>
 					{$_DOCENTITIES[$smarty.const.DOC_ENTITY_COPY]}
 				</label>
-				<a href="?m=receiptlist&regid={$receipt.regid}">
+				<a href="?m=receiptlist&regid={$receipt.regid|escape}">
 					{trans("Cancel")}
 					<img src="img/cancel.gif">
 				</a>
-				<a href="?m=receiptadd&action=init&type={$receipt.type}">
+				<a href="?m=receiptadd&action=init&type={$receipt.type|escape}">
 					{trans("Clear Contents")}
 					<img src="img/delete.gif">
 				</a>

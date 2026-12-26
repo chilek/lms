@@ -50,7 +50,7 @@
 			<td>
 				<div id="network-address">
 					<span>
-						<input type="text" size="23" name="netadd[address]" value="{$netadd.address}" form="netadd"
+						<input type="text" size="23" name="netadd[address]" value="{$netadd.address|escape}" form="netadd"
 							required
 							{tip text="Enter IP address and select mask" trigger="address"}>
 						/

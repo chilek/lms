@@ -33,7 +33,7 @@ if (!$p || $p == 'main') {
 }
 
 if (isset($_GET['netdevid'])) {
-    $netdevid = $_GET['netdevid'];
+    $netdevid = intval($_GET['netdevid']);
 }
 
 if (isset($_POST['searchnetdev']) && $_POST['searchnetdev']) {
