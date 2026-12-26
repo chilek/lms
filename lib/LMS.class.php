@@ -243,10 +243,15 @@ class LMS
             return false;
         }
 
-        if ($gzipped && extension_loaded('zlib')) {
-            $dumpfile = gzopen($filename, 'w');
-        } else {
-            $dumpfile = fopen($filename, 'w');
+        $oldMask = umask(umask() | 0007);
+        try {
+            if ($gzipped && extension_loaded('zlib')) {
+                $dumpfile = gzopen($filename, 'w');
+            } else {
+                $dumpfile = fopen($filename, 'w');
+            }
+        } finally {
+            umask($oldMask);
         }
 
         if ($dumpfile) {
