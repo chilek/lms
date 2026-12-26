@@ -995,7 +995,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
             foreach ($netdevlist as &$netdev) {
                 $netdev['customlinks'] = array();
-                if (!$netdev['location'] && $netdev['ownerid']) {
+                if (!$netdev['location'] && $netdev['ownerid'] && $customer_manager->checkUserCustomerPermission($netdev['ownerid'])) {
                     $netdev['location'] = $customer_manager->getAddressForCustomerStuff($netdev['ownerid']);
                 }
                 $netdev['terc'] = empty($netdev['state_ident']) ? null
@@ -1030,7 +1030,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
         if ($netdevs) {
             foreach ($netdevs as $k => $v) {
-                if (!$v['location'] && $v['ownerid']) {
+                if (!$v['location'] && $v['ownerid'] && $LMS->checkUserCustomerPermission($v['ownerid'])) {
                     $netdevs[$k]['location'] = $LMS->getAddressForCustomerStuff($v['ownerid']);
                 }
             }
