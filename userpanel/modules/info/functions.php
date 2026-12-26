@@ -588,9 +588,13 @@ if (defined('USERPANEL_SETUPMODE')) {
                 $changes = $DB->GetRow(
                     'SELECT customerid, fieldname, fieldvalue, cdate
                     FROM up_info_changes
-                    WHERE id = ?',
+                    WHERE id = ?
+                        AND EXISTS (SELECT 1 FROM customerview c WHERE c.id = up_info_changes.customerid)',
                     array($changeid)
                 );
+                if (empty($changes)) {
+                    continue;
+                }
                 if (!isset($args[$changes['customerid']])) {
                     $args[$changes['customerid']] = array(
                         SYSLOG::RES_CUST => $changes['customerid'],
@@ -731,9 +735,15 @@ if (defined('USERPANEL_SETUPMODE')) {
             $rejected_changes = array();
             foreach ($_POST['userchanges'] as $changeid) {
                 $change = $DB->GetRow(
-                    'SELECT customerid, fieldname FROM up_info_changes WHERE id = ?',
+                    'SELECT customerid, fieldname
+                    FROM up_info_changes
+                    WHERE id = ?
+                        AND EXISTS (SELECT 1 FROM customerview c WHERE c.id = up_info_changes.customerid)',
                     array($changeid)
                 );
+                if (empty($change)) {
+                    continue;
+                }
                 if (!isset($rejected_changes[$change['customerid']])) {
                     $rejected_changes[$change['customerid']] = array();
                 }
