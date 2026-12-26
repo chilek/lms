@@ -25,6 +25,25 @@
  */
 
 $sourcefileid = intval($_GET['id']);
+
+if ($DB->GetOne(
+    'SELECT 1 FROM cashimport
+    WHERE sourcefileid = ?
+        AND customerid IS NOT NULL
+        AND customerid NOT IN (SELECT id FROM customerview)
+    LIMIT 1',
+    array($sourcefileid)
+) || $DB->GetOne(
+    'SELECT 1 FROM cash c
+    JOIN cashimport i ON i.id = c.importid
+    WHERE i.sourcefileid = ?
+        AND c.customerid IS NOT NULL
+        AND c.customerid NOT IN (SELECT id FROM customerview)
+    LIMIT 1',
+    array($sourcefileid)
+)) {
+    access_denied();
+}
 $name = $DB->GetOne('SELECT name FROM sourcefiles WHERE id = ?', array($sourcefileid));
 
 if (!$name) {
