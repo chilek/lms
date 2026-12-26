@@ -309,7 +309,8 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
             $name = $path . DIRECTORY_SEPARATOR . $md5sum;
 
-            if ($document_manager->DocumentAttachmentExists($md5sum)
+            if (file_exists($name)
+                || $document_manager->DocumentAttachmentExists($md5sum)
                 || $this->FileExists($md5sum)) {
                 if (isset($file['data'])) {
                     $filesize = strlen($file['data']);
@@ -318,8 +319,9 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                     $filesize = filesize($file['name']);
                     $sha256sum = hash_file('sha256', $file['name']);
                 }
-                if (filesize($name) != $filesize
-                    || hash_file('sha256', $name) != $sha256sum) {
+                if (!is_file($name)
+                    || filesize($name) != $filesize
+                    || hash_file('sha256', $name) !== $sha256sum) {
                     $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
                     die(trans('Specified file exists in database!'));
                     break;
@@ -332,7 +334,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             @mkdir($path, 0700);
             if (!file_exists($name)) {
                 if (isset($file['data'])) {
-                    if (file_put_contents($name, $file['data']) === false) {
+                    if (file_put_contents($name, $file['data']) !== strlen($file['data'])) {
                         $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
                         die(trans('Can\'t save file in "$a" directory!', $path));
                     }
