@@ -33,7 +33,7 @@ switch (strtolower($_GET['action'])) {
      * \return json
      */
     case 'getcustomeraddresses':
-        if (empty($_GET['id'])) {
+        if (empty($_GET['id']) || !$LMS->checkUserCustomerPermission(intval($_GET['id']))) {
             die;
         }
 

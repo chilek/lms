@@ -67,6 +67,7 @@ if (isset($setwarnings['mcustomerid'])) {
     }
 
     $cids = array_filter($setwarnings['mcustomerid'], 'is_natural');
+    $cids = array_filter($cids, [$LMS, 'checkUserCustomerPermission']);
     if (!empty($cids)) {
         $LMS->NodeSetWarnU($cids, $warnon ? 1 : 0);
         if (isset($message)) {

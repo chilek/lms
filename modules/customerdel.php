@@ -41,7 +41,7 @@ if (empty($customers)) {
 }
 
 foreach ($customers as $customerid) {
-    if (!$LMS->CustomerExists($customerid)) {
+    if (!$LMS->CustomerExists($customerid) || !$LMS->checkUserCustomerPermission($customerid)) {
         $layout['pagetitle'] = trans($permanent ? 'Permanent Customer Remove: $a' : 'Customer Remove: $a', sprintf("%04d", $customerid));
         $SMARTY->assign('customerid', $customerid);
         $body = '<P>' . trans('Incorrect Customer ID.') . '</P>';

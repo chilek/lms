@@ -33,7 +33,7 @@ $data = array(
     'document-separation-groups' => array(),
 );
 
-if (isset($_GET['customerid'])) {
+if (isset($_GET['customerid']) && $LMS->checkUserCustomerPermission(intval($_GET['customerid']))) {
     $locationAddressPreselection = ConfigHelper::checkConfig('documents.location_address_preselection');
     $addressesWithOrWithoutEndPoints = $LMS->GetCustomerAddressesWithOrWithoutEndPoints($_GET['customerid'], null);
     if (empty($addressesWithOrWithoutEndPoints)) {
