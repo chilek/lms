@@ -318,8 +318,9 @@ class LMS
             $tables = array_merge($order, $tables);
 
             foreach ($tables as $tablename) {
-                // skip sessions table for security
-                if ($tablename == 'sessions' || ($tablename == 'stats' && $stats == false)) {
+                // Do not dump active sessions or PIN reset tokens.
+                if (in_array($tablename, ['sessions', 'up_sessions', 'up_pin_tokens'], true)
+                    || ($tablename == 'stats' && $stats == false)) {
                     continue;
                 }
 
