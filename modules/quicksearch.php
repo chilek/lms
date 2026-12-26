@@ -544,7 +544,8 @@ switch ($mode) {
 			    AND NOT EXISTS (
                     SELECT 1 FROM vcustomerassignments a
                     JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
-			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)";
+			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)
+                AND (n.ownerid IS NULL OR n.ownerid IN (SELECT id FROM customerview))";
 
             $candidates = $DB->GetAll(
                 str_replace('%where', $sql_where, $sql_query),
@@ -1115,12 +1116,15 @@ switch ($mode) {
 					FROM passwd p
 					JOIN domains d ON (p.domainid = d.id)
 					WHERE p.login ?LIKE? LOWER($username)
+					AND (p.ownerid IS NULL OR p.ownerid IN (SELECT id FROM customerview))
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					UNION 
 					(SELECT a.id, a.login, d.name AS domain, 1 AS type 
 					FROM aliases a
 					JOIN domains d ON (a.domainid = d.id)
 					WHERE a.login ?LIKE? LOWER($username)
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					ORDER BY login, domain
 					LIMIT ?", array(intval(ConfigHelper::getConfig('phpui.quicksearch_limit', 15))));
