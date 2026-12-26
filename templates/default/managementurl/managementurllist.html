@@ -35,8 +35,12 @@
 			<div class="lms-ui-tab-table-wrapper col-2">
 				<div class="lms-ui-tab-table-column url">
 					<span id="url_{$urlid}"{if $edit} style="display: none;"{/if} class="url-info-field">
+						{if preg_match('#^(https?|ftp|ssh|sftp|telnet)://#i', $mgmurl.url)}
 						<a href="{$mgmurl.url|escape}"{if preg_match("/^(https?|ftp):/", $mgmurl.url)} target="_blank"{/if}>
 							{$mgmurl.comment|default:$mgmurl.url|escape}</a>
+						{else}
+						{$mgmurl.comment|default:$mgmurl.url|escape}
+						{/if}
 						{button icon="clipboard" class="lms-ui-button-clipboard" data_clipboard_text=$mgmurl.url|escape
 							tip="Copy to clipboard" aria_label=trans("Copy to clipboard")|escape}
 					</span>

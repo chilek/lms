@@ -1336,9 +1336,14 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 								content += '<div class="lms-ui-map-info-popup-details"><i class="lms-ui-icon-url fa-fw"></i>' +
 									'<div class="lms-ui-map-info-popup-details-list">';
 								for (j in urls) {
-									content += '<a href="' + urls[j] + '"' +
-										(urls[j].match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
-										(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									var safeUrl = /^(https?|ftp|ssh|sftp|telnet):\/\//i.test(urls[j]) ? urls[j] : '';
+									if (safeUrl) {
+										content += '<a href="' + safeUrl + '"' +
+											(safeUrl.match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
+											(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									} else {
+										content += comments[j].length ? comments[j] : urls[j];
+									}
 								}
 								content += '</div></div>';
 							}
