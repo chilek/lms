@@ -335,14 +335,27 @@ if (isset($_POST['document'])) {
                 }
 
                 if (!empty($outputs)) {
+                    $generated_files = [];
                     foreach ($outputs as $output) {
                         $file = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-                        file_put_contents($file, $output['output']);
+                        $written = $file === false ? false : file_put_contents($file, $output['output']);
+                        if ($written === false
+                            || (is_string($output['output']) && $written !== strlen($output['output']))) {
+                            if ($file !== false) {
+                                @unlink($file);
+                            }
+                            foreach ($generated_files as $generated_file) {
+                                @unlink($generated_file['tmpname']);
+                            }
+                            $generated_files = [];
+                            $error['templ'] = trans('Problem during file generation!');
+                            break;
+                        }
 
                         $md5sum = md5_file($file);
                         $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
 
-                        $files[] = array(
+                        $generated_files[] = [
                             'md5sum' => $md5sum,
                             'type' => $output['content-type'],
                             'filename' => $output['filename'],
@@ -351,8 +364,9 @@ if (isset($_POST['document'])) {
                             'attachmenttype' => 1,
                             'path' => $path,
                             'newfile' => $path . DIRECTORY_SEPARATOR . $md5sum,
-                        );
+                        ];
                     }
+                    $files = array_merge($files, $generated_files);
                 } else if (empty($error)) {
                     $error['templ'] = trans('Problem during file generation!');
                 }
