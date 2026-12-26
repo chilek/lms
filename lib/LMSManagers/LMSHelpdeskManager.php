@@ -1408,6 +1408,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             return null;
         }
 
+        if (!empty($ticket['customerid'])) {
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            if (!$customer_manager->checkUserCustomerPermission($ticket['customerid'])) {
+                $ticket['customername'] = '';
+            }
+        }
+
         $ticket['requestor_name'] = $ticket['requestor'];
         if (empty($ticket['requestor_userid'])
             && (!empty($ticket['requestor'])
@@ -1501,6 +1508,16 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                     }
                 }
             }
+        }
+
+        if (!empty($messages)) {
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            foreach ($messages as &$message) {
+                if (!empty($message['customerid']) && !$customer_manager->checkUserCustomerPermission($message['customerid'])) {
+                    $message['customername'] = '';
+                }
+            }
+            unset($message);
         }
 
         return $messages;

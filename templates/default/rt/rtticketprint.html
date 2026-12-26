@@ -35,7 +35,7 @@
 			{trans("Requestor:")}
 		</TD>
 		<TD class="nobr">
-			{if $ticket.customerid}
+			{if $ticket.customerid && !empty($ticket.customername)}
 			{$ticket.customername|escape} ({$ticket.customerid|string_format:"%04d"})
 			{if $ticket.location}
 				<br>
@@ -160,7 +160,7 @@
 		</TD>
 		<TD class="HEAD nobr">
 			{if $message.type == $smarty.const.RTMESSAGE_REGULAR}
-				{if $message.customerid}
+				{if $message.customerid && !empty($message.customername)}
 					{$message.customername|escape}
 				{elseif $message.userid}
 					{$message.username|escape}

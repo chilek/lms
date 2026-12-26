@@ -117,7 +117,7 @@ if ($message['deluserid']) {
     $message['delusername'] = $LMS->GetUserName($message['deluserid']);
 }
 
-if ($message['customerid']) {
+if ($message['customerid'] && $LMS->checkUserCustomerPermission($message['customerid'])) {
     $message['customername'] = $LMS->GetCustomerName($message['customerid']);
 }
 

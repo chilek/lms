@@ -55,7 +55,7 @@
 			{trans("Requestor:")}
 		</TD>
 		<TD>
-			{if $message.customerid}
+			{if $message.customerid && !empty($message.customername)}
 				{if $message.mailfrom}
 					{icon name="mail"}
 				{elseif $message.phonefrom}
