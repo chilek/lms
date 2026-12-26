@@ -201,6 +201,9 @@ if (!isset($_POST['xjxfun'])) {                  // xajax was called and handled
 
     if (isset($_GET['ip'])) {
         $ip = intval($_GET['ip']);
+        if (!$DB->GetOne('SELECT id FROM nodes WHERE id = ? AND netdev = ? AND ownerid IS NULL', [$ip, $id])) {
+            access_denied();
+        }
         $nodeipdata = $LMS->GetNodeConnType($ip);
         $netdevauthtype = array();
         $authtype = $nodeipdata;
