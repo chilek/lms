@@ -65,6 +65,8 @@ if (!empty($numberplanadd) && count($numberplanadd)) {
     } elseif (!preg_match('/%[1-9]{0,1}N/', $numberplanadd['template'])
         && !preg_match('/%[1-9]{0,1}C/', $numberplanadd['template'])) {
         $error['template'] = trans('Template must contain "%N" or "%C" specifier!');
+    } elseif (preg_match('/[<>"]/', $numberplanadd['template'])) {
+        $error['template'] = trans('Template contains forbidden characters!');
     }
 
     if ($numberplanadd['doctype'] == 0) {

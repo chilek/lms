@@ -2589,6 +2589,7 @@ $_LANG['Select number<!voip>'] = 'Wybierz numer';
 $_LANG['Period'] = 'Okres';
 $_LANG['select period'] = 'wybierz okres';
 $_LANG['Template must contain "%N" or "%C" specifier!'] = 'Szablon musi zawierać symbol "%N" lub "%C"!';
+$_LANG['Template contains forbidden characters!'] = 'Szablon zawiera zabronione znaki!';
 $_LANG['Are you sure, you want to remove credit note \'$a\' from database?'] = 'Jesteś pewien, że chcesz usunąć fakturę korygującą \'$a\' z bazy danych?';
 $_LANG['Corrected to:'] = 'Poprawiono na:';
 $_LANG['credit memo'] = 'nota korygująca';
