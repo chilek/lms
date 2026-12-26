@@ -111,34 +111,37 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
             $storage_dir_owneruid = ConfigHelper::getConfig('storage.dir_owneruid', 'root');
             $storage_dir_ownergid = ConfigHelper::getConfig('storage.dir_ownergid', 'root');
 
-            @umask(0007);
+            $oldMask = umask(0007);
+            try {
+                @mkdir($dir, $storage_dir_permission);
+                @chown($dir, $storage_dir_owneruid);
+                @chgrp($dir, $storage_dir_ownergid);
 
-            @mkdir($dir, $storage_dir_permission);
-            @chown($dir, $storage_dir_owneruid);
-            @chgrp($dir, $storage_dir_ownergid);
+                foreach ($attachments as $attachment) {
+                    $dstfile = $dir . DIRECTORY_SEPARATOR . $attachment['name'];
+                    if (!@rename($attachment['tmpname'], $dstfile)) {
+                        return 'Cannot move temporary file \'' . $attachment['tmpname'] . '\' to target file \'' . $dstfile . '\'!';
+                    }
 
-            foreach ($attachments as $attachment) {
-                $dstfile = $dir . DIRECTORY_SEPARATOR . $attachment['name'];
-                if (!@rename($attachment['tmpname'], $dstfile)) {
-                    return 'Cannot move temporary file \'' . $attachment['tmpname'] . '\' to target file \'' . $dstfile . '\'!';
-                }
+                    @chown($dstfile, $storage_dir_owneruid);
+                    @chgrp($dstfile, $storage_dir_ownergid);
 
-                @chown($dstfile, $storage_dir_owneruid);
-                @chgrp($dstfile, $storage_dir_ownergid);
-
-                $this->db->Execute(
-                    'INSERT INTO templateattachments
+                    $this->db->Execute(
+                        'INSERT INTO templateattachments
                         (templateid, filename, contenttype)
                         VALUES (?, ?, ?)',
-                    array(
-                        $templateid,
-                        $attachment['name'],
-                        $attachment['type'],
-                    )
-                );
-            }
+                        array(
+                            $templateid,
+                            $attachment['name'],
+                            $attachment['type'],
+                        )
+                    );
+                }
 
-            return true;
+                return true;
+            } finally {
+                umask($oldMask);
+            }
         }
     }
 
