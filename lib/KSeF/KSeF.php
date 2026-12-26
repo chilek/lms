@@ -1664,16 +1664,14 @@ class KSeF
             throw new \RuntimeException('Brak klasy ZipArchive (ext-zip). Zainstaluj/aktywuj ext-zip.');
         }
 
-        $tmpBase = tempnam(sys_get_temp_dir(), 'ksef_zip_');
-        if ($tmpBase === false) {
+        $zipPath = tempnam(sys_get_temp_dir(), 'ksef_zip_');
+        if ($zipPath === false) {
             throw new \RuntimeException('Nie udało się utworzyć pliku tymczasowego dla ZIP.');
         }
 
-        $zipPath = $tmpBase . '.zip';
-        @unlink($tmpBase);
-
         $za = new \ZipArchive();
         if ($za->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            @unlink($zipPath);
             throw new \RuntimeException("Nie udało się otworzyć ZIP do zapisu: {$zipPath}");
         }
 

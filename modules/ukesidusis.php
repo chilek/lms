@@ -303,13 +303,19 @@ $content = fread($fh, $filesize);
 fclose($fh);
 
 $name = 'lms-sidusis' . (empty($projects) ? '' : '-projects');
-$filename = tempnam(sys_get_temp_dir(), $name) . '.zip';
+$filename = tempnam(sys_get_temp_dir(), $name);
+if ($filename === false) {
+    die('Error: cannot create temporary ZipArchive!');
+}
 $zipname = $name . '.zip';
 
 $zip = new ZipArchive();
-if ($zip->open($filename, ZipArchive::CREATE)) {
+if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
     $zip->addFromString($name . '.csv', $content);
     $zip->close();
+} else {
+    @unlink($filename);
+    die('Error: cannot open temporary ZipArchive!');
 }
 
 header('Content-type: application/zip');

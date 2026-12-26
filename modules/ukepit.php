@@ -2977,11 +2977,14 @@ if ($report_type == 'full') {
 
 if (!$summary_only) {
     if ($report_type == 'full') {
-        $filename = tempnam(sys_get_temp_dir(), 'lms-pit') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'lms-pit');
+        if ($filename === false) {
+            die('Error: cannot create temporary ZipArchive!');
+        }
         $zipname = 'lms-pit.zip';
 
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZipArchive::CREATE)) {
+        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
             $zip->addFromString('podmioty_obce.csv', $po_buffer);
             $zip->addFromString('wezly.csv', $w_buffer);
             $zip->addFromString('punkty_elastycznosci.csv', $pe_buffer);
@@ -2990,6 +2993,9 @@ if (!$summary_only) {
             $zip->addFromString('linie_kablowe.csv', $lk_buffer);
 
             $zip->close();
+        } else {
+            @unlink($filename);
+            die('Error: cannot open temporary ZipArchive!');
         }
 
         header('Content-type: application/zip');
