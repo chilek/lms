@@ -290,6 +290,7 @@ $documents = $DB->GetAll(
         END) AS lang,
         d.extid
     FROM documents d
+    JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . intval(Auth::GetCurrentUser()) . '
     JOIN customeraddressview c ON (c.id = d.customerid)
     LEFT JOIN (
         SELECT

@@ -43,6 +43,7 @@ if (!empty($_GET['purchase'])) {
             d.ksef_number AS ksefnumber
         FROM ksefinvoices d
         JOIN vdivisions vd ON vd.id = d.division_id
+        JOIN userdivisions ud ON ud.divisionid = vd.id AND ud.userid = ' . intval(Auth::GetCurrentUser()) . '
         WHERE d.id = ?',
         [
             KSeF::ENVIRONMENT_PROD,
@@ -52,6 +53,9 @@ if (!empty($_GET['purchase'])) {
             $_GET['id'],
         ]
     );
+    if (empty($doc)) {
+        access_denied();
+    }
 
     if (!empty($_GET['action'])) {
         $action = $_GET['action'];

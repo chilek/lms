@@ -337,6 +337,7 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
     } elseif (intval($_GET['divisionid'])) {
         $divisionIds = [intval($_GET['divisionid'])];
     }
+    $userDivisions = '(SELECT divisionid FROM userdivisions WHERE userid = ' . intval(Auth::GetCurrentUser()) . ')';
 
     $documents = $DB->GetAllByKey(
         'SELECT
@@ -382,7 +383,8 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         LEFT JOIN vaddresses a ON d.recipient_address_id = a.id
         LEFT JOIN vaddresses a2 ON d.post_address_id = a2.id
         LEFT JOIN countries cp ON (d.post_address_id IS NOT NULL AND cp.id = a2.country_id) OR (d.post_address_id IS NULL AND cp.id = c.post_countryid)
-        WHERE d.' . $dateType . ' >= ? AND d.' . $dateType . ' <= ? AND (d.type = ? OR d.type = ?) AND d.cancelled = 0'
+        WHERE d.' . $dateType . ' >= ? AND d.' . $dateType . ' <= ? AND (d.type = ? OR d.type = ?) AND d.cancelled = 0
+            AND d.divisionid IN ' . $userDivisions
         .($einvoice ? ' AND d.customerid IN (SELECT id FROM customeraddressview WHERE ' . ($einvoice == 1 ? 'einvoice = 1' : 'einvoice = 0 OR einvoice IS NULL') . ')' : '')
         .($ctype !=  -1 ? ' AND d.customerid IN (SELECT id FROM customers WHERE type = ' . intval($ctype) .')' : '')
         . (empty($divisionIds) ? '' : ' AND d.divisionid IN (' . implode(',', $divisionIds) . ')')
@@ -466,6 +468,7 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
             FROM ksefinvoices i
             WHERE i.issue_date BETWEEN ? AND ?
                 AND i.posting = ?
+                AND i.division_id IN ' . $userDivisions . '
                 ' . (empty($divisionIds) ? '' : ' AND i.division_id IN (' . implode(',', $divisionIds) . ')')
             . ' ORDER BY i.issue_date, i.permanent_storage_date',
             'id',
@@ -486,6 +489,7 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
                 JOIN ksefinvoices i ON i.id = ii.ksef_invoice_id
                 WHERE i.issue_date BETWEEN ? AND ?
                     AND i.posting = ?
+                    AND i.division_id IN ' . $userDivisions . '
                     ' . (empty($divisionIds) ? '' : ' AND i.division_id IN (' . implode(',', $divisionIds) . ')')
                 . ' ORDER BY i.issue_date, i.permanent_storage_date, ii.before_state DESC, ii.item_id',
                 [
