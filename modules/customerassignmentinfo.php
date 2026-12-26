@@ -46,7 +46,8 @@ $a = $DB->GetRow(
     LEFT JOIN numberplans n2 ON n2.id = d.numberplanid
     LEFT JOIN tariffs t ON t.id = a.tariffid
     LEFT JOIN liabilities l ON l.id = a.liabilityid
-    WHERE a.id = ?',
+    WHERE a.id = ?
+        AND EXISTS (SELECT 1 FROM customerview c WHERE c.id = a.customerid)',
     array(
         TARIFF_FLAG_SPLIT_PAYMENT,
         LIABILITY_FLAG_SPLIT_PAYMENT,

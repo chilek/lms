@@ -32,7 +32,12 @@ $serviceProviderId = isset($_POST['service_provider_id']) ? intval($_POST['servi
 $oldServiceProviderId = isset($_POST['old_service_provider_id']) ? intval($_POST['old_service_provider_id']) : null;
 $error = array();
 
-if (isset($_GET['oper']) && !empty($customerId)) {
+if (isset($_GET['oper']) && in_array($_GET['oper'], ['add', 'edit', 'del'], true)
+    && !AccessRights::getInstance()->checkRights('customeredit', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
+if (isset($_GET['oper']) && !empty($customerId) && $lms->checkUserCustomerPermission($customerId)) {
     switch ($_GET['oper']) {
         case 'add':
             // validate service provider

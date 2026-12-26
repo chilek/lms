@@ -26,6 +26,10 @@
 
 $action = $_GET['action'] ?? '';
 
+if (in_array($action, ['delete', 'add', 'replace'], true) && !$LMS->checkUserCustomerPermission(intval($_GET['id']))) {
+    access_denied();
+}
+
 if ($action == 'delete') {
     if (isset($_GET['customergroupid'])) {
         $customergroupids = array($_GET['customergroupid']);
@@ -109,7 +113,7 @@ if ($action == 'delete') {
     }
 
     if ($oper != '' && !empty($groups)) {
-        foreach ($setwarnings['mcustomerid'] as $cid) {
+        foreach (array_filter(Utils::filterIntegers($setwarnings['mcustomerid']), [$LMS, 'checkUserCustomerPermission']) as $cid) {
             $customerassignmentdata['customerid'] = $cid;
             switch ($oper) {
                 case 'addtogroups':
@@ -143,13 +147,13 @@ if ($action == 'delete') {
 
     if (isset($customerassignments['gmcustomerid']) && $oper=='0') {
         $assignment['customergroupid'] = $_GET['id'];
-        foreach ($customerassignments['gmcustomerid'] as $value) {
+        foreach (array_filter(Utils::filterIntegers($customerassignments['gmcustomerid']), [$LMS, 'checkUserCustomerPermission']) as $value) {
             $assignment['customerid'] = $value;
             $LMS->CustomerassignmentDelete($assignment);
         }
     } elseif (isset($customerassignments['mcustomerid']) && $oper=='1') {
         $assignment['customergroupid'] = $_GET['id'];
-        foreach ($customerassignments['mcustomerid'] as $value) {
+        foreach (array_filter(Utils::filterIntegers($customerassignments['mcustomerid']), [$LMS, 'checkUserCustomerPermission']) as $value) {
             $assignment['customerid'] = $value;
             if (! $LMS->CustomerassignmentExist($assignment['customergroupid'], $value)) {
                 $LMS->CustomerassignmentAdd($assignment);

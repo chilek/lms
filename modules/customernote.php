@@ -25,6 +25,16 @@
  */
 
 if (isset($_GET['oper'])) {
+    $customerId = $_GET['oper'] == 'add'
+        ? $_POST['customerid']
+        : $DB->GetOne(
+            'SELECT customerid FROM customernotes WHERE id = ?',
+            [intval($_GET['oper'] == 'del' ? $_GET['id'] : $_POST['noteid'])]
+        );
+    if (!$LMS->checkUserCustomerPermission(intval($customerId))) {
+        die('[]');
+    }
+
     switch ($_GET['oper']) {
         case 'add':
             if ($noteid = $LMS->addCustomerNote($_POST)) {

@@ -24,6 +24,17 @@
  *  $Id$
  */
 
+$callId = intval(isset($_GET['delete']) || !isset($_GET['edit']) ? $_GET['id'] : ($_POST['callid'] ?? 0));
+if ($DB->GetOne('SELECT 1 FROM customercallassignments WHERE customercallid = ?', array($callId))
+    && !$DB->GetOne(
+        'SELECT 1 FROM customercallassignments a
+        JOIN customerview c ON c.id = a.customerid
+        WHERE a.customercallid = ?',
+        array($callId)
+    )) {
+    access_denied();
+}
+
 if (isset($_GET['delete'])) {
     if (ConfigHelper::checkPrivilege('customer_call_management')) {
         $LMS->deleteCustomerCall($_GET['cid'], $_GET['id']);
@@ -53,15 +64,5 @@ if (isset($_GET['delete'])) {
         access_denied();
     }
 } else {
-    $callId = intval($_GET['id']);
-    if ($DB->GetOne('SELECT 1 FROM customercallassignments WHERE customercallid = ?', array($callId))
-        && !$DB->GetOne(
-            'SELECT 1 FROM customercallassignments a
-            JOIN customerview c ON c.id = a.customerid
-            WHERE a.customercallid = ?',
-            array($callId)
-        )) {
-        access_denied();
-    }
     $LMS->getCustomerCallContent($callId);
 }
