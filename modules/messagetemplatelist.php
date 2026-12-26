@@ -37,6 +37,11 @@ if (isset($_POST['template'])) {
     //$SMARTY->assign('fileupload', $fileupload);
 }
 
+if (isset($_GET['action']) && in_array($_GET['action'], ['add', 'edit'], true)
+    && !AccessRights::getInstance()->checkRights('messageadd', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
 if (isset($_GET['action'])) {
     switch ($_GET['action']) {
         case 'add':
