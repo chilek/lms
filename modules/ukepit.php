@@ -800,7 +800,7 @@ if ($report_type == 'full') {
 
             if ($location) {
                 $netdevice['location'] = $location;
-            } else if ($netdevice['ownerid']) {
+            } else if ($netdevice['ownerid'] && $LMS->checkUserCustomerPermission($netdevice['ownerid'])) {
                 $netdevice['location'] = $LMS->getAddressForCustomerStuff($netdevice['ownerid']);
             }
 
