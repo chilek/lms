@@ -383,6 +383,18 @@ class SYSLOG
 			VALUES(?, ?, ?)', array($this->transid, $resource, $operation));
         $id = $this->DB->GetLastInsertID('logmessages');
         if (!empty($data) && is_array($data)) {
+            if (($resource == self::RES_UICONF || $resource == self::RES_DAEMONCONF)
+                && array_key_exists('value', $data)) {
+                $var = $data['var'] ?? $this->DB->GetOne(
+                    $resource == self::RES_UICONF
+                        ? 'SELECT var FROM uiconfig WHERE id = ?'
+                        : 'SELECT var FROM daemonconfig WHERE id = ?',
+                    [$data[$resource] ?? 0]
+                );
+                if (!is_string($var) || $var === '' || preg_match('/pass|token|key|secret/i', $var)) {
+                    $data['value'] = '***';
+                }
+            }
             foreach ($data as $resourcetype => $val) {
                 if ($resource == self::RES_USER && self::isUserSecretProperty($resourcetype)) {
                     $val = '***';
