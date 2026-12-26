@@ -35,6 +35,11 @@ $params['orderby'] = $_GET['orderby'] ?? null;
 $vlanlist = $LMS->GetVlanList($params);
 $netnodelist = $LMS->GetNetNodes();
 
+if (in_array($action, ['add', 'modify', 'delete'], true)
+    && !AccessRights::getInstance()->checkRights('netedit', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
 switch ($action) {
     case 'add':
         if (!empty($addvlan['vlanid'])) {

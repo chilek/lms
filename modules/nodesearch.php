@@ -280,9 +280,18 @@ $nodesearch['mac'] = empty($nodesearch['mac']) ? '' : macformat($nodesearch['mac
 $LMS->InitXajax();
 
 if (isset($_GET['search'])) {
-    $LMS->RegisterXajaxFunction(
-        array('connect_nodes', 'assign_nodes', 'unassign_nodes', 'assign_nodes_to_customer_group', 'unassign_nodes_from_customer_group')
-    );
+    $userRights = (array) $LMS->GetUserRights(Auth::GetCurrentUser());
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)) {
+        $LMS->RegisterXajaxFunction('connect_nodes');
+    }
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)
+        || AccessRights::getInstance()->checkRights('nodegroup', $userRights)) {
+        $LMS->RegisterXajaxFunction(['assign_nodes', 'unassign_nodes']);
+    }
+    if (AccessRights::getInstance()->checkRights('nodeedit', $userRights)
+        || AccessRights::getInstance()->checkRights('customergroup', $userRights)) {
+        $LMS->RegisterXajaxFunction(['assign_nodes_to_customer_group', 'unassign_nodes_from_customer_group']);
+    }
     $SMARTY->assign('xajax', $LMS->RunXajax());
 
     $error = null;

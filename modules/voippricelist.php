@@ -213,6 +213,11 @@ function loadFromFile($list_id)
     return 0;
 }
 
+if ((!empty($pricelist) || isset($_GET['action']) && $_GET['action'] == 'delete')
+    && !AccessRights::getInstance()->checkRights('voiptariffrules', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
 if (isset($_GET['action']) && $_GET['action'] == 'delete') {
     clearPricelist($pricelist_id);
 
