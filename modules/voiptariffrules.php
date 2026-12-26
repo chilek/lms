@@ -101,7 +101,7 @@ function getRuleGroups($id)
 
     foreach ($tmp as $rule) {
         $rid = $rule['ruleid'];
-        $settings = unserialize($rule['settings']);
+        $settings = unserialize($rule['settings'], ['allowed_classes' => false]);
 
         $rules['group'][$rid] = array('groupid'   => $rule['prefix_group_id'],
                                       'ruleid'    => $rid,

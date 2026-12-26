@@ -161,7 +161,7 @@ class SqlProvider extends VoipDataProvider
 
         $rules = array();
         foreach ($tmp as $v) {
-            $s = unserialize($v['settings']);
+            $s = unserialize($v['settings'], ['allowed_classes' => false]);
             $s['ruleid'] = $v['id'];
 
             $rules[$v['id']] = $s;

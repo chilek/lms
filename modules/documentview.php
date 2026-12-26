@@ -398,6 +398,9 @@ if (!empty($docids)) {
             }
 
             header('Content-Type: ' . ($pdf ? 'application/pdf' : $list[0]['contenttype']));
+            if (!$pdf && $htmls && array_diff(Utils::array_column($list, 'type'), [1])) {
+                header('Content-Security-Policy: sandbox allow-scripts allow-modals allow-popups');
+            }
 
             if ($pdf && count($list) > 1) {
                 $pdf_merge_backend = ConfigHelper::getConfig('documents.pdf_merge_backend', 'fpdi');

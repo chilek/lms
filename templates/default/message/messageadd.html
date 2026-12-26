@@ -148,7 +148,7 @@
 	function messageTemplatesReceived(templates) {
 		var options = '<OPTION value="0">' + $t("— none —") + '</OPTION>';
 		$.each(templates, function(index, template) {
-			options += '<option value="' + template.id + '">' + template.name + '</option>';
+			options += '<option value="' + template.id + '">' + escapeHtml(template.name) + '</option>';
 		});
 		$('#msgtmplid').html(options).prop('disabled', false);
 		updateAdvancedSelectsTest('#msgtmplid');
@@ -189,12 +189,12 @@
 				}
 
 				html += '<div class="documentviewdialog" id="documentviewdialog-' + attachment.id + '"' +
-					' title="' + attachment.filename + '"' +
+					' title="' + escapeHtml(attachment.filename) + '"' +
 					' style="display: none;"' +
 					' data-url="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"></div>';
 
 				html += '<a href="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"'
-						+ ' data-title="' + attachment.filename + '"';
+						+ ' data-title="' + escapeHtml(attachment.filename) + '"';
 				if (!contentType.length) {
 					html += ' class="lms-ui-button" rel="external"';
 				} else {
@@ -205,7 +205,7 @@
 
 				var size = get_size_unit(attachment.size);
 
-				html +=  '>' + attachment.filename + ' (' + size.size + ' ' + size.unit + ')' +
+				html +=  '>' + escapeHtml(attachment.filename) + ' (' + size.size + ' ' + size.unit + ')' +
 					' <i class="lms-ui-icon-view' +
 					(attachment.contenttype.match(/pdf/)
 						? ' pdf'

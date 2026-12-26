@@ -2109,6 +2109,23 @@ class Utils
         return !empty($trustedProxies) && self::isAllowedIP($_SERVER['REMOTE_ADDR'] ?? '', $trustedProxies);
     }
 
+    public static function getRasterImageFormat(string $fileName): ?string
+    {
+        static $formats = [
+            IMAGETYPE_BMP => 'bmp',
+            IMAGETYPE_GIF => 'gif',
+            IMAGETYPE_JPEG => 'jpeg',
+            IMAGETYPE_PNG => 'png',
+            IMAGETYPE_TIFF_II => 'tiff',
+            IMAGETYPE_TIFF_MM => 'tiff',
+            IMAGETYPE_WEBP => 'webp',
+        ];
+
+        $imageInfo = @getimagesize($fileName);
+
+        return $imageInfo ? ($formats[$imageInfo[2]] ?? null) : null;
+    }
+
     public static function checkMimeType(string $mimeType): bool
     {
          return preg_match('@\A[a-z0-9][a-z0-9!#$&^_.+-]{0,126}/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\z@i', $mimeType) === 1;

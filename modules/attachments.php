@@ -93,8 +93,9 @@ if (isset($_GET['attachmentaction'])) {
                         header('Content-Length: ' . filesize($file['filepath']));
                     } else {
                         if (isset($_GET['thumbnail']) && ($width = intval($_GET['thumbnail'])) > 0
-                            && class_exists('Imagick') && strpos($file['contenttype'], 'image/') === 0) {
-                            $imagick = new \Imagick($file['filepath']);
+                            && class_exists('Imagick') && strpos($file['contenttype'], 'image/') === 0
+                            && ($imageFormat = Utils::getRasterImageFormat($file['filepath']))) {
+                            $imagick = new \Imagick($imageFormat . ':' . $file['filepath']);
                             $imagick->scaleImage($width, 0);
                             header('Content-Type: ' . $file['contenttype']);
                             echo $imagick->getImageBlob();
@@ -135,6 +136,8 @@ if (isset($_GET['attachmentaction'])) {
                     header('Content-Disposition: attachment; filename="' . $file['filename'] . '"');
                 }
                 header('Pragma: public');
+            } else {
+                header('Content-Type: text/plain');
             }
             echo @file_get_contents($file['filepath']);
             die;

@@ -206,7 +206,10 @@ foreach ($posts as $postid) {
         if ($stdout) {
             $import_file = 'php://stdout';
         } else {
-            $import_file = $file['name'];
+            $import_file = basename(str_replace('\\', '/', $file['name']));
+            if ($import_file === '' || $import_file[0] == '.') {
+                continue;
+            }
             if (file_exists($import_file)) {
                 if (preg_match('/^(?<name>.+)\.(?<extension>[^\.]+)$/', $import_file, $m)) {
                     $name = $m['name'];

@@ -222,14 +222,14 @@
 
 				html += '<span class="documentview">' +
 					'<div class="documentviewdialog" id="documentviewdialog-' + attachment.id + '"' +
-					' title="' + attachment.filename + '"' +
+					' title="' + escapeHtml(attachment.filename) + '"' +
 					' style="display: none;"' +
 					' data-url="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"></div>';
 
 				html += '<a href="?m=messagetemplatelist&action=attachment-view&id=' + attachment.id + '"' +
-					' data-title="' + attachment.filename + '"' +
-					' data-name="' + attachment.filename + '"' +
-					' data-type="' + attachment.contenttype + '"';
+					' data-title="' + escapeHtml(attachment.filename) + '"' +
+					' data-name="' + escapeHtml(attachment.filename) + '"' +
+					' data-type="' + escapeHtml(attachment.contenttype) + '"';
 
 				if (!contentType.length) {
 					html += ' class="lms-ui-button" rel="external"';
@@ -241,7 +241,7 @@
 
 				var size = get_size_unit(attachment.size);
 
-				html +=  '>' + attachment.filename + ' (' + size.size + ' ' + size.unit + ')' +
+				html +=  '>' + escapeHtml(attachment.filename) + ' (' + size.size + ' ' + size.unit + ')' +
 					' <i class="lms-ui-icon-view preview"></i>';
 
 				html += '</a></span></li>';
