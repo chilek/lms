@@ -140,7 +140,7 @@
 			{/if}
 		</TD>
 		<TD class="bold text-right nobr">
-			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type}{/if}"}
+			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type|escape:"url"}{/if}"}
 		</TD>
 	</TR>
 	<TR>

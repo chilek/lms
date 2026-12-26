@@ -539,13 +539,13 @@ function TrafficGraph($nodeid, $net = null, $customer = null, $bar = null, $from
     imagedestroy($image);
 }
 
-$nodeid = $_GET['nodeid'] ?? 0;
-$bar = $_GET['bar'] ?? null;
-$from = $_GET['from'] ?? null;
-$to = $_GET['to'] ?? null;
-$customer = !empty($_GET['customer']) ? $_GET['customer'] : null;
-$net = !empty($_GET['net']) ? $_GET['net'] : null;
-$add = !empty($_GET['add']) ? $_GET['add'] : null;
+$nodeid = intval($_GET['nodeid'] ?? 0);
+$bar = isset($_GET['bar']) ? preg_replace('/[^a-z]/', '', $_GET['bar']) : null;
+$from = isset($_GET['from']) ? intval($_GET['from']) : null;
+$to = isset($_GET['to']) ? intval($_GET['to']) : null;
+$customer = !empty($_GET['customer']) ? intval($_GET['customer']) : null;
+$net = !empty($_GET['net']) ? intval($_GET['net']) : null;
+$add = !empty($_GET['add']) ? intval($_GET['add']) : null;
 
 $ownerId = $customer ?: ($nodeid ? intval($LMS->GetNodeOwner($nodeid)) : 0);
 if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {

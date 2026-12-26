@@ -144,8 +144,8 @@
             }
 
             var win = window.parent;
-            var varname = '{$data.varname}';
-            var formname = '{$data.formname}';
+            var varname = '{$data.varname|escape:"javascript"}';
+            var formname = '{$data.formname|escape:"javascript"}';
             var netdevmodelform = win.document.forms[formname];
 
             resize_frame();

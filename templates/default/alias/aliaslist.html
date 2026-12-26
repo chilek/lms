@@ -53,7 +53,7 @@
                                 </FORM>
                 </TD>
                 <TD class="text-right nobr">
-                        <A href="?m=aliasadd{if $listdata.domain}&domainid={$listdata.domain}{/if}">{trans("New Alias")} <IMG src="img/save.gif" alt=""></A>
+                        <A href="?m=aliasadd{if $listdata.domain}&domainid={$listdata.domain|escape}{/if}">{trans("New Alias")} <IMG src="img/save.gif" alt=""></A>
                 </TD>
 	</TR>
 	{if $listdata.total != 0}
@@ -108,7 +108,7 @@
                         <IMG SRC="img/info2.gif" alt=""> {t a=$listdata.total}Total: $a{/t}
 		</TD>
 		<TD colspan="2" class="text-right nobr">
-                        <A href="?m=aliasadd{if $listdata.domain}&domainid={$listdata.domain}{/if}">{trans("New Alias")} <IMG src="img/save.gif" alt=""></A>
+                        <A href="?m=aliasadd{if $listdata.domain}&domainid={$listdata.domain|escape}{/if}">{trans("New Alias")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
     </TFOOT>

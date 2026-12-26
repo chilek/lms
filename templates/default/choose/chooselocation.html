@@ -350,12 +350,12 @@ function submit_location() {
     location_box.find( "input[data-address='state-hidden']" ).val(state_option.val());
 
     // UPDATE ADDRESS STRING
-    parent.$( '#{$data.boxid}' ).find('input').first().trigger('input');
+    parent.$( '#{$data.boxid|escape:"javascript"}' ).find('input').first().trigger('input');
 
 	$('#' + location_box.find('[data-dialog-id]').attr('data-dialog-id')).dialog('destroy').remove();
 }
 
-var location_box = $( "#{$data.boxid}", window.parent.document );
+var location_box = $( "#{$data.boxid|escape:"javascript"}", window.parent.document );
 
 {if !empty($states)}
 $( '#house_input' ).val( location_box.find( "input[data-address='house']" ).val() );

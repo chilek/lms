@@ -183,7 +183,7 @@
 			<td>
 				<select name="foreignentity" class="lms-ui-combobox" id="foreign-entity"
 					form="netlinkproperties"
-					data-value="{$link.foreignentity}">
+					data-value="{$link.foreignentity|escape}">
 					{foreach $foreign_entities as $foreign_entity}
 						<option value="{$foreign_entity.id|escape}"
 							{if $foreign_entity.name == $link.foreignentity} selected{/if}

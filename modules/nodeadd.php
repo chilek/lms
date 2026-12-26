@@ -30,7 +30,7 @@ $nodedata['authtype'] = 0;
 
 if (isset($_GET['ownerid'])) {
     if ($LMS->CustomerExists($_GET['ownerid']) == true) {
-        $nodedata['ownerid'] = $_GET['ownerid'];
+        $nodedata['ownerid'] = intval($_GET['ownerid']);
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {

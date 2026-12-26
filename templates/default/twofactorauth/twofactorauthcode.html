@@ -69,7 +69,7 @@
 		&nbsp;<br>
 		{if $error}<span class="lms-ui-alert bold">{$error}</span>{else}&nbsp;{/if}
 		&nbsp;<br>
-		<form method="post" name="authcodeform" action="{$target}">
+		<form method="post" name="authcodeform" action="{$target|escape}">
 			<INPUT type="submit" class="hiddenbtn">
 			<input type="hidden" name="authcodeform[backtologinform]" value="0">
 			<table>

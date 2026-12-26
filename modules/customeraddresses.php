@@ -61,7 +61,7 @@ switch (strtolower($_GET['action'])) {
         $params = array();
 
         if (!empty($_GET['prefix'])) {
-            $params['data']['prefix'] = $_GET['prefix'];
+            $params['data']['prefix'] = htmlspecialchars($_GET['prefix']);
         }
 
         if (!empty($_GET['show'])) {

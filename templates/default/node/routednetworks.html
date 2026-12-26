@@ -2,7 +2,7 @@
 {js}
 
 <form method="post" name="routednetworks" id="routednetworks" action="?m=routednetworks&action=add">
-	<input type="hidden" name="nodeid" value="{$nodeid}">
+	<input type="hidden" name="nodeid" value="{$nodeid|escape}">
 </form>
 
 {tab_container id="routednetworksbox" label="Routed Networks"}

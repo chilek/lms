@@ -478,8 +478,8 @@ $producerinfo = $hook_data['producerinfo'];
 $modellist = $hook_data['modellist'];
 
 if (isset($_GET['restore']) && isset($_GET['resourceid'])) {
-    $restore = $_GET['restore'];
-    $resourceid = $_GET['resourceid'];
+    $restore = intval($_GET['restore']);
+    $resourceid = intval($_GET['resourceid']);
     $SMARTY->assign('restore', $restore);
     $SMARTY->assign('resourceid', $resourceid);
 }

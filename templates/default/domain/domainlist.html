@@ -57,7 +57,7 @@
 						</FORM>
 					</TD>
 					<TD width="99%" align="right" nowrap>
-						<A href="?m=domainadd&amp;cid={$listdata.customer}">{trans("New Domain")} <IMG src="img/save.gif" alt=""></A>
+						<A href="?m=domainadd&amp;cid={$listdata.customer|escape}">{trans("New Domain")} <IMG src="img/save.gif" alt=""></A>
 					</TD>
 		    		</TR>
 			</TABLE>
@@ -120,7 +120,7 @@
 			<B>{trans("Total:")} {sum array=$domainlist column="cnt"}</B>
 		</TD>
 		<TD align="right" nowrap>
-			<A href="?m=domainadd&amp;cid={$listdata.customer}">{trans("New Domain")} <IMG src="img/save.gif" alt=""></A>
+			<A href="?m=domainadd&amp;cid={$listdata.customer|escape}">{trans("New Domain")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
     </TFOOT>

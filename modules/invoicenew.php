@@ -124,7 +124,7 @@ switch ($action) {
 
             $customer = $LMS->GetCustomer($invoice['customerid']);
             if (!isset($_GET['clone'])) {
-                $invoice['proformaid'] = $_GET['id'];
+                $invoice['proformaid'] = intval($_GET['id']);
                 $invoice['proformanumber'] = docnumber(array(
                     'doctype' => DOC_INVOICE_PRO,
                     'cdate' => $invoice['cdate'],

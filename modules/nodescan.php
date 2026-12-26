@@ -25,7 +25,7 @@
  */
 
 if ($_GET['ownerid'] && $LMS->CustomerExists($_GET['ownerid'])) {
-    $customerid = $_GET['ownerid'];
+    $customerid = intval($_GET['ownerid']);
     include(MODULES_DIR.'/customer.inc.php');
 }
 

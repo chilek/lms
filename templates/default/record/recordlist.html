@@ -28,7 +28,7 @@
 				</FORM>
 			    </TD>
 			    <TD width="99%" align="right" nowrap>
-                        	<A href="?m=recordadd&d={$listdata.domain}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
+                        	<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
             		    </TD>
 			</TR>
 		    </TABLE>
@@ -79,7 +79,7 @@
         	<TD colspan="3" align="right" valign="top"></TD>
 		<TD colspan="3" align="right">
 		{if $showaddedit}
-			<A href="?m=recordadd&d={$listdata.domain}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
+			<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
 		{/if}
 		</TD>
 	</TR>

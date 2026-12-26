@@ -74,7 +74,7 @@
                                 </FORM>
                 </TD>
                 <TD class="text-right nobr">
-                                <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer}{/if}{if $listdata.domain}&did={$listdata.domain}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
+                                <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer|escape}{/if}{if $listdata.domain}&did={$listdata.domain|escape}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
 	{if $listdata.total != 0}
@@ -157,7 +157,7 @@
 			{/foreach}
 		</TD>
 		<TD colspan="2" class="text-right nobr">
-                        <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer}{/if}{if $listdata.domain}&did={$listdata.domain}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
+                        <A href="?m=accountadd{if $listdata.customer}&cid={$listdata.customer|escape}{/if}{if $listdata.domain}&did={$listdata.domain|escape}{/if}">{trans("New Account")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
     </TFOOT>
