@@ -58,7 +58,7 @@ if (isset($netdev)) {
         $error['purchasetime'] = trans('Date from the future not allowed!');
     }
 
-    if (!empty($netdev['ownerid']) && !$LMS->customerExists($netdev['ownerid'])) {
+    if (!empty($netdev['ownerid']) && (!$LMS->customerExists($netdev['ownerid']) || !$LMS->checkUserCustomerPermission($netdev['ownerid']))) {
         $error['ownerid'] = trans('Customer doesn\'t exist!');
     }
 
@@ -274,6 +274,9 @@ if (isset($netdev)) {
     $SMARTY->assign('netdev', $netdev);
 } elseif (isset($_GET['id'])) {
     $netdev = $LMS->GetNetDev($_GET['id']);
+    if (!empty($netdev['ownerid']) && !$LMS->checkUserCustomerPermission($netdev['ownerid'])) {
+        access_denied();
+    }
 
     if (preg_match('/^[0-9]+$/', $netdev['producerid'])
         && preg_match('/^[0-9]+$/', $netdev['modelid'])) {
@@ -288,7 +291,7 @@ if (isset($netdev)) {
 } else {
     if (isset($_GET['customerid'])) {
         $netdev['ownerid'] = intval($_GET['customerid']);
-        if (!$netdev['ownerid']) {
+        if (!$netdev['ownerid'] || !$LMS->checkUserCustomerPermission($netdev['ownerid'])) {
             $netdev['ownerid'] = '';
         }
         $SMARTY->assign('netdev', $netdev);
@@ -306,7 +309,7 @@ $SMARTY->assign('NNnodes', $LMS->GetNetNodes());
 $SMARTY->assign('producers', $LMS->GetProducers());
 $SMARTY->assign('models', $LMS->GetModels());
 
-if (!empty($netdev['ownerid'])) {
+if (!empty($netdev['ownerid']) && $LMS->checkUserCustomerPermission($netdev['ownerid'])) {
     $addresses = $LMS->getCustomerAddresses($netdev['ownerid']);
     $LMS->determineDefaultCustomerAddress($addresses);
     $SMARTY->assign('addresses', $addresses);

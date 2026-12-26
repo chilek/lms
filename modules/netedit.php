@@ -194,7 +194,7 @@ if (isset($_POST['networkdata'])) {
     $networkdata['removeroutednetworks'] = false;
 
     if (!empty($networkdata['ownerid'])) {
-        if (!$LMS->CustomerExists($networkdata['ownerid'])) {
+        if (!$LMS->CustomerExists($networkdata['ownerid']) || !$LMS->checkUserCustomerPermission($networkdata['ownerid'])) {
             $error['ownerid'] = trans('Customer with the specified ID does not exist');
         } else {
             if ($networkdata['ownerid'] != $network['ownerid']) {

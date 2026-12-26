@@ -102,6 +102,10 @@ if (isset($netnodedata)) {
         $netnodedata['location_street_name'] = $teryt['location_street_name'];
     }
 
+    if (!empty($netnodedata['ownerid']) && (!$LMS->CustomerExists($netnodedata['ownerid']) || !$LMS->checkUserCustomerPermission($netnodedata['ownerid']))) {
+        $error['ownerid'] = trans('Customer doesn\'t exist!');
+    }
+
     if (intval($netnodedata['lastinspectiontime']) > time()) {
         $error['lastinspectiontime'] = trans('Date from the future not allowed!');
     }
@@ -173,7 +177,7 @@ if (isset($netnodedata)) {
     $netnodedata['miar'] = 0;
     $netnodedata['invprojectid'] = '-2'; // no investment project selected
     $netnodedata['ownership'] = NET_ELEMENT_OWNERSHIP_OWN;
-    if (isset($_GET['customerid'])) {
+    if (isset($_GET['customerid']) && $LMS->checkUserCustomerPermission(intval($_GET['customerid']))) {
         $netnodedata['ownerid'] = $_GET['customerid'];
         $netnodedata['ownership'] = NET_ELEMENT_OWNERSHIP_FOREIGN;
     }
@@ -181,7 +185,7 @@ if (isset($netnodedata)) {
 
 $layout['pagetitle'] = trans('New Net Device Node');
 
-if (!empty($netnodedata['ownerid'])) {
+if (!empty($netnodedata['ownerid']) && $LMS->checkUserCustomerPermission($netnodedata['ownerid'])) {
     $addresses = $LMS->getCustomerAddresses($netnodedata['ownerid']);
     $LMS->determineDefaultCustomerAddress($addresses);
     $SMARTY->assign('addresses', $addresses);
