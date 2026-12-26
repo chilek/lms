@@ -240,7 +240,7 @@
 				{/if}
 			</TD>
 		</tr>
-		{if $network.ownerid || $unlockedit}
+		{if ($network.ownerid && !empty($network.customername)) || $unlockedit}
 			<tr>
 				<td class="nobr">
 					{icon name="customer"}

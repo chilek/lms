@@ -1063,7 +1063,9 @@ class LMSNetworkManager extends LMSManager implements LMSNetworkManagerInterface
 
         if (!empty($network['ownerid'])) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $network['customername'] = $customer_manager->GetCustomerName($network['ownerid']);
+            if ($customer_manager->checkUserCustomerPermission($network['ownerid'])) {
+                $network['customername'] = $customer_manager->GetCustomerName($network['ownerid']);
+            }
         }
 
         if (!empty($network['vlancustomerid'])) {
