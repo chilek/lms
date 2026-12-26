@@ -622,7 +622,20 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             array($userid, $userid, $userid, $userid, 'image/%')
         )) {
             $ticket_categories = $this->GetUserCategories($userid);
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            $customerAccess = [];
             foreach ($result as &$ticket) {
+                if (!empty($ticket['customerid'])) {
+                    if (!isset($customerAccess[$ticket['customerid']])) {
+                        $customerAccess[$ticket['customerid']] = $customer_manager->checkUserCustomerPermission($ticket['customerid']);
+                    }
+                    if (!$customerAccess[$ticket['customerid']]) {
+                        $ticket['customerid'] = null;
+                        $ticket['customername'] = '';
+                        $ticket['address'] = '';
+                        $ticket['city'] = '';
+                    }
+                }
                 if (!empty($ticket['categories']) && ConfigHelper::checkConfig('rt.show_ticket_categories')) {
                     $categories = explode(',', $ticket['categories']);
                     if (!empty($categories)) {

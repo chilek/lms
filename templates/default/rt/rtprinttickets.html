@@ -47,7 +47,7 @@
 			{$ticket.subject|escape}
 		</TD>
 		<TD NOWRAP>
-			{if $ticket.customerid}
+			{if $ticket.customerid && !empty($ticket.customername)}
 			{$ticket.customername|trunescape:50} ({$ticket.customerid|string_format:"%04d"})
 			{if $ticket.city}<BR>{$ticket.city|escape}{if $ticket.address}, {$ticket.address|escape}{/if}{/if}
 			{if $ticket.phones}<BR>{trans("phone:")} {$ticket.phones|escape}{/if}

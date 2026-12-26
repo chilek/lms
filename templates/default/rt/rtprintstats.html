@@ -41,7 +41,7 @@
 			{counter}
 		</TD>
 		<TD>
-			<B>{$list[list].customername|trunescape:50} ({$list[list].customerid|string_format:"%04d"})</B>
+			<B>{if $list[list].customername}{$list[list].customername|trunescape:50} ({$list[list].customerid|string_format:"%04d"}){/if}</B>
 		</TD>
 		<TD ALIGN="RIGHT">
 			{$list[list].total}

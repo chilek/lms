@@ -131,7 +131,7 @@
 							{trans("Requestor:")}
 						</td>
 						<td>
-							{if $ticket.customerid}
+							{if $ticket.customerid && !empty($ticket.customername)}
 								{$ticket.customername|escape} ({$ticket.customerid|string_format:"%04d"})
 							{else}
 								{$ticket.requestor|escape}
@@ -181,7 +181,7 @@
 											</div>
 											<div>
 												{if $item.type == $smarty.const.RTMESSAGE_REGULAR}
-													{if $item.customerid}
+													{if $item.customerid && !empty($item.customername)}
 														{if $item.mailfrom}
 															{icon name="mail"}
 														{elseif $item.phonefrom}
