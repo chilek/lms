@@ -97,7 +97,7 @@ if ($ticket['customerid'] && $show_stats) {
     $SMARTY->assign('stats', $stats);
 }
 
-if ($ticket['customerid'] && $notification_customerinfo) {
+if ($ticket['customerid'] && $notification_customerinfo && $LMS->checkUserCustomerPermission($ticket['customerid'])) {
     $customer = $LMS->GetCustomer($ticket['customerid'], true);
     $customer['groups'] = $LMS->CustomergroupGetForCustomer($ticket['customerid']);
 
@@ -133,7 +133,9 @@ foreach ($categories as $category) {
     $ncategories[] = $category;
 }
 $categories = $ncategories;
-$assignedevents = $LMS->GetEventsByTicketId($id);
+$assignedevents = array_filter($LMS->GetEventsByTicketId($id) ?: [], function ($event) use ($LMS) {
+    return $LMS->checkUserEventPermission($event['id']);
+});
 
 $LMS->MarkTicketAsRead($id);
 

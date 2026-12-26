@@ -3681,6 +3681,12 @@ class LMS
         return $manager->MoveEvent($id, $delta);
     }
 
+    public function checkUserEventPermission(int|string $eventId): bool
+    {
+        $manager = $this->getEventManager();
+        return $manager->checkUserEventPermission($eventId);
+    }
+
     public function GetEventsByTicketId($id)
     {
          $manager = $this->getHelpdeskManager();
