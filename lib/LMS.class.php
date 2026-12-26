@@ -3189,6 +3189,12 @@ class LMS
                 $this->mail_object->clearAllRecipients();
                 $this->mail_object->clearCustomHeaders();
                 $this->mail_object->clearAttachments();
+                $this->mail_object->AltBody = '';
+                $this->mail_object->MessageID = '';
+                $this->mail_object->ConfirmReadingTo = '';
+                $this->mail_object->Sender = '';
+                $this->mail_object->Priority = null;
+                $this->mail_object->sign('', '', '');
             }
 
             $this->mail_object->Host = (!isset($smtp_options['host']) ? $smtp_host : $smtp_options['host']);
