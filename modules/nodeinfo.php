@@ -25,7 +25,8 @@
  */
 
 if (isset($_GET['nodegroups'])) {
-    $nodegroups = $LMS->GetNodeGroupNamesByNode(intval($_GET['id']));
+    $nodeid = intval($_GET['id'] ?? 0);
+    $nodegroups = $LMS->NodeExists($nodeid) ? $LMS->GetNodeGroupNamesByNode($nodeid) : [];
 
     $SMARTY->assign('nodegroups', $nodegroups);
     $SMARTY->assign('total', count($nodegroups));
