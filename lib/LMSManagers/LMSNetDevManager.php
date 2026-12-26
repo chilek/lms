@@ -925,7 +925,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 				LEFT JOIN location_boroughs lb  ON lb.id = lc.boroughid
 				LEFT JOIN location_districts ld ON ld.id = lb.districtid
 				LEFT JOIN location_states ls    ON ls.id = ld.stateid
-				LEFT JOIN customers cu ON cu.id = d.ownerid '
+				LEFT JOIN customerview cu ON cu.id = d.ownerid '
                 . (!empty($where) ? ' WHERE ' . implode(' AND ', $where) : ''));
         }
 
@@ -970,7 +970,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 				LEFT JOIN location_boroughs lb  ON lb.id = lc.boroughid
 				LEFT JOIN location_districts ld ON ld.id = lb.districtid
 				LEFT JOIN location_states ls    ON ls.id = ld.stateid
-				LEFT JOIN customers cu ON cu.id = d.ownerid '
+				LEFT JOIN customerview cu ON cu.id = d.ownerid '
                 . (!empty($where) ? ' WHERE ' . implode(' AND ', $where) : '')
                 . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
                 . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
@@ -1274,7 +1274,9 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
         if (!empty($result['ownerid'])) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            if ($customer_manager->checkUserCustomerPermission($result['ownerid'])) {
+                $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            }
         }
 
         return $result;

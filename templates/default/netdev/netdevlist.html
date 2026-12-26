@@ -183,7 +183,7 @@
 					</div>
 				{/if}
 			{/if}
-			{if $netdev.ownerid}
+			{if $netdev.ownerid && !empty($netdev.customername)}
 				<div>{button type="link" icon="customer" label=$netdev.customername href="?m=customerinfo&id={$netdev.ownerid}"}</div>
 			{/if}
 		</TD>

@@ -58,7 +58,7 @@
 										</td>
 									</tr>
 								{/if}
-								{if !empty($netdev.ownerid)}
+								{if !empty($netdev.ownerid) && !empty($netdev.owner)}
 									<tr>
 										<td>
 											{icon name="customer"}
