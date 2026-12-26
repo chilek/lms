@@ -317,7 +317,7 @@ switch ($action) {
                 0,
                 substr($sellerBankAccount, preg_match('/^[a-z]{2}/i', $sellerBankAccount) ? 4 : 2, 8),
                 //'"' .  . '"',
-                '"' . ($splitPayment
+                '"' . str_replace('"', '""', $splitPayment
                     ? '/VAT/' . str_replace('.', ',', sprintf('%.2f', round($invoice['vat_amount'], 2))) . '/IDC/' . $invoice['seller_ten']
                         . '/INV/' . $splitPaymentInvoiceNumber
                         . '/TXT/' . mb_substr($invoice['invoice_number'], 0, 33)
