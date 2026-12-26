@@ -303,7 +303,7 @@
 <script>
 	$('.delete-node').click(function() {
 		var name = $(this).closest('tr').attr('data-name');
-		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", name), this).done(function() {
+		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", escapeHtml(name)), this).done(function() {
 			location.href = $(this).attr('href');
 		});
 		return false;

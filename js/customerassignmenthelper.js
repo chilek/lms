@@ -442,17 +442,17 @@ function CustomerAssignmentHelper(options) {
 						options = '';
 						$.each(data.nodes, function(key, node) {
 							var location = String(node.location);
-							location = node.teryt == '1' ? $t('$a (TERYT)', location) : location;
+							location = escapeHtml(node.teryt == '1' ? $t('$a (TERYT)', location) : location);
 							var nodeid = String(node.id).lpad('0', 4);
 							options += '<option value="' + node.id + '"' +
 								(("snodes" in selected) && (schemaid in selected.snodes) && (label in selected.snodes[schemaid]) &&
 								(selected.snodes[schemaid][label].indexOf(node.id) > -1) ? ' selected' : '') +
 								' data-tariffaccess="' + node.authtype + '"' +
 								' data-location="' + location + '"' +
-								' data-html-content="<strong>' + node.name + '</strong>' +
-								' (' + nodeid + ')' + (location.length ? ' / ' + location : '') + '"';
+								' data-html-content="<strong>' + escapeHtml(escapeHtml(node.name)) + '</strong>' +
+								' (' + nodeid + ')' + (location.length ? ' / ' + escapeHtml(location) : '') + '"';
 							options += '>';
-							options += node.name + ' (' + nodeid + ')' +
+							options += escapeHtml(node.name) + ' (' + nodeid + ')' +
 								(location.length ? ' / ' + location : '');
 							options += '</option>';
 						});
@@ -470,17 +470,17 @@ function CustomerAssignmentHelper(options) {
 						options = '';
 						$.each(data.netdevnodes, function(key, node) {
 							var location = String(node.location);
-							location = node.teryt == '1' ? $t('$a (TERYT)', location) : location;
+							location = escapeHtml(node.teryt == '1' ? $t('$a (TERYT)', location) : location);
 							var nodeid = String(node.id).lpad('0', 4);
 							options += '<option value="' + node.id + '"' +
 								(("snodes" in selected) && (schemaid in selected.snodes) && (label in selected.snodes[schemaid]) &&
 								(selected.snodes[schemaid][label].indexOf(node.id) > -1) ? ' selected' : '') +
 								' data-tariffaccess="' + node.authtype + '"' +
 								' data-location="' + location + '"' +
-								' data-html-content="<strong>' + node.name + '</strong>' +
-								' (' + nodeid + ')' + ' / ' + node.netdev_name + (location.length ? ' / ' + location : '') + '"';
+								' data-html-content="<strong>' + escapeHtml(escapeHtml(node.name)) + '</strong>' +
+								' (' + nodeid + ')' + ' / ' + escapeHtml(escapeHtml(String(node.netdev_name))) + (location.length ? ' / ' + escapeHtml(location) : '') + '"';
 							options += '>';
-							options += node.name + ' (' + nodeid + ')' +
+							options += escapeHtml(node.name) + ' (' + nodeid + ')' +
 								(location.length ? ' / ' + location : '');
 							options += '</option>';
 						});
@@ -498,16 +498,16 @@ function CustomerAssignmentHelper(options) {
 						options = '';
 						$.each(data.voipaccounts, function(key, account) {
 							var location = String(account.location);
-							location = account.teryt == '1' ? $t('$a (TERYT)', location) : location;
+							location = escapeHtml(account.teryt == '1' ? $t('$a (TERYT)', location) : location);
 							$.each(account.phones, function(key, phone) {
 								options += '<option value="' + phone.id + '"' +
 									(("sphones" in selected) && (schemaid in selected.sphones) && (label in selected.sphones[schemaid]) &&
 									(selected.sphones[schemaid][label].indexOf(phone.id) > -1) ? ' selected' : '') +
 									' data-location="' + location + '"' +
-									' data-html-content="<strong>' + phone.phone + '</strong>' +
-									' / ' + account.login + (location.length ? ' / ' + location : '') + '"';
+									' data-html-content="<strong>' + escapeHtml(escapeHtml(phone.phone)) + '</strong>' +
+									' / ' + escapeHtml(escapeHtml(account.login)) + (location.length ? ' / ' + escapeHtml(location) : '') + '"';
 								options += '>';
-								options += phone.phone + ' / ' + account.login + (location.length ? ' / ' + location : '');
+								options += escapeHtml(phone.phone) + ' / ' + escapeHtml(account.login) + (location.length ? ' / ' + location : '');
 								options += '</option>';
 							});
 						});
@@ -531,12 +531,12 @@ function CustomerAssignmentHelper(options) {
 				if (data['with-end-points']) {
 					options += '<optgroup label="' + $t("with end-points") + '">';
 					$.each(data['with-end-points'], function(key, value) {
-						var location = value.teryt == '1' ? $t('$a (TERYT)', value.location) : value.location;
-						options += '<option value="' + location + '"' +
+						var location = String(value.teryt == '1' ? $t('$a (TERYT)', value.location) : value.location);
+						options += '<option value="' + escapeHtml(location) + '"' +
 							' data-address-id="' + value.id + '"' +
 							(("location" in selected) && selected.location == location || ("default_address" in value) ? ' selected' : '') +
 							' data-icon="' + location_type_icons[value.location_type] + '">' +
-							location + '</option>';
+							escapeHtml(location) + '</option>';
 						location_count++;
 					});
 					options += '</optgroup>';
@@ -544,12 +544,12 @@ function CustomerAssignmentHelper(options) {
 				if (data['without-end-points']) {
 					options += '<optgroup label="' + $t("without end-points") + '">';
 					$.each(data['without-end-points'], function(key, value) {
-						var location = value.teryt == '1' ? $t('$a (TERYT)', value.location) : value.location;
-						options += '<option value="' + location + '"' +
+						var location = String(value.teryt == '1' ? $t('$a (TERYT)', value.location) : value.location);
+						options += '<option value="' + escapeHtml(location) + '"' +
 							' data-address-id="' + value.id + '"' +
 							(("location" in selected) && selected.location == location || ("default_address" in value) ? ' selected' : '') +
 							' data-icon="' + location_type_icons[value.location_type] + '">' +
-							location + '</option>';
+							escapeHtml(location) + '</option>';
 						location_count++;
 					});
 					options += '</optgroup>';

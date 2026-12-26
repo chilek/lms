@@ -435,7 +435,7 @@ function initAdvancedSelectsTest(selector) {
 						termText = optionText.replace(
 							reg,
 							function (optionText) {
-								return "<em>" + optionText + "</em>";
+								return "\u0001" + optionText + "\u0002";
 							}
 						);
 					} else {
@@ -455,7 +455,7 @@ function initAdvancedSelectsTest(selector) {
 						(option.is("[data-icon]") ?
 								'<i class="' + option.attr('data-icon') + '"></i>&nbsp'
 								: ''
-						) + termText + '</span>');
+						) + escapeHtml(termText).replace(/\u0001/g, '<em>').replace(/\u0002/g, '</em>') + '</span>');
 				},
 				templateSelection: function(state) {
 					if (!state.id) {
@@ -473,12 +473,12 @@ function initAdvancedSelectsTest(selector) {
 					}
 					return $(
 						'<span'  + (classes.length ? ' class="' + classes.join(' ') + '"' : '') + '>' +
-						($(that).is('.show-group-labels') && parent.is('optgroup') ? '<strong>' + parent.attr('label') + ':</strong> ' : '') +
+						($(that).is('.show-group-labels') && parent.is('optgroup') ? '<strong>' + escapeHtml(String(parent.attr('label'))) + ':</strong> ' : '') +
 						(option.is("[data-icon]") ?
 								'<i class="' + option.attr('data-icon') + '"></i>&nbsp'
 								: ''
 						) +
-						state.text + '</span>'
+						escapeHtml(state.text) + '</span>'
 					);
 				}
 			},
@@ -622,7 +622,7 @@ function setAddressList(selector, address_list, preselection) {
 		html += '<option value="' + this.address_id + '" data-icon="' + icon + '"' +
 			' data-territ="' + this.teryt + '"' +
 			(preselection && this.hasOwnProperty('default_address') ? ' selected' : '') + '>' +
-			this.location + '</option>';
+			escapeHtml(String(this.location)) + '</option>';
 	});
 
 	select.html(html);
@@ -748,6 +748,8 @@ function init_datatables(selector) {
 							var value = $($('td', row)[key]).attr('data-search');
 							if (value === undefined) {
 								value = $($('td', row)[key]).html().trim();
+							} else {
+								value = escapeHtml(value);
 							}
 							if (!value.length || selectValues.indexOf(value) > -1)
 								return;
@@ -1977,6 +1979,25 @@ $(function() {
 		}
 	});
 
+	function sanitizeTooltip(html) {
+		var body = new DOMParser().parseFromString(html, 'text/html').body;
+		var allowedTags = ['b', 'br', 'div', 'em', 'hr', 'i', 'li', 'ol', 'p', 'pre', 'small', 'span', 'strong', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'u', 'ul'];
+
+		$.each($.makeArray(body.querySelectorAll('*')), function(idx, elem) {
+			if (allowedTags.indexOf(elem.localName) == -1) {
+				$(elem).replaceWith(document.createTextNode(elem.textContent));
+				return;
+			}
+			$.each($.makeArray(elem.attributes), function(attributeIdx, attribute) {
+				if (attribute.name != 'class') {
+					elem.removeAttribute(attribute.name);
+				}
+			});
+		});
+
+		return body.innerHTML;
+	}
+
 	if (tooltipsEnabled) {
 		$(document).on('mouseenter', '[title]:not(.lms-ui-hint-rollover,.lms-ui-hint-toggle)', function () {
 			var that = this;
@@ -2008,7 +2029,7 @@ $(function() {
 			$(this).attr('data-tooltip', title).removeAttr('title');
 			$(this).tooltip({
 				items: '[data-tooltip]',
-				content: title,
+				content: sanitizeTooltip(title),
 				show: false,
 				hide: false,
 				track: true,

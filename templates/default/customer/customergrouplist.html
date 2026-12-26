@@ -73,7 +73,7 @@
 	<script>
 		$('.delete-group').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove group '$a'?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove group '$a'?", escapeHtml(name)), this).done(function() {
 				location.href = '?m=customergroupdel&id=' + $(this).attr('data-customer-group-id');
 			});
 			return false;

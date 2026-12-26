@@ -197,22 +197,22 @@ switch ($mode) {
                     } else if ((empty($properties) || isset($properties['location_address'])) && preg_match('~' . $regexSearch . '~i', $row['location_address'])) {
                         $description = trans('Address:') . ' ' . htmlspecialchars($row['location_address']);
                     } else if ((empty($properties) || isset($properties['email'])) && preg_match('~' . $regexSearch . '~i', $row['email'])) {
-                        $description = trans('E-mail:') . ' ' . $row['email'];
+                        $description = trans('E-mail:') . ' ' . htmlspecialchars($row['email']);
                     } else if ((empty($properties) || isset($properties['bankaccount']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['bankaccount']))) {
                         $description = trans('Alternative bank account:') . ' ' . format_bankaccount($row['bankaccount']);
                     } else if ((empty($properties) || isset($properties['ten']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['ten']))) {
-                        $description = trans('TEN:') . ' ' . $row['ten'];
+                        $description = trans('TEN:') . ' ' . htmlspecialchars($row['ten']);
                     } else if ((empty($properties) || isset($properties['ssn']))
                         && preg_match('~' . preg_quote(preg_replace('/[\- ]/', '', $search), '~') . '~i', preg_replace('/[\- ]/', '', $row['ssn']))) {
-                        $description = trans('SSN:') . ' ' . $row['ssn'];
+                        $description = trans('SSN:') . ' ' . htmlspecialchars($row['ssn']);
                     } else if ((empty($properties) || isset($properties['additional-info'])) && preg_match('~' . $regexSearch . '~i', $row['info'])) {
-                        $description = trans('Additional information:') . ' ' . $row['info'];
+                        $description = trans('Additional information:') . ' ' . htmlspecialchars($row['info']);
                     } else if ((empty($properties) || isset($properties['notes'])) && preg_match('~' . $regexSearch . '~i', $row['notes'])) {
-                        $description = trans('Notes:') . ' ' . $row['notes'];
+                        $description = trans('Notes:') . ' ' . htmlspecialchars($row['notes']);
                     } else if ((empty($properties) || isset($properties['documentmemo'])) && preg_match('~' . $regexSearch . '~i', $row['documentmemo'])) {
-                        $description = trans('Document memo:') . ' ' . $row['documentmemo'];
+                        $description = trans('Document memo:') . ' ' . htmlspecialchars($row['documentmemo']);
                     }
 
                     $result[$row['id']] = array_merge(
@@ -355,11 +355,11 @@ switch ($mode) {
                     $action = '?m=customerinfo&id=' . $row['id'];
 
                     if ((empty($properties) || isset($properties['default'])) && empty($row['serviceprovidername'])) {
-                        $description = trans('default:') . ' ' . $row['extid'];
+                        $description = trans('default:') . ' ' . htmlspecialchars($row['extid']);
                     } elseif (!empty($row['serviceprovidername']) && (empty($properties) || isset($properties[$row['serviceprovidername']]))) {
                         foreach ($serviceproviders as $serviceprovider) {
                             if (empty($properties) || isset($properties[$serviceprovider['name']])) {
-                                $description = $serviceprovider['name'] . ': ' . $row['extid'];
+                                $description = htmlspecialchars($serviceprovider['name']) . ': ' . htmlspecialchars($row['extid']);
                                 break;
                             }
                         }
@@ -1062,7 +1062,7 @@ switch ($mode) {
                     if ((empty($properties) || isset($properties['id'])) && preg_match('~^' . $regexSearch . '$~i', $row['id'])) {
                         $description = trans('Id:') . ' ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
-                        $description = trans('Network name:') . ' ' . $row['name'];
+                        $description = trans('Network name:') . ' ' . htmlspecialchars($row['name']);
                     } else if ((empty($properties) || isset($properties['address'])) && preg_match('~' . $regexSearch . '~i', $row['address'])) {
                         $description = trans('Network address:') . ' ' . $row['address'];
                     }

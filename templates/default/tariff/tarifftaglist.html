@@ -64,7 +64,7 @@
     <script>
         $('.delete-tarifftag').click(function() {
             var name = $(this).closest('tr').attr('data-name');
-            confirmDialog($t("Are you sure, you want to remove tag '$a'?", name), this).done(function() {
+            confirmDialog($t("Are you sure, you want to remove tag '$a'?", escapeHtml(name)), this).done(function() {
                 location.href = $(this).attr('href');
             });
             return false;

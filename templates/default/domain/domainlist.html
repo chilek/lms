@@ -128,7 +128,7 @@
 	<script>
 		$('.delete-domain').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete domain: '$a' and all accounts/aliases in that domain?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete domain: '$a' and all accounts/aliases in that domain?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

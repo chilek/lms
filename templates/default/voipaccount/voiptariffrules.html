@@ -285,7 +285,7 @@
             return 0;
         }
 
-        confirmDialog($t("Are you sure that you want remove tariff rule '$a'?", rule_list.find(':selected').text()), $('#tariff-rule-delete')).done(function() {
+        confirmDialog($t("Are you sure that you want remove tariff rule '$a'?", escapeHtml(rule_list.find(':selected').text())), $('#tariff-rule-delete')).done(function() {
             window.location.href = "?m=voiptariffrules&id=" + rule_list.val() + "&action=delete";
         });
         return 0;

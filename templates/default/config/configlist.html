@@ -349,7 +349,7 @@ $(function() {
 
 	$('.delete-config').click(function() {
 		var name = $(this).closest('tr').attr('data-name');
-		confirmDialog($t("Are you sure, you want to delete option \'$a\' from database?\n\nIf option has related options this action will remove all of them.", name), this).done(function() {
+		confirmDialog($t("Are you sure, you want to delete option \'$a\' from database?\n\nIf option has related options this action will remove all of them.", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 		return false;

@@ -110,7 +110,7 @@
 	$(function() {
 		$('.delete-invproject').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove investment project '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove investment project '$a'?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('data-href');
 			});
 			return false;

@@ -716,7 +716,7 @@
 
 		$('#delete-rtqueue').click(function() {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('data-href');
 			});
 			return false;

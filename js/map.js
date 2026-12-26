@@ -208,6 +208,16 @@ function netdevmap_updater() {
 		var devices = data.devices;
 		var nodes = data.nodes;
 
+		[devices, nodes].forEach(function(items) {
+			$.each(items || [], function(key, item) {
+				['name', 'location', 'url', 'comment'].forEach(function(property) {
+					if (item[property]) {
+						item[property] = escapeHtml(item[property]);
+					}
+				});
+			});
+		});
+
 		var devicelayer = map.getLayersByName(devicesLbl)[0];
 		for (i in devices)
 		{
@@ -1137,7 +1147,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 								content += $t('Link type:') + ' <strong>' + features[i].data.typename + '</strong>' +
 									(features[i].data.technologyname.length ? '<br>' + $t('Link technology:') + ' <strong>' + features[i].data.technologyname + '</strong>' : '') +
 									'<br>' + $t('Link speed:') + ' <strong>' + features[i].data.speedname + '</strong>' +
-									(foreignEntity ? '<br>' + $t('Foreign entity:') + ' <strong>' + foreignEntity.name + (foreignEntity.type ? ', ' + $t('TEN') + ' ' + foreignEntity.id : '') + '</strong>' : '');
+									(foreignEntity ? '<br>' + $t('Foreign entity:') + ' <strong>' + escapeHtml(foreignEntity.name) + (foreignEntity.type ? ', ' + $t('TEN') + ' ' + foreignEntity.id : '') + '</strong>' : '');
 								popupRequired = true;
 							}
 						}

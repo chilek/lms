@@ -235,14 +235,14 @@
 		});
 		$('.delete-alias').click(function() {
 			var aliasname = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete alias: '$a'?", aliasname), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete alias: '$a'?", escapeHtml(aliasname)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;
 		});
 		$('.delete-alias-bind').click(function() {
 			var aliasbindname = $(this).closest('tr').attr('data-bindname');
-			confirmDialog($t("Are you sure, you want to delete assignment with alias: '$a'?", aliasbindname), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete assignment with alias: '$a'?", escapeHtml(aliasbindname)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

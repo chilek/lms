@@ -1036,7 +1036,7 @@
 
 		$('#add-instantpayment').click(function() {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to make instant payment for customer '$a'?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to make instant payment for customer '$a'?", escapeHtml(name)), this).done(function () {
 				$('#instantpayment').submit();
 			});
 		});
@@ -1051,7 +1051,7 @@
 					$('.customer-sensitive-data[data-type]').each(function() {
 						var type = $(this).attr('data-type');
 						if (data.hasOwnProperty(type)) {
-							$(this).html(data[type]);
+							$(this).text(data[type]);
 						}
 					});
 					$('.lms-ui-button-clipboard[data-type],#check-ssn-button').show();

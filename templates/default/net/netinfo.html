@@ -546,7 +546,7 @@
 			if (assigned) {
 				alertDialog($t("Network has assigned IP addresses!"), this);
 			} else {
-				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", name), this).done(function () {
+				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", escapeHtml(name)), this).done(function () {
 					location.href = $(this).attr('data-href');
 				});
 			}
@@ -564,7 +564,7 @@
 		$('#change-net').click(function() {
 			var fromname = $(this).attr('data-name');
 			var toname = $("select[name='mapto'] option:selected").text();
-			confirmDialog($t("Are you sure, you want to change network '$a' to network '$b'?", fromname, toname), this).done(function () {
+			confirmDialog($t("Are you sure, you want to change network '$a' to network '$b'?", escapeHtml(fromname), escapeHtml(toname)), this).done(function () {
 				document.remap.submit();
 			});
 			return false;

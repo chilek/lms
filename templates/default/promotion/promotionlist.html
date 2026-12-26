@@ -112,7 +112,7 @@
 	<script>
 		$('.delete-promotion').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove promotion '$a'?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove promotion '$a'?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

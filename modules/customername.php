@@ -40,7 +40,7 @@ foreach ($ids as $id) {
     }
     $customername = $LMS->GetCustomerName($id);
     if (!empty($customername)) {
-        $customernames[$id] = $customername;
+        $customernames[$id] = htmlspecialchars($customername);
     }
 }
 header('Content-Type: application/json');

@@ -560,7 +560,7 @@ class LMSSmartyPlugins
               <td>' . trans('Name') . '</td>
               <td>
                   <input type="text"   value="' . (!empty($params['location_name']) ? htmlspecialchars($params['location_name']) : '' ) . '" name="' . $input_name_location . '" size="' . self::LOCATION_BOX_INPUT_SIZE . '" data-address="location-name">
-                  <input type="hidden" value="' . ($params['location'] ?? '') . '" name="' . $input_name . '" data-address="location">
+                  <input type="hidden" value="' . htmlspecialchars($params['location'] ?? '') . '" name="' . $input_name . '" data-address="location">
               </td>
           </tr>';
 

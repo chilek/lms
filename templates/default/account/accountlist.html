@@ -165,7 +165,7 @@
 	<script>
 		$('.delete-account').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to delete account '$a' and all assigned to them aliases?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to delete account '$a' and all assigned to them aliases?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;
