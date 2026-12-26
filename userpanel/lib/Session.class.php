@@ -167,6 +167,7 @@ class Session
             $customers = $this->db->GetAll(
                 'SELECT
                     c.id,
+                    cc.contact,
                     e.extid,
                     d.userpanel_url
                 FROM customers c
@@ -260,9 +261,9 @@ class Session
             );
             if ($remindform['type'] == 1) {
                 $LMS->SendMail(
-                    $remindform['email'],
+                    $customer['contact'],
                     array('From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
-                        'To' => '<' . $remindform['email'] . '>',
+                        'To' => '<' . $customer['contact'] . '>',
                         'Subject' => $subject),
                     $body
                 );
@@ -434,6 +435,7 @@ class Session
                                 if (isset($_COOKIE['USID'])) {
                                     $this->_restoreSession();
                                     if ($this->id != $authdata['id']) {
+                                        $this->islogged = false;
                                         $this->_destroySession();
                                         if (empty($this->error)) {
                                             $this->error = trans('Access denied!');
