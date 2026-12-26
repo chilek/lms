@@ -97,14 +97,20 @@
 						{if $layout.module == 'eventedit' || (empty($event.ticketid) && empty($event.customerid))}
 							{$customer_selector='[name=&quot;event[custid]&quot;]'}
 							{$address_selector='[name=&quot;event[address_id]&quot;]'}
-							{customerlist form="event" customers=$customerlist selected=$event.customerid version=2
+							{$selectedCustomerId = ''}
+							{if !empty($customerAccessible)}
+								{$selectedCustomerId = $event.customerid}
+							{/if}
+							{customerlist form="event" customers=$customerlist selected=$selectedCustomerId version=2
 								selectname="event[customerid]" inputname="event[custid]" customOnChange="change_customer('{$customer_selector}', '{$address_selector}');"}
 						{else}
 							{if !empty($event.customerid)}
 								{if !empty($event.customername)}
 									{$event.customername|escape} ({$event.customerid})
 								{/if}
-								<input type="hidden" name="event[custid]" value="{$event.customerid}">
+								{if !empty($customerAccessible)}
+									<input type="hidden" name="event[custid]" value="{$event.customerid}">
+								{/if}
 							{else}
 								{trans("Request not assigned to any customer.")}
 							{/if}

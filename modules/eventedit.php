@@ -118,6 +118,8 @@ unset($netdevices['total'], $netdevices['order'], $netdevices['direction']);
 if (isset($_POST['event'])) {
     $currentTicketId = $event['ticketid'] ?? null;
     $currentCustomerId = $event['customerid'] ?? null;
+    $currentAddressId = $event['address_id'] ?? null;
+    $currentNodeId = $event['nodeid'] ?? null;
     $event = $_POST['event'];
     $event['id'] = $id;
 
@@ -205,7 +207,17 @@ if (isset($_POST['event'])) {
     }
 
     if (!isset($event['customerid'])) {
-        $event['customerid'] = $event['custid'];
+        $event['customerid'] = $event['custid'] ?? null;
+    }
+
+    if (empty($event['custid']) && !empty($currentCustomerId) && !$LMS->checkUserCustomerPermission($currentCustomerId)) {
+        $event['custid'] = $event['customerid'] = $currentCustomerId;
+        if (empty($event['address_id'])) {
+            $event['address_id'] = $currentAddressId;
+        }
+        if (empty($event['nodeid'])) {
+            $event['nodeid'] = $currentNodeId;
+        }
     }
 
     if (isset($event['helpdesk'])) {
@@ -280,7 +292,10 @@ $layout['pagetitle'] = trans('Event Edit');
 $usergroups = $LMS->UsergroupGetList();
 unset($usergroups['total'], $usergroups['totalcount']);
 
-if (isset($event['customerid']) && intval($event['customerid'])) {
+$customerAccessible = empty($event['customerid']) || $LMS->checkUserCustomerPermission($event['customerid']);
+$SMARTY->assign('customerAccessible', $customerAccessible);
+
+if (isset($event['customerid']) && intval($event['customerid']) && $customerAccessible) {
     $addresses = $LMS->getCustomerAddresses($event['customerid']);
     $address_id = $LMS->determineDefaultCustomerAddress($addresses);
     if (isset($event['address_id']) && intval($event['address_id']) > 0) {
