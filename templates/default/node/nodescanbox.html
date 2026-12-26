@@ -11,13 +11,13 @@
 	{cycle values="light,lucid" print=false}
 	{section name=n loop=$nodes}
 	<TR class="highlight {cycle}"  >
-		<TD WIDTH="99%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
-			<IMG SRC="img/node.gif" ALT=""> <B>{$nodes[n].name}</B>
+		<TD WIDTH="99%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name|escape:"javascript"|escape:"url"}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
+			<IMG SRC="img/node.gif" ALT=""> <B>{$nodes[n].name|escape}</B>
 		</TD>
-		<TD WIDTH="1%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
+		<TD WIDTH="1%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name|escape:"javascript"|escape:"url"}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
 			{$nodes[n].ipaddr}
 		</TD>
-		<TD WIDTH="1%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
+		<TD WIDTH="1%" onClick="return self.location.href='?m=nodeadd&preip={$nodes[n].ipaddr}&premac={$nodes[n].mac}&prename={$nodes[n].name|escape:"javascript"|escape:"url"}{if $customerinfo}&ownerid={$customerinfo.id}{/if}';">
 			{$nodes[n].mac}
 		</TD>
 	</TR>
