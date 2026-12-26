@@ -29,6 +29,15 @@
 // *******************************************************************
 
 header('Cache-Control: private, no-store');
+header('Referrer-Policy: same-origin');
+
+// Preserve the cache policy even when a document backend sets its own headers.
+header_register_callback(function () {
+    header('Cache-Control: private, no-store');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-Content-Type-Options: nosniff');
+});
 
 if (!isset($_SERVER['HTTP_HOST'])) {
     $_SERVER['HTTP_HOST'] = '';
