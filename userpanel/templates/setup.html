@@ -66,7 +66,7 @@
                 </label>
             </td>
             <td>
-                <input type="text" size="50" name="page_header" id="page_header" value="{$page_header}" form="general-settings-form">
+                <input type="text" size="50" name="page_header" id="page_header" value="{$page_header|escape}" form="general-settings-form">
             </td>
         </tr>
         <tr>
@@ -76,7 +76,7 @@
                 </label>
             </td>
             <td>
-                <input type="text" size="50" name="company_logo" id="company_logo" value="{$company_logo}"
+                <input type="text" size="50" name="company_logo" id="company_logo" value="{$company_logo|escape}"
                     placeholder="{trans("Enter path to your company logo")}" form="general-settings-form">
             </td>
         </tr>
@@ -87,7 +87,7 @@
                 </label>
             </td>
             <td>
-                <input type="text" size="50" name="shortcut_icon" id="shortcut_icon" value="{$shortcut_icon}" form="general-settings-form"
+                <input type="text" size="50" name="shortcut_icon" id="shortcut_icon" value="{$shortcut_icon|escape}" form="general-settings-form"
                     placeholder="{trans("Web browser icon")}" title="{trans("Enter full or relative URL address of web browser icon")}">
             </td>
         </tr>
@@ -110,7 +110,7 @@
                 </label>
             </td>
             <td>
-                <input type="text" size="50" name="extra_style" id="extra_style" value="{$extra_style}" form="general-settings-form"
+                <input type="text" size="50" name="extra_style" id="extra_style" value="{$extra_style|escape}" form="general-settings-form"
                     placeholder="{trans("Enter full or relative URL address of extra style sheet file")}">
             </td>
         </tr>
@@ -171,7 +171,7 @@
             </td>
             <td>
                 <input type="text" size="50" name="reminder_mail_sender" id="reminder_mail_sender" form="general-settings-form"
-                    value="{$reminder_mail_sender}" {tip text="Enter reminder mail sender" }>
+                    value="{$reminder_mail_sender|escape}" {tip text="Enter reminder mail sender" }>
             </td>
         </tr>
         <tr class="mail-credential-reminders">
@@ -182,7 +182,7 @@
             </td>
             <td>
                 <input type="text" size="50" name="reminder_mail_subject" id="reminder_mail_subject" form="general-settings-form"
-                    value="{$reminder_mail_subject}" {tip text="Enter reminder mail subject" }>
+                    value="{$reminder_mail_subject|escape}" {tip text="Enter reminder mail subject" }>
             </td>
         </tr>
         <tr class="mail-credential-reminders">
@@ -194,7 +194,7 @@
             <td>
                 <div class="lms-ui-cell-flex">
                     <textarea name="reminder_mail_body" id="reminder_mail_body" cols="60" rows="7" {tip text="Enter reminder mail body" }
-                        form="general-settings-form">{$reminder_mail_body}</textarea>
+                        form="general-settings-form">{$reminder_mail_body|escape}</textarea>
                     {hint mode="toggle" text=$reminder_hint}
                 </div>
             </td>
@@ -219,7 +219,7 @@
             <td>
                 <div class="lms-ui-cell-flex">
                     <textarea name="reminder_sms_body" id="reminder_sms_body" cols="60" rows="7" {tip text="Enter reminder sms body" }
-                        form="general-settings-form">{$reminder_sms_body}</textarea>
+                        form="general-settings-form">{$reminder_sms_body|escape}</textarea>
                     {hint mode="toggle" text=$reminder_hint}
                 </div>
             </td>
@@ -389,7 +389,7 @@
             </td>
             <td>
                 <input type="text" size="50" name="google_recaptcha_sitekey" id="google_recaptcha_sitekey"
-                    form="general-settings-form" value="{$google_recaptcha_sitekey}" {tip text="Enter Google reCAPTCHA site key"}>
+                    form="general-settings-form" value="{$google_recaptcha_sitekey|escape}" {tip text="Enter Google reCAPTCHA site key"}>
             </td>
         </tr>
         <tr>
@@ -400,7 +400,7 @@
             </td>
             <td>
                 <input type="text" size="50" name="google_recaptcha_secret" id="google_recaptcha_secret"
-                    form="general-settings-form" value="{$google_recaptcha_secret}" {tip text="Enter Google reCAPTCHA secret"}>
+                    form="general-settings-form" value="{$google_recaptcha_secret|escape}" {tip text="Enter Google reCAPTCHA secret"}>
             </td>
         </tr>
 

@@ -10,14 +10,14 @@
 <TR class="light">
 <TD width="100%" class="fall">
 <form name="helpcenter" action="?m=userpanel&module=help&f=postedit" method="post">
-<input name="id" value="{$solution.id}" type="hidden">
+<input name="id" value="{$solution.id|escape}" type="hidden">
 <TABLE WIDTH="100%">
 <TR>
 <TD WIDTH="1%" NOWRAP>
 {trans("Title:")}
 </TD>
 <TD WIDTH="99%" NOWRAP>
-<input name="title" value="{$solution.title}" style="width:99%" {tip text="Enter title" trigger="title" bold=1}><br/>
+<input name="title" value="{$solution.title|escape}" style="width:99%" {tip text="Enter title" trigger="title" bold=1}><br/>
 </TD>
 </TR>
 <TR>
@@ -25,7 +25,7 @@
 {trans("Body:")}
 </TD>
 <TD WIDTH="99%" NOWRAP>
-<textarea name="body" style="width:99%" {tip class="lms-ui-wysiwyg-editor" text="Enter body" trigger="body"}>{$solution.body}</textarea>
+<textarea name="body" style="width:99%" {tip class="lms-ui-wysiwyg-editor" text="Enter body" trigger="body"}>{$solution.body|escape}</textarea>
 </TR>
 </TABLE>
 </form>

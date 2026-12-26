@@ -132,8 +132,8 @@
 				{section name=i loop=$billings start=(($pagination->getCurrentPage()-1)*$pagination->getItemsPerPage()) max=$pagination->getItemsPerPage()}
 					<TR>
 						<TD>{$billings[i].begintime|date_format:"Y-m-d H:i:s"}</TD>
-						<TD>{$billings[i].caller}</TD>
-						<TD>{$billings[i].callee}</TD>
+						<TD>{$billings[i].caller|escape}</TD>
+						<TD>{$billings[i].callee|escape}</TD>
 						<td>
 							{if $billings[i].type == $smarty.const.BILLING_RECORD_TYPE_VOICE_CALL}
 								{$billings[i].totaltime|duration_format}

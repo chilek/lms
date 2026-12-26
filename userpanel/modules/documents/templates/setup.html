@@ -99,7 +99,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_notification_mail_dsn_address]"
 													id="document_notification_mail_dsn_address"
-													value="{$moduleconfig.document_notification_mail_dsn_address}"
+													value="{$moduleconfig.document_notification_mail_dsn_address|escape}"
 													{tip text="Enter document notification mail DSN (Delivery Status Notification) address"}>
 											</td>
 										</tr>
@@ -113,7 +113,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_notification_mail_mdn_address]"
 													id="document_notification_mail_mdn_address"
-													value="{$moduleconfig.document_notification_mail_mdn_address}"
+													value="{$moduleconfig.document_notification_mail_mdn_address|escape}"
 													{tip text="Enter document notification mail MDN (Message Delivery Notification) address"}>
 											</td>
 										</tr>
@@ -127,7 +127,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_notification_mail_sender_name]"
 													id="document_notification_mail_sender_name"
-													value="{$moduleconfig.document_notification_mail_sender_name}"
+													value="{$moduleconfig.document_notification_mail_sender_name|escape}"
 													{tip text="Enter document notification mail sender name"}>
 											</td>
 										</tr>
@@ -141,7 +141,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_notification_mail_sender_address]"
 													id="document_notification_mail_sender_address"
-													value="{$moduleconfig.document_notification_mail_sender_address}"
+													value="{$moduleconfig.document_notification_mail_sender_address|escape}"
 													{tip text="Enter document notification mail sender name"}>
 											</td>
 										</tr>
@@ -155,7 +155,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_notification_mail_reply_address]"
 													id="document_notification_mail_reply_address"
-													value="{$moduleconfig.document_notification_mail_reply_address}"
+													value="{$moduleconfig.document_notification_mail_reply_address|escape}"
 													{tip text="Enter document notification mail reply address"}>
 											</td>
 										</tr>
@@ -194,7 +194,7 @@
 													<input type="text" size="50"
 														name="moduleconfig[new_document_customer_notification_mail_subject]"
 														id="new_document_customer_notification_mail_subject"
-														value="{$moduleconfig.new_document_customer_notification_mail_subject}"
+														value="{$moduleconfig.new_document_customer_notification_mail_subject|escape}"
 														{tip text="Enter new document customer notification mail subject"}>
 													{hint mode="toggle" content=$hint}
 												</div>
@@ -213,7 +213,7 @@
 														class="lms-ui-wysiwyg-editor"
 														data-wysiwyg="{if $moduleconfig.new_document_customer_notification_mail_format == 'html'}true{else}false{/if}"
 														cols="60" rows="7" {tip text="Enter new document customer notification mail body"}
-													>{$moduleconfig.new_document_customer_notification_mail_body}</textarea>
+													>{$moduleconfig.new_document_customer_notification_mail_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -229,7 +229,7 @@
 													<textarea name="moduleconfig[new_document_customer_notification_sms_body]"
 														id="new_document_customer_notification_sms_body"
 														cols="60" rows="7" {tip text="Enter new document customer notification sms body"}
-													>{$moduleconfig.new_document_customer_notification_sms_body}</textarea>
+													>{$moduleconfig.new_document_customer_notification_sms_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -271,7 +271,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[signed_document_scan_operator_notification_mail_recipient]"
 													id="signed_document_scan_operator_notification_mail_recipient"
-													value="{$moduleconfig.signed_document_scan_operator_notification_mail_recipient}"
+													value="{$moduleconfig.signed_document_scan_operator_notification_mail_recipient|escape}"
 													{tip text="Enter signed document scan operator notification mail recipients separated by commas"}>
 												{hint mode="toggle" content=$recipient_hint}
 											</td>
@@ -287,7 +287,7 @@
 													<input type="text" size="50"
 														name="moduleconfig[signed_document_scan_operator_notification_mail_subject]"
 														id="signed_document_scan_operator_notification_mail_subject"
-														value="{$moduleconfig.signed_document_scan_operator_notification_mail_subject}"
+														value="{$moduleconfig.signed_document_scan_operator_notification_mail_subject|escape}"
 														{tip text="Enter signed document scan operator notification mail subject"}>
 													{hint mode="toggle" content=$hint}
 												</div>
@@ -306,7 +306,7 @@
 														class="lms-ui-wysiwyg-editor"
 														data-wysiwyg="{if $moduleconfig.signed_document_scan_operator_notification_mail_format == 'html'}true{else}false{/if}"
 														cols="60" rows="7" {tip text="Enter signed document scan operator notification mail body"}
-													>{$moduleconfig.signed_document_scan_operator_notification_mail_body}</textarea>
+													>{$moduleconfig.signed_document_scan_operator_notification_mail_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -334,7 +334,7 @@
 													<input type="text" size="50"
 														name="moduleconfig[signed_document_scan_customer_notification_mail_subject]"
 														id="signed_document_scan_customer_notification_mail_subject"
-														value="{$moduleconfig.signed_document_scan_customer_notification_mail_subject}"
+														value="{$moduleconfig.signed_document_scan_customer_notification_mail_subject|escape}"
 														{tip text="Enter signed document scan customer notification mail subject"}>
 													{hint mode="toggle" content=$hint}
 												</div>
@@ -353,7 +353,7 @@
 														class="lms-ui-wysiwyg-editor"
 														data-wysiwyg="{if $moduleconfig.signed_document_scan_customer_notification_mail_format == 'html'}true{else}false{/if}"
 														cols="60" rows="7" {tip text="Enter signed document scan customer notification mail body"}
-													>{$moduleconfig.signed_document_scan_customer_notification_mail_body}</textarea>
+													>{$moduleconfig.signed_document_scan_customer_notification_mail_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -391,7 +391,7 @@
 												<input type="text" size="50"
 													name="moduleconfig[document_approval_operator_notification_mail_recipient]"
 													id="document_approval_operator_notification_mail_recipient"
-													value="{$moduleconfig.document_approval_operator_notification_mail_recipient}"
+													value="{$moduleconfig.document_approval_operator_notification_mail_recipient|escape}"
 													{tip text="Enter document approval operator notification mail recipient addresses separated by commas"}>
 												{hint mode="toggle" content=$recipient_hint}
 											</td>
@@ -407,7 +407,7 @@
 													<input type="text" size="50"
 														name="moduleconfig[document_approval_operator_notification_mail_subject]"
 														id="document_approval_operator_notification_mail_subject"
-														value="{$moduleconfig.document_approval_operator_notification_mail_subject}"
+														value="{$moduleconfig.document_approval_operator_notification_mail_subject|escape}"
 														{tip text="Enter document approval operator notification mail subject"}>
 													{hint mode="toggle" content=$hint}
 												</div>
@@ -426,7 +426,7 @@
 														class="lms-ui-wysiwyg-editor"
 														data-wysiwyg="{if $moduleconfig.document_approval_operator_notification_mail_format == 'html'}true{else}false{/if}"
 														cols="60" rows="7" {tip text="Enter document approval operator notification mail body"}
-													>{$moduleconfig.document_approval_operator_notification_mail_body}</textarea>
+													>{$moduleconfig.document_approval_operator_notification_mail_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -454,7 +454,7 @@
 													<input type="text" size="50"
 														name="moduleconfig[document_approval_customer_notification_mail_subject]"
 														id="document_approval_customer_notification_mail_subject"
-														value="{$moduleconfig.document_approval_customer_notification_mail_subject}"
+														value="{$moduleconfig.document_approval_customer_notification_mail_subject|escape}"
 														{tip text="Enter document approval customer notification mail subject"}>
 													{hint mode="toggle" content=$hint}
 												</div>
@@ -473,7 +473,7 @@
 														class="lms-ui-wysiwyg-editor"
 														data-wysiwyg="{if $moduleconfig.document_approval_customer_notification_mail_format == 'html'}true{else}false{/if}"
 														cols="60" rows="7" {tip text="Enter document approval customer notification mail body"}
-													>{$moduleconfig.document_approval_customer_notification_mail_body}</textarea>
+													>{$moduleconfig.document_approval_customer_notification_mail_body|escape}</textarea>
 													{hint mode="toggle" content=$hint}
 												</div>
 											</td>
@@ -512,7 +512,7 @@
 									<textarea name="moduleconfig[document_approval_customer_onetime_password_sms_body]"
 										id="document_approval_customer_onetime_password_sms_body"
 										cols="60" rows="7" {tip text="Enter document approval customer one-time password sms body"}
-									>{$moduleconfig.document_approval_customer_onetime_password_sms_body}</textarea>
+									>{$moduleconfig.document_approval_customer_onetime_password_sms_body|escape}</textarea>
 									{hint mode="toggle" content=$hint}
 								</div>
 							</td>

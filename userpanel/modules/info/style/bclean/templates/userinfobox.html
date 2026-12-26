@@ -25,11 +25,11 @@
 		<li class="list-group-item">
 			<strong>{if $userinfo.type == 0}{trans("Last and first name")}{else}{trans("Company name")}{/if}:</strong><br>
 			{if isset($fields_changed.lastname) || isset($fields_changed.name)}
-			    <del>{$userinfo.customername}</del>&rarr;
+			    <del>{$userinfo.customername|escape:'html':'UTF-8':false}</del>&rarr;
 			    {if isset($fields_changed.lastname) && $fields_changed.lastname.fieldvalue != $userinfo.lastname}<mark>{$fields_changed.lastname.fieldvalue}</mark>{else}{$userinfo.lastname|escape:'html':'UTF-8':false}{/if}
 			    {if isset($fields_changed.name) && $fields_changed.name.fieldvalue != $userinfo.name}<mark>{$fields_changed.name.fieldvalue}</mark>{else}{$userinfo.name|escape:'html':'UTF-8':false}{/if}
 			{else}
-			    {$userinfo.customername}
+			    {$userinfo.customername|escape:'html':'UTF-8':false}
 			{/if}
 		</li>
 		{if $userinfo.emails}
@@ -49,12 +49,12 @@
 		<li class="list-group-item">
 			<strong>{trans("Address:")}</strong><br>
 			{if isset($fields_changed.street) || isset($fields_changed.building) || isset($fields_changed.apartment)}
-			    <del>{$userinfo.address}</del>&rarr;
+			    <del>{$userinfo.address|escape:'html':'UTF-8':false}</del>&rarr;
 			    {if isset($fields_changed.street) && $fields_changed.street.fieldvalue != $userinfo.street}<mark>{$fields_changed.street.fieldvalue}</mark>{else}{$userinfo.street|escape:'html':'UTF-8':false}{/if}
 			    {if isset($fields_changed.building) && $fields_changed.building.fieldvalue != $userinfo.building}<mark>{$fields_changed.building.fieldvalue}</mark>{else}{$userinfo.building|escape:'html':'UTF-8':false}{/if}
 			    {if isset($fields_changed.apartment) && $fields_changed.apartment.fieldvalue != $userinfo.apartment}/<mark>{$fields_changed.apartment.fieldvalue}</mark>{else}{$userinfo.apartment|escape:'html':'UTF-8':false}{/if}
 			{else}
-			    {$userinfo.address}
+			    {$userinfo.address|escape:'html':'UTF-8':false}
 			{/if}
 			{if isset($fields_changed.zip) || isset($fields_changed.city)}
 			    <del>, {$userinfo.zip|escape:'html':'UTF-8':false} {$userinfo.city|escape:'html':'UTF-8':false}</del>&rarr;
@@ -67,7 +67,7 @@
 		{if $userinfo.serviceaddr}
 			<li class="list-group-item">
 				<strong>{trans("Postal address:")}</strong><br>
-				{$userinfo.serviceaddr}
+				{$userinfo.serviceaddr|escape:'html':'UTF-8':false}
 			</li>
 		{/if}
 		{if $userinfo.contacts}
@@ -182,7 +182,7 @@
 							</div>
 						{/if}
 					{else}
-						<strong>{trans("Name:")}</strong><br>{$userinfo.customername} ({$userinfo.id|string_format:"%04d"})
+						<strong>{trans("Name:")}</strong><br>{$userinfo.customername|escape:'html':'UTF-8':false} ({$userinfo.id|string_format:"%04d"})
 					{/if}
 
 					{if $rights.info.edit_addr || $rights.info.edit_addr_ack}
@@ -206,7 +206,7 @@
 							<INPUT class="col-5 form-control" id="city" TYPE="TEXT" NAME="userdata[city]" VALUE="{$userinfo.city|escape:'html':'UTF-8':false}" placeholder="{trans("Enter city name")}">
 						</div>
 					{else}
-						<br>{$userinfo.address}
+						<br>{$userinfo.address|escape:'html':'UTF-8':false}
 						<br>{$userinfo.zip|escape:'html':'UTF-8':false} {$userinfo.city|escape:'html':'UTF-8':false}
 					{/if}
 					<br><br>

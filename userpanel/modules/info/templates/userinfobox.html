@@ -13,7 +13,7 @@
 			{img src="person.gif" alt=""}
 		</td>
 		<td width="99%" colspan="2">
-			<strong>{$userinfo.customername}
+			<strong>{$userinfo.customername|escape:'html':'UTF-8':false}
 			{if isset($fields_changed.lastname) || isset($fields_changed.name)}
 			({if isset($fields_changed.lastname) && $fields_changed.lastname.fieldvalue != $userinfo.lastname}<span class="lms-ui-customer-property-changed">{$fields_changed.lastname.fieldvalue}</span>{else}{$userinfo.lastname|escape:'html':'UTF-8':false}{/if}
 			{if isset($fields_changed.name) && $fields_changed.name.fieldvalue != $userinfo.name}<span class="lms-ui-customer-property-changed">{$fields_changed.name.fieldvalue}</span>{else}{$userinfo.name|escape:'html':'UTF-8':false}{/if})
@@ -41,7 +41,7 @@
 			{img src="address.gif" alt=""}
 		</td>
 		<td width="99%" colspan="2">
-			{$userinfo.address}
+			{$userinfo.address|escape:'html':'UTF-8':false}
 			{if isset($fields_changed.street) || isset($fields_changed.building) || isset($fields_changed.apartment)}
 				({if isset($fields_changed.street)}<span class="lms-ui-customer-property-changed">{$fields_changed.street.fieldvalue}</span>{else}{$userinfo.street|escape:'html':'UTF-8':false}{/if}
 				{if isset($fields_changed.building)}<span class="lms-ui-customer-property-changed">{$fields_changed.building.fieldvalue}</span>{else}{$userinfo.building|escape:'html':'UTF-8':false}{/if}{if isset($fields_changed.apartment)}<span class="lms-ui-customer-property-changed">/{$fields_changed.apartment.fieldvalue}</span>{else}/{$userinfo.apartment|escape:'html':'UTF-8':false}{/if})

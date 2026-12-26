@@ -36,8 +36,8 @@
 								{$change.customername|trunescape:50} ({$change.customerid|string_format:"%04d"})
 							</td>
 							<td class="nobr">{t}{$change.fieldname|regex_replace:"/[^a-z]/":""}{/t}</td>
-							<td class="nobr">{$change.oldvalue}</td>
-							<td class="nobr">{$change.newvalue}</td>
+							<td class="nobr">{$change.oldvalue|escape:'html':'UTF-8':false}</td>
+							<td class="nobr">{$change.newvalue|escape:'html':'UTF-8':false}</td>
 							<td class="nobr">{$change.cdate|date_format:"Y/m/d H:i:s"}</td>
 							<td>
 								<input class="lms-ui-multi-check" type="checkbox" name="userchanges[]" value="{$change.changeid}"

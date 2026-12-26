@@ -45,7 +45,7 @@ if ($LMS->UserExists($id)) {
             if ($id == Auth::GetCurrentUser() && !$LMS->checkPassword($passwd['currentpasswd'])) {
                 $error['currentpasswd'] = trans('Wrong current password!');
             } elseif ($passwd['passwd'] == '' || $passwd['confirm'] == '') {
-                $error['passwd'] = trans('Empty passwords are not allowed!').'<BR>';
+                $error['passwd'] = trans('Empty passwords are not allowed!');
             } elseif ($passwd['passwd'] != $passwd['confirm']) {
                 $error['passwd'] = trans('Passwords do not match!');
             } elseif (!check_password_strength($passwd['passwd'])) {
