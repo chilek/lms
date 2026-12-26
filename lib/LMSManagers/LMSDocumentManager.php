@@ -2989,8 +2989,14 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         ));
 
                         if (!empty($password)) {
-                            $pdf_file_name = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'lms-document-attachment-' . uniqid('', true);
-                            file_put_contents($pdf_file_name, $contents);
+                            $pdf_file_name = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
+                            if ($pdf_file_name === false) {
+                                throw new \RuntimeException('Unable to create temporary PDF file!');
+                            }
+                            if (file_put_contents($pdf_file_name, $contents) !== strlen($contents)) {
+                                @unlink($pdf_file_name);
+                                throw new \RuntimeException('Unable to write temporary PDF file!');
+                            }
                             $protection_command = Utils::substituteShellPlaceholders(
                                 $document_protection_command,
                                 array(
