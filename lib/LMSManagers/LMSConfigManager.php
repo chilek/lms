@@ -1296,42 +1296,54 @@ class LMSConfigManager extends LMSManager implements LMSConfigManagerInterface
 
     private function parseSqlConfigImportFile($file)
     {
-        $configs_combine = array();
+        $configs_combine = [];
         $file = fopen($file, 'r');
-        while (!feof($file)) {
-            $line = fgets($file);
-            if ($line != "\n" && $line != "") {
-                while (strrpos($line, ");\n") === false && !feof($file)) {
-                    $line .= fgets($file);
-                }
-                $fields = array();
-                $values = array();
+        if (!$file) {
+            return [];
+        }
 
-                $line = rtrim($line, ";");
-                preg_match('#INSERT[\s]+INTO[\s]+([\w\.]+(([\s]+)?[\w\.]+)?[\s]*)\(([\S\s]*)\)[\s]+VALUES[\s]\(([\S\s]*)\)#i', $line, $matches);
-                if (!empty($matches[4])) {
-                    $match = trim($matches[4]);
-                    $match = str_getcsv($match, ',', '\'');
-                    foreach ($match as $field) {
-                        $field = trim($field);
-                        $fields[] = $field;
-                    }
-                }
+        $standard = str_starts_with((string) fgets($file), '-- LMS configuration export (standard SQL literals;');
+        if (!$standard) {
+            rewind($file);
+        }
 
-                unset($match);
-
-                if (!empty($matches[5])) {
-                    $match = trim($matches[5]);
-                    $match = str_getcsv($match, ',', '\'');
-                    foreach ($match as $value) {
-                        $values[] = $value;
-                    }
-                }
-
-                $configs_combine[] = array_combine($fields, $values);
+        $line = '';
+        while (($part = fgets($file)) !== false) {
+            if ($line === '' && trim($part) === '') {
+                continue;
             }
+
+            $line .= $part;
+            if ($standard) {
+                if (!preg_match("#\AINSERT\s+INTO\s+uiconfig\s*\(([^()]*)\)\s+VALUES\s*\(((?:'(?:[^']++|'')*'|[^'()])*)\)\s*;\s*\z#i", $line, $matches)) {
+                    continue;
+                }
+                $fields = str_getcsv(trim($matches[1]), ',', "'", '');
+                $values = str_getcsv(trim($matches[2]), ',', "'", '');
+            } else {
+                if (!str_ends_with(rtrim($line), ');') && !feof($file)) {
+                    continue;
+                }
+                if (!preg_match('#INSERT[\s]+INTO[\s]+([\w\.]+(([\s]+)?[\w\.]+)?[\s]*)\(([\S\s]*)\)[\s]+VALUES[\s]\(([\S\s]*)\)#i', $line, $matches)) {
+                    fclose($file);
+                    return [];
+                }
+                $fields = str_getcsv(trim($matches[4]), ',', "'", "\\");
+                $values = str_getcsv(trim($matches[5]), ',', "'", "\\");
+            }
+            $line = '';
+            $fields = array_map('trim', $fields);
+            if (count($fields) !== count($values)
+                || array_diff(['section', 'var', 'value', 'description', 'disabled', 'type'], $fields)) {
+                fclose($file);
+                return [];
+            }
+            $configs_combine[] = array_combine($fields, $values);
         }
         fclose($file);
+        if (trim($line) !== '') {
+            return [];
+        }
 
         $configs = array();
         if ($configs_combine) {
