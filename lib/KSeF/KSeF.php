@@ -1675,33 +1675,38 @@ class KSeF
             throw new \RuntimeException("Nie udało się otworzyć ZIP do zapisu: {$zipPath}");
         }
 
-        foreach ($files as $p) {
-            $za->addFromString($p['name'], $p['xml']);
-        }
+        try {
+            foreach ($files as $p) {
+                if (!$za->addFromString($p['name'], $p['xml'])) {
+                    throw new \RuntimeException("Nie udało się dodać pliku do ZIP: {$p['name']}");
+                }
+            }
 
-        $za->close();
+            if (!$za->close()) {
+                throw new \RuntimeException("Nie udało się zapisać ZIP: {$zipPath}");
+            }
 
-        $bytes = filesize($zipPath);
-        if ($bytes === false) {
+            $bytes = filesize($zipPath);
+            if ($bytes === false) {
+                throw new \RuntimeException("Nie udało się ustalić rozmiaru ZIP: {$zipPath}");
+            }
+
+            $bin = file_get_contents($zipPath);
+            if ($bin === false || $bin === '' || strlen($bin) !== $bytes) {
+                throw new \RuntimeException("Nie udało się wczytać wygenerowanego ZIP: {$zipPath}");
+            }
+
+            if ($debugZipDir) {
+                @mkdir($debugZipDir, 0775, true);
+                $dst = rtrim($debugZipDir, '/') . "/batch-{$ten}-{$idx}.zip";
+                file_put_contents($dst, $bin);
+            }
+
+            return [$bin, (int)$bytes];
+        } finally {
+            unset($za);
             @unlink($zipPath);
-            throw new \RuntimeException("Nie udało się ustalić rozmiaru ZIP: {$zipPath}");
         }
-
-        $bin = file_get_contents($zipPath);
-        if ($bin === false || $bin === '') {
-            @unlink($zipPath);
-            throw new \RuntimeException("Nie udało się wczytać wygenerowanego ZIP: {$zipPath}");
-        }
-
-        if ($debugZipDir) {
-            @mkdir($debugZipDir, 0775, true);
-            $dst = rtrim($debugZipDir, '/') . "/batch-{$ten}-{$idx}.zip";
-            file_put_contents($dst, $bin);
-        }
-
-        @unlink($zipPath);
-
-        return [$bin, (int)$bytes];
     }
 
     /**
