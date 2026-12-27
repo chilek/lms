@@ -37,6 +37,14 @@ class LMSPdfUniteBackend
         $this->output_file = null;
     }
 
+    public function __destruct()
+    {
+        foreach ($this->input_files as $input_file) {
+            @unlink($input_file);
+        }
+        $this->removeOutputfile();
+    }
+
     public function AppendPage($contents = null)
     {
         if (isset($contents)) {
