@@ -2984,18 +2984,17 @@ if (!$summary_only) {
         $zipname = 'lms-pit.zip';
 
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-            $zip->addFromString('podmioty_obce.csv', $po_buffer);
-            $zip->addFromString('wezly.csv', $w_buffer);
-            $zip->addFromString('punkty_elastycznosci.csv', $pe_buffer);
-            $zip->addFromString('uslugi_w_adresach.csv', $ua_buffer);
-            $zip->addFromString('linie_bezprzewodowe.csv', $lb_buffer);
-            $zip->addFromString('linie_kablowe.csv', $lk_buffer);
-
-            $zip->close();
-        } else {
+        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true
+            || !$zip->addFromString('podmioty_obce.csv', $po_buffer)
+            || !$zip->addFromString('wezly.csv', $w_buffer)
+            || !$zip->addFromString('punkty_elastycznosci.csv', $pe_buffer)
+            || !$zip->addFromString('uslugi_w_adresach.csv', $ua_buffer)
+            || !$zip->addFromString('linie_bezprzewodowe.csv', $lb_buffer)
+            || !$zip->addFromString('linie_kablowe.csv', $lk_buffer)
+            || !$zip->close()) {
+            unset($zip);
             @unlink($filename);
-            die('Error: cannot open temporary ZipArchive!');
+            die('Error: cannot create temporary ZipArchive!');
         }
 
         header('Content-type: application/zip');

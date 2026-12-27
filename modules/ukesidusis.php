@@ -310,12 +310,12 @@ if ($filename === false) {
 $zipname = $name . '.zip';
 
 $zip = new ZipArchive();
-if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-    $zip->addFromString($name . '.csv', $content);
-    $zip->close();
-} else {
+if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true
+    || !$zip->addFromString($name . '.csv', $content)
+    || !$zip->close()) {
+    unset($zip);
     @unlink($filename);
-    die('Error: cannot open temporary ZipArchive!');
+    die('Error: cannot create temporary ZipArchive!');
 }
 
 header('Content-type: application/zip');
