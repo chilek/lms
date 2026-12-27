@@ -1697,9 +1697,11 @@ class KSeF
             }
 
             if ($debugZipDir) {
-                @mkdir($debugZipDir, 0775, true);
+                @mkdir($debugZipDir, 0770, true);
                 $dst = rtrim($debugZipDir, '/') . "/batch-{$ten}-{$idx}.zip";
-                file_put_contents($dst, $bin);
+                if (!self::writePrivateFile($dst, $bin)) {
+                    trigger_error('Could not write KSeF debug archive.', E_USER_WARNING);
+                }
             }
 
             return [$bin, (int)$bytes];
@@ -2079,6 +2081,24 @@ class KSeF
         return 'https://' . $url . '/' . self::base64Url(base64_encode($p1363));
     }
 
+    private static function writePrivateFile($filePath, $content)
+    {
+        clearstatcache(true, $filePath);
+        if (file_exists($filePath)) {
+            $mode = fileperms($filePath);
+            if ($mode === false || (($mode & 0007) && !chmod($filePath, $mode & 0770))) {
+                return false;
+            }
+        }
+
+        $previousUmask = umask(umask() | 0007);
+        try {
+            return file_put_contents($filePath, $content) === strlen($content);
+        } finally {
+            umask($previousUmask);
+        }
+    }
+
     public static function downloadUpoFile($invoiceStatus)
     {
         if (!isset(self::$upoStorage)) {
@@ -2103,10 +2123,10 @@ class KSeF
 
         $ksefUpoTenDir = self::KSEF_UPO_DIR . DIRECTORY_SEPARATOR . $ten;
         if (!is_dir($ksefUpoTenDir)) {
-            mkdir($ksefUpoTenDir);
+            mkdir($ksefUpoTenDir, 0770);
             @chmod(
                 $ksefUpoTenDir,
-                fileperms(self::KSEF_UPO_DIR) & 0xfff
+                fileperms(self::KSEF_UPO_DIR) & 07770
             );
             @chown($ksefUpoTenDir, fileowner(self::KSEF_UPO_DIR));
             @chgrp($ksefUpoTenDir, filegroup(self::KSEF_UPO_DIR));
@@ -2114,20 +2134,20 @@ class KSeF
 
         $ksefUpoTenDateDir = $ksefUpoTenDir . DIRECTORY_SEPARATOR . $date;
         if (!is_dir($ksefUpoTenDateDir)) {
-            mkdir($ksefUpoTenDateDir);
+            mkdir($ksefUpoTenDateDir, 0770);
             @chmod(
                 $ksefUpoTenDateDir,
-                fileperms(self::KSEF_UPO_DIR) & 0xfff
+                fileperms(self::KSEF_UPO_DIR) & 07770
             );
             @chown($ksefUpoTenDateDir, fileowner(self::KSEF_UPO_DIR));
             @chgrp($ksefUpoTenDateDir, filegroup(self::KSEF_UPO_DIR));
         }
 
         $upoFile = $ksefUpoTenDateDir . DIRECTORY_SEPARATOR . $invoiceStatus->ksefNumber . '.xml';
-        if (file_put_contents($upoFile, $upoContent) !== false) {
+        if (self::writePrivateFile($upoFile, $upoContent)) {
             @chmod(
                 $upoFile,
-                fileperms(self::KSEF_UPO_DIR) & ~02111
+                fileperms(self::KSEF_UPO_DIR) & 0660
             );
             @chown($upoFile, fileowner(self::KSEF_UPO_DIR));
             @chgrp($upoFile, filegroup(self::KSEF_UPO_DIR));
@@ -2254,10 +2274,10 @@ class KSeF
 
         $ksefInvoiceTenDir = self::KSEF_INVOICE_DIR . DIRECTORY_SEPARATOR . $ten;
         if (!is_dir($ksefInvoiceTenDir)) {
-            mkdir($ksefInvoiceTenDir);
+            mkdir($ksefInvoiceTenDir, 0770);
             @chmod(
                 $ksefInvoiceTenDir,
-                fileperms(self::KSEF_INVOICE_DIR) & 0xfff
+                fileperms(self::KSEF_INVOICE_DIR) & 07770
             );
             @chown($ksefInvoiceTenDir, fileowner(self::KSEF_INVOICE_DIR));
             @chgrp($ksefInvoiceTenDir, filegroup(self::KSEF_INVOICE_DIR));
@@ -2265,18 +2285,17 @@ class KSeF
 
         $ksefInvoiceTenDateDir = $ksefInvoiceTenDir . DIRECTORY_SEPARATOR . $date;
         if (!is_dir($ksefInvoiceTenDateDir)) {
-            mkdir($ksefInvoiceTenDateDir);
+            mkdir($ksefInvoiceTenDateDir, 0770);
             @chmod(
                 $ksefInvoiceTenDateDir,
-                fileperms(self::KSEF_INVOICE_DIR) & 0xfff
+                fileperms(self::KSEF_INVOICE_DIR) & 07770
             );
             @chown($ksefInvoiceTenDateDir, fileowner(self::KSEF_INVOICE_DIR));
             @chgrp($ksefInvoiceTenDateDir, filegroup(self::KSEF_INVOICE_DIR));
         }
 
         $filePath = $ksefInvoiceTenDateDir . DIRECTORY_SEPARATOR . $fileName;
-        $res = file_put_contents($filePath, $content);
-        if ($res === false) {
+        if (!self::writePrivateFile($filePath, $content)) {
             return false;
         }
         self::$savedInvoices[] = $filePath;
