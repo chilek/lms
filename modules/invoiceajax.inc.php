@@ -8,6 +8,11 @@ if (!empty($_GET['action'])) {
                 die('[]');
             }
 
+            if (!is_string($_GET['customerid']) || !preg_match('/^[0-9]+$/', $_GET['customerid']) || !$LMS->checkUserCustomerPermission(intval($_GET['customerid']))) {
+                header('Content-Type: application/json');
+                die('[]');
+            }
+
             $flags = $_GET['flags'];
 
             if (empty($flags['documentflags'])) {

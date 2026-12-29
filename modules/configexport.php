@@ -55,17 +55,17 @@ function write_ini_file($configs_arr)
 
 function write_sql_file($configs_arr)
 {
-    $content = "";
+    $content = "-- LMS configuration export (standard SQL literals; MySQL: NO_BACKSLASH_ESCAPES)" . PHP_EOL;
     foreach ($configs_arr as $key => $elem) {
         unset($elem['id'], $elem['userid'], $elem['configid'], $elem['divisionid']);
         $content .= "INSERT INTO uiconfig (section, var, value, description, disabled, type)";
         $content .= " VALUES ("
-            . "'" . $elem['section'] . "',"
-            . "'" . $elem['var'] . "',"
-            . "'" . $elem['value'] . "',"
-            . "'" . $elem['description'] . "',"
-            . $elem['disabled'] . ","
-            . $elem['type'] . ");". PHP_EOL;
+            . "'" . str_replace("'", "''", (string) $elem['section']) . "',"
+            . "'" . str_replace("'", "''", (string) $elem['var']) . "',"
+            . "'" . str_replace("'", "''", (string) $elem['value']) . "',"
+            . "'" . str_replace("'", "''", (string) $elem['description']) . "',"
+            . intval($elem['disabled']) . ","
+            . intval($elem['type']) . ");". PHP_EOL;
     }
     print $content;
 }

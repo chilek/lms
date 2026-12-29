@@ -117,7 +117,7 @@ function getRuleGroups($id)
  * \param  string $name         group name
  * \param  int    $def_price    default price
  * \param  int    $def_units    default number of units to use
- * \param  int    $def_unitsize default unit size in seconds
+ * \param  int    $def_unit_size default unit size in seconds
  * \return NULL                 when name doesn't exists or is incorrect
  * \return array                when all it's good
  */

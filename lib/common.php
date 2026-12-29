@@ -441,8 +441,7 @@ function striphtml($text)
     "'&(iexcl|#161);'i",
     "'&(cent|#162);'i",
     "'&(pound|#163);'i",
-    "'&(copy|#169);'i",
-    "'&#(\d+);'e");             // evaluate as php
+    "'&(copy|#169);'i");
 
     $replace = array ('',
     '',
@@ -455,10 +454,12 @@ function striphtml($text)
     chr(161),
     chr(162),
     chr(163),
-    chr(169),
-    "chr(\\1)");
+    chr(169));
 
-    return preg_replace($search, $replace, $text);
+    $text = preg_replace($search, $replace, $text);
+    return preg_replace_callback('/&#(\d+);/', function ($matches) {
+        return chr((int) $matches[1]);
+    }, $text);
 }
 
 function check_email($email)
@@ -846,7 +847,7 @@ function document_address($data)
 
     if ($data['postoffice'] && $data['postoffice'] != $data['city']) {
         $lines[] = ($data['street'] ? $data['city'] . ', ' : '') . $data['address'];
-        $lines[] .= $data['zip'] . ' ' . $data['postoffice'];
+        $lines[] = $data['zip'] . ' ' . $data['postoffice'];
     } else {
         $lines[] = $data['address'];
         $lines[] = $data['zip'] . ' ' . $data['city'];

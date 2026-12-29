@@ -196,7 +196,15 @@ class LMSCustomerGroupManager extends LMSManager implements LMSCustomerGroupMana
                 . ($network ? 'LEFT JOIN nodes n ON c.id = n.ownerid
                     LEFT JOIN netdevices nd ON nd.ownerid = c.id
                     LEFT JOIN nodes n2 ON n2.ownerid IS NULL AND n2.netdev = nd.id ' : '')
-                . 'WHERE c.id = customerid AND customergroupid = ? '
+                . 'WHERE c.id = customerid AND customergroupid = ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM vcustomerassignments a
+                    JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
+                    WHERE e.userid = lms_current_user() AND a.customerid = c.id)
+                AND (lms_current_user() = 0 OR c.divisionid IN (
+                    SELECT ud.divisionid
+                        FROM userdivisions ud
+                        WHERE ud.userid = lms_current_user())) '
                 . ($network ? 'AND ((n.ipaddr > ' . $net['address'] . ' AND n.ipaddr < ' . $net['broadcast'] . ') OR
                     (n.ipaddr_pub > ' . $net['address'] . ' AND n.ipaddr_pub < ' . $net['broadcast'] . ') OR
                     (n2.ipaddr > ' . $net['address'] . ' AND n2.ipaddr < ' . $net['broadcast'] . ') OR

@@ -24,7 +24,7 @@
  *  $Id$
  */
 
-$regid = $_GET['regid'] ?? 0;
+$regid = intval($_GET['regid'] ?? 0);
 
 if (!$regid) {
         $SESSION->redirect('?m=cashreglist');

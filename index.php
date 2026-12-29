@@ -28,6 +28,17 @@
 // *EXACTLY* WHAT ARE YOU DOING!!!
 // *******************************************************************
 
+header('Cache-Control: private, no-store');
+header('Referrer-Policy: same-origin');
+
+// Preserve the cache policy even when a document backend sets its own headers.
+header_register_callback(function () {
+    header('Cache-Control: private, no-store');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-Content-Type-Options: nosniff');
+});
+
 if (!isset($_SERVER['HTTP_HOST'])) {
     $_SERVER['HTTP_HOST'] = '';
 }
@@ -65,7 +76,7 @@ $CONFIG['directories']['storage_dir'] = (!isset($CONFIG['directories']['storage_
 $CONFIG['directories']['config_templates_dir'] = (!isset($CONFIG['directories']['config_templates_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'config_templates' : $CONFIG['directories']['config_templates_dir']);
 $CONFIG['directories']['smarty_compile_dir'] = (!isset($CONFIG['directories']['smarty_compile_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'templates_c' : $CONFIG['directories']['smarty_compile_dir']);
 $CONFIG['directories']['smarty_templates_dir'] = (!isset($CONFIG['directories']['smarty_templates_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'templates' : $CONFIG['directories']['smarty_templates_dir']);
-$CONFIG['directories']['plugin_dir'] = (!isset($CONFIG['directories']['plugin_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins' : $CONFIG['directories']['plugin_dir']);
+$CONFIG['directories']['plugin_dir'] = $CONFIG['directories']['plugin_dir'] ?? $CONFIG['directories']['plugins_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins';
 $CONFIG['directories']['plugins_dir'] = $CONFIG['directories']['plugin_dir'];
 $CONFIG['directories']['vendor_dir'] = (!isset($CONFIG['directories']['vendor_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'vendor' : $CONFIG['directories']['vendor_dir']);
 $CONFIG['directories']['cache_dir'] = (!isset($CONFIG['directories']['cache_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'cache' : $CONFIG['directories']['cache_dir']);
@@ -190,14 +201,12 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === 'session_status') {
 // so we have to be careful and handle 'backto' session variable in special way and
 // correct this variable when new tab id has been determined before the moment
 if (isset($_GET['old_tab_id'], $_GET['tab_id'], $_POST['old_history_entry'], $_POST['history_entry'])
-    && preg_match('/^[0-9]+$/', $_GET['old_tab_id'])
-    && preg_match('/^[0-9]+$/', $_GET['tab_id'])) {
-    $SESSION->historyQuirks(array(
+    && $SESSION->historyQuirks([
         'old_tab_id' => $_GET['old_tab_id'],
-        'old_history_entry' => $_POST['old_history_entry'] ?? null,
+        'old_history_entry' => $_POST['old_history_entry'],
         'tab_id' => $_GET['tab_id'],
-        'history_entry' => $_POST['history_entry'] ?? null,
-    ));
+        'history_entry' => $_POST['history_entry'],
+    ])) {
     //$SESSION->close();
     header('Content-Type: application/json');
     die('[]');

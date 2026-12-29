@@ -129,7 +129,9 @@ class LMSDB
 
         $db->SetDebug($debug);
 
-        $db->SetEncoding('UTF8');
+        if ($db->SetEncoding('UTF8') === false) {
+            throw new Exception('Unable to set database connection character set!');
+        }
 
         return $db;
     }

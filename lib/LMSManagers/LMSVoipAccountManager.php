@@ -721,7 +721,7 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
      */
     public function getCustomerVoipAccounts($id, $extid = null, $serviceproviderid = null)
     {
-        $extId = !empty($extid) ? strval($extid) : null;
+        $extid = !empty($extid) ? strval($extid) : null;
         $result = $this->db->GetAll(
             'SELECT v.id, v.login, v.passwd, v.ownerid, v.access, v.flags, v.balance, v.cost_limit,
                 v.extid, v.serviceproviderid, sp.name AS serviceprovidername,

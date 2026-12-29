@@ -132,7 +132,7 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
             .($state==1 ? ' AND t.disabled=0 ' : '')
             .($state==2 ? ' AND t.disabled=1 ' : '')
             .($sqlord != '' ? $sqlord : ''), 'id')) {
-        $unactive = $DB->GetAllByKey('SELECT tariffid, COUNT(*) AS count,
+        $inactive = $DB->GetAllByKey('SELECT tariffid, COUNT(*) AS count,
 				SUM((((x.value * (100 - x.pdiscount)) / 100.0) - x.vdiscount) *
 					(CASE x.period
 						WHEN '.MONTHLY.' THEN 1
@@ -180,9 +180,9 @@ function GetTariffList($order = 'name,asc', $type = null, $access = 0, $customer
             $priceVariants = $LMS->getTariffPriceVariants($row['id']);
             $row['price_variants'] = !empty($priceVariants) ? $priceVariants : array();
             // count of 'active' assignments
-            $row['activecount'] = $row['count'] - (isset($unactive[$row['id']]) ? $unactive[$row['id']]['count'] : 0);
+            $row['activecount'] = $row['count'] - (isset($inactive[$row['id']]) ? $inactive[$row['id']]['count'] : 0);
             // avg monthly income
-            $row['income'] = $row['sumval'] - (isset($unactive[$row['id']]) ? $unactive[$row['id']]['value'] : 0);
+            $row['income'] = $row['sumval'] - (isset($inactive[$row['id']]) ? $inactive[$row['id']]['value'] : 0);
 
             if (!isset($totalincome[$row['currency']])) {
                 $totalincome[$row['currency']] = 0;

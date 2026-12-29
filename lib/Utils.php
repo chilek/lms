@@ -924,7 +924,7 @@ class Utils
         }
 
         $url = str_replace('%phone', $phone, $call_phone_url);
-        return '<a href="' . $url . '"><i class="lms-ui-icon-phone"></i></a>';
+        return '<a href="' . htmlspecialchars($url) . '"><i class="lms-ui-icon-phone"></i></a>';
     }
 
     public static function strftime($format, $date)
@@ -2099,5 +2099,25 @@ class Utils
         }
 
         return escapeshellarg($value);
+    }
+
+    public static function isSecureConnection(): bool
+    {
+        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+            return true;
+        }
+
+        if (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') !== 'https') {
+            return false;
+        }
+
+        $trustedProxies = ConfigHelper::getConfig('phpui.trusted_proxies');
+
+        return !empty($trustedProxies) && self::isAllowedIP($_SERVER['REMOTE_ADDR'] ?? '', $trustedProxies);
+    }
+
+    public static function checkMimeType(string $mimeType): bool
+    {
+         return preg_match('@\A[a-z0-9][a-z0-9!#$&^_.+-]{0,126}/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\z@i', $mimeType) === 1;
     }
 }

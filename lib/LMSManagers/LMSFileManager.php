@@ -246,24 +246,36 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             die('<B>Zip extension not loaded! In order to use this extension you must compile PHP with zip support by using the --enable-zip configure option. </B>');
         }
 
-        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_');
+        if ($filename === false) {
+            return null;
+        }
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZIPARCHIVE::CREATE)) {
+        try {
+            if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                return null;
+            }
             foreach ($files as $file) {
                 $filepath = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $file['md5sum'];
-                $zip->addFile($filepath, $file['filename']);
+                if (!@$zip->addFile($filepath, $file['filename'])) {
+                    return null;
+                }
             }
-            $zip->close();
+            if (!@$zip->close() || !is_file($filename)) {
+                return null;
+            }
+
+            // send zip archive package to web browser
+            header('Content-type: application/zip');
+            header('Content-Disposition: attachment; filename="' . $zipname . '"');
+            header('Pragma: public');
+            readfile($filename);
+        } finally {
+            unset($zip);
+            if (file_exists($filename)) {
+                unlink($filename);
+            }
         }
-
-        // send zip archive package to web browser
-        header('Content-type: application/zip');
-        header('Content-Disposition: attachment; filename="' . $zipname . '"');
-        header('Pragma: public');
-        readfile($filename);
-
-        // remove already unneeded zip archive package file
-        unlink($filename);
     }
 
     /**
@@ -381,7 +393,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 
         clearstatcache(true, $name);
         if (file_exists($name)) {
-            if (@filesize($name) !== $size || @hash_file('sha256', $name) !== $sha256sum) {
+            if (!is_file($name) || @filesize($name) !== $size || @hash_file('sha256', $name) !== $sha256sum) {
                 return trans('Specified file exists in database!');
             }
 

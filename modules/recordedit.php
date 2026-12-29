@@ -36,6 +36,11 @@ if (!$record) {
     $SESSION->redirect('?m=domainlist');
 }
 
+$ownerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($record['domain_id'])]);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 if (isset($_POST['record'])) {
     $rec = $_POST['record'];
 

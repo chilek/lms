@@ -55,7 +55,7 @@ if (isset($_POST['cat'])) {
 $SESSION->save('rlc', $c);
 
 if (isset($_GET['regid'])) {
-    $regid = $_GET['regid'];
+    $regid = intval($_GET['regid']);
 } else {
     $SESSION->restore('rlreg', $regid);
 }

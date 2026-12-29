@@ -59,6 +59,7 @@ if ($kind == 2) {
 			SELECT 1 FROM vcustomerassignments a
 			JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
 			WHERE e.userid = lms_current_user() AND a.customerid = d.customerid)'
+        .' AND d.divisionid IN (SELECT divisionid FROM userdivisions WHERE userid = lms_current_user())'
         .' ORDER BY CEIL(cdate/86400), id',
         array($_GET['from'], $_GET['to'], DOC_INVOICE)
     );

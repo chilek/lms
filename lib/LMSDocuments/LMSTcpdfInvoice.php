@@ -1467,7 +1467,7 @@ class LMSTcpdfInvoice extends LMSInvoice
             $payment_barcode = $payment_docnumber;
         }
 
-        $tranferform_common_data = $transferform->GetCommonData(array('customerid' => $this->data['customerid'], 'export' => $this->data['export']));
+        $transferform_common_data = $transferform->GetCommonData(array('customerid' => $this->data['customerid'], 'export' => $this->data['export']));
 
         $account = null;
         if (!ConfigHelper::checkConfig('invoices.show_only_alternative_accounts')
@@ -1478,7 +1478,7 @@ class LMSTcpdfInvoice extends LMSInvoice
             $account = reset($this->data['bankaccounts']);
         }
 
-        $tranferform_custom_data = array(
+        $transferform_custom_data = array(
             'title' => $payment_title,
             'value' => $payment_value < 0 ? 0 : $payment_value,
             'export' => $this->data['export'],
@@ -1495,9 +1495,9 @@ class LMSTcpdfInvoice extends LMSInvoice
             'division_countryid' => $this->data['division_countryid'],
             'division_ten' => $this->data['division_ten'],
         );
-        $tranferform_data = $transferform->SetCustomData($tranferform_common_data, $tranferform_custom_data);
+        $transferform_data = $transferform->SetCustomData($transferform_common_data, $transferform_custom_data);
 
-        $transferform->Draw($tranferform_data, 0, 190);
+        $transferform->Draw($transferform_data, 0, 190);
     }
 
     public function invoice_body_ft0100()

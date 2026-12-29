@@ -2977,8 +2977,14 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         ));
 
                         if (!empty($password)) {
-                            $pdf_file_name = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'lms-document-attachment-' . uniqid('', true);
-                            file_put_contents($pdf_file_name, $contents);
+                            $pdf_file_name = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
+                            if ($pdf_file_name === false) {
+                                throw new \RuntimeException('Unable to create temporary PDF file!');
+                            }
+                            if (file_put_contents($pdf_file_name, $contents) !== strlen($contents)) {
+                                @unlink($pdf_file_name);
+                                throw new \RuntimeException('Unable to write temporary PDF file!');
+                            }
                             $protection_command = Utils::substituteShellPlaceholders(
                                 $document_protection_command,
                                 array(
@@ -3478,11 +3484,13 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         }
 
                         $zip_temp_filename = tempnam(sys_get_temp_dir(), 'lms-documentsend-');
-                        @unlink($zip_temp_filename);
+                        if ($zip_temp_filename === false) {
+                            die('Error: cannot create temporary ZipArchive!');
+                        }
 
                         $zip = new ZipArchive;
-                        $zip->open($zip_temp_filename, ZipArchive::CREATE);
-                        if (empty($zip)) {
+                        if ($zip->open($zip_temp_filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                            @unlink($zip_temp_filename);
                             die('Error: cannot create temporary ZipArchive: \'' . $zip_temp_filename . '\'!');
                         }
 
@@ -4162,7 +4170,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             'SELECT
                 d.id
             FROM documents d'
-                . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userId . ' LEFT JOIN excludedgroups e ON e.userid = ' . $userId . ' LEFT JOIN vcustomerassignments ca ON ca.customergroupid = e.customergroupid AND ca.customerid = d.customerid')
+                . (empty($userId) ? '' : ' JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ' . $userId . ' LEFT JOIN excludedgroups e ON e.userid = ' . $userId . ' LEFT JOIN vcustomerassignments ca ON ca.customergroupid = e.customergroupid AND ca.customerid = d.customerid')
                 . ' WHERE d.id = ?'
                     . (empty($userId) ? '' : ' AND e.id IS NULL'),
             [
@@ -4212,6 +4220,52 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 CCONSENT_KSEF_INVOICE,
             ]
         );
+    }
+
+    public function isKsefDocumentCanBeCorrected(int|string $docId): bool
+    {
+        $lastError = $this->db->GetRow(
+            'SELECT
+                kbs.lastupdate AS errordate,
+                kd.docid
+            FROM ksefbatchsessions kbs
+            JOIN ksefdocuments kd ON kd.batchsessionid = kbs.id
+            JOIN (
+                SELECT
+                    MAX(CASE WHEN kd.status >= ? AND kd.status <> ? AND kd.status < ? THEN kd.id ELSE 0 END) AS maxerrorid,
+                    kd.docid
+                FROM ksefdocuments kd
+                WHERE kd.docid = ?
+                GROUP BY docid
+                HAVING MAX(CASE WHEN kd.status >= ? AND kd.status <> ? AND kd.status < ? THEN kd.id ELSE 0 END) > 0
+                    AND MAX(CASE WHEN kd.status IN ? THEN kd.id ELSE 0 END) = 0
+            ) maxerrorid ON maxerrorid.maxerrorid = kd.id
+            JOIN documents d ON d.id = kd.docid
+            LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
+            WHERE d.id = ?
+                AND (
+                    d.mdate < kbs.lastupdate
+                    OR kc.retrydelay = -1
+                    OR kc.retrydelay > -1 AND ?NOW? - d.mdate < kc.retrydelay
+                )',
+            [
+                400,
+                440,
+                500,
+                $docId,
+                400,
+                440,
+                500,
+                [
+                    0,
+                    200,
+                    440,
+                ],
+                $docId,
+            ]
+        );
+
+        return !empty($lastError);
     }
 
     public function isKsefDocumentByCashId($cashid)

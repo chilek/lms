@@ -25,6 +25,9 @@
  */
 
 if (isset($_GET['action'])) {
+    if (!AccessRights::getInstance()->checkRights('cashsourceedit', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+        access_denied();
+    }
     if ($_GET['action'] == 'enable') {
         $DB->Execute("Update cashsources set deleted = 0 where id = ? ", array($_GET['id']));
     } elseif ($_GET['action'] == 'disable') {

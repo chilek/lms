@@ -44,6 +44,14 @@ if (!$aliasold) {
     $SESSION->redirect_to_history_entry();
 }
 
+$ownerId = $DB->GetOne(
+    'SELECT d.ownerid FROM aliases a JOIN domains d ON d.id = a.domainid WHERE a.id = ?',
+    [intval($_GET['id'])]
+);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 $layout['pagetitle'] = trans('Alias Edit: $a', $aliasold['login'] .'@'. $aliasold['domain']);
 
 if (isset($_POST['alias'])) {
@@ -63,6 +71,8 @@ if (isset($_POST['alias'])) {
         $alias['login'] = '';
     }
     if (!$alias['domainid']) {
+        $error['domainid'] = trans('You have to select domain for alias!');
+    } elseif (($ownerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($alias['domainid'])])) && !$LMS->checkUserCustomerPermission($ownerId)) {
         $error['domainid'] = trans('You have to select domain for alias!');
     } elseif ($alias['login'] != $aliasold['login'] || $alias['domainid'] != $aliasold['domainid']) {
         if (AliasExists($alias['login'], $alias['domainid'])) {
@@ -177,5 +187,5 @@ $SESSION->save('aliasmailforwards', $alias['mailforwards']);
 $SMARTY->assign('alias', $alias);
 $SMARTY->assign('error', $error);
 $SMARTY->assign('accountlist', $accountlist);
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('alias/aliasedit.html');

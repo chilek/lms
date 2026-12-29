@@ -111,7 +111,9 @@ class SYSLOG
     public const OPER_USERLOGFAIL = 253;
     public const OPER_USERLOGIN = 254;
     public const OPER_USERLOGOUT = 255;
-    public const OPER_USERAUTCHANGE = 256;
+    public const OPER_USERAUTHCHANGE = 256;
+    /** @deprecated Use OPER_USERAUTHCHANGE. */
+    public const OPER_USERAUTCHANGE = self::OPER_USERAUTHCHANGE;
 
     private static $resources = array(
         self::RES_USER => 'user<!syslog>',

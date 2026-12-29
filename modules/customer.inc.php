@@ -62,7 +62,7 @@ if (!isset($resource_tabs['customernotes']) || $resource_tabs['customernotes']) 
 }
 
 if (!isset($resource_tabs['customerassignments']) || $resource_tabs['customerassignments']) {
-    $commited = ConfigHelper::checkConfig(
+    $committed = ConfigHelper::checkConfig(
         'assignments.default_show_approved_only',
         ConfigHelper::checkConfig('phpui.default_show_approved_assignments_only', true)
     );
@@ -327,7 +327,7 @@ $SMARTY->assign(array(
     'id' => $customerinfo['id'],
     'objectid' => $customerinfo['id'],
     'aggregate_documents' => $aggregate_documents ?? false,
-    'commited' => $commited ?? true,
+    'commited' => $committed ?? true,
     'expired' => $expired ?? false,
     'period' => $period ?? null,
     'allevents' => $allevents ?? 0,

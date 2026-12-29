@@ -29,5 +29,5 @@ if (!is_dir(SMARTY_COMPILE_DIR)) {
 }
 
 if (!is_writable(SMARTY_COMPILE_DIR)) {
-    die('Can\'t write to directory <B>'.SMARTY_COMPILE_DIR.'</B>. Can you run: <BR><PRE>chown '.posix_geteuid().':'.posix_getegid().' '.SMARTY_COMPILE_DIR."\nchmod 755 ".SMARTY_COMPILE_DIR.'</PRE>This helps me to work. Thanks.');
+    die('Can\'t write to directory <B>'.SMARTY_COMPILE_DIR.'</B>. Can you run: <BR><PRE>chown '.posix_geteuid().':'.posix_getegid().' '.SMARTY_COMPILE_DIR."\nchmod u+rwx,o-rwx ".SMARTY_COMPILE_DIR.'</PRE>This helps me to work. Thanks.');
 }

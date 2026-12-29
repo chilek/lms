@@ -230,6 +230,10 @@ switch ($bar) {
             $to = strtotime($to);
         }
 
+        $from = intval($from);
+        $to = intval($to);
+        $net = intval($net);
+
         $SMARTY->assign('datefrom', $from);
         $SMARTY->assign('dateto', $to);
         $SMARTY->assign('net', $net);

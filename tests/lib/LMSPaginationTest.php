@@ -34,7 +34,7 @@ namespace LMS\Tests;
 class LMSPaginationTest extends \PHPUnit_Framework_TestCase
 {
 
-    public function testConstructorThowsDomainExceptionIfPageIsNotAnInteger()
+    public function testConstructorThrowsDomainExceptionIfPageIsNotAnInteger()
     {
         $this->setExpectedException('DomainException', 'Page must be integer!');
         $page = 'not an integer';
@@ -43,7 +43,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfPageIsZero()
+    public function testConstructorThrowsDomainExceptionIfPageIsZero()
     {
         $this->setExpectedException('DomainException', 'Page must be greater than 0!');
         $page = 0;
@@ -52,7 +52,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfPageIsNegative()
+    public function testConstructorThrowsDomainExceptionIfPageIsNegative()
     {
         $this->setExpectedException('DomainException', 'Page must be greater than 0!');
         $page = -1;
@@ -61,7 +61,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfTotalIsNotAnInteger()
+    public function testConstructorThrowsDomainExceptionIfTotalIsNotAnInteger()
     {
         $this->setExpectedException('DomainException', 'Total must be integer!');
         $page = 1;
@@ -70,7 +70,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfTotalNegative()
+    public function testConstructorThrowsDomainExceptionIfTotalNegative()
     {
         $this->setExpectedException('DomainException', 'Total must be greater than or equal to 0!');
         $page = 1;
@@ -79,7 +79,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfPerPageIsNotAnInteger()
+    public function testConstructorThrowsDomainExceptionIfPerPageIsNotAnInteger()
     {
         $this->setExpectedException('DomainException', 'Per page must be integer!');
         $page = 1;
@@ -88,7 +88,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfPerPageIsZero()
+    public function testConstructorThrowsDomainExceptionIfPerPageIsZero()
     {
         $this->setExpectedException('DomainException', 'Per page must be greater than 0!');
         $page = 1;
@@ -97,7 +97,7 @@ class LMSPaginationTest extends \PHPUnit_Framework_TestCase
         $pagination = \LMSPaginationFactory::getPagination($page, $total, $per_page);
     }
 
-    public function testConstructorThowsDomainExceptionIfPerPageIsNegative()
+    public function testConstructorThrowsDomainExceptionIfPerPageIsNegative()
     {
         $this->setExpectedException('DomainException', 'Per page must be greater than 0!');
         $page = 1;

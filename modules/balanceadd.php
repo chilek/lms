@@ -89,7 +89,7 @@ if (isset($addbalance['mcustomerid'])) {
             . ' currency!<br>');
     }
     foreach ($addbalance['mcustomerid'] as $value) {
-        if ($LMS->CustomerExists($value)) {
+        if ($LMS->CustomerExists($value) && $LMS->checkUserCustomerPermission($value)) {
             $addbalance['customerid'] = $value;
             if ($addbalance['value'] != 0) {
                 $LMS->AddBalance($addbalance);
@@ -97,7 +97,7 @@ if (isset($addbalance['mcustomerid'])) {
         }
     }
 } elseif (isset($addbalance['customerid'])) {
-    if ($LMS->CustomerExists($addbalance['customerid'])) {
+    if ($LMS->CustomerExists($addbalance['customerid']) && $LMS->checkUserCustomerPermission($addbalance['customerid'])) {
         if ($addbalance['value'] != 0) {
             if ($addbalance['value'] > 0 && $addbalance['type'] == 1 && isset($_GET['receipt'])) {
                 $cashregistries = $LMS->GetCashRegistries($addbalance['customerid']);

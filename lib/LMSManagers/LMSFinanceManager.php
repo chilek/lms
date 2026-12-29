@@ -454,7 +454,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     {
         $result = array();
 
-        $commited = (!isset($data['commited']) || $data['commited'] ? 1 : 0);
+        $committed = (!isset($data['commited']) || $data['commited'] ? 1 : 0);
 
         $now = strtotime('now');
 
@@ -864,7 +864,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                                     'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                                     'docid' => empty($data['docid']) ? null : $data['docid'],
                                     'promotionschemaid' => $data['schemaid'],
-                                    'commited' => $commited,
+                                    'commited' => $committed,
                                 );
 
                                 $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -977,7 +977,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                                 'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                                 'docid' => empty($data['docid']) ? null : $data['docid'],
                                 'promotionschemaid' => $data['schemaid'],
-                                'commited' => $commited,
+                                'commited' => $committed,
                             );
 
                             $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -1033,7 +1033,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                         'docid' => empty($data['docid']) ? null : $data['docid'],
                         'promotionschemaid' => $data['schemaid'],
-                        'commited' => $commited,
+                        'commited' => $committed,
                     );
 
                     $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -1165,7 +1165,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                         'docid'             => empty($data['docid']) ? null : $data['docid'],
                         'promotionschemaid' => null,
-                        'commited'          => $commited,
+                        'commited'          => $committed,
                     );
 
                     $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -1248,7 +1248,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                         'docid'             => empty($data['docid']) ? null : $data['docid'],
                         'promotionschemaid' => null,
-                        'commited'          => $commited,
+                        'commited'          => $committed,
                     );
 
                     $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -1315,7 +1315,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     'recipient_address_id2' => $data['recipient_address_id2'] > 0 ? $data['recipient_address_id2'] : null,
                     'docid' => empty($data['docid']) ? null : $data['docid'],
                     'promotionschemaid' => null,
-                    'commited' => $commited,
+                    'commited' => $committed,
                 );
 
                 $result[] = $data['assignmentid'] = $this->insertAssignment($args);
@@ -2356,12 +2356,15 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 			i.sendinvoices,
 			(CASE WHEN EXISTS (SELECT 1 FROM documents d2 WHERE d2.reference = d.id AND d2.type > 0) THEN 1 ELSE 0 END) AS referenced,
 			(CASE WHEN EXISTS (SELECT 1 FROM documents d3 WHERE d3.reference = d.id AND d3.type < 0) THEN 1 ELSE 0 END) AS documentreferenced,
+                d.mdate,
                 kd.status AS ksefstatus,
                 kd.statusdescription AS ksefstatusdescription,
                 kd.statusdetails AS ksefstatusdetails,
                 kd.hash AS ksefhash,
                 kd.ksefnumber AS ksefnumber,
+                kd2.lastupdate AS kseflastupdate,
                 kc.delay AS ksefdelay,
+                kc.retrydelay AS ksefretrydelay,
                 (CASE
                     WHEN d.cdate >= kc.boundarydate
                         AND kc.delay > -1
@@ -2391,8 +2394,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             LEFT JOIN (
                 SELECT
                     kd.docid,
+                    MAX(kbs.lastupdate) AS lastupdate,
                     MAX(kd.id) AS maxid
                 FROM ksefdocuments kd
+                JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
                 GROUP BY kd.docid
             ) kd2 ON kd2.docid = d.id
             LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.id = kd2.maxid
@@ -2450,8 +2455,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             . (!empty($division) ? ' AND d.divisionid = ' . intval($division) : '')
             . ' GROUP BY d.id, d2.id, d.number, d.cdate, d.customerid,
                     d.name, d.address, d.zip, d.city, numberplans.template, d.closed, d.type, d.reference, countries.name,
-                    d.cancelled, d.published, sendinvoices, d.archived, d.senddate, d.currency, d.currencyvalue,
-                    kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kc.delay, kc.allconsumers, kc.boundarydate, c.type '
+                    d.cancelled, d.published, sendinvoices, d.archived, d.senddate, d.currency, d.currencyvalue, i.sendinvoices, d.mdate,
+                    kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kd2.lastupdate, kc.delay, kc.retrydelay, kc.allconsumers, kc.boundarydate, c.type '
             . ($having ?? '')
             . $sqlord.' '.$direction
             . (isset($limit) ? ' LIMIT ' . $limit : '')
@@ -3877,7 +3882,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
         $result['flags'] = $flags;
 
-        $unactive = $this->db->GetAllByKey('SELECT SUM(a.count) AS count,
+        $inactive = $this->db->GetAllByKey('SELECT SUM(a.count) AS count,
             SUM(
                 (((t.value * (100 - a.pdiscount)) / 100.0) - a.vdiscount)
                 * (CASE t.period
@@ -3943,13 +3948,13 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                 $result['count'] += $row['count'];
                 // count of 'active' assignments
                 $result['activecount'] += $row['count']
-                    - (isset($unactive[$currency]) ? $unactive[$currency]['count'] : 0);
-                // avg monthly income (without unactive assignments)
+                    - (isset($inactive[$currency]) ? $inactive[$currency]['count'] : 0);
+                // avg monthly income (without inactive assignments)
                 if (!isset($result['totalval'][$currency])) {
                     $result['totalval'][$currency] = 0;
                 }
                 $result['totalval'][$currency] = $row['value']
-                    - (isset($unactive[$currency]) ? $unactive[$currency]['value'] : 0);
+                    - (isset($inactive[$currency]) ? $inactive[$currency]['value'] : 0);
             }
         }
 

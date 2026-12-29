@@ -533,7 +533,7 @@ class LMSSmartyPlugins
             $input_name_def_address = $p . '[' . $input_name_def_address . ']';
             $input_name_address_id  = $p . '[' . $input_name_address_id  . ']';
 
-            unset($prefix);
+            unset($p);
         }
 
         echo '<div class="location-box"';
@@ -1630,7 +1630,7 @@ class LMSSmartyPlugins
             . (empty($params['id']) ? '' : ' id="' . $params['id'] . '"')
             . ($mode == self::HINT_TYPE_TOGGLE && !empty($params['tip']) ? ' title="' . trans($params['tip']) . '"' : '')
             . '><i class="lms-ui-icon-' . ($params['icon'] ?? 'hint') . ' fa-fw"></i>'
-            . (empty($params['label']) ? '' : ' <span class="lms-ui-label">' . trans($params['label']) . '</label>')
+            . (empty($params['label']) ? '' : ' <span class="lms-ui-label">' . trans($params['label']) . '</span>')
             . '</a>';
     }
 
@@ -1995,7 +1995,7 @@ class LMSSmartyPlugins
         if ($show_text) {
             return '<div style="display: flex; flex-direction: column; padding-top: 0.2cm; padding-bottom: 0.2cm; font-size: 12pt; justify-content: center; align-items: center; font-weight: bold;">'
                 . $img_element
-                . '<span style="widht: 100%; text-align: center;">' . $text . '</span></div>';
+                . '<span style="width: 100%; text-align: center;">' . $text . '</span></div>';
         } else {
             return $img_element;
         }
@@ -2019,7 +2019,7 @@ class LMSSmartyPlugins
                     array(
                         'name' => 'copy',
                         'class' => 'lms-ui-button-clipboard',
-                        'data_clipboard_text' => $text,
+                        'data_clipboard_text' => htmlspecialchars($text ?? ''),
                     ),
                     $template
                 );

@@ -196,7 +196,7 @@ if ($omit_free_days) {
 }
 
 if ($debug) {
-    echo 'Analized period: ' . date('Y/m/d H:i:s', $daystart) . ' - ' . date('Y/m/d H:i:s', $dayend) . PHP_EOL;
+    echo 'Analyzed period: ' . date('Y/m/d H:i:s', $daystart) . ' - ' . date('Y/m/d H:i:s', $dayend) . PHP_EOL;
 }
 
 // Initialize templates engine (must be before locale settings)

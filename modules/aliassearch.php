@@ -70,6 +70,7 @@ function GetAliasList($search, $customer = '', $domain = '', $order = 'login,asc
 			JOIN (SELECT COUNT(*) AS cnt, MIN(accountid) AS accountid, aliasid
 				FROM aliasassignments GROUP BY aliasid) s ON (a.id = s.aliasid) '
             .$where
+            . ($where ? ' AND' : ' WHERE') . ' (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))'
                     .($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
@@ -114,7 +115,7 @@ if (isset($_GET['d'])) {
 }
 $SESSION->save('alsd', $d);
 
-if ($SESSION->is_set('alsp') && !isset($_GET['page']) && !isset($search)) {
+if ($SESSION->is_set('alsp') && !isset($_GET['page']) && empty($search)) {
     $SESSION->restore('alsp', $_GET['page']);
 }
 
@@ -147,7 +148,7 @@ if (count($search) || isset($_GET['s'])) {
 
         $SMARTY->assign('listdata', $listdata);
         $SMARTY->assign('customerlist', $LMS->GetAllCustomerNames());
-        $SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+        $SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
         $SMARTY->assign('pagelimit', $pagelimit);
         $SMARTY->assign('page', $page);
         $SMARTY->assign('start', $start);

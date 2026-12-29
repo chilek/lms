@@ -157,7 +157,7 @@
 			<td width="66%" valign="top">
 				<div class="address-header">{trans("Seller:")}</div>
 				{if !ConfigHelper::checkConfig('invoices.show_only_alternative_accounts')
-					|| empty($invoice.bankccounts)}
+					|| empty($invoice.bankaccounts)}
 					{$accounts = array(bankaccount($invoice.customerid, $invoice.account, $invoice.export))}
 				{else}
 					{$accounts = array()}

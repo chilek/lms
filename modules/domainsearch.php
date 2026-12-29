@@ -65,6 +65,7 @@ function GetDomainList($search, $customer = '', $order = 'name,asc')
 			FROM domains d
 			LEFT JOIN customers c ON (d.ownerid = c.id) '
             .$where
+            . ($where ? ' AND' : ' WHERE') . ' (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))'
             .($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
@@ -99,7 +100,7 @@ if (isset($_GET['c'])) {
 }
 $SESSION->save('dsc', $c);
 
-if ($SESSION->is_set('dsp') && !isset($_GET['page']) && !isset($search)) {
+if ($SESSION->is_set('dsp') && !isset($_GET['page']) && empty($search)) {
     $SESSION->restore('dsp', $_GET['page']);
 }
 

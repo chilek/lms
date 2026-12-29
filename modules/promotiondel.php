@@ -113,7 +113,7 @@ if ($id) {
                 @unlink($filename);
             }
             rrmdir($promo_dir);
-            foreach (array_keys($schemaids) as $chemaid) {
+            foreach (array_keys($schemaids) as $schemaid) {
                 rrmdir($schema_dir . DIRECTORY_SEPARATOR . $schemaid);
             }
         }

@@ -58,6 +58,8 @@ if ($alias) {
     }
     if (!$alias['domainid']) {
         $error['domainid'] = trans('You have to select domain for alias!');
+    } elseif (($ownerId = $DB->GetOne('SELECT ownerid FROM domains WHERE id = ?', [intval($alias['domainid'])])) && !$LMS->checkUserCustomerPermission($ownerId)) {
+        $error['domainid'] = trans('You have to select domain for alias!');
     } elseif (AliasExists($alias['login'], $alias['domainid'])) {
         $error['login'] = trans('Alias with that login name already exists in that domain!');
     } elseif (AccountExists($alias['login'], $alias['domainid'])) {
@@ -178,5 +180,5 @@ $SESSION->save('aliasmailforwards', empty($alias['mailforwards']) ? null : $alia
 $SMARTY->assign('alias', $alias);
 $SMARTY->assign('error', $error);
 $SMARTY->assign('accountlist', $accountlist);
-$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains ORDER BY name'));
+$SMARTY->assign('domainlist', $DB->GetAll('SELECT id, name FROM domains WHERE ownerid IS NULL OR ownerid IN (SELECT id FROM customerview) ORDER BY name'));
 $SMARTY->display('alias/aliasadd.html');

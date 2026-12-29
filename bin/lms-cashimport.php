@@ -36,7 +36,7 @@ $script_help = <<<EOF
 -s, --section=<section-name>    section name from lms configuration where settings
                                 are stored
 -f, --import-file               cash import file name from which import contents is read
-                                (stdin if not specifed)
+                                (stdin if not specified)
 EOF;
 
 require_once('script-options.php');

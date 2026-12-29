@@ -529,7 +529,7 @@ if ($netdevices) {
 
         if ($location) {
             $netdevices[$netdevid]['location'] = $location;
-        } else if ($netdevice['ownerid']) {
+        } else if ($netdevice['ownerid'] && $LMS->checkUserCustomerPermission($netdevice['ownerid'])) {
             $netdevices[$netdevid]['location'] = $LMS->getAddressForCustomerStuff($netdevice['ownerid']);
         }
 
@@ -618,7 +618,7 @@ if ($netdevices) {
                                 $processed_access_link = true;
                                 $access_port['portcount']++;
                                 if (!empty($uni_link['radiosectorid'])) {
-                                    if (empty($access_ports['radiosectors'])) {
+                                    if (empty($access_port['radiosectors'])) {
                                         $access_port['radiosectors'] = $uni_link['radiosectorid'];
                                     } else {
                                         $access_port['radiosectors'] .= ',' . $uni_link['radiosectorid'];
@@ -1324,6 +1324,7 @@ if ($netnodes) {
                                         }
                                     }
                                     $netintid++;
+                                    $idx++;
                                 }
                             }
                         }

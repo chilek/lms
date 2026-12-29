@@ -243,10 +243,15 @@ class LMS
             return false;
         }
 
-        if ($gzipped && extension_loaded('zlib')) {
-            $dumpfile = gzopen($filename, 'w');
-        } else {
-            $dumpfile = fopen($filename, 'w');
+        $oldMask = umask(umask() | 0007);
+        try {
+            if ($gzipped && extension_loaded('zlib')) {
+                $dumpfile = gzopen($filename, 'w');
+            } else {
+                $dumpfile = fopen($filename, 'w');
+            }
+        } finally {
+            umask($oldMask);
         }
 
         if ($dumpfile) {
@@ -318,8 +323,9 @@ class LMS
             $tables = array_merge($order, $tables);
 
             foreach ($tables as $tablename) {
-                // skip sessions table for security
-                if ($tablename == 'sessions' || ($tablename == 'stats' && $stats == false)) {
+                // Do not dump active sessions or PIN reset tokens.
+                if (in_array($tablename, ['sessions', 'up_sessions', 'up_pin_tokens'], true)
+                    || ($tablename == 'stats' && $stats == false)) {
                     continue;
                 }
 
@@ -544,10 +550,10 @@ class LMS
         return $manager->DeleteCustomer($id);
     }
 
-    public function DeleteCustomerPermanent($id, $transacton = true)
+    public function DeleteCustomerPermanent($id, $transaction = true)
     {
         $manager = $this->getCustomerManager();
-        return $manager->deleteCustomerPermanent($id, $transacton);
+        return $manager->deleteCustomerPermanent($id, $transaction);
     }
 
     public function restoreCustomer($id)
@@ -3189,6 +3195,12 @@ class LMS
                 $this->mail_object->clearAllRecipients();
                 $this->mail_object->clearCustomHeaders();
                 $this->mail_object->clearAttachments();
+                $this->mail_object->AltBody = '';
+                $this->mail_object->MessageID = '';
+                $this->mail_object->ConfirmReadingTo = '';
+                $this->mail_object->Sender = '';
+                $this->mail_object->Priority = null;
+                $this->mail_object->sign('', '', '');
             }
 
             $this->mail_object->Host = (!isset($smtp_options['host']) ? $smtp_host : $smtp_options['host']);
@@ -3681,6 +3693,12 @@ class LMS
         return $manager->MoveEvent($id, $delta);
     }
 
+    public function checkUserEventPermission(int|string $eventId): bool
+    {
+        $manager = $this->getEventManager();
+        return $manager->checkUserEventPermission($eventId);
+    }
+
     public function GetEventsByTicketId($id)
     {
          $manager = $this->getHelpdeskManager();
@@ -3949,6 +3967,12 @@ class LMS
     {
         $manager = $this->getDocumentManager();
         return $manager->isKsefDocument($docid);
+    }
+
+    public function isKsefDocumentCanBeCorrected(int|string $docId): bool
+    {
+        $manager = $this->getDocumentManager();
+        return $manager->isKsefDocumentCanBeCorrected($docId);
     }
 
     public function isKsefDocumentByCashId($cashid)
@@ -4817,12 +4841,6 @@ class LMS
     public function setFinanceManager(LMSFinanceManagerInterface $manager)
     {
         $this->finance_manager = $manager;
-    }
-
-    /** @deprecated Use setFinanceManager(). */
-    public function setFinanaceManager(LMSFinanceManagerInterface $manager)
-    {
-        $this->setFinanceManager($manager);
     }
 
     /**

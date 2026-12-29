@@ -25,6 +25,11 @@
  *  $Id$
  */
 
+if (PHP_SAPI !== 'cli' && ob_get_level() > 0) {
+    ob_clean();
+    define('FORCE_BACKEND_SCRIPT_RUN', true);
+}
+
 $script_parameters = array(
     'section:' => 's:',
     'message-file:' => 'm:',
