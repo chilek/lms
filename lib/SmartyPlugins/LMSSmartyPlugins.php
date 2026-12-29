@@ -56,6 +56,11 @@ class LMSSmartyPlugins
         $other_attributes = '';
 
         foreach ($params as $name => $value) {
+            $attribute = str_replace('_', '-', $name);
+            if ($attribute === 'data-clipboard-text') {
+                $clipboard ??= $value ?? '';
+                continue;
+            }
             switch ($name) {
                 // optional - we want buttons without icon
                 case 'icon':
@@ -69,8 +74,6 @@ class LMSSmartyPlugins
                 case 'icon_class':
                 // optional - data-resourceid attribute value
                 case 'resourceid':
-                // optional - contents copied to clipboard
-                case 'clipboard':
                     ${$name} = $value;
                     break;
                 // optional - text tip,
@@ -94,8 +97,12 @@ class LMSSmartyPlugins
                 case 'disabled':
                     ${$name} = !empty($value);
                     break;
+                // A non-empty clipboard parameter takes precedence over the data attribute aliases.
+                case 'clipboard':
+                    $clipboard = (string) $value !== '' ? $value : $clipboard;
+                    break;
                 default:
-                    $other_attributes .= ' ' . str_replace('_', '-', $name) . '="' . $value . '"';
+                    $other_attributes .= ' ' . $attribute . '="' . $value . '"';
                     break;
             }
         }
@@ -111,7 +118,7 @@ class LMSSmartyPlugins
             . ($external ? ' rel="external"' : '')
             . ($resourceid ? ' data-resourceid="' . $resourceid . '"' : '')
             . ($data_url ? ' data-url="' . $data_url . '"' : '')
-            . ($clipboard ? ' data-clipboard-text="' . $clipboard . '"' : '')
+            . (isset($clipboard) ? ' data-clipboard-text="' . htmlspecialchars((string) $clipboard) . '"' : '')
             . $other_attributes
             . ($visible ? '' : ' style="display: none;"')
             . ($disabled ? ' disabled' : '') . '>'

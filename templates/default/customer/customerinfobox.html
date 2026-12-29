@@ -328,7 +328,7 @@
 														{/if}
 													</span>
 													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+														clipboard="{$v.location|default:""}" tip="Copy to clipboard"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -399,7 +399,7 @@
 														{/if}
 													</span>
 													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+														clipboard="{$v.location|default:""}" tip="Copy to clipboard"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -478,7 +478,7 @@
 														{/if}
 													</span>
 													{button type="link" class="lms-ui-button-clipboard" icon="clipboard"
-														clipboard="{$v.location|default:""|escape}" tip="Copy to clipboard"}
+														clipboard="{$v.location|default:""}" tip="Copy to clipboard"}
 													{$gps_location_url_replaced = str_replace(
 														array(
 															'%location',
@@ -584,7 +584,7 @@
 														</span>
 													{else}
 														{if ConfigHelper::checkConfig('phpui.protect_passwords')}
-															{button icon="clipboard" class="lms-ui-button-clipboard" label="Copy" data_clipboard_text=$customerinfo.pin|escape}
+															{button icon="clipboard" class="lms-ui-button-clipboard" label="Copy" data_clipboard_text=$customerinfo.pin}
 														{else}
 															{$customerinfo.pin|escape}
 														{/if}
