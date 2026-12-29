@@ -1407,6 +1407,9 @@ version 28-git (????-??-??):
     seconds, default 604800, max 2592000). The link uses HTTPS division userpanel URL or userpanel.url.
     To revoke all links for a ticket, delete its rows from up_ticket_preview_tokens [interduo]
   - improvement: allow deleting individual files from attachment containers [interduo]
+  - devel: UpgradeDb() uses the upgrade filename as the schema version, wraps each upgrade
+    in a transaction and prints per-upgrade duration on the console.
+    On MySQL, DDL issues an implicit commit, so a failed upgrade is not fully rolled back. [interduo]
 
 version 27.0 (2021-08-20):
 
