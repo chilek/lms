@@ -25,7 +25,7 @@
  */
 
 // here should be always the newest version of database!
-define('DBVERSION', '2026122901');
+define('DBVERSION', '2026122903');
 
 /**
  *
@@ -80,6 +80,14 @@ abstract class LMSDB_common implements LMSDBInterface
     protected $_warnings = true;
 
     private $_upgrade_errors = array();
+
+    /**
+     * True while UpgradeDb() holds the migration transaction.
+     * BeginTrans() and CommitTrans() from the script are then ignored.
+     *
+     * @var bool|null
+     */
+    private $_upgrade_transaction = null;
 
     protected $sqlQueryTime = 0;
 
@@ -402,6 +410,9 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function BeginTrans()
     {
+        if ($this->_upgrade_transaction === true) {
+            return true;
+        }
         $result = $this->_driver_begintrans();
         if ($result !== false) {
             $this->transactionActive = true;
@@ -422,6 +433,9 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function CommitTrans()
     {
+        if ($this->_upgrade_transaction === true) {
+            return true;
+        }
         $result = $this->_driver_committrans();
         if ($result !== false) {
             $this->transactionActive = false;
@@ -438,6 +452,13 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function RollbackTrans()
     {
+        if ($this->_upgrade_transaction === true) {
+            $this->errors[] = [
+                'query' => 'ROLLBACK',
+                'error' => 'RollbackTrans() is not allowed during schema upgrade transaction',
+            ];
+            return false;
+        }
         $result = $this->_driver_rollbacktrans();
         if ($result !== false) {
             $this->transactionActive = false;
@@ -1008,24 +1029,137 @@ abstract class LMSDB_common implements LMSDBInterface
         return $this->debug;
     }
 
+    /**
+     * Logs an upgrade message, also displaying it on the CLI.
+     *
+     * @param string $message
+     */
+    private function _upgrade_log($message)
+    {
+        if (PHP_SAPI === 'cli') {
+            echo $message . PHP_EOL;
+        }
+        writesyslog($message, LOG_INFO);
+    }
+
+    /**
+     * Formats a duration in seconds for upgrade logs.
+     *
+     * @param float $seconds
+     * @return string
+     */
+    private function _upgrade_format_duration($seconds)
+    {
+        $seconds = max(0, (float) $seconds);
+        if ($seconds >= 3600) {
+            $hours = (int) floor($seconds / 3600);
+            $minutes = (int) floor(fmod($seconds, 3600) / 60);
+            $rest = fmod($seconds, 60);
+            return sprintf('%d h %d min %.3f s', $hours, $minutes, $rest);
+        }
+        if ($seconds >= 60) {
+            $minutes = (int) floor($seconds / 60);
+            $rest = fmod($seconds, 60);
+            return sprintf('%d min %.3f s', $minutes, $rest);
+        }
+        return sprintf('%.3f s', $seconds);
+    }
+
+    /**
+     * A migration opts out of the runner transaction with its own line:
+     * // LMS-UPGRADE-TRANSACTION: off
+     *
+     * @param string $fname
+     * @return bool
+     */
+    private function _upgrade_transaction_disabled($fname)
+    {
+        $source = file_get_contents($fname);
+        return is_string($source)
+            && preg_match('/^\s*\/\/\s*LMS-UPGRADE-TRANSACTION:\s*off\s*$/m', $source) === 1;
+    }
+
+    private function _upgrade_drop_idle_transaction_errors($errorsCount)
+    {
+        while (count($this->errors) > $errorsCount) {
+            $error = $this->errors[count($this->errors) - 1]['error'] ?? null;
+            if (empty($error) || !is_string($error)) {
+                break;
+            }
+            $message = strtolower($error);
+            if (!str_contains($message, 'no transaction in progress')
+                && !str_contains($message, 'no active transaction')
+                && !str_contains($message, 'there is no current transaction')) {
+                break;
+            }
+            array_pop($this->errors);
+        }
+    }
+
+    /**
+     * Rolls back the transaction opened by UpgradeDb().
+     */
+    private function _upgrade_rollback()
+    {
+        $useTransaction = $this->_upgrade_transaction === true;
+        $this->_upgrade_transaction = null;
+        if ($useTransaction) {
+            $errorsCount = count($this->errors);
+            $this->RollbackTrans();
+            $this->_upgrade_drop_idle_transaction_errors($errorsCount);
+        }
+    }
+
     public function UpgradeDb($dbver = DBVERSION, $pluginclass = null, $libdir = null, $docdir = null)
     {
-        static $dbversions = null;
-
-        $this->DisableWarnings();
-
-        if (!isset($dbversions)) {
-            $result = $this->GetAll('SELECT * FROM dbinfo WHERE keytype ?LIKE? ?', array('dbversion%'));
-            if (empty($result)) {
-                $result = array();
-            }
-            $dbversions = Utils::array_column($result, 'keyvalue', 'keytype');
-        }
-
-        $lastupgrade = null;
         $keytype = 'dbversion' . (is_null($pluginclass) ? '' : '_' . $pluginclass);
-        if (isset($dbversions[$keytype])) {
-            $dbversion = $dbversions[$keytype];
+        $warnings = $this->_warnings;
+        $this->DisableWarnings();
+        try {
+            // Avoid serializing ordinary requests when the schema is already current.
+            $errors = $this->errors;
+            $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
+            if ($version !== null && $version !== false && $version >= $dbver) {
+                if (PHP_SAPI === 'cli') {
+                    $this->_upgrade_log($keytype . ': ' . $version);
+                }
+                return $dbver;
+            }
+
+            // A concurrent installer may create dbinfo before the locked read.
+            $this->errors = $errors;
+
+            // The lock must survive commits between migration files.
+            $postgres = $this->_dbtype == LMSDB::POSTGRESQL;
+            $handle = 'lms.upgrade.' . md5($this->_dbname);
+            $locked = $postgres
+                ? $this->Execute("SELECT pg_advisory_lock(hashtext('lms.upgrade'))")
+                : $this->LockByHandle($handle);
+            if (!$locked) {
+                throw new RuntimeException('Could not acquire database upgrade lock');
+            }
+
+            try {
+                return $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir);
+            } finally {
+                if ($postgres) {
+                    $this->Execute("SELECT pg_advisory_unlock(hashtext('lms.upgrade'))");
+                } else {
+                    $this->UnLockByHandle($handle);
+                }
+            }
+        } finally {
+            $this->_warnings = $warnings;
+        }
+    }
+
+    private function _upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir)
+    {
+        // Another session may have upgraded the schema while we waited.
+        $dbversion = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
+        $lastupgrade = null;
+        if ($dbversion !== null && $dbversion !== false) {
+            $this->_upgrade_log($keytype . ': ' . $dbversion);
             if ($dbver > $dbversion) {
                 if (isset($GLOBALS['CONFIG']['database']['auto_update']) && ConfigHelper::checkValue($GLOBALS['CONFIG']['database']['auto_update'])) {
                     $old_locale = setlocale(LC_NUMERIC, '0');
@@ -1065,15 +1199,101 @@ abstract class LMSDB_common implements LMSDBInterface
                         }
                     }
 
-                    if (!empty($pendingupgrades)) {
+                    if (empty($pendingupgrades)) {
+                        $this->_upgrade_log('No pending upgrades');
+                    } else {
                         sort($pendingupgrades);
-                        foreach ($pendingupgrades as $upgrade) {
-                            include($libdir . DIRECTORY_SEPARATOR . 'upgradedb' . DIRECTORY_SEPARATOR . $filename_prefix . '.' . $upgrade . '.php');
-                            if (empty($this->errors)) {
-                                $lastupgrade = $upgrade;
-                            } else {
-                                break;
+                        $coreDbVersion = null;
+                        if ($pluginclass !== null) {
+                            $coreDbVersion = $this->GetOne(
+                                'SELECT keyvalue FROM dbinfo WHERE keytype = ?',
+                                ['dbversion']
+                            );
+                        }
+                        $schemaUpgradeStartedAt = microtime(true);
+                        $this->_upgrade_log(
+                            'Schema upgrade (' . $keytype . ') started at ' . date('Y-m-d H:i:s')
+                        );
+                        try {
+                            foreach ($pendingupgrades as $upgrade) {
+                                $fname = $libdir . DIRECTORY_SEPARATOR . 'upgradedb'
+                                    . DIRECTORY_SEPARATOR . $filename_prefix . '.' . $upgrade . '.php';
+                                $useTransaction = !$this->_upgrade_transaction_disabled($fname);
+                                $committed = false;
+                                $fileStartedAt = microtime(true);
+                                try {
+                                    if ($useTransaction) {
+                                        $started = $this->BeginTrans();
+                                        $this->_upgrade_transaction = true;
+                                        if ($started === false || $this->errors) {
+                                            $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
+                                            $this->_upgrade_rollback();
+                                            break;
+                                        }
+                                    }
+                                    require $fname;
+                                    if ($this->errors) {
+                                        $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
+                                        $this->_upgrade_rollback();
+                                        break;
+                                    }
+                                    if ($pluginclass !== null
+                                        && $coreDbVersion !== null
+                                        && $coreDbVersion !== false
+                                        && $coreDbVersion !== ''
+                                    ) {
+                                        $this->Execute(
+                                            'UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?',
+                                            [$coreDbVersion, 'dbversion']
+                                        );
+                                    }
+                                    $this->Execute(
+                                        'UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?',
+                                        [$upgrade, $keytype]
+                                    );
+                                    if ($this->errors) {
+                                        $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
+                                        $this->_upgrade_rollback();
+                                        break;
+                                    }
+                                    $this->_upgrade_transaction = null;
+                                    if ($useTransaction) {
+                                        $errorsCount = count($this->errors);
+                                        $result = $this->CommitTrans();
+                                        $this->_upgrade_drop_idle_transaction_errors($errorsCount);
+                                        if ($result === false || count($this->errors) > $errorsCount) {
+                                            $this->RollbackTrans();
+                                            $this->_upgrade_drop_idle_transaction_errors($errorsCount);
+                                            $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
+                                            break;
+                                        }
+                                    }
+                                    $committed = true;
+                                    $this->_upgrade_log(
+                                        'DB version is now: ' . $upgrade
+                                        . ', took ' . $this->_upgrade_format_duration(microtime(true) - $fileStartedAt)
+                                    );
+                                    $lastupgrade = $upgrade;
+                                } catch (Throwable $e) {
+                                    if ($useTransaction && !$committed) {
+                                        $this->_upgrade_transaction = true;
+                                        $this->_upgrade_rollback();
+                                    }
+                                    $this->errors[] = [
+                                        'query' => $fname,
+                                        'error' => $e->getMessage(),
+                                    ];
+                                    $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
+                                    break;
+                                } finally {
+                                    $this->_upgrade_transaction = null;
+                                }
                             }
+                        } finally {
+                            $this->_upgrade_log(
+                                'Schema upgrade (' . $keytype . ') took '
+                                . $this->_upgrade_format_duration(microtime(true) - $schemaUpgradeStartedAt)
+                            );
                         }
                     }
 
@@ -1112,7 +1332,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 } elseif ($this->_dbtype == LMSDB::MYSQL || $this->_dbtype == LMSDB::MYSQLI) {
                     $schema = 'lms.mysql';
                 } else {
-                    die('Could not determine database type!');
+                    throw new RuntimeException('Could not determine database type!');
                 }
 
                 if (is_null($docdir)) {
@@ -1120,18 +1340,16 @@ abstract class LMSDB_common implements LMSDBInterface
                 }
 
                 if (!$sql = file_get_contents($docdir . DIRECTORY_SEPARATOR . $schema)) {
-                    die('Could not open database schema file ' . $docdir . DIRECTORY_SEPARATOR . $schema);
+                    throw new RuntimeException('Could not open database schema file ' . $docdir . DIRECTORY_SEPARATOR . $schema);
                 }
 
                 if ($this->MultiExecute($sql) === false) {    // execute
-                    die('Could not load database schema!');
+                    throw new RuntimeException('Could not load database schema!');
                 }
             } else {                 // database might be installed so don't miss any error
                 $this->errors = array_merge($err_tmp, $this->errors);
             }
         }
-
-        $this->EnableWarnings();
 
         return $lastupgrade ?? $dbver;
     }
