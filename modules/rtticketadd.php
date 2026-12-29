@@ -356,7 +356,7 @@ if (isset($_POST['ticket'])) {
 
             $ticketdata = $LMS->GetTicketContents($id);
 
-            $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+            $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
             $headers['Reply-To'] = $headers['From'];
             $headers['Message-ID'] = $LMS->GetLastMessageID();
 
@@ -494,7 +494,7 @@ if (isset($_POST['ticket'])) {
             )
             && (!empty($emails) || !empty($mobile_phones))) {
             if (!empty($queuedata['newticketsubject']) && !empty($queuedata['newticketbody']) && !empty($emails)) {
-                $custmail_subject = $queuedata['newticketsubject'];
+                $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['newticketsubject'], $id);
                 $custmail_subject = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($id) {
@@ -503,7 +503,7 @@ if (isset($_POST['ticket'])) {
                     $custmail_subject
                 );
                 $custmail_subject = str_replace('%title', $ticket['subject'], $custmail_subject);
-                $custmail_body = $queuedata['newticketbody'];
+                $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketbody'], $id);
                 $custmail_body = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($id) {
@@ -538,7 +538,7 @@ if (isset($_POST['ticket'])) {
                 }
             }
             if (!empty($queuedata['newticketsmsbody']) && !empty($mobile_phones)) {
-                $custsms_body = $queuedata['newticketsmsbody'];
+                $custsms_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketsmsbody'], $id);
                 $custsms_body = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($id) {
@@ -559,7 +559,7 @@ if (isset($_POST['ticket'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtticketview&id='.$id);
+        $SESSION->redirect('?m=rtticketview&id=' . $id);
     }
     $SMARTY->assign('error', $error);
     $SMARTY->assign('warning', $warning);

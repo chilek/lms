@@ -25,7 +25,7 @@
  */
 
 if (!is_dir(SMARTY_COMPILE_DIR)) {
-    die('Missing directory <B>'.SMARTY_COMPILE_DIR.'</B>. Can enybody make them?');
+    die('Missing directory <B>' . SMARTY_COMPILE_DIR . '</B>. Can enybody make them?');
 }
 
 if (!is_writable(SMARTY_COMPILE_DIR)) {

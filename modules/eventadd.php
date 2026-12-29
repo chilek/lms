@@ -335,7 +335,7 @@ if (isset($_POST['event'])) {
                         } elseif ($mailfname == 'user') {
                             $mailfname = $user['name'];
                         }
-                        $mailfname = '"'.$mailfname.'"';
+                        $mailfname = '"' . $mailfname . '"';
                     } else {
                         $mailfname = '';
                     }
@@ -344,7 +344,7 @@ if (isset($_POST['event'])) {
 
                     $ticketdata = $LMS->GetTicketContents($event['ticketid']);
 
-                    $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+                    $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
                     $headers['Reply-To'] = $headers['From'];
                     $headers['Message-ID'] = $LMS->GetLastMessageID();
 
@@ -396,7 +396,7 @@ if (isset($_POST['event'])) {
 
                         if (isset($event['customernotify']) && !empty($queuedata['newticketsubject']) && !empty($queuedata['newticketbody'])
                             && !empty($emails)) {
-                            $custmail_subject = $queuedata['newticketsubject'];
+                            $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata['newticketsubject'], $id);
                             $custmail_subject = preg_replace_callback(
                                 '/%(\\d*)tid/',
                                 function ($m) use ($id) {
@@ -405,7 +405,7 @@ if (isset($_POST['event'])) {
                                 $custmail_subject
                             );
                             $custmail_subject = str_replace('%title', $ticket['subject'], $custmail_subject);
-                            $custmail_body = $queuedata['newticketbody'];
+                            $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata['newticketbody'], $id);
                             $custmail_body = preg_replace_callback(
                                 '/%(\\d*)tid/',
                                 function ($m) use ($id) {

@@ -303,7 +303,7 @@ if (isset($_POST['tariff'])) {
             $calculation_method = !empty($tariff['netflag']) ? 'from_net' : 'from_gross';
             $LMS->recalculateTariffPriceVariants($tariff, $calculation_method);
         }
-        $SESSION->redirect('?m=tariffinfo&id='.$tariff['id']);
+        $SESSION->redirect('?m=tariffinfo&id=' . $tariff['id']);
     }
 
     if (!empty($tariff['tags'])) {

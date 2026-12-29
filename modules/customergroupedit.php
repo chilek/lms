@@ -74,7 +74,7 @@ if (isset($_POST['customergroup'])) {
 
     if (!$error) {
         $LMS->CustomergroupUpdate($customergroupedit);
-        $SESSION->redirect('?m=customergroupinfo&id='.$customergroup['id']);
+        $SESSION->redirect('?m=customergroupinfo&id=' . $customergroup['id']);
     }
 
     $customergroup['description'] = $customergroupedit['description'];

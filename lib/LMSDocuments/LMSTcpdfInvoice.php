@@ -162,7 +162,7 @@ class LMSTcpdfInvoice extends LMSInvoice
                 if (!$hide_discount) {
                     $pdiscount = floatval($item['pdiscount']);
                     if (!empty($this->data['invoice']['pdiscount']) && !empty($pdiscount)) {
-                        $t_width['discount'] = $this->backend->getStringWidth(Localisation::formatNumber($item['pdiscount']). ' %');
+                        $t_width['discount'] = $this->backend->getStringWidth(Localisation::formatNumber($item['pdiscount']) . ' %');
                     } elseif (!empty($this->data['invoice']['vdiscount']) && !empty($item['vdiscount'])) {
                         $t_width['discount'] = $this->backend->getStringWidth(Localisation::smartFormatNumber($item['vdiscount'])) + 1;
                     }

@@ -36,7 +36,7 @@ set_time_limit(0);
 
 $SMARTY->display('header.html');
 
-echo '<H1>'.trans('Compacting Database').'</H1><PRE>';
+echo '<H1>' . trans('Compacting Database') . '</H1><PRE>';
 echo trans('$a records before compacting.<BR>', $DB->GetOne('SELECT COUNT(*) FROM stats'));
 flush();
 
@@ -79,12 +79,12 @@ if (isset($_GET['level'])) {
             $inserted = 0;
             $maxtime = $period;
             $timeoffset = date('Z');
-            $dtdivider = 'FLOOR((dt+'.$timeoffset.')/'.$step.')';
+            $dtdivider = 'FLOOR((dt+' . $timeoffset . ')/' . $step . ')';
 
             $data = $DB->GetAll('SELECT SUM(download) AS download, SUM(upload) AS upload,
                     COUNT(dt) AS count, MIN(dt) AS mintime, MAX(dt) AS maxtime, nodesessionid
                 FROM stats WHERE nodeid = ? AND dt >= ? AND dt < ? 
-                GROUP BY nodeid, nodesessionid, '.$dtdivider.'
+                GROUP BY nodeid, nodesessionid, ' . $dtdivider . '
                 ORDER BY mintime', array($node['id'], $mintime, $maxtime));
 
             if ($data) {
@@ -101,7 +101,7 @@ if (isset($_GET['level'])) {
 
                 // all records for this node has been already compacted
                 if (empty($data)) {
-                    echo $node['name'].': '.trans('$a - removed, $b - inserted<BR>', 0, 0);
+                    echo $node['name'] . ': ' . trans('$a - removed, $b - inserted<BR>', 0, 0);
                     flush();
                     continue;
                 }
@@ -144,7 +144,7 @@ if (isset($_GET['level'])) {
 
                 $DB->CommitTrans();
 
-                echo $node['name'].': '.trans('$a - removed, $b - inserted<BR>', $deleted, $inserted);
+                echo $node['name'] . ': ' . trans('$a - removed, $b - inserted<BR>', $deleted, $inserted);
                 flush();
             }
         }

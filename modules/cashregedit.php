@@ -155,7 +155,7 @@ if (isset($_POST['registry'])) {
         }
 
         $DB->CommitTrans();
-        $SESSION->redirect('?m=cashreginfo&id='.$id);
+        $SESSION->redirect('?m=cashreginfo&id=' . $id);
     }
 }
 

@@ -109,21 +109,21 @@ if (!empty($_POST)) {
                 $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
                 $ticket['body'] = 'Prośba o odblokowanie internetu.' . PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
             } elseif ($ticket['kontakt'] == 'tak') {
-                $ticket['requestor'] = $ticket['name'].', '.$ticket['address'];
-                $ticket['body'] = 'Prośba o kontakt z ofertą handlową.' . PHP_EOL . 'Agent: '.$agent . PHP_EOL .'Numer kontaktowy: ' . $ticket['contactphone'];
+                $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
+                $ticket['body'] = 'Prośba o kontakt z ofertą handlową.' . PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
             } else {
-                $ticket['requestor'] = $ticket['name'].', '.$ticket['address'];
+                $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
                 $ticket['body'] .=  PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
             }
         } else {
             $ticket['customerid'] = $result[$ticket['customer']]['id'];
             $ticket['requestor'] = '';
             if ($ticket['odblokowanie_komunikatu'] == 'tak') {
-                $ticket['requestor'] = $ticket['name'] . ', '.$ticket['address'];
+                $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
                 $ticket['body'] = 'Prośba o odblokowanie internetu.' . PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
             } elseif ($ticket['kontakt'] == 'tak') {
                 $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
-                $ticket['body'] = 'Prośba o kontakt z ofertą handlową.' . PHP_EOL . 'Agent: '.$agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
+                $ticket['body'] = 'Prośba o kontakt z ofertą handlową.' . PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
             } else {
                 $ticket['requestor'] = $ticket['name'] . ', ' . $ticket['address'];
                 $ticket['body'] .=  PHP_EOL . 'Agent: ' . $agent . PHP_EOL . 'Numer kontaktowy: ' . $ticket['contactphone'];
@@ -190,7 +190,7 @@ if (!empty($_POST)) {
             ConfigHelper::checkConfig('phpui.newticket_notify')
         )) {
             $headers['Subject'] = sprintf("[RT#%06d] %s", $id, $ticket['subject']);
-            $sms_body = $headers['Subject']."\n".$ticket['body'];
+            $sms_body = $headers['Subject'] . "\n" . $ticket['body'];
 
             if (ConfigHelper::checkConfig(
                 'rt.notification_customerinfo',
@@ -198,7 +198,7 @@ if (!empty($_POST)) {
             )) {
                 if ($ticket['customerid']) {
                     $info = $DB->GetRow(
-                        'SELECT id, pin, '.$DB->Concat('UPPER(lastname)', "' '", 'name').' AS customername,
+                        'SELECT id, pin, ' . $DB->Concat('UPPER(lastname)', "' '", 'name') . ' AS customername,
                             address, zip, city
                         FROM customeraddressview
                         WHERE id = ?',
@@ -223,9 +223,9 @@ if (!empty($_POST)) {
                     }
 
                     $sms_body .= "\n";
-                    $sms_body .= trans('Customer:').' '.$info['customername'];
-                    $sms_body .= ' '.sprintf('(%04d)', $ticket['customerid']).'. ';
-                    $sms_body .= $info['address'].', '.$info['zip'].' '.$info['city'];
+                    $sms_body .= trans('Customer:') . ' ' . $info['customername'];
+                    $sms_body .= ' ' . sprintf('(%04d)', $ticket['customerid']) . '. ';
+                    $sms_body .= $info['address'] . ', ' . $info['zip'] . ' ' . $info['city'];
                     if (!empty($phones)) {
                         $sms_body .= '. ' . trans('Phone:') . ' ' . preg_replace('/([0-9])[\s-]+([0-9])/', '\1\2', implode(',', $phones));
                     }

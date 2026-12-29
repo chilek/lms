@@ -107,7 +107,7 @@ if (isset($_POST['channel'])) {
             )
         );
 
-        $SESSION->redirect('?m=ewxchinfo&id='.$channel['id']);
+        $SESSION->redirect('?m=ewxchinfo&id=' . $channel['id']);
     }
 
     $SMARTY->assign('error', $error);

@@ -48,7 +48,7 @@ if ($backup_dir && $handle = opendir($backup_dir)) {
                     }
 
                     $dblist['name'][] = $name;
-                    $dblist['size'][] = $filesize = filesize(ConfigHelper::getConfig('directories.backup_dir').'/'.$file);
+                    $dblist['size'][] = $filesize = filesize(ConfigHelper::getConfig('directories.backup_dir') . '/' . $file);
                     [$hsize, $hunit] = setunits($filesize);
                     $dblist['hsize'][] = f_round($hsize) . ' ' . $hunit;
                     $dblist['type'][] = 'plain';
@@ -64,7 +64,7 @@ if ($backup_dir && $handle = opendir($backup_dir)) {
                         $dblist['time'][] = (int) $name;
                     }
                     $dblist['name'][] = $name;
-                    $dblist['size'][] = $filesize = filesize(ConfigHelper::getConfig('directories.backup_dir').'/'.$file);
+                    $dblist['size'][] = $filesize = filesize(ConfigHelper::getConfig('directories.backup_dir') . '/' . $file);
                     [$hsize, $hunit] = setunits($filesize);
                     $dblist['hsize'][] = f_round($hsize) . ' ' . $hunit;
                     $dblist['type'][] = 'gz';

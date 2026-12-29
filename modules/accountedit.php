@@ -147,7 +147,7 @@ if (isset($_POST['account'])) {
             }
 
             // count limit
-            $limitidx = $name.'_limit';
+            $limitidx = $name . '_limit';
             if ($limits['count'][$idx] !== null && ($account['type'] & $idx) == $idx) {
                 if ($limits['count'][$idx] > 0) {
                     $cnt = $DB->GetOne('SELECT COUNT(*) FROM passwd WHERE ownerid = ?
@@ -185,7 +185,7 @@ if (isset($_POST['account'])) {
         $args['id'] = $account['id'];
         $DB->Execute('UPDATE passwd SET ' . $fields . ' WHERE id = ?', array_values($args));
 
-        $SESSION->redirect('?m=accountinfo&id='.$account['id']);
+        $SESSION->redirect('?m=accountinfo&id=' . $account['id']);
     }
 
     $SMARTY->assign('error', $error);

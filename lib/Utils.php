@@ -106,7 +106,7 @@ class Utils
 
         function addkeyprefix($k)
         {
-            return 'old_'.$k;
+            return 'old_' . $k;
         }
 
         $result = array_combine(array_map('addkeyprefix', array_keys($array)), $array);
@@ -376,6 +376,10 @@ class Utils
 
     public static function MarkdownToHtml($markdown)
     {
+        if ($markdown === null) {
+            return '';
+        }
+
         static $markdown_parser = null;
         if (!isset($markdown_parser)) {
             $markdown_parser = new Parsedown();

@@ -34,7 +34,7 @@ if (!$p) {
 } elseif ($p == 'main') {
     $js = 'var targetfield = window.parent.targetfield;';
 
-    include(MODULES_DIR.'/map.inc.php');
+    include(MODULES_DIR . '/map.inc.php');
 }
 
 $SMARTY->assign('part', $p);

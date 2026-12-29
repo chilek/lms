@@ -223,7 +223,7 @@ function GetConfigList()
     $DB = LMSDB::getInstance();
 
     $config = $DB->GetAll(
-        'SELECT c.id, c.section, c.var, c.value, c.description as usercomment, c.disabled, c.userid, c.divisionid, c.configid,
+        'SELECT c.id, c.section, c.var, c.value, c.description as usercomment, c.disabled, c.type, c.userid, c.divisionid, c.configid,
         u.login, u.name AS username, u.rname AS rusername, d.shortname
         FROM uiconfig c
         LEFT JOIN vallusers u on c.userid = u.id
@@ -261,7 +261,9 @@ function GetConfigList()
                 $item['reftypedescription'] = 'global value';
             }
 
-            if (mb_strlen($item['value']) > 120) {
+            $type = $item['type'] == CONFIG_TYPE_AUTO ? LMS::getInstance()->GetConfigDefaultType($item['section'] . '.' . $item['var']) : $item['type'];
+            $item['sensitive'] = $type == CONFIG_TYPE_SECRET;
+            if (!$item['sensitive'] && mb_strlen($item['value']) > 120) {
                 $lines = explode("\n", $item['value']);
                 foreach ($lines as &$line) {
                     $line = mb_strimwidth($line, 0, 120, '…');

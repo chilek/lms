@@ -73,27 +73,27 @@ function NetDevSearch($order = 'name,asc', $search = null, $sqlskey = 'AND')
             if ($value!='') {
                 switch ($idx) {
                     case 'ipaddr':
-                        $searchargs[] = '(inet_ntoa(n.ipaddr) ?LIKE? '.$DB->Escape("%$value%")
-                        .' OR inet_ntoa(n.ipaddr_pub) ?LIKE? '.$DB->Escape("%$value%").')';
+                        $searchargs[] = '(inet_ntoa(n.ipaddr) ?LIKE? ' . $DB->Escape("%$value%")
+                        . ' OR inet_ntoa(n.ipaddr_pub) ?LIKE? ' . $DB->Escape("%$value%") . ')';
                         $nodes = true;
                         break;
                     case 'mac':
-                        $searchargs[] = 'n.mac ?LIKE? '.$DB->Escape("%$value%");
+                        $searchargs[] = 'n.mac ?LIKE? ' . $DB->Escape("%$value%");
                         $nodes = true;
                         break;
                     case 'name':
-                        $searchargs[] = '(d.name ?LIKE? '.$DB->Escape("%$value%")
-                        .' OR n.name ?LIKE? '.$DB->Escape("%$value%").')';
+                        $searchargs[] = '(d.name ?LIKE? ' . $DB->Escape("%$value%")
+                        . ' OR n.name ?LIKE? ' . $DB->Escape("%$value%") . ')';
                         $nodes = true;
                         break;
                     case 'serialnumber':
                         $searchargs[] = 'LOWER(d.serialnumber) ?LIKE? ' . $DB->Escape("%$value%");
                         break;
                     case 'ports':
-                        $searchargs[] = "ports = ".intval($value);
+                        $searchargs[] = "ports = " . intval($value);
                         break;
                     case 'location':
-                        $searchargs[] = "UPPER(a.$idx) ?LIKE? UPPER(".$DB->Escape("%$value%").')';
+                        $searchargs[] = "UPPER(a.$idx) ?LIKE? UPPER(" . $DB->Escape("%$value%") . ')';
                         break;
                     case 'linktechnology':
                         if ($value == -3) {
@@ -116,7 +116,7 @@ function NetDevSearch($order = 'name,asc', $search = null, $sqlskey = 'AND')
     }
 
     if (isset($searchargs)) {
-                $searchargs = ' WHERE ('.implode(' '.$sqlskey.' ', $searchargs).')';
+                $searchargs = ' WHERE (' . implode(' ' . $sqlskey . ' ', $searchargs) . ')';
     }
 
     $netdevlist = $DB->GetAll('SELECT DISTINCT d.id, d.name, a.location, d.description, d.producer,
@@ -153,9 +153,9 @@ function NetDevSearch($order = 'name,asc', $search = null, $sqlskey = 'AND')
 				LEFT JOIN location_boroughs lb  ON lb.id = lc.boroughid
 				LEFT JOIN location_districts ld ON ld.id = lb.districtid
 				LEFT JOIN location_states ls    ON ls.id = ld.stateid'
-                .(isset($nodes) ? ' LEFT JOIN vnodes n ON (netdev = d.id AND n.ownerid IS NULL)' : '')
-                .($searchargs ?? '')
-                .($sqlord != '' ? $sqlord.' '.$direction : ''));
+                . (isset($nodes) ? ' LEFT JOIN vnodes n ON (netdev = d.id AND n.ownerid IS NULL)' : '')
+                . ($searchargs ?? '')
+                . ($sqlord != '' ? $sqlord . ' ' . $direction : ''));
 
     if ($netdevlist) {
         $filecontainers = $DB->GetAllByKey('SELECT fc.netdevid, '
@@ -230,7 +230,7 @@ if (isset($_GET['search'])) {
     unset($netdevlist['direction']);
 
     if ($listdata['total']==1) {
-                $SESSION->redirect('?m=netdevinfo&id='.$netdevlist[0]['id']);
+                $SESSION->redirect('?m=netdevinfo&id=' . $netdevlist[0]['id']);
     } else {
         if (!isset($_GET['page'])) {
                 $SESSION->restore('ndlsp', $_GET['page']);

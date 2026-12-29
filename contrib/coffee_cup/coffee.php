@@ -26,7 +26,7 @@
 
 
 $SMARTY->display('header.html');
-echo '<H1>'.trans('Making coffee...').'</H1>';
+echo '<H1>' . trans('Making coffee...') . '</H1>';
 
 echo '<pre>';
 system("/sbin/coffee");

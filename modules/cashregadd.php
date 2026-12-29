@@ -89,7 +89,7 @@ if (isset($_POST['registry'])) {
             }
         }
 
-        $SESSION->redirect('?m=cashreginfo&id='.$id);
+        $SESSION->redirect('?m=cashreginfo&id=' . $id);
     }
 }
 

@@ -140,6 +140,7 @@ $_LANG['Net price:'] = 'Cena netto:';
 $_LANG['Gross price:'] = 'Cena brutto:';
 
 $_LANG['comma separated emails'] = 'adresy e-mail oddzielone przecinkami';
+$_LANG['secret'] = 'wartość poufna';
 
 $_LANG['related documents'] = 'powiązane dokumenty';
 $_LANG['Are you sure, you want to also remove related documents?'] = 'Czy jesteś pewien, że chcesz usunąć również powiązane dokumenty?';
@@ -5951,6 +5952,12 @@ $_LANG['Karma is changed too often!'] = 'Zbyt częsta zmiana karmy!';
 $_LANG['Negative value means customers with karma less or equal than specified, but positive means greater or equal then specified'] = 'Wartość ujemna oznacz wyszukiwanie klientów z karmą mniejszą lub równą od podanej, zaś dodatnia większą lub równą od podanej';
 
 $_LANG['Customer notifications'] = 'Powiadomienia klienta';
+$_LANG['Ticket URL in userpanel'] = 'Adres URL zgłoszenia w eBOK';
+$_LANG['Ticket preview'] = 'Podgląd zgłoszenia';
+$_LANG['Ticket preview link is invalid or has expired.'] = 'Link do zgłoszenia jest nieprawidłowy lub wygasł.';
+$_LANG['Read-only preview. Log in to reply.'] = 'Tryb podglądu. Zaloguj się, aby odpowiedzieć.';
+$_LANG['Request No. $a'] = 'Zgłoszenie nr $a';
+$_LANG['Support'] = 'Obsługa';
 $_LANG['New ticket customer notification subject'] = 'Temat powiadomienia klienta o nowym zgłoszeniu';
 $_LANG['New ticket customer notification body'] = 'Treść powiadomienia klienta o nowym zgłoszeniu';
 $_LANG['New message customer notification subject'] = 'Temat powiadomienia klienta o nowej wiadomości';

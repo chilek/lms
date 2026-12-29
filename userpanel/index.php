@@ -54,8 +54,8 @@ if (is_readable('lms.ini')) {
     $CONFIG_FILE = DIRECTORY_SEPARATOR . 'etc' . DIRECTORY_SEPARATOR . 'lms' . DIRECTORY_SEPARATOR . 'lms-' . $_SERVER['HTTP_HOST'] . ':' . $_SERVER['SERVER_PORT'] . '.ini';
 } elseif (is_readable(DIRECTORY_SEPARATOR . 'etc' . DIRECTORY_SEPARATOR . 'lms' . DIRECTORY_SEPARATOR . 'lms-' . $_SERVER['HTTP_HOST'] . '.ini')) {
     $CONFIG_FILE = DIRECTORY_SEPARATOR . 'etc' . DIRECTORY_SEPARATOR . 'lms' . DIRECTORY_SEPARATOR . 'lms-' . $_SERVER['HTTP_HOST'] . '.ini';
-} elseif (is_readable('..' . DIRECTORY_SEPARATOR .'lms.ini')) {
-    $CONFIG_FILE = '..' . DIRECTORY_SEPARATOR .'lms.ini';
+} elseif (is_readable('..' . DIRECTORY_SEPARATOR . 'lms.ini')) {
+    $CONFIG_FILE = '..' . DIRECTORY_SEPARATOR . 'lms.ini';
 } elseif (!is_readable($CONFIG_FILE)) {
     die('Unable to read configuration file [' . $CONFIG_FILE . ']!');
 }
@@ -125,7 +125,7 @@ try {
 // Redirect to SSL
 $_FORCE_SSL = ConfigHelper::checkConfig('userpanel.force_ssl', ConfigHelper::getConfig('phpui.force_ssl'));
 if ($_FORCE_SSL && (!isset($_SERVER['HTTPS']) || $_SERVER['HTTPS'] != 'on')) {
-     header('Location: https://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']);
+     header('Location: https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
      exit(0);
 }
 
@@ -260,11 +260,21 @@ if (preg_match('#https?://#', $extra_css)) {
 }
 $SMARTY->assign('extra_css', $extra_css);
 
-header('X-Powered-By: LMS/'.$layout['lmsv']);
+header('X-Powered-By: LMS/' . $layout['lmsv']);
 
 $plugin_manager->executeHook('userpanel_lms_initialized', $LMS);
 
 $plugin_manager->executeHook('userpanel_smarty_initialized', $SMARTY);
+
+// The Helpdesk preview is available without a session only when the module is active.
+if (isset($_GET['ticketview'])) {
+    if (isset($USERPANEL->MODULES['helpdesk'])) {
+        require USERPANEL_MODULES_DIR . 'helpdesk' . DIRECTORY_SEPARATOR . 'ticketpreview.php';
+    } else {
+        http_response_code(404);
+    }
+    exit;
+}
 
 if ($SESSION->islogged) {
     $SMARTY->assign('csrf_token', $SESSION->getPostToken());
@@ -318,8 +328,8 @@ if ($SESSION->islogged) {
         include($module_dir . $module . DIRECTORY_SEPARATOR . 'functions.php');
 
         $function = $function ?: 'main';
-        if (function_exists('module_'.$function)) {
-            $to_execute = 'module_'.$function;
+        if (function_exists('module_' . $function)) {
+            $to_execute = 'module_' . $function;
             $layout['userpanel_module'] = $module;
             $layout['userpanel_function'] = $function;
 

@@ -80,12 +80,12 @@ if (!empty($_POST['group'])) {
         $groups = intval($_POST['group']);
     }
 
-    $groupwhere = ' AND '.(isset($_POST['groupexclude']) ? 'NOT' : '').'
+    $groupwhere = ' AND ' . (isset($_POST['groupexclude']) ? 'NOT' : '') . '
 		EXISTS (SELECT 1 FROM vcustomerassignments a
-			WHERE a.customergroupid IN ('.$groups.')
+			WHERE a.customergroupid IN (' . $groups . ')
 			AND a.customerid = d.customerid)';
 
-    $names = $DB->GetAll('SELECT name FROM customergroups WHERE id IN ('.$groups.')');
+    $names = $DB->GetAll('SELECT name FROM customergroups WHERE id IN (' . $groups . ')');
 
     $groupnames = '';
     foreach ($names as $idx => $row) {

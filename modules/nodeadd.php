@@ -34,7 +34,7 @@ if (isset($_GET['ownerid'])) {
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {
-        $SESSION->redirect('?m=customerinfo&id='.$_GET['ownerid']);
+        $SESSION->redirect('?m=customerinfo&id=' . $_GET['ownerid']);
     }
 }
 
@@ -115,7 +115,7 @@ if (isset($_POST['nodedata'])) {
 
     if ($nodedata['ipaddr']=='' && $nodedata['ipaddr_pub'] == '' && $nodedata['mac']=='' && $nodedata['name']=='' && !isset($nodedata['wholenetwork'])) {
         if ($_GET['ownerid']) {
-            $SESSION->redirect('?m=customerinfo&id='.$_GET['ownerid']);
+            $SESSION->redirect('?m=customerinfo&id=' . $_GET['ownerid']);
         } else {
             $SESSION->redirect('?m=nodelist');
         }

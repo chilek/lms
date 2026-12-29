@@ -85,7 +85,7 @@ function parse_address($address, $address_contains_city = true)
 function moveTableLocation($DB, $table)
 {
     $DB->Execute('ALTER TABLE ' . $table . ' ADD COLUMN address_id integer NULL');
-    $DB->Execute('ALTER TABLE ' . $table . ' ADD CONSTRAINT ' . $table .'_address_id_fk FOREIGN KEY (address_id) REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE');
+    $DB->Execute('ALTER TABLE ' . $table . ' ADD CONSTRAINT ' . $table . '_address_id_fk FOREIGN KEY (address_id) REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE');
 
     $locations = $DB->GetAll('SELECT id, location_city, location_street, location_house, location_flat
                               FROM ' . $table . '

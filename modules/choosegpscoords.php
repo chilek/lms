@@ -36,7 +36,7 @@ if (!$p) {
     $js = 'var targetfield1 = window.parent.targetfield1;';
     $js .= 'var targetfield2 = window.parent.targetfield2;';
 
-    include(MODULES_DIR.'/map.inc.php');
+    include(MODULES_DIR . '/map.inc.php');
 }
 
 $SMARTY->assign('part', $p);

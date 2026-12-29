@@ -56,6 +56,11 @@ class LMSSmartyPlugins
         $other_attributes = '';
 
         foreach ($params as $name => $value) {
+            $attribute = str_replace('_', '-', $name);
+            if ($attribute === 'data-clipboard-text') {
+                $clipboard ??= $value ?? '';
+                continue;
+            }
             switch ($name) {
                 // optional - we want buttons without icon
                 case 'icon':
@@ -69,8 +74,6 @@ class LMSSmartyPlugins
                 case 'icon_class':
                 // optional - data-resourceid attribute value
                 case 'resourceid':
-                // optional - contents copied to clipboard
-                case 'clipboard':
                     ${$name} = $value;
                     break;
                 // optional - text tip,
@@ -94,8 +97,12 @@ class LMSSmartyPlugins
                 case 'disabled':
                     ${$name} = !empty($value);
                     break;
+                // A non-empty clipboard parameter takes precedence over the data attribute aliases.
+                case 'clipboard':
+                    $clipboard = (string) $value !== '' ? $value : $clipboard;
+                    break;
                 default:
-                    $other_attributes .= ' ' . str_replace('_', '-', $name) . '="' . $value . '"';
+                    $other_attributes .= ' ' . $attribute . '="' . $value . '"';
                     break;
             }
         }
@@ -111,7 +118,7 @@ class LMSSmartyPlugins
             . ($external ? ' rel="external"' : '')
             . ($resourceid ? ' data-resourceid="' . $resourceid . '"' : '')
             . ($data_url ? ' data-url="' . $data_url . '"' : '')
-            . ($clipboard ? ' data-clipboard-text="' . $clipboard . '"' : '')
+            . (isset($clipboard) ? ' data-clipboard-text="' . htmlspecialchars((string) $clipboard) . '"' : '')
             . $other_attributes
             . ($visible ? '' : ' style="display: none;"')
             . ($disabled ? ' disabled' : '') . '>'
@@ -143,7 +150,7 @@ class LMSSmartyPlugins
 
         if (function_exists('get_currency_value') && !$locked) {
             $result = '<select class="' . (!$selected ? 'lms-ui-warning' : '')
-                .'" name="' . $elementname . '" ' . $elemid
+                . '" name="' . $elementname . '" ' . $elemid
                 . self::tipFunction(array('text' => !$selected ? 'Select currency and save' : 'Select currency'), $template)
                 . (isset($params['form']) ? ' form="' . $params['form'] . '"' : '') . '>';
             foreach ($currencies as $currency) {
@@ -706,9 +713,9 @@ class LMSSmartyPlugins
 
             foreach ($countries as $v) {
                 if (isset($params['location_country_id']) && $v['id'] == $params['location_country_id']) {
-                    echo '<option value="'.$v['id'].'" data-ccode="' . $v['ccode'] . '" selected>' . trans($v['name']) . '</option>' ;
+                    echo '<option value="' . $v['id'] . '" data-ccode="' . $v['ccode'] . '" selected>' . trans($v['name']) . '</option>' ;
                 } else {
-                    echo '<option value="'.$v['id'].'" data-ccode="' . $v['ccode'] . '">' . trans($v['name']) . '</option>' ;
+                    echo '<option value="' . $v['id'] . '" data-ccode="' . $v['ccode'] . '">' . trans($v['name']) . '</option>' ;
                 }
             }
 
@@ -935,7 +942,7 @@ class LMSSmartyPlugins
         if (isset($params['popup']) && $popup = $params['popup']) {
             if (is_array($params)) {
                 foreach ($params as $paramid => $paramval) {
-                    $popup = str_replace('$'.$paramid, $paramval ?? '', $popup);
+                    $popup = str_replace('$' . $paramid, $paramval ?? '', $popup);
                 }
             }
 
@@ -1147,7 +1154,11 @@ class LMSSmartyPlugins
         $data_attributes = '';
         foreach ($params as $key => $value) {
             if (strpos($key, 'data_') === 0) {
-                $data_attributes .= ' ' . str_replace('_', '-', $key) . '=\'' . $value . '\'';
+                $attribute = str_replace('_', '-', $key);
+                if ($attribute === 'data-clipboard-text') {
+                    $value = htmlspecialchars((string) $value);
+                }
+                $data_attributes .= ' ' . $attribute . '=\'' . $value . '\'';
             }
         }
 
@@ -1671,8 +1682,8 @@ class LMSSmartyPlugins
                 . (isset($params['customer_selector']) ? ' data-customer-selector="' . $params['customer_selector'] . '"' : '')
                 . (isset($params['cdate_selector']) ? ' data-cdate-selector="' . $params['cdate_selector'] . '"' : '')
                 . (isset($params['reference_selector']) ? ' data-reference-selector="' . $params['reference_selector'] . '"' : '')
-                . ' data-plan-document-type="'. $params['planDocumentType'] .'"'
-                . ' data-plan-customer-id="'. $params['customer_id'] .'"'
+                . ' data-plan-document-type="' . $params['planDocumentType'] . '"'
+                . ' data-plan-customer-id="' . $params['customer_id'] . '"'
                 . '>' . PHP_EOL;
 
         //<editor-fold desc="number">
@@ -1815,9 +1826,9 @@ class LMSSmartyPlugins
         $name = isset($params['name']) ? ' name="' . $params['name'] . '"' : null;
         $selected = $params['selected'] ?? $default_taxid;
         $value = empty($selected) ? null : ' value="' . $selected . '"';
-        $class = isset($params['class']) ? ' class="'. $params['class'] . '"' : null;
-        $customonchange = isset($params['customonchange']) ? ' onchange="'. $params['customonchange'] . '"' : null;
-        $form = isset($params['form']) ? ' form="'. $params['form'] . '"' : null;
+        $class = isset($params['class']) ? ' class="' . $params['class'] . '"' : null;
+        $customonchange = isset($params['customonchange']) ? ' onchange="' . $params['customonchange'] . '"' : null;
+        $form = isset($params['form']) ? ' form="' . $params['form'] . '"' : null;
         $trigger = $params['trigger'] ?? null;
         $tip = $params['tip'] ?? '— select tax rate —';
         $tip_text = self::tipFunction(
@@ -2019,7 +2030,7 @@ class LMSSmartyPlugins
                     array(
                         'name' => 'copy',
                         'class' => 'lms-ui-button-clipboard',
-                        'data_clipboard_text' => htmlspecialchars($text ?? ''),
+                        'data_clipboard_text' => $text,
                     ),
                     $template
                 );

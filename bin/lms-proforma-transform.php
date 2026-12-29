@@ -77,7 +77,7 @@ foreach ($groups as $group) {
     if (!empty($groupsql)) {
         $groupsql .= " OR ";
     }
-    $groupsql .= "UPPER(g.name) = UPPER('".$group."')";
+    $groupsql .= "UPPER(g.name) = UPPER('" . $group . "')";
 }
 if (!empty($groupsql)) {
     $customergroups = preg_replace("/\%groups/", $groupsql, $customergroups);

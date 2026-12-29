@@ -26,7 +26,7 @@
 
 // get customer name and check privileges using customerview
 $customer = $DB->GetRow('SELECT id, divisionid, '
-    .$DB->Concat('lastname', "' '", 'name').' AS name
+    . $DB->Concat('lastname', "' '", 'name') . ' AS name
 	FROM customerview WHERE id = ?', array($_GET['id']));
 
 if (!$customer) {
@@ -230,7 +230,7 @@ if (isset($_POST['assignment'])) {
     $a['currency'] = Localisation::getDefaultCurrency();
 }
 
-$layout['pagetitle'] = trans('New Liability: $a', '<A href="?m=customerinfo&id='.$customer['id'].'">'.$customer['name'].'</A>');
+$layout['pagetitle'] = trans('New Liability: $a', '<A href="?m=customerinfo&id=' . $customer['id'] . '">' . $customer['name'] . '</A>');
 
 $SESSION->add_history_entry();
 
