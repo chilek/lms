@@ -163,11 +163,10 @@ echo 'DB Type: ' . $CONFIG['database']['type'] . PHP_EOL;
 foreach ($facilities as $facility) {
     switch ($facility) {
         case 'core':
-            $schema_version = $DB->UpgradeDb();
+            $DB->UpgradeDb();
             if ($DB->GetErrors()) {
                 break 2;
             }
-            echo 'CORE DB schema version bumped to ' . $schema_version . PHP_EOL;
             break;
         case 'plugins':
             LMSPluginManager::getInstance();

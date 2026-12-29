@@ -1044,7 +1044,7 @@ abstract class LMSDB_common implements LMSDBInterface
 
     private function _upgrade_log_version($pluginclass, $previousVersion, $version)
     {
-        $prefix = ($pluginclass === null ? '' : 'Plugin ' . $pluginclass . ' ') . 'DB schema version ';
+        $prefix = ($pluginclass === null ? 'CORE ' : 'Plugin ' . $pluginclass . ' ') . 'DB schema version ';
         if ($previousVersion === null) {
             $message = 'installed with value ' . $version;
         } elseif ($previousVersion == $version) {
