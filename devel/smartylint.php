@@ -94,7 +94,9 @@ $AUTH = null;
 $SYSLOG = null;
 $LMS = new LMS($DB, $AUTH, $SYSLOG);
 
-// Initialize templates engine (must be before locale settings)
+require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'language.php');
+
+// Initialize templates engine
 $SMARTY = new LMSSmarty;
 
 // test for proper version of Smarty
@@ -119,7 +121,6 @@ $SMARTY->setDefaultResourceType('extendsall');
 
 // Include required files (including sequence is important)
 
-require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'language.php');
 require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'definitions.php');
 
 $plugin_manager = LMSPluginManager::getInstance();
