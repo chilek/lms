@@ -129,7 +129,7 @@
                 <div class="lms-ui-filter-container">
                     <div class="lms-ui-filter-definitions">
                         <div class="lms-ui-filter-definition">
-                            {icon name="filter" class="fa-fw"}
+                            {icon name="filter"}
                             <label class="filter-item">
                                 <span>{trans("State")}</span>
                                 <select name="filter[stateid]" form="netranges" class="lms-ui-advanced-select-test filter-element"
@@ -208,7 +208,7 @@
                             </label>
                         </div>
                         <div class="lms-ui-filter-definition">
-                            {icon name="filter" class="fa-fw"}
+                            {icon name="filter"}
                             <label class="filter-item">
                                 {trans("<!netrange>Project")}
                                 <select name="filter[project]" form="netranges" class="filter-element">
@@ -388,10 +388,10 @@
                 </td>
                 <td class="nobr">
                     <a href="{$gps_coordinate_url|replace:"%longitude":$building.longitude|replace:"%latitude":$building.latitude}">
-                        {icon name="location" class="fa-fw"}
+                        {icon name="location"}
                     </a>
                     <a href="?m=netdevmap&lon={$building.longitude}&lat={$building.latitude}">
-                        {icon name="map" class="fa-fw" tip="Show on map"}
+                        {icon name="map" tip="Show on map"}
                     </a>
                     {$building.longitude}, {$building.latitude}
                     <br>
@@ -401,7 +401,7 @@
                         {else}
                             <span class="nobr">
                                 <a href="?m=invprojectedit&id={$building.invprojectid}">
-                                    {icon name="money" class="fa-fw"}
+                                    {icon name="money"}
                                     (#{$building.invprojectid})
                                     {$invprojects[$building.invprojectid].name|escape}
                                 </a>

@@ -47,7 +47,7 @@
 		{box_panel}
 
 {if $divisions}
-			{box_row icon="division" icon_class="fa-fw" label="Division"}
+			{box_row icon="division" label="Division"}
 				<select name="netnode[divisionid]" {tip text="Select division"}>
 					{foreach $divisions as $division}
 						<option value="{$division.id}"
@@ -57,7 +57,7 @@
 			{/box_row}
 {/if}
 
-			{box_row icon="type" icon_class="fa-fw" label="Type"}
+			{box_row icon="type" label="Type"}
 				{$netelementtypes = Localisation::arraySort($_NETELEMENTTYPES)}
 				<select name="netnode[type]" {tip text="Enter node type" class="lms-ui-advanced-select-test show-group-labels"}>
 					<option value="0">{trans("<!netelemtype>— other —")}</option>
@@ -74,7 +74,7 @@
 				</select>
 			{/box_row}
 
-			{box_row icon="status" icon_class="fa-fw" label="Status"}
+			{box_row icon="status" label="Status"}
 				<select name="netnode[status]" {tip text="Enter node status"}>
 					{foreach $_NETELEMENTSTATUSES as $idx => $status}
 						<option value="{$idx}"
@@ -83,7 +83,7 @@
 				</select>
 			{/box_row}
 
-			{box_row icon="invproject" icon_class="fa-fw" label="Project"}
+			{box_row icon="invproject" label="Project"}
 				<input type="hidden" name="netnode[project]" id="project-value">
 				<input type="hidden" name="netnode[projectid]" id="projectid-value">
 				<select id="project" data-value="{$netdev.project}"
@@ -98,7 +98,7 @@
 				</select>
 			{/box_row}
 
-			{box_row icon="user" icon_class="fa-fw" label="Ownership"}
+			{box_row icon="user" label="Ownership"}
 				<select name="netnode[ownership]" id="ownership" value="{$netnode.ownership}"
 					{tip text="Select ownership for this node"}>
 					{foreach $_NETELEMENTOWNERSHIPS as $idx => $ownership}
@@ -108,7 +108,7 @@
 				</select>
 			{/box_row}
 
-			{box_row id="ownername" icon="division" icon_class="fa-fw" label="Foreign entity"}
+			{box_row id="ownername" icon="division" label="Foreign entity"}
 				<select name="netnode[coowner]" class="lms-ui-combobox" id="coowner"
 					data-value="{$netnode.coowner}">
 					{foreach $foreign_entities as $foreign_entity}
@@ -119,7 +119,7 @@
 				</select>
 			{/box_row}
 
-			{box_row id="customer" icon="customer" icon_class="fa-fw" label="Owner"}
+			{box_row id="customer" icon="customer" label="Owner"}
 				{if isset($nodenode.id)}
 					{customerlist form="netnode-form" customers=$customers selected=$customer.id version=2
 						selectname="customer" inputname="netnode[ownerid]" select_id="ownerid_select"
@@ -131,7 +131,7 @@
 				{/if}
 			{/box_row}
 
-			{box_row id="location_select" icon="home" icon_class="fa-fw" label="Location"}
+			{box_row id="location_select" icon="home" label="Location"}
 				{if $netnode.ownerid && $netnode.address_id > 0}
 					{$selected_address_id = $netnode.address_id}
 				{else}
@@ -141,7 +141,7 @@
 					trigger="address_id" selected_address_id=$selected_address_id}
 			{/box_row}
 
-			{box_row id="location_box" icon="home" icon_class="fa-fw" label="Location"}
+			{box_row id="location_box" icon="home" label="Location"}
 				{location_box
 					prefix               = "netnode"
 					address_id           = "{$netnode.address_id}"
@@ -175,21 +175,21 @@
 				{reset_to_defaults target="#longitude,#latitude"}
 			{/box_row}
 
-			{box_row icon="location" icon_class="fa-fw" label="GPS longitude"}
+			{box_row icon="location" label="GPS longitude"}
 				<input id="longitude" type="text" name="netnode[longitude]" value="{$netnode.longitude}"
 					{tip text="Enter node longitude (optional)" trigger="longitude"}>
 				{button type="link" icon="map" tip="Click to select GPS coordinates from map"
 					onclick="return gpscoordschoosewin(document.netnode.elements['netnode[longitude]'], document.netnode.elements['netnode[latitude]']);"}
 			{/box_row}
 
-			{box_row icon="location" icon_class="fa-fw" label="GPS latitude"}
+			{box_row icon="location" label="GPS latitude"}
 				<input id="latitude" type="text" name="netnode[latitude]" value="{$netnode.latitude}"
 					{tip text="Enter node latitude (optional)" trigger="latitude"}>
 				{button type="link" icon="map" tip="Click to select GPS coordinates from map"
 					onclick="return gpscoordschoosewin(document.netnode.elements['netnode[longitude]'], document.netnode.elements['netnode[latitude]']);"}
 			{/box_row}
 
-			{box_row icon="share" icon_class="fa-fw" label="Sharing surface"}
+			{box_row icon="share" label="Sharing surface"}
 				<label>
 					<input type="radio" name="netnode[uip]" value="1"
 						{tip text="Możliwość udostępniania innym podmiotom powierzchni w obiekcie, w którym znajduje się węzeł"}
@@ -202,7 +202,7 @@
 				</label>
 			{/box_row}
 
-			{box_row icon="antenna" icon_class="fa-fw" label="Antennas installation"}
+			{box_row icon="antenna" label="Antennas installation"}
 				<label>
 					<input type="radio" name="netnode[miar]" value="1"
 						{tip text="Możliwość instalacji anten dla radiowej sieci dostępowej lub anten dla radiolinii w obiekcie, w którym znajduje się węzeł"}
@@ -216,7 +216,7 @@
 				</label>
 			{/box_row}
 
-			{box_row icon="options" icon_class="fa-fw" label="Flags"}
+			{box_row icon="options" label="Flags"}
 				{foreach $_NETWORK_NODE_FLAGS as $flag => $label}
 					<label>
 						<input type="checkbox" name="netnode[flags][{$flag}]" value="{$flag}"
@@ -226,7 +226,7 @@
 				{/foreach}
 			{/box_row}
 
-			{box_row icon="money" icon_class="fa-fw" label="Services" id="netnode-services"}
+			{box_row icon="money" label="Services" id="netnode-services"}
 				{foreach $_NETWORK_NODE_SERVICES as $service => $label}
 					<label>
 						<input type="checkbox" name="netnode[services][{$service}]" value="{$service}"
@@ -236,12 +236,12 @@
 				{/foreach}
 			{/box_row}
 
-			{box_row icon="note" icon_class="fa-fw" label="Note"}
+			{box_row icon="note" label="Note"}
 				<textarea id="info" name="netnode[info]"
 					{tip text="Enter notes (optional)"} cols="50" rows="5">{$netnode.info|default:""|escape}</textarea>
 			{/box_row}
 
-			{box_row icon="calendar" icon_class="fa-fw" label="Last inspection"}
+			{box_row icon="calendar" label="Last inspection"}
 				<input type="text" name="netnode[lastinspectiontime]" maxlength="10" value="{$netnode.lastinspectiontime}"
 					placeholder="{trans("yyyy/mm/dd")}"
 					{tip class="lms-ui-date lms-ui-date-unix" text="Enter date in 'yyyy/mm/dd' format or click to choose it from calendar" trigger="lastinspectiontime"}>
