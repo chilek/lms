@@ -1154,7 +1154,11 @@ class LMSSmartyPlugins
         $data_attributes = '';
         foreach ($params as $key => $value) {
             if (strpos($key, 'data_') === 0) {
-                $data_attributes .= ' ' . str_replace('_', '-', $key) . '=\'' . $value . '\'';
+                $attribute = str_replace('_', '-', $key);
+                if ($attribute === 'data-clipboard-text') {
+                    $value = htmlspecialchars((string) $value);
+                }
+                $data_attributes .= ' ' . $attribute . '=\'' . $value . '\'';
             }
         }
 
@@ -2026,7 +2030,7 @@ class LMSSmartyPlugins
                     array(
                         'name' => 'copy',
                         'class' => 'lms-ui-button-clipboard',
-                        'data_clipboard_text' => htmlspecialchars($text ?? ''),
+                        'data_clipboard_text' => $text,
                     ),
                     $template
                 );

@@ -571,7 +571,7 @@
 												{if $customerinfo.secure_pin || $unsecure_pin_validity && $smarty.now - $customerinfo.pinlastchange > $unsecure_pin_validity}
 													{icon name="customer-pin-code" tip="PIN"}
 												{else}
-													{icon name="customer-pin-code" class="lms-ui-button-clipboard" data_clipboard_text=$customerinfo.pin|escape}
+													{icon name="customer-pin-code" class="lms-ui-button-clipboard" data_clipboard_text=$customerinfo.pin}
 												{/if}
 											</td>
 											<td>
