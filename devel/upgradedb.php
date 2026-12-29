@@ -169,15 +169,7 @@ foreach ($facilities as $facility) {
             }
             break;
         case 'plugins':
-            $plugin_manager = LMSPluginManager::getInstance();
-            $plugin_info = $plugin_manager->getAllPluginInfo();
-            if (!empty($plugin_info)) {
-                foreach ($plugin_info as $plugin) {
-                    if (isset($plugin['dbcurrschversion'])) {
-                        echo 'Plugin ' . $plugin['name'] . ' DB schema version bumped to ' . $plugin['dbcurrschversion'] . PHP_EOL;
-                    }
-                }
-            }
+            LMSPluginManager::getInstance();
             break;
     }
 }
