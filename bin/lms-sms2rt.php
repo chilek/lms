@@ -341,7 +341,7 @@ foreach ($message_files as $message_file) {
                 $mailfrom = $default_mail_from;
             }
 
-            $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+            $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
             $headers['Reply-To'] = $headers['From'];
 
             $queuedata = $LMS->GetQueue($queueid);

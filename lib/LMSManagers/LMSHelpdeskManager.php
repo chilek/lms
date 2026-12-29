@@ -208,11 +208,11 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (is_array($state)) {
             $statefilter = ' AND t.state IN (' . implode(',', $state) . ')';
         } elseif ($state == -3) {
-            $statefilter = ' AND (t.state = ' . RT_NEW . ' OR t.state = ' . RT_OPEN .')';
+            $statefilter = ' AND (t.state = ' . RT_NEW . ' OR t.state = ' . RT_OPEN . ')';
         } elseif ($state == -1) {
             $statefilter = ' AND t.state <> ' . RT_RESOLVED;
         } else {
-            $statefilter = ' AND t.state = '.$state;
+            $statefilter = ' AND t.state = ' . $state;
         }
 
         if (empty($priority)) {
@@ -224,7 +224,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 $priorityfilter = ' AND t.priority IN (' . implode(',', $priority) . ')';
             }
         } else {
-            $priorityfilter = ' AND t.priority = '.$priority;
+            $priorityfilter = ' AND t.priority = ' . $priority;
         }
 
         if (empty($source) || intval($source) == -1) {
@@ -264,7 +264,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (is_array($serviceids)) {
             $serviceidsfilter = ' AND t.service IN (' . implode(',', $serviceids) . ')';
         } else {
-            $serviceidsfilter = ' AND t.service = '.$serviceids;
+            $serviceidsfilter = ' AND t.service = ' . $serviceids;
         }
 
         if (empty($typeids)) {
@@ -272,7 +272,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (is_array($typeids)) {
             $typeidsfilter = ' AND t.type IN (' . implode(',', $typeids) . ')';
         } else {
-            $typeidsfilter = ' AND t.type = '.$typeids;
+            $typeidsfilter = ' AND t.type = ' . $typeids;
         }
 
         switch ($verifierids) {
@@ -303,7 +303,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         } elseif (is_array($projectids)) {
             $projectidsfilter = ' AND t.invprojectid IN (' . implode(',', $projectids) . ')';
         } else {
-            $projectidsfilter = ' AND t.invprojectid = '.$projectids;
+            $projectidsfilter = ' AND t.invprojectid = ' . $projectids;
         }
 
         if (empty($cid)) {
@@ -486,7 +486,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 						SELECT q.id FROM rtqueues q
 						JOIN rtrights r ON r.queueid = q.id
 						WHERE r.userid = ' . $userid . ' AND r.rights & ' . $rights . ' =  ' . $rights . '
-					)'. ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
+					)' . ($user_permission_checks ? ' OR t.owner = ' . $userid . ' OR t.verifierid = ' . $userid : '')
                     . ')' . $categoriesAcl
                     : '')
                 . ($qids ? ' AND (t.queueid IN (' . implode(',', $qids) . ')'

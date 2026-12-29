@@ -277,7 +277,7 @@ if (isset($_POST['tariff'])) {
     }
 
     if (!$error) {
-        $SESSION->redirect('?m=tariffinfo&id='.$LMS->TariffAdd($tariff));
+        $SESSION->redirect('?m=tariffinfo&id=' . $LMS->TariffAdd($tariff));
     }
 
     if (empty($tariff['tags']) || !is_array($tariff['tags'])) {

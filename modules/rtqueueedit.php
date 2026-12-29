@@ -140,7 +140,7 @@ if (isset($_POST['queue'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtqueueinfo&id='.$queue['id']);
+        $SESSION->redirect('?m=rtqueueinfo&id=' . $queue['id']);
     }
 } else {
     $queue = $LMS->GetQueue($_GET['id']);

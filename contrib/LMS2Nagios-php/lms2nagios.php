@@ -68,7 +68,7 @@ class lms2nagios
         } else {
             $this->link_to_LMS=null;
         }
-        $this->nagios_hosts_file=$this->nagios_path_conf."/".$this->nagios_hosts_file;
+        $this->nagios_hosts_file=$this->nagios_path_conf . "/" . $this->nagios_hosts_file;
         $this->start();
         //var_dump($this->group_members_LMS);
     }
@@ -76,7 +76,7 @@ class lms2nagios
 
     private function start()
     {
-        array_map('unlink', glob($this->nagios_path_conf."/*.cfg"));
+        array_map('unlink', glob($this->nagios_path_conf . "/*.cfg"));
         $this->information();
         $this->getNetlinksFromLMS();
         $this->createRelationChildToParent();
@@ -100,7 +100,7 @@ class lms2nagios
         if ($x>0) {
             for ($i = 0; $i< $x; $i++) {
                 $row = mysql_fetch_array($netdev);
-                $netlinks = $this->QueryMysql("SELECT src,dst FROM netlinks WHERE src=".$row['id']." OR dst=".$row['id']." ");
+                $netlinks = $this->QueryMysql("SELECT src,dst FROM netlinks WHERE src=" . $row['id'] . " OR dst=" . $row['id'] . " ");
                 $y=mysql_num_rows($netlinks);
                 if ($y>0) {
                     $t10=array();
@@ -138,7 +138,7 @@ class lms2nagios
     private function serviceForNagios()
     {
         if (count($this->omd_pingonly)>=1) {
-            $handle = fopen($this->nagios_path_conf."/default_service_lms2nagios.cfg", "a");
+            $handle = fopen($this->nagios_path_conf . "/default_service_lms2nagios.cfg", "a");
             $members=null;
             $tofile=null;
             for ($i=0; $i<count($this->omd_pingonly); $i++) {
@@ -150,7 +150,7 @@ class lms2nagios
                 }
             }
             $tofile.="define service {
- host_name\t\t".$members."
+ host_name\t\t" . $members . "
  name\t\t\tpingonly
  use\t\t\tcheck_mk_pingonly
  check_command\t\tcheck-mk-ping!
@@ -173,7 +173,7 @@ class lms2nagios
             $handle = fopen($this->nagios_hosts_file, "a");
             $tofile="define host {\n";
             if (isset($parent_data['name'])) {
-                $parents=" parents ".$parent_data['name']."\n";
+                $parents=" parents " . $parent_data['name'] . "\n";
             } else {
                 $parents=null;
             }
@@ -184,23 +184,23 @@ class lms2nagios
                 $host_pnp='';
             }
             if (isset($child_data['generic-host'])) {
-                $use=" use ".$child_data['generic-host']."".$host_pnp."\n";
+                $use=" use " . $child_data['generic-host'] . "" . $host_pnp . "\n";
             } else {
-                $use=" use generic-host".$host_pnp."\n";
+                $use=" use generic-host" . $host_pnp . "\n";
             }
-            $host_name=" host_name ".trim($child_data['name'])."\n";
+            $host_name=" host_name " . trim($child_data['name']) . "\n";
             if ($this->link_to_LMS!=null) {
-                $link_to_LMS='<a href="'.$this->link_to_LMS.'/?m=netdevinfo&id='.$child_data['netdev'].'" target="_blank">[ LMS ]</a>';
+                $link_to_LMS='<a href="' . $this->link_to_LMS . '/?m=netdevinfo&id=' . $child_data['netdev'] . '" target="_blank">[ LMS ]</a>';
             } else {
                 $link_to_LMS='';
             }
             if (isset($child_data['location'])) {
-                $alias=" alias ".$child_data['producer']." ".$child_data['model']."<br>".$child_data['location']."<br>".$link_to_LMS."\n";
+                $alias=" alias " . $child_data['producer'] . " " . $child_data['model'] . "<br>" . $child_data['location'] . "<br>" . $link_to_LMS . "\n";
             } else {
-                $alias=" alias ".$host_name."\n";
+                $alias=" alias " . $host_name . "\n";
             }
             if (($child_data['ip']) && (count($child_data['ip']>=1))) {
-                $address=" address ".$this->selectIP($child_data['ip'], $child_data['netdev'])."\n";
+                $address=" address " . $this->selectIP($child_data['ip'], $child_data['netdev']) . "\n";
                 $this->pingonly[]=trim($child_data['name']);
             } else {
                 $address=null;
@@ -214,11 +214,11 @@ class lms2nagios
 
             $mapimage=$this->icon_image($child_data['model']);
             if (isset($mapimage)) {
-                $tofile.=" icon_image lms_img/".$mapimage."\n";
+                $tofile.=" icon_image lms_img/" . $mapimage . "\n";
             }
             $statusmap_image=$this->statusmap_image($child_data['model']);
             if (isset($statusmap_image)) {
-                $tofile.=" statusmap_image lms_img/".$statusmap_image."\n";
+                $tofile.=" statusmap_image lms_img/" . $statusmap_image . "\n";
             }
             $tofile.="}\n";
             fwrite($handle, $tofile);
@@ -241,11 +241,11 @@ class lms2nagios
         if (count($this->group_members_LMS)>0) {
             foreach ($this->group_members_LMS as $nameGroup => $arrayGroup) {
                 for ($i=0; $i<count($arrayGroup); $i++) {
-                    $handle = fopen($this->nagios_path_conf."/hostgroup_".$nameGroup."_lms2nagios.cfg", "a");
-                    $tofile="#HostGroup ".$nameGroup." generated from LMS by lms2nagios.php
+                    $handle = fopen($this->nagios_path_conf . "/hostgroup_" . $nameGroup . "_lms2nagios.cfg", "a");
+                    $tofile="#HostGroup " . $nameGroup . " generated from LMS by lms2nagios.php
 define hostgroup {
- hostgroup_name  ".$nameGroup."
- alias           ".$nameGroup." generated from LMS\n";
+ hostgroup_name  " . $nameGroup . "
+ alias           " . $nameGroup . " generated from LMS\n";
                     $members=null;
                     for ($i=0; $i<count($arrayGroup); $i++) {
                         $members.=$arrayGroup[$i];
@@ -255,7 +255,7 @@ define hostgroup {
                             $members.=", ";
                         }
                     }
-                    $tofile.=" members         ".$members."}\n";
+                    $tofile.=" members         " . $members . "}\n";
                     fwrite($handle, $tofile);
                     fclose($handle);
                 }
@@ -285,7 +285,7 @@ define hostgroup {
 
     private function selectIP($ip, $netdev)
     {
-        $url = $this->QueryMysql("SELECT url FROM managementurls WHERE netdevid=".$netdev." AND comment='nagios'");
+        $url = $this->QueryMysql("SELECT url FROM managementurls WHERE netdevid=" . $netdev . " AND comment='nagios'");
         if (mysql_num_rows($url)) {
             $row = mysql_fetch_array($url);
             return substr(trim($row['url']), 7);
@@ -297,8 +297,8 @@ define hostgroup {
     private function getData($data)
     {
         $ip=array();
-        $q1=$this->QueryMysql("SELECT name,location,producer,model FROM netdevices WHERE id=".$data."");
-        $q2=$this->QueryMysql("SELECT inet_ntoa( n.ipaddr ) as ip FROM vnodes as n WHERE n.netdev=".$data." AND n.ownerid=0");
+        $q1=$this->QueryMysql("SELECT name,location,producer,model FROM netdevices WHERE id=" . $data . "");
+        $q2=$this->QueryMysql("SELECT inet_ntoa( n.ipaddr ) as ip FROM vnodes as n WHERE n.netdev=" . $data . " AND n.ownerid=0");
         if (mysql_num_rows($q1)==1) {
             $row=mysql_fetch_array($q1);
             $name= $row['name'];

@@ -66,7 +66,7 @@ if (isset($_POST['category'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtcategoryinfo&id='.$id);
+        $SESSION->redirect('?m=rtcategoryinfo&id=' . $id);
     }
 } elseif (isset($_GET['id'])) {
     $category = $LMS->GetCategory($_GET['id']);

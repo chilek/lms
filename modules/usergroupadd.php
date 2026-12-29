@@ -25,7 +25,7 @@ if (isset($_POST['usergroupadd'])) {
     }
 
     if (!$error) {
-        $SESSION->redirect('?m=usergrouplist&id='.$LMS->UsergroupAdd($usergroupadd));
+        $SESSION->redirect('?m=usergrouplist&id=' . $LMS->UsergroupAdd($usergroupadd));
     }
 
     $SMARTY->assign('error', $error);

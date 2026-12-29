@@ -106,7 +106,7 @@ class Utils
 
         function addkeyprefix($k)
         {
-            return 'old_'.$k;
+            return 'old_' . $k;
         }
 
         $result = array_combine(array_map('addkeyprefix', array_keys($array)), $array);

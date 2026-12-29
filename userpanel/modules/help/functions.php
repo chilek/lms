@@ -90,7 +90,7 @@ function fetch_questions($id)
         foreach ($questions as $question) {
             $table[$question['id']] = $question['title'];
             if (are_questions($question['id'])) {
-                $table['next'.$question['id']] = fetch_questions($question['id']);
+                $table['next' . $question['id']] = fetch_questions($question['id']);
             }
         }
     }
@@ -114,7 +114,7 @@ if (defined('USERPANEL_SETUPMODE')) {
     {
         global $SMARTY,$LMS;
         $questions = fetch_questions(0);
-        $treefile = ConfigHelper::getConfig('directories.userpanel_dir').'/modules/help/templates/tree.html';
+        $treefile = ConfigHelper::getConfig('directories.userpanel_dir') . '/modules/help/templates/tree.html';
         $SMARTY->assign('tree', $questions);
         $SMARTY->assign('treefile', $treefile);
         $oldDefaultResourceType = $SMARTY->default_resource_type;

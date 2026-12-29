@@ -110,7 +110,7 @@ if (isset($_GET['id'])) {
 			                JOIN nodegroupassignments a ON (n.id = a.nodeid)
 					JOIN nodegroups g ON (g.id = a.nodegroupid)
 					WHERE n.ownerid = ? AND UPPER(g.name) IN (UPPER(\''
-                    .implode("'),UPPER('", $list).'\'))',
+                    . implode("'),UPPER('", $list) . '\'))',
                 array($receipt['customerid'])
             )) {
                 $nodegroups_warning = ConfigHelper::getConfig('receipts.nodegroups_warning');
@@ -362,7 +362,7 @@ switch ($action) {
 				                JOIN nodegroupassignments a ON (n.id = a.nodeid)
 						JOIN nodegroups g ON (g.id = a.nodegroupid)
 						WHERE n.ownerid = ? AND UPPER(g.name) IN (UPPER(\''
-                        .implode("'),UPPER('", $list).'\'))',
+                        . implode("'),UPPER('", $list) . '\'))',
                         array($customer['id'])
                     )) {
                         $nodegroups_warning = ConfigHelper::getConfig('receipts.nodegroups_warning');
@@ -657,7 +657,7 @@ switch ($action) {
             $SESSION->save('receiptprint', array('receipt' => $rid, 'which' => $which), true);
         }
 
-        $SESSION->redirect('?m=receiptlist&regid='.$receipt['regid'].'#'.$rid);
+        $SESSION->redirect('?m=receiptlist&regid=' . $receipt['regid'] . '#' . $rid);
         break;
 }
 

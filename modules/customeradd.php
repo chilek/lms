@@ -499,7 +499,7 @@ if (isset($_POST['customeradd'])) {
         }
 
         if (!isset($customeradd['reuse'])) {
-            $SESSION->redirect('?m=customerinfo&id='.$id);
+            $SESSION->redirect('?m=customerinfo&id=' . $id);
         }
 
         $reuse['status'] = $customeradd['status'];

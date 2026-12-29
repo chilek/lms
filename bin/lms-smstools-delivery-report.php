@@ -118,11 +118,11 @@ if (array_key_exists('config-file', $options)) {
 }
 
 if (!$quiet) {
-    echo "Using file ".$CONFIG_FILE." as config." . PHP_EOL;
+    echo "Using file " . $CONFIG_FILE . " as config." . PHP_EOL;
 }
 
 if (!is_readable($CONFIG_FILE)) {
-    die('Unable to read configuration file ['.$CONFIG_FILE.']!');
+    die('Unable to read configuration file [' . $CONFIG_FILE . ']!');
 }
 
 define('CONFIG_FILE', $CONFIG_FILE);

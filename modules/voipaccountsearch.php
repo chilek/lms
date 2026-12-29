@@ -82,7 +82,7 @@ if (isset($_GET['search'])) {
     if (isset($_GET['print'])) {
         $SMARTY->display('print/printvoipaccountlist.html');
     } elseif ($listdata['total']==1) {
-        $SESSION->redirect('?m=voipaccountinfo&id='.$voipaccountlist[0]['id']);
+        $SESSION->redirect('?m=voipaccountinfo&id=' . $voipaccountlist[0]['id']);
     } else {
         $SMARTY->display('voipaccount/voipaccountsearchresults.html');
     }

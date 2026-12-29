@@ -33,13 +33,13 @@ if (isset($_GET['id']) && isset($_GET['networkset'])) {
     $SESSION->redirect_to_history_entry();
 }
 
-if ($SESSION->is_set('ntlp.'.$_GET['id']) && ! isset($_GET['page'])) {
-    $SESSION->restore('ntlp.'.$_GET['id'], $page);
+if ($SESSION->is_set('ntlp.' . $_GET['id']) && ! isset($_GET['page'])) {
+    $SESSION->restore('ntlp.' . $_GET['id'], $page);
 } else {
     $page = empty($_GET['page']) ? 0 : $_GET['page'];
 }
 
-$SESSION->save('ntlp.'.$_GET['id'], $page);
+$SESSION->save('ntlp.' . $_GET['id'], $page);
 
 $network = $LMS->GetNetworkRecord($_GET['id'], $page, ConfigHelper::getConfig('phpui.networkhosts_pagelimit'));
 

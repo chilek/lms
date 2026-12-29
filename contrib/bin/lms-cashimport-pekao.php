@@ -96,7 +96,7 @@ while ($start!==false) {
 
     $start=strpos($files, "isor/wns", $ofs);
    
-    echo "Odczytuje ".$fn."\n";
+    echo "Odczytuje " . $fn . "\n";
     
 
     $ch=curl_init();
@@ -104,7 +104,7 @@ while ($start!==false) {
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $params.$fn);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $params . $fn);
     curl_setopt($ch, CURLOPT_COOKIEJAR, "cookie/ciastko");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 //uzupełnij nazwę otrzymanego z banku certyfikatu i hasła do niego
@@ -115,11 +115,11 @@ while ($start!==false) {
     $wyn=curl_exec($ch);
 
 
-    $f=fopen("files/".$fn, "w");
+    $f=fopen("files/" . $fn, "w");
     fputs($f, $wyn);
     fclose($f);
 
-    $if=file("files/".$fn);
+    $if=file("files/" . $fn);
 
 
     for ($i=0; $i<count($if); $i++) {
@@ -132,10 +132,10 @@ while ($start!==false) {
             $opis=$fields[6];
             $tid=$fields[7];
             $id=$fields[3];
-            $hash=md5($data.$kwota.$kto.$opis.$id.$tid);
+            $hash=md5($data . $kwota . $kto . $opis . $id . $tid);
             $kto=addslashes(iconv("ISO-8859-2", "UTF-8", $kto));
             $opis=addslashes(iconv("ISO-8859-2", "UTF-8", $opis));
-            $rs=mysql_query("Select id from cashimport where Hash='".$hash."'");
+            $rs=mysql_query("Select id from cashimport where Hash='" . $hash . "'");
             if (mysql_num_rows($rs)==0) {
                 mysql_query("Insert into cashimport (Date,Value,Customer,Description,CustomerId,Hash) values ('$data','$kwota','$kto','$opis','$id','$hash')");
             } else {

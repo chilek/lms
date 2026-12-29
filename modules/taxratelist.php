@@ -48,7 +48,7 @@ function GetTaxRateList($order = 'name,asc')
             break;
     }
 
-    $list = $DB->GetAll('SELECT * FROM taxes'.($sqlord != '' ? $sqlord : ''));
+    $list = $DB->GetAll('SELECT * FROM taxes' . ($sqlord != '' ? $sqlord : ''));
 
     $list['total'] = empty($list) ? 0 : count($list);
     $list['order'] = $order;

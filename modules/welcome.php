@@ -25,7 +25,7 @@
  */
 
 if (!ConfigHelper::checkConfig('phpui.hide_fortunes')) {
-    @include(LIB_DIR.'/locale/' . Localisation::getCurrentUiLanguage() . '/fortunes.php');
+    @include(LIB_DIR . '/locale/' . Localisation::getCurrentUiLanguage() . '/fortunes.php');
 }
 
 $welcome_visible_panels = ConfigHelper::getConfig('phpui.welcome_visible_panels', '', true);

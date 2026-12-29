@@ -59,8 +59,8 @@ if (isset($_GET['template'])) {
             header('Content-Type: text/javascript');
             echo file_get_contents($file);
         }
-        echo '$("#documentpromotions").toggle(' . (empty($engine['promotion-schema-selection']) ? 'false' : 'true'). ');';
-        echo '$("#document-consents").toggle(' . (empty($engine['customer-consent-selection']) ? 'false' : 'true'). ');';
+        echo '$("#documentpromotions").toggle(' . (empty($engine['promotion-schema-selection']) ? 'false' : 'true') . ');';
+        echo '$("#document-consents").toggle(' . (empty($engine['customer-consent-selection']) ? 'false' : 'true') . ');';
     }
     die;
 }

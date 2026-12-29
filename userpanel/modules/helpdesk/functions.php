@@ -230,7 +230,7 @@ function module_main()
                     if ($mailfname == 'user' && !empty($user)) {
                         $mailfname = $user['name'];
                     }
-                    $mailfname = '"'.$mailfname.'"';
+                    $mailfname = '"' . $mailfname . '"';
                 }
 
                 $mailfrom = $LMS->DetermineSenderEmail(empty($user) ? null : $user['email'], $LMS->GetQueueEmail($ticket['queue']), $ticket['mailfrom']);
@@ -238,7 +238,7 @@ function module_main()
                 $ticketdata = $LMS->GetTicketContents($id);
 
                 $headers['Date'] = date('r');
-                $headers['From'] = $mailfname.' <'.$mailfrom.'>';
+                $headers['From'] = $mailfname . ' <' . $mailfrom . '>';
                 $headers['Reply-To'] = $headers['From'];
                 $headers['Message-ID'] = $LMS->GetLastMessageID();
 

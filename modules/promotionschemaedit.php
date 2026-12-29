@@ -38,8 +38,8 @@ if ($action == 'tariff' && !empty($_POST['form'])) {
     $assignmentid = isset($_GET['aid']) ? intval($_GET['aid']) : null;
 
     $data = array();
-    $regexp = '/^(' . ($assignmentid ? 'tariffval|tariffperiod' : 'value|period') .')([0-9]+)$/';
-    $regexp2 = '/^(' . ($assignmentid ? 'tariffopt|tariffsel' : 'opt|sel') .')$/';
+    $regexp = '/^(' . ($assignmentid ? 'tariffval|tariffperiod' : 'value|period') . ')([0-9]+)$/';
+    $regexp2 = '/^(' . ($assignmentid ? 'tariffopt|tariffsel' : 'opt|sel') . ')$/';
     $mons = array(YEARLY => 12, HALFYEARLY => 6, QUARTERLY => 3, MONTHLY => 1);
     $schema = $DB->GetOne('SELECT data FROM promotionschemas WHERE id = ?', array($schemaid));
     $schema = explode(';', $schema);
@@ -312,7 +312,7 @@ if (isset($_POST['schema'])) {
     }
 
     if ($schema['name']=='' && $schema['description']=='') {
-        $SESSION->redirect('?m=promotioninfo&id='.$oldschema['promotionid']);
+        $SESSION->redirect('?m=promotioninfo&id=' . $oldschema['promotionid']);
     }
 
     $schema['id'] = $oldschema['id'];
@@ -498,7 +498,7 @@ if (isset($_POST['schema'])) {
 
         $DB->CommitTrans();
 
-        $SESSION->redirect('?m=promotionschemainfo&id='.$schema['id']);
+        $SESSION->redirect('?m=promotionschemainfo&id=' . $schema['id']);
     } else {
         foreach ($attachments as $attachmentid => &$attachment) {
             $attachment['deleted'] = $schema['attachments'][$attachmentid]['deleted'];

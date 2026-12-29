@@ -35,10 +35,10 @@ if ($LMS->TariffExists($from) && $LMS->TariffExists($to) && $_GET['is_sure'] == 
     }
 
     if ($ids = $DB->GetCol('SELECT assignments.id AS id FROM assignments, customerview c '
-            .($network ? 'LEFT JOIN nodes ON c.id = nodes.ownerid ' : '')
-            .'WHERE customerid = c.id AND deleted = 0 AND tariffid = '.$from
-            .($network ? ' AND ((ipaddr > '.$net['address'].' AND ipaddr < '.$net['broadcast'].') OR (ipaddr_pub > '
-            .$net['address'].' AND ipaddr_pub < '.$net['broadcast'].')) ' : ''))) {
+            . ($network ? 'LEFT JOIN nodes ON c.id = nodes.ownerid ' : '')
+            . 'WHERE customerid = c.id AND deleted = 0 AND tariffid = ' . $from
+            . ($network ? ' AND ((ipaddr > ' . $net['address'] . ' AND ipaddr < ' . $net['broadcast'] . ') OR (ipaddr_pub > '
+            . $net['address'] . ' AND ipaddr_pub < ' . $net['broadcast'] . ')) ' : ''))) {
         foreach ($ids as $id) {
             $DB->Execute('UPDATE assignments SET tariffid=?
 					WHERE id=? AND tariffid=?', array($to, $id, $from));
