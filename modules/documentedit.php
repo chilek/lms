@@ -332,7 +332,7 @@ if (isset($_POST['document'])) {
                         die(trans('Cannot delete file!'));
                     }
                     if ($deleted) {
-                        $DB->ScheduleAttachmentCleanup($md5sum, true);
+                        $LMS->ScheduleAttachmentCleanup($md5sum, true);
                     }
 
                     if ($SYSLOG) {

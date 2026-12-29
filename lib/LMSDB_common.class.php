@@ -84,8 +84,8 @@ abstract class LMSDB_common implements LMSDBInterface
     protected $sqlQueryTime = 0;
 
     private $transactionActive = false;
-    private $attachmentLocks = [];
-    private $attachmentCleanup = [];
+    private $namedLocks = [];
+    private $commitCallbacks = [];
 
     /**
      * Connects to database.
@@ -425,7 +425,7 @@ abstract class LMSDB_common implements LMSDBInterface
         $result = $this->_driver_committrans();
         if ($result !== false) {
             $this->transactionActive = false;
-            $this->ReleaseAttachmentLocks(array_keys($this->attachmentLocks));
+            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
         }
 
         return $result;
@@ -441,30 +441,30 @@ abstract class LMSDB_common implements LMSDBInterface
         $result = $this->_driver_rollbacktrans();
         if ($result !== false) {
             $this->transactionActive = false;
-            $this->attachmentCleanup = [];
-            $this->ReleaseAttachmentLocks(array_keys($this->attachmentLocks));
+            $this->commitCallbacks = [];
+            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
         }
 
         return $result;
     }
 
     /**
-     * Session locks, rather than row locks, also protect a digest without any
-     * references. Hold writer locks until the actual database transaction ends.
+     * Session-scoped named locks can protect resources without database rows.
+     * Hold acquired locks until the enclosing transaction ends.
      * PostgreSQL uses the two-integer advisory-lock namespace; MySQL lock names
      * include the database name. Bound waits, including lock-order inversions
      * between batches in an existing transaction.
      */
-    protected function lockAttachmentDigest($md5sum): bool
+    protected function lockNamedResource($name): bool
     {
         if ($this->_dbtype == LMSDB::MYSQLI) {
-            $name = hash('sha256', $this->_dbname . ':lms-attachment:' . $md5sum);
+            $name = hash('sha256', $this->_dbname . ':' . $name);
 
             return (string) $this->GetOne('SELECT GET_LOCK(?, 5)', [$name]) === '1';
         }
 
         if ($this->_dbtype == LMSDB::POSTGRESQL) {
-            $key = $this->attachmentLockKey($md5sum);
+            $key = $this->namedLockKey($name);
             $deadline = microtime(true) + 5;
             do {
                 $locked = $this->GetOne(
@@ -484,9 +484,9 @@ abstract class LMSDB_common implements LMSDBInterface
         return false;
     }
 
-    private function attachmentLockKey($md5sum): array
+    private function namedLockKey($name): array
     {
-        $digest = md5('lms-attachment:' . $md5sum);
+        $digest = md5($name);
         $key = [];
         foreach ([0, 8] as $offset) {
             $value = hexdec(substr($digest, $offset, 8));
@@ -496,113 +496,92 @@ abstract class LMSDB_common implements LMSDBInterface
         return $key;
     }
 
-    protected function unlockAttachmentDigest($md5sum)
+    protected function unlockNamedResource($name)
     {
         if ($this->_dbtype == LMSDB::MYSQLI) {
-            $name = hash('sha256', $this->_dbname . ':lms-attachment:' . $md5sum);
+            $name = hash('sha256', $this->_dbname . ':' . $name);
             $this->GetOne('SELECT RELEASE_LOCK(?)', [$name]);
         } elseif ($this->_dbtype == LMSDB::POSTGRESQL) {
             $this->GetOne(
                 'SELECT pg_advisory_unlock(CAST(? AS integer), CAST(? AS integer))',
-                $this->attachmentLockKey($md5sum)
+                $this->namedLockKey($name)
             );
         }
     }
 
-    public function AcquireAttachmentLocks(array $md5sums): bool
+    public function AcquireNamedLocks(array $names): bool
     {
-        $md5sums = array_unique($md5sums);
-        sort($md5sums, SORT_STRING);
-        foreach ($md5sums as $md5sum) {
-            if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+        foreach ($names as $name) {
+            if (!is_string($name) || $name === '') {
                 return false;
             }
         }
+        $names = array_unique($names);
+        sort($names, SORT_STRING);
 
         $acquired = [];
-        foreach ($md5sums as $md5sum) {
-            if (isset($this->attachmentLocks[$md5sum])) {
+        foreach ($names as $name) {
+            if (isset($this->namedLocks[$name])) {
                 continue;
             }
 
-            if (!$this->lockAttachmentDigest($md5sum)) {
+            if (!$this->lockNamedResource($name)) {
                 // In an aborted PostgreSQL transaction, unlock must wait
                 // for rollback. Keep track of all acquired session locks.
                 if (!$this->transactionActive) {
-                    $this->ReleaseAttachmentLocks($acquired);
+                    $this->ReleaseNamedLocks($acquired);
                 }
                 return false;
             }
 
-            $this->attachmentLocks[$md5sum] = true;
-            $acquired[] = $md5sum;
+            $this->namedLocks[$name] = true;
+            $acquired[] = $name;
         }
 
         return true;
     }
 
-    public function ReleaseAttachmentLocks(array $md5sums)
+    public function ReleaseNamedLocks(array $names)
     {
         if ($this->transactionActive) {
             return;
         }
 
-        foreach ($md5sums as $md5sum) {
-            if (isset($this->attachmentLocks[$md5sum])) {
-                $this->unlockAttachmentDigest($md5sum);
-                unset($this->attachmentLocks[$md5sum]);
+        foreach ($names as $name) {
+            if (isset($this->namedLocks[$name])) {
+                $this->unlockNamedResource($name);
+                unset($this->namedLocks[$name]);
             }
         }
 
-        $this->flushAttachmentCleanup();
+        $this->runCommitCallbacks();
     }
 
     /**
-     * Only queue digests after their database references have been removed.
-     * On rollback, discard the queue. After commit, check committed references
-     * again while holding the same lock as all attachment writers.
+     * Run a callback after a successful commit and release of named locks,
+     * or immediately if no transaction or named locks are active.
+     * Rollback discards pending callbacks. A key replaces a pending callback.
      */
-    public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
+    public function AfterCommit(callable $callback, ?string $key = null)
     {
-        if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
-            return;
+        if ($key === null) {
+            $this->commitCallbacks[] = $callback;
+        } else {
+            $this->commitCallbacks[$key] = $callback;
         }
-
-        $this->attachmentCleanup[$md5sum] = $document || !empty($this->attachmentCleanup[$md5sum]);
-        $this->flushAttachmentCleanup();
+        $this->runCommitCallbacks();
     }
 
-    private function flushAttachmentCleanup()
+    private function runCommitCallbacks()
     {
-        if ($this->transactionActive || !empty($this->attachmentLocks)) {
+        if ($this->transactionActive || !empty($this->namedLocks)) {
             return;
         }
 
-        $pending = $this->attachmentCleanup;
-        $this->attachmentCleanup = [];
-        foreach ($pending as $md5sum => $document) {
-            $md5sum = (string) $md5sum;
-            if (!$this->lockAttachmentDigest($md5sum)) {
-                // An orphan is preferable to unlinking a referenced file.
-                error_log('LMS: cannot lock attachment for cleanup: ' . $md5sum);
-                continue;
-            }
-
-            try {
-                $documents = $this->GetOne('SELECT COUNT(*) FROM documentattachments WHERE md5sum = ?', [$md5sum]);
-                $files = $this->GetOne('SELECT COUNT(*) FROM files WHERE md5sum = ?', [$md5sum]);
-                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
-                if ((string) $documents === '0') {
-                    if ($document) {
-                        @unlink($name . '.pdf');
-                    }
-                    if ((string) $files === '0') {
-                        @unlink($name);
-                    }
-                }
-            } finally {
-                $this->unlockAttachmentDigest($md5sum);
-            }
+        $callbacks = $this->commitCallbacks;
+        $this->commitCallbacks = [];
+        foreach ($callbacks as $callback) {
+            $callback();
         }
     }
 

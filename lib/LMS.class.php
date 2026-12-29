@@ -5299,6 +5299,16 @@ class LMS
         return $manager->UpdateFileContainer($params);
     }
 
+    public function ReleaseAttachmentLocks(array $md5sums)
+    {
+        $this->getFileManager()->ReleaseAttachmentLocks($md5sums);
+    }
+
+    public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
+    {
+        $this->getFileManager()->ScheduleAttachmentCleanup($md5sum, $document);
+    }
+
     public function DeleteFileFromContainer($containerId, $fileId)
     {
         return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId);

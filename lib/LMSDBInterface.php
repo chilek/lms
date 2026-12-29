@@ -84,11 +84,11 @@ interface LMSDBInterface
 
     public function InTransaction(): bool;
 
-    public function AcquireAttachmentLocks(array $md5sums): bool;
+    public function AcquireNamedLocks(array $names): bool;
 
-    public function ReleaseAttachmentLocks(array $md5sums);
+    public function ReleaseNamedLocks(array $names);
 
-    public function ScheduleAttachmentCleanup($md5sum, bool $document = false);
+    public function AfterCommit(callable $callback, ?string $key = null);
 
     /** Defer balance updates until commit in the current transaction, if supported. */
     public function DeferCustomerBalanceUpdates(): bool;

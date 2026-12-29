@@ -346,7 +346,7 @@ if (isset($_POST['document'])) {
             }
 
             if ($DB->BeginTrans() === false) {
-                $DB->ReleaseAttachmentLocks(array_column($files, 'md5sum'));
+                $LMS->ReleaseAttachmentLocks(array_column($files, 'md5sum'));
                 $genresult .= '<span class="alert">' . trans('Cannot save file container!') . '</span><br>';
                 continue;
             }

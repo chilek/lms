@@ -285,6 +285,69 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
      *          if 'data' component of file structure is defined then we treat it as file contents
      *      type - string - type of assigned resource (customerid, netdevid, netnodeid, etc.)
      */
+    private function attachmentLockNames(array $md5sums)
+    {
+        $names = [];
+        foreach ($md5sums as $md5sum) {
+            if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+                return false;
+            }
+            $names[] = 'lms-attachment:' . $md5sum;
+        }
+        return $names;
+    }
+
+    public function AcquireAttachmentLocks(array $md5sums): bool
+    {
+        $names = $this->attachmentLockNames($md5sums);
+        return $names !== false && $this->db->AcquireNamedLocks($names);
+    }
+
+    public function ReleaseAttachmentLocks(array $md5sums)
+    {
+        $names = $this->attachmentLockNames($md5sums);
+        if ($names !== false) {
+            $this->db->ReleaseNamedLocks($names);
+        }
+    }
+
+    /**
+     * Only queue digests after their references have been removed.
+     * Recheck committed references while holding the same lock as writers.
+     */
+    public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
+    {
+        $names = $this->attachmentLockNames([$md5sum]);
+        if ($names === false) {
+            return;
+        }
+
+        $this->db->AfterCommit(function () use ($md5sum, $document) {
+            if (!$this->AcquireAttachmentLocks([$md5sum])) {
+                // An orphan is preferable to unlinking a referenced file.
+                error_log('LMS: cannot lock attachment for cleanup: ' . $md5sum);
+                return;
+            }
+
+            try {
+                $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+                $documents = $document_manager->DocumentAttachmentExists($md5sum);
+                $files = $this->FileExists($md5sum);
+                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
+                if ((string) $documents === '0') {
+                    if ($document) {
+                        @unlink($name . '.pdf');
+                    }
+                    if ((string) $files === '0') {
+                        @unlink($name);
+                    }
+                }
+            } finally {
+                $this->ReleaseAttachmentLocks([$md5sum]);
+            }
+        }, $names[0] . ($document ? ':document' : ':file'));
+    }
+
     public function AddFileContainer(array $params)
     {
         if (!isset($params['type'], $params['resourceid'], FILE_CONTAINER_TYPE_PRIVILEGES[$params['type']])
@@ -299,13 +362,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         unset($file);
 
         $md5sums = array_column($files, 'md5sum');
-        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+        if (!$this->AcquireAttachmentLocks($md5sums)) {
             die(trans('Cannot lock attachment files!'));
         }
 
         $ownTransaction = !$this->db->InTransaction();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
-            $this->db->ReleaseAttachmentLocks($md5sums);
+            $this->ReleaseAttachmentLocks($md5sums);
             return false;
         }
 
@@ -355,7 +418,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
             $error = $e->getMessage();
         } finally {
-            $this->db->ReleaseAttachmentLocks($md5sums);
+            $this->ReleaseAttachmentLocks($md5sums);
         }
 
         if ($error !== null) {
@@ -450,7 +513,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 
     protected function DeleteFileByMD5SUM($md5sum)
     {
-        $this->db->ScheduleAttachmentCleanup($md5sum);
+        $this->ScheduleAttachmentCleanup($md5sum);
     }
 
     public function DeleteFileFromContainer($containerId, $fileId)

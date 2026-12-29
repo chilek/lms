@@ -2462,7 +2462,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $md5sum = md5($file['data']);
-        if (!$this->db->AcquireAttachmentLocks([$md5sum])) {
+        if (!$file_manager->AcquireAttachmentLocks([$md5sum])) {
             return trans('Cannot lock attachment files!');
         }
 
@@ -2479,7 +2479,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
             return $error;
         } finally {
-            $this->db->ReleaseAttachmentLocks([$md5sum]);
+            $file_manager->ReleaseAttachmentLocks([$md5sum]);
         }
     }
 
@@ -2516,7 +2516,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $md5sums = array_column($files, 'md5sum');
-        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+        if (!$file_manager->AcquireAttachmentLocks($md5sums)) {
             return ['files' => trans('Cannot lock attachment files!')];
         }
 
@@ -2551,12 +2551,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 }
             }
         } catch (Throwable $e) {
-            $this->db->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks($md5sums);
             throw $e;
         }
 
         if (!empty($error)) {
-            $this->db->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks($md5sums);
         }
 
         return $error;
@@ -2564,9 +2564,10 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
     public function AddDocumentAttachments($documentid, array $files)
     {
+        $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $attachmentIds = [];
         $md5sums = array_column($files, 'md5sum');
-        if (!$this->db->AcquireAttachmentLocks($md5sums)) {
+        if (!$file_manager->AcquireAttachmentLocks($md5sums)) {
             throw new RuntimeException(trans('Cannot lock attachment files!'));
         }
 
@@ -2612,7 +2613,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
             return $attachmentIds;
         } finally {
-            $this->db->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks($md5sums);
         }
     }
 
@@ -3835,6 +3836,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             throw new RuntimeException(trans('Cannot delete file!'));
         }
 
+        $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $attachments = $this->db->GetAll() ?: [];
         $deletedAttachments = 0;
         $attachmentIds = array_flip($attachmentIds);
@@ -3853,7 +3855,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             }
 
             $deletedAttachments++;
-            $this->db->ScheduleAttachmentCleanup($attachment['md5sum'], true);
+            $file_manager->ScheduleAttachmentCleanup($attachment['md5sum'], true);
 
             if ($deleted && $this->syslog) {
                 $args = [
