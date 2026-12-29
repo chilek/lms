@@ -1065,6 +1065,18 @@ function init_attachment_lists(selector) {
 		return false;
 	});
 
+	$(selector + ' .container-file-del').click(function() {
+		var filename = escapeHtml($(this).attr('data-filename')).replace(/\$/g, '&#36;');
+		var message = $(this.form).find('.container-file-del').length === 1 ?
+			$t("Delete the last file '$a' and its container?", filename)
+			: $t("Delete file '$a' from this container?", filename);
+		confirmDialog(message, this).done(function() {
+			this.form.elements.fileid.value = this.value;
+			this.form.submit();
+		});
+		return false;
+	});
+
 	$(selector + ' .container-add-button').click(function() {
 		var addbutton = $(this);
 		addbutton.closest('.lms-ui-tab-buttons').prop('disabled', true);

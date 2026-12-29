@@ -82,6 +82,14 @@ interface LMSDBInterface
 
     public function RollbackTrans();
 
+    public function InTransaction(): bool;
+
+    public function AcquireNamedLocks(array $names): bool;
+
+    public function ReleaseNamedLocks(array $names);
+
+    public function AfterCommit(callable $callback, ?string $key = null);
+
     /** Defer balance updates until commit in the current transaction, if supported. */
     public function DeferCustomerBalanceUpdates(): bool;
 

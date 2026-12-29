@@ -83,6 +83,10 @@ abstract class LMSDB_common implements LMSDBInterface
 
     protected $sqlQueryTime = 0;
 
+    private $transactionActive = false;
+    private $namedLocks = [];
+    private $commitCallbacks = [];
+
     /**
      * Connects to database.
      *
@@ -398,7 +402,17 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function BeginTrans()
     {
-        return $this->_driver_begintrans();
+        $result = $this->_driver_begintrans();
+        if ($result !== false) {
+            $this->transactionActive = true;
+        }
+
+        return $result;
+    }
+
+    public function InTransaction(): bool
+    {
+        return $this->transactionActive;
     }
 
     /**
@@ -408,7 +422,13 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function CommitTrans()
     {
-        return $this->_driver_committrans();
+        $result = $this->_driver_committrans();
+        if ($result !== false) {
+            $this->transactionActive = false;
+            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
+        }
+
+        return $result;
     }
 
     /**
@@ -418,7 +438,151 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function RollbackTrans()
     {
-        return $this->_driver_rollbacktrans();
+        $result = $this->_driver_rollbacktrans();
+        if ($result !== false) {
+            $this->transactionActive = false;
+            $this->commitCallbacks = [];
+            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
+        }
+
+        return $result;
+    }
+
+    /**
+     * Session-scoped named locks can protect resources without database rows.
+     * Hold acquired locks until the enclosing transaction ends.
+     * PostgreSQL uses the two-integer advisory-lock namespace; MySQL lock names
+     * include the database name. Bound waits, including lock-order inversions
+     * between batches in an existing transaction.
+     */
+    protected function lockNamedResource($name): bool
+    {
+        if ($this->_dbtype == LMSDB::MYSQLI) {
+            $name = hash('sha256', $this->_dbname . ':' . $name);
+
+            return (string) $this->GetOne('SELECT GET_LOCK(?, 5)', [$name]) === '1';
+        }
+
+        if ($this->_dbtype == LMSDB::POSTGRESQL) {
+            $key = $this->namedLockKey($name);
+            $deadline = microtime(true) + 5;
+            do {
+                $locked = $this->GetOne(
+                    'SELECT CASE WHEN pg_try_advisory_lock(CAST(? AS integer), CAST(? AS integer)) THEN 1 ELSE 0 END',
+                    $key
+                );
+                if ((string) $locked === '1') {
+                    return true;
+                }
+                if ((string) $locked !== '0') {
+                    return false;
+                }
+                usleep(50000);
+            } while (microtime(true) < $deadline);
+        }
+
+        return false;
+    }
+
+    private function namedLockKey($name): array
+    {
+        $digest = md5($name);
+        $key = [];
+        foreach ([0, 8] as $offset) {
+            $value = hexdec(substr($digest, $offset, 8));
+            $key[] = $value > 2147483647 ? $value - 4294967296 : $value;
+        }
+
+        return $key;
+    }
+
+    protected function unlockNamedResource($name)
+    {
+        if ($this->_dbtype == LMSDB::MYSQLI) {
+            $name = hash('sha256', $this->_dbname . ':' . $name);
+            $this->GetOne('SELECT RELEASE_LOCK(?)', [$name]);
+        } elseif ($this->_dbtype == LMSDB::POSTGRESQL) {
+            $this->GetOne(
+                'SELECT pg_advisory_unlock(CAST(? AS integer), CAST(? AS integer))',
+                $this->namedLockKey($name)
+            );
+        }
+    }
+
+    public function AcquireNamedLocks(array $names): bool
+    {
+        foreach ($names as $name) {
+            if (!is_string($name) || $name === '') {
+                return false;
+            }
+        }
+        $names = array_unique($names);
+        sort($names, SORT_STRING);
+
+        $acquired = [];
+        foreach ($names as $name) {
+            if (isset($this->namedLocks[$name])) {
+                continue;
+            }
+
+            if (!$this->lockNamedResource($name)) {
+                // In an aborted PostgreSQL transaction, unlock must wait
+                // for rollback. Keep track of all acquired session locks.
+                if (!$this->transactionActive) {
+                    $this->ReleaseNamedLocks($acquired);
+                }
+                return false;
+            }
+
+            $this->namedLocks[$name] = true;
+            $acquired[] = $name;
+        }
+
+        return true;
+    }
+
+    public function ReleaseNamedLocks(array $names)
+    {
+        if ($this->transactionActive) {
+            return;
+        }
+
+        foreach ($names as $name) {
+            if (isset($this->namedLocks[$name])) {
+                $this->unlockNamedResource($name);
+                unset($this->namedLocks[$name]);
+            }
+        }
+
+        $this->runCommitCallbacks();
+    }
+
+    /**
+     * Run a callback after a successful commit and release of named locks,
+     * or immediately if no transaction or named locks are active.
+     * Rollback discards pending callbacks. A key replaces a pending callback.
+     */
+    public function AfterCommit(callable $callback, ?string $key = null)
+    {
+        if ($key === null) {
+            $this->commitCallbacks[] = $callback;
+        } else {
+            $this->commitCallbacks[$key] = $callback;
+        }
+        $this->runCommitCallbacks();
+    }
+
+    private function runCommitCallbacks()
+    {
+        if ($this->transactionActive || !empty($this->namedLocks)) {
+            return;
+        }
+
+        $callbacks = $this->commitCallbacks;
+        $this->commitCallbacks = [];
+        foreach ($callbacks as $callback) {
+            $callback();
+        }
     }
 
     public function DeferCustomerBalanceUpdates(): bool

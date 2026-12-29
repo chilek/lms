@@ -72,8 +72,11 @@ if (isset($_POST['documentscans'])) {
             if (isset($_POST['documents'][$filename])) {
                 $docid = $_POST['documents'][$filename];
                 if ($LMS->isDocumentAccessible($docid)) {
-                    $LMS->AddDocumentFileAttachments(array($file));
-                    $LMS->AddDocumentAttachments($docid, array($file));
+                    $error = $LMS->AddDocumentFileAttachments([$file]);
+                    if (!empty($error)) {
+                        die($error['files']);
+                    }
+                    $LMS->AddDocumentAttachments($docid, [$file]);
                 }
             }
         }
