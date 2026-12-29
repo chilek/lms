@@ -169,6 +169,7 @@ class Session
             $customers = $this->db->GetAll(
                 'SELECT
                     c.id,
+                    cc.contact,
                     e.extid,
                     d.userpanel_url
                 FROM customers c
@@ -262,9 +263,9 @@ class Session
             );
             if ($remindform['type'] == 1) {
                 $LMS->SendMail(
-                    $remindform['email'],
+                    $customer['contact'],
                     array('From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
-                        'To' => '<' . $remindform['email'] . '>',
+                        'To' => '<' . $customer['contact'] . '>',
                         'Subject' => $subject),
                     $body
                 );
@@ -436,6 +437,7 @@ class Session
                                 if (isset($_COOKIE['USID'])) {
                                     $this->_restoreSession();
                                     if ($this->id != $authdata['id']) {
+                                        $this->islogged = false;
                                         $this->_destroySession();
                                         if (empty($this->error)) {
                                             $this->error = trans('Access denied!');
@@ -694,7 +696,7 @@ class Session
         // deletes the cookie (PHP sends Expires in the past and Max-Age=0).
         setcookie('USID', $value, array(
             'httponly' => true,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => Utils::isSecureConnection(),
             'samesite' => 'Lax',
         ));
     }
@@ -734,10 +736,16 @@ class Session
             if (($row['mtime'] < $now - $this->timeout) && ($row['atime'] < $now - $this->timeout)) {
                 $this->_destroySession();
             } else {
+                $content = is_string($row['content'])
+                    ? @unserialize($row['content'], ['allowed_classes' => false]) : false;
+                if (!is_array($content)) {
+                    $this->_destroySession();
+                    return;
+                }
                 $this->db->Execute('UPDATE up_sessions SET atime = ? WHERE id = ?', array($now, $this->SID));
                 $this->id = $row['customerid'];
                 $this->_vdata = $vdata;
-                $this->_content = unserialize($row['content']);
+                $this->_content = $content;
                 $this->atime = $now;
             }
         } elseif ($row) {

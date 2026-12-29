@@ -164,6 +164,13 @@ function GetCashRegistryBalance($regid)
 
     $DB = LMSDB::getInstance();
 
+    if (!$DB->GetOne(
+        'SELECT 1 FROM cashrights WHERE userid = ? AND regid = ? AND rights > 1',
+        [Auth::GetCurrentUser(), intval($regid)]
+    )) {
+        return $result;
+    }
+
     $balance = $DB->GetOne('SELECT SUM(value) FROM receiptcontents
 				WHERE regid = ?', array($regid));
 
@@ -253,7 +260,7 @@ switch ($action) {
             }
         }
 
-        if (!isset($error) && $receipt['customerid'] && $LMS->CustomerExists($receipt['customerid'])) {
+        if (!isset($error) && $receipt['customerid'] && $LMS->CustomerExists($receipt['customerid']) && $LMS->checkUserCustomerPermission($receipt['customerid'])) {
             $customer = $LMS->GetCustomer($receipt['customerid'], true);
             $customer['groups'] = $LMS->CustomergroupGetForCustomer($receipt['customerid']);
             if (!ConfigHelper::checkConfig('receipts.show_notes')) {
@@ -356,6 +363,7 @@ switch ($action) {
         unset($error['nocash']);
 
         $itemdata = r_trim($_POST);
+        unset($itemdata['docid'], $itemdata['references']);
         $itemdata['value'] = round((float) str_replace(',', '.', $itemdata['value']), 2);
         $itemdata['posuid'] = (string) getmicrotime();
         $itemdata['value'] = str_replace(',', '.', $itemdata['value']);
@@ -392,6 +400,9 @@ switch ($action) {
             $cash = $DB->GetOne('SELECT SUM(value) FROM receiptcontents WHERE regid = ?', array($receipt['regid']));
 
             foreach ($_POST['marks'] as $id) {
+                if (!$LMS->checkUserDocumentPermission(intval($id))) {
+                    continue;
+                }
                 $row = $DB->GetRow('SELECT SUM(value) AS value, cash.currency, cash.currencyvalue,
                             number, cdate, numberplans.template, documents.type AS type, documents.customerid,
 						    (SELECT dd.id FROM documents dd WHERE dd.reference = docid AND dd.closed = 0 LIMIT 1) AS reference
@@ -630,7 +641,7 @@ switch ($action) {
         $receipt['customerid'] = $cid;
 
         if (!isset($error) && $cid) {
-            if ($LMS->CustomerExists($cid)) {
+            if ($LMS->CustomerExists($cid) && $LMS->checkUserCustomerPermission($cid)) {
                 if ($receipt['type'] == 'out') {
                     $balance = $LMS->GetCustomerBalance($cid);
                     if ($balance<0) {

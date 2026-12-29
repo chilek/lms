@@ -318,7 +318,8 @@ foreach ($dirs as $dir) {
             $ret = 0;
             $output = array();
             $res = exec($cmd, $output, $ret);
-            if (!empty($ret) || $res === false) {
+            clearstatcache(true, $dst_file);
+            if (!empty($ret) || $res === false || !is_file($dst_file) || !filesize($dst_file)) {
                 die('Fatal error: error during file ' . $src_file . ' conversion!' . PHP_EOL);
             }
 

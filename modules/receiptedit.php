@@ -319,7 +319,7 @@ switch ($action) {
         }
 
         if (!isset($error)) {
-            if ($LMS->CustomerExists(($cid))) {
+            if ($LMS->CustomerExists($cid) && ($cid == $oldcid || $LMS->checkUserCustomerPermission($cid))) {
                 $customer = $LMS->GetCustomer($cid, true);
                 $customer['groups'] = $LMS->CustomergroupGetForCustomer($customer['id']);
 

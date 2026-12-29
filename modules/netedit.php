@@ -193,8 +193,13 @@ if (isset($_POST['networkdata'])) {
 
     $networkdata['removeroutednetworks'] = false;
 
+    if (empty($networkdata['ownerid']) && !empty($network['ownerid']) && !$LMS->checkUserCustomerPermission($network['ownerid'])) {
+        $networkdata['ownerid'] = $network['ownerid'];
+    }
+
     if (!empty($networkdata['ownerid'])) {
-        if (!$LMS->CustomerExists($networkdata['ownerid'])) {
+        if (!$LMS->CustomerExists($networkdata['ownerid'])
+            || (!$LMS->checkUserCustomerPermission($networkdata['ownerid']) && $networkdata['ownerid'] != $network['ownerid'])) {
             $error['ownerid'] = trans('Customer with the specified ID does not exist');
         } else {
             if ($networkdata['ownerid'] != $network['ownerid']) {
@@ -257,6 +262,7 @@ if (isset($_POST['networkdata'])) {
     $network['prefix'] = $networkdata['prefix'];
     $network['address'] = $networkdata['address'];
     $network['size'] = $networkdata['size'];
+    $network['dynamic'] = empty($networkdata['dynamic']) ? 0 : 1;
     $network['dhcpstart'] = $networkdata['dhcpstart'];
     $network['dhcpend'] = $networkdata['dhcpend'];
     $network['domain'] = $networkdata['domain'];
@@ -282,6 +288,10 @@ if (!ConfigHelper::checkConfig('phpui.big_networks')) {
 $layout['pagetitle'] = trans('Network Edit: $a', $network['name']);
 
 $SMARTY->assign('vlanlist', $LMS->GetVlanList(array('orderby' => 'vlanid')));
+if (!empty($network['ownerid']) && !$LMS->checkUserCustomerPermission($network['ownerid'])) {
+    $network['ownerid'] = null;
+}
+
 $SMARTY->assign('unlockedit', true);
 $SMARTY->assign('network', $network);
 $SMARTY->assign('networks', $networks);

@@ -356,6 +356,10 @@ if (isset($_GET['page'])) {
     $filter['page'] = 1;
 }
 
+if (!empty($filter['cid']) && !$LMS->checkUserCustomerPermission($filter['cid'])) {
+    $filter['cid'] = null;
+}
+
 $SESSION->saveFilter($filter);
 
 $layout['pagetitle'] = trans('Tickets List');

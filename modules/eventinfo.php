@@ -28,6 +28,10 @@ if (empty($_GET['id']) || !intval($_GET['id'])) {
     $SESSION->redirect('?m=eventlist');
 }
 
+if (!$LMS->checkUserEventPermission($_GET['id'])) {
+    access_denied();
+}
+
 $event = $LMS->GetEvent($_GET['id']);
 if (empty($event)) {
     $SESSION->redirect('?m=eventlist');

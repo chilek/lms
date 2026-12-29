@@ -25,6 +25,10 @@
  */
 
 $id = intval($_GET['id']);
+$ownerId = $DB->GetOne('SELECT ownerid FROM netdevices WHERE id = ?', array($id));
+if (!empty($ownerId) && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
 
 if ($api) {
     if (!$LMS->NetDevExists($id)) {
@@ -68,6 +72,20 @@ if (!empty($action) && isset($netdevipActions[$action])) {
     }
 
     $SMARTY->assign('netdev_empty_mac', $netdev_empty_mac);
+}
+
+if (in_array($action, ['editip', 'formeditip', 'ipdel', 'authtype'])
+    || ($action == 'ipset' && !empty($_GET['ip']))) {
+    $nodeIpId = intval($_GET['ip'] ?? 0);
+    if ($action == 'formeditip' && isset($_POST['ipadd']['id'])) {
+        $nodeIpId = intval($_POST['ipadd']['id']);
+    }
+    if (!$DB->GetOne('SELECT id FROM nodes WHERE id = ? AND netdev = ? AND ownerid IS NULL', [$nodeIpId, $id])) {
+        access_denied();
+    }
+    if ($action == 'formeditip' && intval($_GET['ip'] ?? 0) != $nodeIpId) {
+        access_denied();
+    }
 }
 
 switch ($action) {

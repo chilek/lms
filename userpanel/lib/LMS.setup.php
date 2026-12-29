@@ -87,8 +87,13 @@ if (isset($modulefile_include)) {
         $function = 'setup';
     }
 
-    if (function_exists('module_' . $function)) {
-        $to_execute = 'module_' . $function;
+    if (!ConfigHelper::checkPrivilege('userpanel_management')
+        && ($module != 'info' || !in_array($function, ['changes', 'submit_changes_save', 'submit_changes_delete']))) {
+        access_denied();
+    }
+
+    if (function_exists('module_'.$function)) {
+        $to_execute = 'module_'.$function;
         $to_execute();
     } else {
         if ($function=='setup') {

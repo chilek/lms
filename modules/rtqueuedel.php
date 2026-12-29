@@ -28,6 +28,10 @@ $queue = intval($_GET['id']);
 $qaction = ($_GET['qaction']);
 $ticket = $DB->GetOne('SELECT id FROM rttickets WHERE queueid = ?', array($queue));
 
+if (!ConfigHelper::checkPrivilege('full_access') && !$LMS->GetUserRightsRT(Auth::GetCurrentUser(), $queue)) {
+    access_denied();
+}
+
 if ($qaction == 'delete') {
     $del = 1;
     $nodel = 0;

@@ -24,6 +24,10 @@
  *  $Id$
  */
 
+if (!$LMS->checkUserDocumentPermission(intval($_GET['id']))) {
+    access_denied();
+}
+
 if ($doc = $DB->GetRow('SELECT number, cdate, numberplans.template, extnumber, paytime, paytype, customerid,
 		documents.type
 	FROM documents

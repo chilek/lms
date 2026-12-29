@@ -24,7 +24,7 @@
  *  $Id$
  */
 
-$id = $_GET['id'] ?? Auth::GetCurrentUser();
+$id = intval($_GET['id'] ?? Auth::GetCurrentUser());
 
 if ($LMS->UserExists($id)) {
     $net = isset($_GET['net']) ? 1 : 0;

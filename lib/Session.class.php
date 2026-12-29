@@ -432,7 +432,7 @@ class Session
     {
         setcookie('SID', $this->SID, array(
             'httponly' => true,
-            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'secure' => Utils::isSecureConnection(),
             'samesite' => 'Lax',
         ));
     }

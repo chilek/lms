@@ -618,6 +618,15 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticketedit['parentid'])) {
         if (!$LMS->TicketExists($ticketedit['parentid'])) {
             $error['parentid'] = trans("Ticket does not exist");
+        } elseif ($ticketedit['parentid'] != $ticket['parentid'] && !$LMS->CheckTicketAccess($ticketedit['parentid'], RT_RIGHT_READ)) {
+            $error['parentid'] = trans('Ticket access denied!');
+            $ticketedit['parentid'] = $ticket['parentid'];
+        }
+    }
+
+    foreach (array_diff(Utils::filterIntegers($ticketedit['relatedtickets'] ?? []), array_keys($ticket['relatedtickets'] ?: [])) as $relatedTicketId) {
+        if (!$LMS->CheckTicketAccess($relatedTicketId, RT_RIGHT_WRITE)) {
+            access_denied();
         }
     }
 
@@ -687,6 +696,11 @@ if (isset($_POST['ticket'])) {
     }
 
     $ticketedit['customerid'] = ($ticketedit['custid'] ?: 0);
+    if (!empty($ticketedit['customerid']) && $ticketedit['customerid'] != $ticket['customerid']
+        && !$LMS->checkUserCustomerPermission($ticketedit['customerid'])) {
+        $error['custid'] = trans('Specified ID is not proper or does not exist!');
+        $ticketedit['customerid'] = $ticket['customerid'];
+    }
 
     $ticket_divisionid = $LMS->getDivisionIdByTicketId($ticketedit['customerid']);
 
@@ -1070,7 +1084,7 @@ $hook_data = $LMS->executeHook(
 );
 $ticket = $hook_data['ticket'];
 
-if (!empty($ticket['customerid'])) {
+if (!empty($ticket['customerid']) && $LMS->checkUserCustomerPermission($ticket['customerid'])) {
     $addresses = $LMS->getCustomerAddresses($ticket['customerid']);
     $LMS->determineDefaultCustomerAddress($addresses);
     $SMARTY->assign('addresses', $addresses);
@@ -1118,5 +1132,18 @@ $SMARTY->assign(
         'error' => ($error ?? null),
     )
 );
+
+if (!empty($ticket['relatedtickets'])) {
+    foreach ($ticket['relatedtickets'] as &$relatedTicket) {
+        if (!$LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ)) {
+            $relatedTicket['name'] = '';
+        }
+    }
+    unset($relatedTicket);
+}
+
+if (!empty($ticket['parent']['id']) && !$LMS->CheckTicketAccess($ticket['parent']['id'], RT_RIGHT_READ)) {
+    $ticket['parent']['name'] = '';
+}
 
 $SMARTY->display('rt/rtticketedit.html');

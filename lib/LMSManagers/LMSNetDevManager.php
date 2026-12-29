@@ -925,7 +925,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 				LEFT JOIN location_boroughs lb  ON lb.id = lc.boroughid
 				LEFT JOIN location_districts ld ON ld.id = lb.districtid
 				LEFT JOIN location_states ls    ON ls.id = ld.stateid
-				LEFT JOIN customers cu ON cu.id = d.ownerid '
+				LEFT JOIN customerview cu ON cu.id = d.ownerid '
                 . (!empty($where) ? ' WHERE ' . implode(' AND ', $where) : ''));
         }
 
@@ -970,7 +970,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 				LEFT JOIN location_boroughs lb  ON lb.id = lc.boroughid
 				LEFT JOIN location_districts ld ON ld.id = lb.districtid
 				LEFT JOIN location_states ls    ON ls.id = ld.stateid
-				LEFT JOIN customers cu ON cu.id = d.ownerid '
+				LEFT JOIN customerview cu ON cu.id = d.ownerid '
                 . (!empty($where) ? ' WHERE ' . implode(' AND ', $where) : '')
                 . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
                 . (isset($limit) ? ' LIMIT ' . $limit : '')
@@ -995,7 +995,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
             foreach ($netdevlist as &$netdev) {
                 $netdev['customlinks'] = array();
-                if (!$netdev['location'] && $netdev['ownerid']) {
+                if (!$netdev['location'] && $netdev['ownerid'] && $customer_manager->checkUserCustomerPermission($netdev['ownerid'])) {
                     $netdev['location'] = $customer_manager->getAddressForCustomerStuff($netdev['ownerid']);
                 }
                 $netdev['terc'] = empty($netdev['state_ident']) ? null
@@ -1030,7 +1030,7 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
         if ($netdevs) {
             foreach ($netdevs as $k => $v) {
-                if (!$v['location'] && $v['ownerid']) {
+                if (!$v['location'] && $v['ownerid'] && $LMS->checkUserCustomerPermission($v['ownerid'])) {
                     $netdevs[$k]['location'] = $LMS->getAddressForCustomerStuff($v['ownerid']);
                 }
             }
@@ -1260,7 +1260,10 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
         if (!$result['location'] && $result['ownerid']) {
             global $LMS;
 
-            $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            if ($customer_manager->checkUserCustomerPermission($result['ownerid'])) {
+                $result['location'] = $LMS->getAddressForCustomerStuff($result['ownerid']);
+            }
         }
 
         $result['takenports']   = $this->CountNetDevLinks($id);
@@ -1274,7 +1277,9 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
         if (!empty($result['ownerid'])) {
             $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
-            $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            if ($customer_manager->checkUserCustomerPermission($result['ownerid'])) {
+                $result['owner'] = $customer_manager->getCustomerName($result['ownerid']);
+            }
         }
 
         return $result;
@@ -1660,12 +1665,19 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
 
     public function DeleteManagementUrl($type, $id)
     {
+        if ($this->syslog) {
+            $resourceid = $this->db->GetOne(
+                'SELECT ' . ($type == self::NETDEV_URL ? 'netdevid' : 'nodeid') . ' FROM managementurls WHERE id = ?',
+                array($id)
+            );
+        }
+
         $res = $this->db->Execute('DELETE FROM managementurls WHERE id = ?', array($id));
 
         if ($res && $this->syslog) {
             $args = array(
                 SYSLOG::RES_MGMTURL => $id,
-                ($type == self::NETDEV_URL ? SYSLOG::RES_NETDEV : SYSLOG::RES_NODE) => $id,
+                ($type == self::NETDEV_URL ? SYSLOG::RES_NETDEV : SYSLOG::RES_NODE) => $resourceid,
             );
             $this->syslog->AddMessage(SYSLOG::RES_MGMTURL, SYSLOG::OPER_DELETE, $args);
         }

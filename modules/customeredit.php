@@ -97,6 +97,10 @@ if (isset($_GET['search'])) {
     $SESSION->redirect_to_history_entry('m=customerlist');
 }
 
+if (!$LMS->checkUserCustomerPermission(intval($_GET['id']))) {
+    access_denied();
+}
+
 if (isset($_GET['oper'])) {
     switch ($_GET['oper']) {
         case 'karma-raise':

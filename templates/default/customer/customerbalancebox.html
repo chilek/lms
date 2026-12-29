@@ -287,7 +287,8 @@
 											return false;
 										{/textformat}
 										{if empty($item.ksefhash) && empty($item.ksefsubmit)
-											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300)}
+											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300) && $item.ksefstatus != 440
+												&& ($item.mdate < $item.kseflastupdate || $item.ksefretrydelay == -1 || $item.ksefretrydelay > -1 && ($smarty.now - $item.mdate) < $item.ksefretrydelay)}
 											{button type="link" icon="edit" class="lms-ui-hint-rollover"
 												href="?m=invoiceedit&id={$item.docid}&action=edit"
 												onclick=$onclick
@@ -370,7 +371,9 @@
 								{/if}
 								{if !$item.archived && !$item.referenced && (!$item.published || ConfigHelper::checkPrivilege('published_document_modification'))}
 									{if  ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
-										{if empty($item.ksefhash) && empty($item.ksefsubmit)}
+										{if empty($item.ksefhash) && empty($item.ksefsubmit)
+											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300) && $item.ksefstatus != 440
+												&& ($item.mdate < $item.kseflastupdate || $item.ksefretrydelay == -1 || $item.ksefretrydelay > -1 && ($smarty.now - $item.mdate) < $item.ksefretrydelay)}
 											{textformat assign="onclick" wrap=5000}
 												{if $item.published}
 													confirmDialog($t('Document has been published already! Are you sure you want to edit it despite this?'), this)

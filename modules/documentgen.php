@@ -334,26 +334,15 @@ if (isset($_POST['document'])) {
                     );
                 }
 
-                if (!empty($outputs)) {
-                    foreach ($outputs as $output) {
-                        $file = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-                        file_put_contents($file, $output['output']);
-
-                        $md5sum = md5_file($file);
-                        $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
-
-                        $files[] = array(
-                            'md5sum' => $md5sum,
-                            'type' => $output['content-type'],
-                            'filename' => $output['filename'],
-                            'name' => $output['filename'],
-                            'tmpname' => $file,
-                            'attachmenttype' => 1,
-                            'path' => $path,
-                            'newfile' => $path . DIRECTORY_SEPARATOR . $md5sum,
-                        );
+                if (!empty($outputs) && empty($error)) {
+                    $generatedAttachments = new LMSGeneratedDocumentAttachments();
+                    $generatedFiles = $generatedAttachments->generate($outputs);
+                    if ($generatedFiles === null) {
+                        $error['templ'] = trans('Problem during file generation!');
+                    } else {
+                        $files = array_merge($files, $generatedFiles);
                     }
-                } else if (empty($error)) {
+                } elseif (empty($error)) {
                     $error['templ'] = trans('Problem during file generation!');
                 }
             }
@@ -373,6 +362,9 @@ if (isset($_POST['document'])) {
                     }
                 }
             }
+
+            // Release temporary files before processing the next customer.
+            unset($generatedAttachments);
 
             if (!empty($error)) {
                 $genresult .= '<span class="alert">' . (is_array($error) ? (empty($error['templ']) ? trans('unknown error') : $error['templ']) : $error) . '</span><br>';

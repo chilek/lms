@@ -53,4 +53,6 @@ interface LMSEventManagerInterface
     public function UnassignUserFromEvent($id, $userid);
 
     public function MoveEvent($id, $delta);
+
+    public function checkUserEventPermission(int|string $eventId): bool;
 }

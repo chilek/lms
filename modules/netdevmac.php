@@ -27,6 +27,14 @@
 $lms = LMS::getInstance();
 $error = array();
 
+function checkNetDevMacPermission($netdevid)
+{
+    global $DB, $LMS;
+
+    $ownerId = $DB->GetOne('SELECT ownerid FROM netdevices WHERE id = ?', array(intval($netdevid)));
+    return empty($ownerId) || $LMS->checkUserCustomerPermission($ownerId);
+}
+
 if (isset($_GET['oper'])) {
     switch ($_GET['oper']) {
         case 'add':
@@ -76,6 +84,10 @@ if (isset($_GET['oper'])) {
 
             if ($error) {
                 die(json_encode($error));
+            }
+
+            if (!checkNetDevMacPermission($netdevid)) {
+                die('[]');
             }
 
             $macid = $lms->addNetDevMac($netdevMacData);
@@ -139,6 +151,11 @@ if (isset($_GET['oper'])) {
                 die(json_encode($error));
             }
 
+            $mac = $lms->getNetDevMac($macid);
+            if (empty($mac) || !checkNetDevMacPermission($mac['netdevid'])) {
+                die('[]');
+            }
+
             $macid = $lms->updateNetDevMac($netdevMacData);
 
             if ($macid) {
@@ -155,6 +172,11 @@ if (isset($_GET['oper'])) {
             }
             break;
         case 'del':
+            $mac = $lms->getNetDevMac(intval($_GET['id']));
+            if (empty($mac) || !checkNetDevMacPermission($mac['netdevid'])) {
+                die('[]');
+            }
+
             $lms->delNetDevMac($_GET['id']);
             break;
         case 'showlabels':

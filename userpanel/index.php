@@ -28,6 +28,17 @@
 // *EXACTLY* WHAT ARE YOU DOING!!!
 // *******************************************************************
 
+header('Cache-Control: private, no-store');
+header('Referrer-Policy: same-origin');
+
+// Preserve the cache policy even when a document backend sets its own headers.
+header_register_callback(function () {
+    header('Cache-Control: private, no-store');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-Content-Type-Options: nosniff');
+});
+
 ini_set('error_reporting', E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 
 if (!isset($_SERVER['HTTP_HOST'])) {
@@ -63,7 +74,7 @@ $CONFIG['directories']['storage_dir'] = (!isset($CONFIG['directories']['storage_
 $CONFIG['directories']['smarty_compile_dir'] = !isset($CONFIG['directories']['userpanel_smarty_compile_dir'])
     ? $CONFIG['directories']['userpanel_dir'] . DIRECTORY_SEPARATOR . 'templates_c'
     : $CONFIG['directories']['userpanel_smarty_compile_dir'];
-$CONFIG['directories']['plugin_dir'] = (!isset($CONFIG['directories']['plugin_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins' : $CONFIG['directories']['plugin_dir']);
+$CONFIG['directories']['plugin_dir'] = $CONFIG['directories']['plugin_dir'] ?? $CONFIG['directories']['plugins_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins';
 $CONFIG['directories']['plugins_dir'] = $CONFIG['directories']['plugin_dir'];
 $CONFIG['directories']['doc_dir'] = (!isset($CONFIG['directories']['doc_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'documents' : $CONFIG['directories']['doc_dir']);
 $CONFIG['directories']['vendor_dir'] = (!isset($CONFIG['directories']['vendor_dir']) ? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'vendor' : $CONFIG['directories']['vendor_dir']);

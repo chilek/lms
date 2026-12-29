@@ -66,6 +66,10 @@ if ($taction == 'delperm') {
 if ($qaction == 'delperm') {
     $ticket = $DB->GetOne('SELECT id FROM rttickets WHERE queueid = ?', array($id));
 
+    if (!ConfigHelper::checkPrivilege('full_access') && !$LMS->GetUserRightsRT(Auth::GetCurrentUser(), $id)) {
+        access_denied();
+    }
+
     if (!empty($rt_dir)) {
         // remove attachment files
         if ($tickets = $DB->GetCol('SELECT id FROM rttickets WHERE queueid = ?', array($id))) {

@@ -213,7 +213,7 @@
                                     {/if}
                                     <input type="{$properties.ui.inputtype}"
                                            autocomplete="off"
-                                           value="{$item.contact}"
+                                           value="{$item.contact|escape}"
                                            name="{$formelemprefix}[{$type}s][{$key}][contact]" {tip text=$properties.ui.tip trigger="`$type``$key`"}>
                                 </div>
                                 <div class="contactbox-inner-row-cell-checks">
@@ -230,17 +230,17 @@
                                 </div>
                             </div>
                             <div class="contactbox-inner-row">
-                                    <input type="text" value="{$item.name}" autocomplete="off" name="{$formelemprefix}[{$type}s][{$key}][name]" {tip text="Enter contact name/description (optional)"}>
+                                    <input type="text" value="{$item.name|escape}" autocomplete="off" name="{$formelemprefix}[{$type}s][{$key}][name]" {tip text="Enter contact name/description (optional)"}>
                             </div>
 
 							{if $type == 'email'}
 							<div class="addproperty" data-property="{$formelemprefix}[{$type}s][{$key}][properties]">
 								{foreach $item.properties as $pkey => $itemProperty}
 									<div class="contactbox-inner-row">
-										<input type="text" value="{$itemProperty.name}" autocomplete="off"
+										<input type="text" value="{$itemProperty.name|escape}" autocomplete="off"
 											   name="{$formelemprefix}[{$type}s][{$key}][properties][{$pkey}][name]"
 												{tip text="Property name"}>&nbsp;&nbsp;
-										<input type="text" value="{$itemProperty.value}" autocomplete="off"
+										<input type="text" value="{$itemProperty.value|escape}" autocomplete="off"
 											   name="{$formelemprefix}[{$type}s][{$key}][properties][{$pkey}][value]"
 												{tip text="Property value"}>
 									</div>

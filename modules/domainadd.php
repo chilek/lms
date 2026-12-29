@@ -63,6 +63,10 @@ if (isset($_POST['domainadd'])) {
         $error['name'] = trans('Domain with specified name exists!');
     }
 
+    if (!empty($domainadd['ownerid']) && !$LMS->checkUserCustomerPermission($domainadd['ownerid'])) {
+        $error['ownerid'] = trans('Inexistent owner selected!');
+    }
+
     if ($domainadd['ownerid']) {
         $limits = $LMS->GetHostingLimits($domainadd['ownerid']);
 

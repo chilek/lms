@@ -280,10 +280,20 @@ if (array_key_exists('import-demands', $options)) {
 
 if (array_key_exists('export-ranges', $options)) {
     $export = getSidusisRangesReport($did);
+    $sidusisTemporaryFilePath = tempnam(sys_get_temp_dir(), 'lms-sidusis-');
+    if ($sidusisTemporaryFilePath === false) {
+        fwrite(STDERR, 'Error: cannot create temporary ZipArchive!' . PHP_EOL);
+        exit(1);
+    }
+
     $zip = new ZipArchive();
-    if ($zip->open($sidusisTemporaryFilePath, ZipArchive::CREATE)) {
-        $zip->addFromString('lms-sidusis.csv', $export);
-        $zip->close();
+    if ($zip->open($sidusisTemporaryFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true
+        || !$zip->addFromString('lms-sidusis.csv', $export)
+        || !$zip->close()) {
+        unset($zip);
+        @unlink($sidusisTemporaryFilePath);
+        fwrite(STDERR, 'Error: cannot create temporary ZipArchive!' . PHP_EOL);
+        exit(1);
     }
 
     $curl_options[CURLOPT_POST] = false;

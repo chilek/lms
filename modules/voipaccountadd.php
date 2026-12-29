@@ -60,7 +60,7 @@ $voipaccountdata['ownerid'] = null;
 
 if (isset($_GET['ownerid'])) {
     if ($LMS->CustomerExists($_GET['ownerid']) == true) {
-        $voipaccountdata['ownerid'] = $_GET['ownerid'];
+        $voipaccountdata['ownerid'] = intval($_GET['ownerid']);
         $customerinfo = $LMS->GetCustomer($_GET['ownerid']);
         $SMARTY->assign('customerinfo', $customerinfo);
     } else {

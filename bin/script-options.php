@@ -224,7 +224,7 @@ define('DOC_DIR', $CONFIG['directories']['doc_dir'] ?? $CONFIG['directories']['s
 define('STORAGE_DIR', $CONFIG['directories']['storage_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'storage');
 define('SMARTY_COMPILE_DIR', $CONFIG['directories']['smarty_compile_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'templates_c');
 define('SMARTY_TEMPLATES_DIR', $CONFIG['directories']['smarty_templates_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'templates');
-define('PLUGIN_DIR', $CONFIG['directories']['plugin_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins');
+define('PLUGIN_DIR', $CONFIG['directories']['plugin_dir'] ?? $CONFIG['directories']['plugins_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'plugins');
 define('VENDOR_DIR', $CONFIG['directories']['vendor_dir'] ?? $CONFIG['directories']['sys_dir'] . DIRECTORY_SEPARATOR . 'vendor');
 const PLUGINS_DIR = PLUGIN_DIR;
 

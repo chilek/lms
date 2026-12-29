@@ -120,7 +120,7 @@ function GetRecipients($filter, $type = MSG_MAIL)
     $consent = isset($filter['consent']);
     $email_options = isset($filter['email-options']) ? intval($filter['email-options']) : 0;
     $phone_options = isset($filter['phone-options']) ? intval($filter['phone-options']) : 0;
-    $netdevices = $filter['netdevices'] ?? null;
+    $netdevices = Utils::filterIntegers($filter['netdevices'] ?? null);
 
     if ($state == 50) {
         $deleted = 1;
@@ -1028,7 +1028,13 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
 
             if (isset($recipients) && count($recipients) == 1 && !empty($message['nodeid'])) {
                 $recipient = array_shift($recipients);
-                $recipient['node'] = $LMS->GetNode($message['nodeid']);
+                $nodeId = intval($message['nodeid']);
+                if ($LMS->NodeExists($nodeId)) {
+                    $node = $LMS->GetNode($nodeId);
+                    if (!empty($node) && intval($node['ownerid']) == intval($recipient['id'])) {
+                        $recipient['node'] = $node;
+                    }
+                }
                 $recipients[$recipient['id']] = $recipient;
             }
 
