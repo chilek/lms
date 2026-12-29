@@ -1042,6 +1042,20 @@ abstract class LMSDB_common implements LMSDBInterface
         writesyslog($message, LOG_INFO);
     }
 
+    private function _upgrade_log_version($pluginclass, $previousVersion, $version)
+    {
+        $prefix = ($pluginclass === null ? '' : 'Plugin ' . $pluginclass . ' ') . 'DB schema version ';
+        if ($previousVersion === null) {
+            $message = 'installed with value ' . $version;
+        } elseif ($previousVersion == $version) {
+            $message = "didn't change and has value " . $version;
+        } else {
+            $message = 'bumped from ' . $previousVersion . ' to ' . $version;
+        }
+
+        $this->_upgrade_log($prefix . $message);
+    }
+
     /**
      * Formats a duration in seconds for upgrade logs.
      *
@@ -1121,7 +1135,7 @@ abstract class LMSDB_common implements LMSDBInterface
             $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
             if ($version !== null && $version !== false && $version >= $dbver) {
                 if (PHP_SAPI === 'cli') {
-                    $this->_upgrade_log($keytype . ': ' . $version);
+                    $this->_upgrade_log_version($pluginclass, $version, $version);
                 }
                 return $dbver;
             }
@@ -1159,7 +1173,6 @@ abstract class LMSDB_common implements LMSDBInterface
         $dbversion = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
         $lastupgrade = null;
         if ($dbversion !== null && $dbversion !== false) {
-            $this->_upgrade_log($keytype . ': ' . $dbversion);
             if ($dbver > $dbversion) {
                 if (isset($GLOBALS['CONFIG']['database']['auto_update']) && ConfigHelper::checkValue($GLOBALS['CONFIG']['database']['auto_update'])) {
                     $old_locale = setlocale(LC_NUMERIC, '0');
@@ -1310,6 +1323,9 @@ abstract class LMSDB_common implements LMSDBInterface
                         . " from version '" . $dbversion . "' to '" . $dbver . "'<br>";
                 }
             }
+            if (empty($this->errors)) {
+                $this->_upgrade_log_version($pluginclass, $dbversion, $lastupgrade ?? $dbversion);
+            }
         } else {
             // save current errors
             $err_tmp = $this->errors;
@@ -1345,6 +1361,10 @@ abstract class LMSDB_common implements LMSDBInterface
 
                 if ($this->MultiExecute($sql) === false) {    // execute
                     throw new RuntimeException('Could not load database schema!');
+                }
+                $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
+                if ($version !== null && $version !== false && empty($this->errors)) {
+                    $this->_upgrade_log_version($pluginclass, null, $version);
                 }
             } else {                 // database might be installed so don't miss any error
                 $this->errors = array_merge($err_tmp, $this->errors);
