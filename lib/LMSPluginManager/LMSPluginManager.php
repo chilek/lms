@@ -142,6 +142,8 @@ class LMSPluginManager extends Subject implements SubjectInterface
                 $this->enabled_plugins[$plugin_info['alias']] = $plugin_name;
             }
             $this->old_style_plugins[$plugin_name] = $plugin_info;
+
+            Localisation::appendUiLanguage(LIB_DIR . DIRECTORY_SEPARATOR . 'plugins' . DIRECTORY_SEPARATOR . 'locale', $plugin_name . '.php');
         }
     }
 

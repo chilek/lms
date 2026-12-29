@@ -39,7 +39,7 @@ class lms_smspasswords_plugin
         $access = AccessRights::getInstance();
 
         $access->insertPermission(
-            new Permission('onetime_passwords', trans('one-time passwords')),
+            new Permission('onetime_passwords', trans('SMS one-time passwords')),
             AccessRights::FIRST_FORBIDDEN_PERMISSION
         );
 
