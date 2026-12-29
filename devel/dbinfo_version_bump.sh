@@ -29,6 +29,6 @@ sed -i -e "s/^define('DBVERSION', '\([0-9]\+\)');/define('DBVERSION', '$1');/g" 
 
 for dbdriver in mysql postgres; do
 	if [ ! -f "${LMSDIR}/lib/upgradedb/${dbdriver}.$1.php" ]; then
-		cp "$CWD/upgradedb-template.php" "$LMSDIR/lib/upgradedb/$dbdriver.$1.php" || exit 1
+		cp "${CWD}/upgradedb-template.php" "${LMSDIR}/lib/upgradedb/${dbdriver}.${1}.php" || exit 1
 	fi
 done
