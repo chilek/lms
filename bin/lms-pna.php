@@ -320,7 +320,7 @@ function convert_pna_to_teryt($data)
 			WHERE lc.id = ?'
                 . (!empty($street_common_parts) ? ' AND LOWER(lstt.name) IN (' . $street_common_parts . ')' : '')
                 . ' AND (LOWER(CASE WHEN lst.name2 IS NOT NULL THEN ' . $DB->Concat('lst.name', "' '", 'lst.name2')
-                    .' ELSE lst.name END) IN (' . $streets . ') OR
+                    . ' ELSE lst.name END) IN (' . $streets . ') OR
 					LOWER(CASE WHEN lst.name2 IS NOT NULL THEN ' . $DB->Concat('lst.name2', "' '", 'lst.name')
                     . ' ELSE lst.name END) IN (' . $streets . '))',
             array($cityid)

@@ -179,7 +179,7 @@ if (isset($_POST['netadd'])) {
     }
 
     if (!$error && !$warning) {
-        $SESSION->redirect('?m=netinfo&id='.$LMS->NetworkAdd($netadd));
+        $SESSION->redirect('?m=netinfo&id=' . $LMS->NetworkAdd($netadd));
     }
 
     $SMARTY->assign('error', $error);

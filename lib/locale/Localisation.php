@@ -342,13 +342,14 @@ class Localisation
         self::$uiStrings[self::$uiLanguage] = $_LANG;
     }
 
-    public static function appendUiLanguage($baseDir)
+    public static function appendUiLanguage(string $baseDir, string $fileName = 'strings.php'): void
     {
         $_LANG = array();
-        if (@is_readable($baseDir . DIRECTORY_SEPARATOR . self::$uiLanguage . DIRECTORY_SEPARATOR . 'strings.php')) {
-            include($baseDir . DIRECTORY_SEPARATOR . self::$uiLanguage . DIRECTORY_SEPARATOR . 'strings.php');
-        } elseif (@is_readable($baseDir . DIRECTORY_SEPARATOR . substr(self::$uiLanguage, 0, 2) . DIRECTORY_SEPARATOR . 'strings.php')) {
-            include($baseDir . DIRECTORY_SEPARATOR . substr(self::$uiLanguage, 0, 2) . DIRECTORY_SEPARATOR . 'strings.php');
+
+        if (@is_readable($baseDir . DIRECTORY_SEPARATOR . self::$uiLanguage . DIRECTORY_SEPARATOR . $fileName)) {
+            include($baseDir . DIRECTORY_SEPARATOR . self::$uiLanguage . DIRECTORY_SEPARATOR . $fileName);
+        } elseif (@is_readable($baseDir . DIRECTORY_SEPARATOR . substr(self::$uiLanguage, 0, 2) . DIRECTORY_SEPARATOR . $fileName)) {
+            include($baseDir . DIRECTORY_SEPARATOR . substr(self::$uiLanguage, 0, 2) . DIRECTORY_SEPARATOR . $fileName);
         }
         if (!empty($_LANG)) {
             self::$uiStrings[self::$uiLanguage] = array_merge(self::$uiStrings[self::$uiLanguage], $_LANG);

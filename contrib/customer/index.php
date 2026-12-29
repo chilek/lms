@@ -121,7 +121,7 @@ $SMARTY->assignByRef('layout', $layout);
 
 $plugin_manager->executeHook('smarty_initialized', $SMARTY);
 
-header('X-Powered-By: LMS/'.$layout['lmsv']);
+header('X-Powered-By: LMS/' . $layout['lmsv']);
 
 $_SERVER['REMOTE_ADDR'] = str_replace('::ffff:', '', $_SERVER['REMOTE_ADDR']);
 

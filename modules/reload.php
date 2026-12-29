@@ -55,18 +55,18 @@ switch ($_RELOAD_TYPE) {
 
             echo '<script> show_pagecontent(); </script>';
 
-            echo '<H1>'.$layout['pagetitle'].'</H1>';
+            echo '<H1>' . $layout['pagetitle'] . '</H1>';
 
             $execlist = explode(';', $_EXECCMD);
 
             foreach ($hosts as $host) {
                 if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
-                    echo '<H3>'.trans('Host:').' '.$host['name'].'</H3>';
+                    echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
                     echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
                     foreach ($execlist as $execcmd) {
                         $execcmd = str_replace('%host', escapeshellarg($host['name']), $execcmd);
                         $execcmd_buffer = popen("$execcmd", "r");
-                        echo '<P><B>'.$execcmd.'</B>:</P>';
+                        echo '<P><B>' . $execcmd . '</B>:</P>';
                         flush();
 
                         while (!feof($execcmd_buffer)) {
@@ -110,17 +110,17 @@ switch ($_RELOAD_TYPE) {
 
                 $sqlqueries = explode(';', $reload_sqlquery);
 
-                echo '<H1>'.$layout['pagetitle'].'</H1>';
+                echo '<H1>' . $layout['pagetitle'] . '</H1>';
 
                 foreach ($hosts as $host) {
                     if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
-                        echo '<H3>'.trans('Host:').' '.$host['name'].'</H3>';
+                        echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
                         echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
                         foreach ($sqlqueries as $query) {
                             $query = str_replace('%TIME%', '?NOW?', $query);
                             $query = str_replace('%host', $host['name'], $query);
-                            echo '<B>'.trans('Query:').'</B>';
-                            echo '<PRE>'.$query.'</PRE>';
+                            echo '<B>' . trans('Query:') . '</B>';
+                            echo '<PRE>' . $query . '</PRE>';
                             $DB->Execute($query);
                         }
                         echo '</TD></TR></TABLE>';
@@ -150,6 +150,6 @@ switch ($_RELOAD_TYPE) {
         break;
 
     default:
-        echo '<P><B><FONT COLOR="RED">'.trans('Error: Unknown reload type: "$a"!', $_RELOAD_TYPE).'</FONT></B></P>';
+        echo '<P><B><FONT COLOR="RED">' . trans('Error: Unknown reload type: "$a"!', $_RELOAD_TYPE) . '</FONT></B></P>';
         break;
 }

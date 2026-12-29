@@ -28,7 +28,7 @@ if (!$LMS->NetworkExists($_GET['id'])||!$LMS->NetworkExists($_GET['mapto'])) {
     $SESSION->redirect('?m=netlist');
 }
 
-$network['source'] = $LMS->GetNetworkRecord($_GET['id'], $SESSION->get('ntlp'.$_GET['id'], 1024));
+$network['source'] = $LMS->GetNetworkRecord($_GET['id'], $SESSION->get('ntlp' . $_GET['id'], 1024));
 $network['dest'] = $LMS->GetNetworkRecord($_GET['mapto']);
 
 if ($network['source']['assigned'] > $network['dest']['free']) {
@@ -48,12 +48,12 @@ if (!$error) {
                 die;
             }
         }
-        $SESSION->redirect('?m=netinfo&id='.$network['dest']['id']);
+        $SESSION->redirect('?m=netinfo&id=' . $network['dest']['id']);
     } else {
         $layout['pagetitle'] = trans('Readdressing Network $a', strtoupper($network['source']['name']));
         $SMARTY->display('header.html');
-        echo '<H1>'.$layout['pagetitle'].'</H1>';
-        echo '<P>'.trans('Are you sure, you want to readdress network $a to network $b ?', strtoupper($network['source']['name']).' ('.$network['source']['address'].'/'.$network['source']['prefix'].')', strtoupper($network['dest']['name']).' ('.$network['dest']['address'].'/'.$network['dest']['prefix'].')').'</P>';
+        echo '<H1>' . $layout['pagetitle'] . '</H1>';
+        echo '<P>' . trans('Are you sure, you want to readdress network $a to network $b ?', strtoupper($network['source']['name']) . ' (' . $network['source']['address'] . '/' . $network['source']['prefix'] . ')', strtoupper($network['dest']['name']) . ' (' . $network['dest']['address'] . '/' . $network['dest']['prefix'] . ')') . '</P>';
         echo '<a href="?m=netremap&id=' . htmlspecialchars($_GET['id']) . '&mapto=' . htmlspecialchars($_GET['mapto']) . '&is_sure=1">' . trans('Yes, I am sure.') . '</a>';
         $SMARTY->display('footer.html');
     }

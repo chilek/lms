@@ -591,10 +591,9 @@ function handleRtparserMessage()
         if (!empty($partdata['content-type']) && !Utils::checkMimeType($partdata['content-type'])) {
             mailparse_msg_free($mail);
 
-            writesyslog(
-                'Skipping message with invalid content type (Message-ID: ' . $messageId . ').',
-                LOG_INFO
-            );
+            $diagnostic = 'Skipping message with invalid content type (Message-ID: ' . $messageId . ').';
+            writesyslog($diagnostic, LOG_INFO);
+            fwrite($stderr, $diagnostic . PHP_EOL);
 
             if ($postid !== false && $postid !== null) {
                 if (!$test) {
@@ -1442,7 +1441,9 @@ while (isset($buffer) || ($postid !== false && $postid !== null)) {
     try {
         handleRtparserMessage();
     } catch (\Throwable $e) {
-        writesyslog('Message processing failed: ' . decodeHeader($e->getMessage()), LOG_ERR);
+        $diagnostic = 'Message processing failed: ' . decodeHeader($e->getMessage());
+        writesyslog($diagnostic, LOG_ERR);
+        fwrite($stderr, $diagnostic . PHP_EOL);
         if ($mode != MODE_IMAP) {
             exit(75);
         }

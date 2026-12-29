@@ -62,13 +62,13 @@ switch ($type) {
         }
 
         if (!empty($_POST['doctype']) || !empty($docfrom) || !empty($docto)) {
-            $search['doctype'] = intval($_POST['doctype']).':'.$docfrom.':'.$docto;
+            $search['doctype'] = intval($_POST['doctype']) . ':' . $docfrom . ':' . $docto;
         }
         if (!empty($_POST['stateid'])) {
             $search['stateid'] = intval($_POST['stateid']);
         }
 
-        $order = $_POST['order'].','.$_POST['direction'];
+        $order = $_POST['order'] . ',' . $_POST['direction'];
         $state = $_POST['filter'];
         $statesqlskey = $_POST['sk'];
         $network = $_POST['network'];

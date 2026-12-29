@@ -80,8 +80,8 @@ if (isset($_POST['page'])) {
     $page = $_POST['page'];
 } elseif (isset($_GET['page'])) {
     $page = $_GET['page'];
-} elseif ($SESSION->is_set('ntlp.page.'.$netid)) {
-    $SESSION->restore('ntlp.page.'.$netid, $page);
+} elseif ($SESSION->is_set('ntlp.page.' . $netid)) {
+    $SESSION->restore('ntlp.page.' . $netid, $page);
 } else {
     $page = 1;
     $firstfree = true;

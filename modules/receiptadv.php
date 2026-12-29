@@ -271,7 +271,7 @@ if (isset($_POST['receipt'])) {
 					VALUES(?, 1, ?, ?, ?)',
             array($rid,
                         str_replace(',', '.', $record['value'] * -1),
-                        trans('Advance return').' - '.$titlenumber,
+                        trans('Advance return') . ' - ' . $titlenumber,
                         $regid
                     )
         );
@@ -327,7 +327,7 @@ if (isset($_POST['receipt'])) {
             $SESSION->save('receiptprint', array('receipt' => $rid, 'receipt2' => $rid2, 'which' => $which), true);
         }
 
-        $SESSION->redirect('?m=receiptlist&regid='.$regid.'#'.$rid);
+        $SESSION->redirect('?m=receiptlist&regid=' . $regid . '#' . $rid);
     }
 
     $SMARTY->assign('error', $error);

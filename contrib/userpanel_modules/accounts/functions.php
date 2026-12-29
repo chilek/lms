@@ -93,13 +93,13 @@ function CheckMail($user, $domain, $mail)
         ]
     );
     if (strcmp($mail, $mailbox) == 0) {
-        $mail_err = 'Konto '.$mail.' już istnieje !';
+        $mail_err = 'Konto ' . $mail . ' już istnieje !';
     }
 
     if (strlen($mail_err) > 0) {
         $_POST['mail_err'] = $mail_err;
 
-        header('Location: ?m=accounts&f=mailadd&mail_err='.$mail_err);
+        header('Location: ?m=accounts&f=mailadd&mail_err=' . $mail_err);
         die();
     }
 }
@@ -122,7 +122,7 @@ function CheckPass($password1, $password2)
         $_POST['pass_err'] = $pass_err;
     //  module_mailadd();
     //  die();
-        header('Location: ?m=accounts&f=mailadd&pass_err='.$pass_err);
+        header('Location: ?m=accounts&f=mailadd&pass_err=' . $pass_err);
         die();
     }
 }

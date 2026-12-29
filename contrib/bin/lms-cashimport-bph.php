@@ -70,7 +70,7 @@ $params="a=browse";
 
 $ch=curl_init();
 
-curl_setopt($ch, CURLOPT_URL, $url."?".$params);
+curl_setopt($ch, CURLOPT_URL, $url . "?" . $params);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 curl_setopt($ch, CURLOPT_COOKIEFILE, "cookie/ciastko");
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -97,21 +97,21 @@ while ($start!==false) {
     $fn=substr($files, $start+5, $end-$start+4-5);
 
     if (!$start_import && $_GET['forcefile']!=$fn) {
-        echo "Pomijam ".$fn."\n";
+        echo "Pomijam " . $fn . "\n";
         if (trim($fn)==trim($last[0])) {
             $start_import=1;
         }
         $start=strpos($files, "file=wns", $ofs);
         continue;
     }
-    echo "Odczytuje ".$fn."\n";
+    echo "Odczytuje " . $fn . "\n";
 
 
-    $params="a=browse&changeto=&s=&file=".$fn;
+    $params="a=browse&changeto=&s=&file=" . $fn;
 
     $ch=curl_init();
 
-    curl_setopt($ch, CURLOPT_URL, $url."?".$params);
+    curl_setopt($ch, CURLOPT_URL, $url . "?" . $params);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
     curl_setopt($ch, CURLOPT_COOKIEFILE, "cookie/ciastko");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -120,7 +120,7 @@ while ($start!==false) {
 
     $wyn=curl_exec($ch);
 
-    $f=fopen("files/".$fn, "w");
+    $f=fopen("files/" . $fn, "w");
     fputs($f, $wyn);
     fclose($f);
 
@@ -130,7 +130,7 @@ while ($start!==false) {
         fclose($f);
     }
 
-    $if=file("files/".$fn);
+    $if=file("files/" . $fn);
 
     for ($i=0; $i<count($if); $i++) {
         $fields=explodeX($if[$i], ",", "");
@@ -142,10 +142,10 @@ while ($start!==false) {
             $opis=$fields[6];
             $tid=$fields[7];
             $id=$fields[3];
-            $hash=md5($data.$kwota.$kto.$opis.$id.$tid);
+            $hash=md5($data . $kwota . $kto . $opis . $id . $tid);
             $kto=addslashes(iconv("ISO-8859-2", "UTF-8", $kto));
             $opis=addslashes(iconv("ISO-8859-2", "UTF-8", $opis));
-            $rs=mysql_query("Select id from cashimport where Hash='".$hash."'");
+            $rs=mysql_query("Select id from cashimport where Hash='" . $hash . "'");
             if (mysql_num_rows($rs)==0) {
                 mysql_query("Insert into cashimport (Date,Value,Customer,Description,CustomerId,Hash) values ('$data','$kwota','$kto','$opis','$id','$hash')");
             } else {

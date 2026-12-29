@@ -119,7 +119,7 @@ if (array_key_exists('level', $options)) {
 }
 
 if (!is_readable($CONFIG_FILE)) {
-    die('Unable to read configuration file ['.$CONFIG_FILE.']!');
+    die('Unable to read configuration file [' . $CONFIG_FILE . ']!');
 }
 
 define('CONFIG_FILE', $CONFIG_FILE);
@@ -199,12 +199,12 @@ if ($mintime = $DB->GetOne('SELECT MIN(dt) FROM stats')) {
         $inserted = 0;
         $maxtime = $period;
         $timeoffset = date('Z');
-        $dtdivider = 'FLOOR((dt+'.$timeoffset.')/'.$step.')';
+        $dtdivider = 'FLOOR((dt+' . $timeoffset . ')/' . $step . ')';
 
         $data = $DB->GetAll('SELECT SUM(download) AS download, SUM(upload) AS upload,
 			COUNT(dt) AS count, MIN(dt) AS mintime, MAX(dt) AS maxtime, nodesessionid
 			FROM stats WHERE nodeid = ? AND dt >= ? AND dt < ?
-			GROUP BY nodeid, nodesessionid, '.$dtdivider.'
+			GROUP BY nodeid, nodesessionid, ' . $dtdivider . '
 			ORDER BY mintime', array($node['id'], $mintime, $maxtime));
 
         if ($data) {
@@ -263,7 +263,7 @@ if ($mintime = $DB->GetOne('SELECT MIN(dt) FROM stats')) {
 
             $DB->CommitTrans();
 
-            echo $node['name'].': ' . $deleted . ' - removed, ' . $inserted . ' - inserted' . PHP_EOL;
+            echo $node['name'] . ': ' . $deleted . ' - removed, ' . $inserted . ' - inserted' . PHP_EOL;
         }
     }
 }

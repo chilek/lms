@@ -29,5 +29,5 @@ if ($_GET['is_sure'] == '1') {
     header('Location: ?');
     die;
 } else {
-    $SESSION->redirect('?m='.$SESSION->get('lastmodule'));
+    $SESSION->redirect('?m=' . $SESSION->get('lastmodule'));
 }

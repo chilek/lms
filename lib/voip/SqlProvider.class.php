@@ -46,8 +46,8 @@ class SqlProvider extends VoipDataProvider
      */
     public function getGroupByPrefix($prefix, $t_id)
     {
-        if (isset($this->prefix_group[$prefix.'|'.$t_id])) {
-            return $this->prefix_group[$prefix.'|'.$t_id];
+        if (isset($this->prefix_group[$prefix . '|' . $t_id])) {
+            return $this->prefix_group[$prefix . '|' . $t_id];
         }
 
         $DB = LMSDB::getInstance();
@@ -65,7 +65,7 @@ class SqlProvider extends VoipDataProvider
             array($prefix, $t_id)
         );
 
-        $this->prefix_group[$prefix.'|'.$t_id] = $g;
+        $this->prefix_group[$prefix . '|' . $t_id] = $g;
 
         return $g;
     }
@@ -110,8 +110,8 @@ class SqlProvider extends VoipDataProvider
     {
         $DB = LMSDB::getInstance();
 
-        if (isset($this->number_tariff[$number.'|'.$t_id])) {
-            return $this->number_tariff[$number.'|'.$t_id];
+        if (isset($this->number_tariff[$number . '|' . $t_id])) {
+            return $this->number_tariff[$number . '|' . $t_id];
         }
 
         $p = $DB->GetOne(
@@ -129,7 +129,7 @@ class SqlProvider extends VoipDataProvider
             array($number, $t_id)
         );
 
-        $this->number_tariff[$number.'|'.$t_id] = $p;
+        $this->number_tariff[$number . '|' . $t_id] = $p;
 
         return $p;
     }
@@ -206,8 +206,8 @@ class SqlProvider extends VoipDataProvider
      */
     public function getPrefixGroupName($number, $t_id)
     {
-        if (isset($this->number_groupname[$number.'|'.$t_id])) {
-            return $this->number_groupname[$number.'|'.$t_id];
+        if (isset($this->number_groupname[$number . '|' . $t_id])) {
+            return $this->number_groupname[$number . '|' . $t_id];
         }
 
         $DB = LMSDB::getInstance();
@@ -225,7 +225,7 @@ class SqlProvider extends VoipDataProvider
             array($pref)
         );
 
-        $this->number_groupname[$number.'|'.$t_id] = $i;
+        $this->number_groupname[$number . '|' . $t_id] = $i;
 
         return $i;
     }

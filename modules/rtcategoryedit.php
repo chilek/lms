@@ -63,7 +63,7 @@ if (isset($_POST['category'])) {
             }
         }
 
-        $SESSION->redirect('?m=rtcategoryinfo&id='.$category['id']);
+        $SESSION->redirect('?m=rtcategoryinfo&id=' . $category['id']);
     }
 
     $users = $LMS->GetUserNames();

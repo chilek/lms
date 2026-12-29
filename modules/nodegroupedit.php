@@ -69,7 +69,7 @@ if (isset($_POST['nodegroup'])) {
             if ($SYSLOG && $updated) {
                 $SYSLOG->AddMessage(SYSLOG::RES_NODEGROUP, SYSLOG::OPER_UPDATE, $args);
             }
-            $SESSION->redirect('?m=nodegroupinfo&id='.$id);
+            $SESSION->redirect('?m=nodegroupinfo&id=' . $id);
         }
     }
 

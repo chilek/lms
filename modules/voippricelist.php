@@ -51,7 +51,7 @@ function buildGroups(&$result)
             $groups[$groupName] = $content;
         } else {
             foreach ($content as $price => $groupContent) {
-                $groups[$groupName." ($price)"][$price] = $groupContent;
+                $groups[$groupName . " ($price)"][$price] = $groupContent;
             }
         }
     }
@@ -94,7 +94,7 @@ function parseRow($row)
                '(?<sell>.*)';
 
     $row = str_replace("\r", '', $row);
-    preg_match('/^'.$pattern.'$/', $row, $matches);
+    preg_match('/^' . $pattern . '$/', $row, $matches);
 
     foreach ($matches as $k => $v) {
         if (is_numeric($k)) {

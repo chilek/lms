@@ -155,7 +155,7 @@ if (isset($_GET['ticketid'])) {
             $props['categories'] = isset($note['categories']) ? array_keys($note['categories']) : array();
         }
 
-        $LMS->TicketChange($note['ticketid'], $props);
+        $changeMessageId = $LMS->TicketChange($note['ticketid'], $props + ['return_message_id' => true]);
 
         if (isset($note['notify'])) {
             $LMS->TicketNotifyUsers([
@@ -163,6 +163,7 @@ if (isset($_GET['ticketid'])) {
                 'ticketid' => $note['ticketid'],
                 'body' => $note['body'],
                 'messageid' => $msgid ?? null,
+                'changeMessageId' => $changeMessageId,
                 'references' => $note['references'] ?? '',
                 'verifierid' => empty($note['verifierid']) ? null : $note['verifierid'],
                 'notify' => $note['notify'],

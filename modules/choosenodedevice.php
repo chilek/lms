@@ -41,9 +41,9 @@ if (isset($_POST['searchnodedev']) && $_POST['searchnodedev']) {
 											nodes n
 										LEFT JOIN customerview c ON n.ownerid = c.id
 										WHERE
-											(n.name ?LIKE? ' . $DB->Escape('%'.$search.'%') . ' OR
-											inet_ntoa(n.ipaddr) ?LIKE? ' . $DB->Escape('%'.$search.'%') . ' OR
-											inet_ntoa(n.ipaddr_pub) ?LIKE? ' . $DB->Escape('%'.$search.'%') . ')
+											(n.name ?LIKE? ' . $DB->Escape('%' . $search . '%') . ' OR
+											inet_ntoa(n.ipaddr) ?LIKE? ' . $DB->Escape('%' . $search . '%') . ' OR
+											inet_ntoa(n.ipaddr_pub) ?LIKE? ' . $DB->Escape('%' . $search . '%') . ')
 											AND n.netdev IS NULL
 										ORDER BY
 											n.name');

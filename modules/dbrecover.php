@@ -83,7 +83,7 @@ function DBLoad($filename = null)
                             'voip_emergency_numbers',
                             'rtticketlastview',
                             ))) {
-                    $DB->Execute("SELECT setval('".$tablename."_id_seq',max(id)) FROM ".$tablename);
+                    $DB->Execute("SELECT setval('" . $tablename . "_id_seq',max(id)) FROM " . $tablename);
                 }
             }
             break;
@@ -114,9 +114,9 @@ if (isset($_GET['is_sure'])) {
     }
 
     if (file_exists(ConfigHelper::getConfig('directories.backup_dir') . '/lms-' . $db . '.sql')) {
-        DBLoad(ConfigHelper::getConfig('directories.backup_dir').'/lms-' . $db . '.sql');
+        DBLoad(ConfigHelper::getConfig('directories.backup_dir') . '/lms-' . $db . '.sql');
     } elseif (extension_loaded('zlib') && file_exists(ConfigHelper::getConfig('directories.backup_dir') . '/lms-' . $db . '.sql.gz')) {
-        DBLoad(ConfigHelper::getConfig('directories.backup_dir').'/lms-' . $db . '.sql.gz');
+        DBLoad(ConfigHelper::getConfig('directories.backup_dir') . '/lms-' . $db . '.sql.gz');
     }
 
     include(MODULES_DIR . '/dblist.php');
@@ -124,9 +124,9 @@ if (isset($_GET['is_sure'])) {
 } else {
     $layout['pagetitle'] = trans('Database Backup Recovery');
     $SMARTY->display('header.html');
-    echo '<H1>'.trans('Database Backup Recovery').'</H1>';
+    echo '<H1>' . trans('Database Backup Recovery') . '</H1>';
     $timestamp = explode('-', $_GET['db'])[0];
-    echo '<P>'.trans('Are you sure, you want to recover database created at $a?', date('Y/m/d H:i.s', $timestamp)).'</P>';
+    echo '<P>' . trans('Are you sure, you want to recover database created at $a?', date('Y/m/d H:i.s', $timestamp)) . '</P>';
     echo '<a href="?m=dbrecover&db=' . htmlspecialchars($_GET['db']) . ' &is_sure=1">' . trans('Yes, I am sure.') . '</a>';
     $SMARTY->display('footer.html');
 }

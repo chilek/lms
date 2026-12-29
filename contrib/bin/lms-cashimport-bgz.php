@@ -86,11 +86,11 @@ if (array_key_exists('config-file', $options)) {
 }
 
 if (!$quiet) {
-    echo "Using file ".$CONFIG_FILE." as config." . PHP_EOL;
+    echo "Using file " . $CONFIG_FILE . " as config." . PHP_EOL;
 }
 
 if (!is_readable($CONFIG_FILE)) {
-    die("Unable to read configuration file [".$CONFIG_FILE."]!" . PHP_EOL);
+    die("Unable to read configuration file [" . $CONFIG_FILE . "]!" . PHP_EOL);
 }
 
 define('CONFIG_FILE', $CONFIG_FILE);
@@ -99,7 +99,7 @@ $CONFIG = (array) parse_ini_file($CONFIG_FILE, true);
 
 // Check for configuration vars and set default values
 $CONFIG['directories']['sys_dir'] = (!isset($CONFIG['directories']['sys_dir']) ? getcwd() : $CONFIG['directories']['sys_dir']);
-$CONFIG['directories']['lib_dir'] = (!isset($CONFIG['directories']['lib_dir']) ? $CONFIG['directories']['sys_dir'].'/lib' : $CONFIG['directories']['lib_dir']);
+$CONFIG['directories']['lib_dir'] = (!isset($CONFIG['directories']['lib_dir']) ? $CONFIG['directories']['sys_dir'] . '/lib' : $CONFIG['directories']['lib_dir']);
 
 define('SYS_DIR', $CONFIG['directories']['sys_dir']);
 define('LIB_DIR', $CONFIG['directories']['lib_dir']);
@@ -191,8 +191,8 @@ function log_in_to_bgz($user, $firm, $pass)
     }
 
     define('GET_FILES_REQUEST', "<table page=\"1\"><sort-components><sort key=\"file_name\" dir=\"ASC\"/></sort-components>"
-        ."<filters><filter key=\"name\" value=\"\"/><filter key=\"status\" value=\"4\"/><filter key=\"userName\" value=\"".$user."\"/></filters>"
-        ."</table>");
+        . "<filters><filter key=\"name\" value=\"\"/><filter key=\"status\" value=\"4\"/><filter key=\"userName\" value=\"" . $user . "\"/></filters>"
+        . "</table>");
     //define('GET_FILES_REQUEST', "<table page=\"1\"><sort-components><sort key=\"file_name\" dir=\"ASC\"/></sort-components>"
     //  ."<filters><filter key=\"name\" value=\"78_PZ030404.TXT\"/><filter key=\"status\" value=\"\"/><filter key=\"userName\" value=\"".$user."\"/></filters>"
     //  ."</table>");
@@ -271,7 +271,7 @@ function get_files()
         CURLOPT_POST => true,
         CURLOPT_CUSTOMREQUEST => "POST",
         CURLOPT_POSTFIELDS => GET_FILES_REQUEST,
-        CURLOPT_HTTPHEADER => array('Content-type: application/xml', 'Content-length: '. strlen(GET_FILES_REQUEST)),
+        CURLOPT_HTTPHEADER => array('Content-type: application/xml', 'Content-length: ' . strlen(GET_FILES_REQUEST)),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_COOKIEJAR => COOKIE_FILE,
         CURLOPT_COOKIEFILE => COOKIE_FILE,
@@ -290,7 +290,7 @@ function get_file_contents($fileid)
 {
     $ch = curl_init();
     curl_setopt_array($ch, array(
-        CURLOPT_URL => "https://www.transferbgz.pl/iden/pobraniePliku.pa?fileId=".$fileid,
+        CURLOPT_URL => "https://www.transferbgz.pl/iden/pobraniePliku.pa?fileId=" . $fileid,
         CURLOPT_HTTPGET => true,
         CURLOPT_POST => false,
         CURLOPT_RETURNTRANSFER => true,
@@ -316,7 +316,7 @@ function parse_file($filename, $contents)
     global $DB, $quiet, $patterns;
 
     if (!$quiet) {
-        printf("Getting cash import file ".$filename." ... ");
+        printf("Getting cash import file " . $filename . " ... ");
     }
 
     $file       = explode("\n", $contents);
@@ -440,13 +440,13 @@ function parse_file($filename, $contents)
             $comment = preg_replace($pattern['comment_replace']['from'], $pattern['comment_replace']['to'], $comment);
         }
 
-        $customer = trim($lastname.' '.$name);
+        $customer = trim($lastname . ' ' . $name);
         $comment = trim($comment);
 
         if (!empty($pattern['use_line_hash'])) {
-            $hash = md5($theline.(!empty($pattern['line_idx_hash']) ? $ln : ''));
+            $hash = md5($theline . (!empty($pattern['line_idx_hash']) ? $ln : ''));
         } else {
-            $hash = md5($time.$value.$customer.$comment.(!empty($pattern['line_idx_hash']) ? $ln : ''));
+            $hash = md5($time . $value . $customer . $comment . (!empty($pattern['line_idx_hash']) ? $ln : ''));
         }
 
         if (is_numeric($value)) {

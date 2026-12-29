@@ -403,7 +403,7 @@ function GetRecipients($filter, $type = MSG_MAIL)
         . ($mailtable ?? '')
         . ($smstable ?? '')
         . ($tarifftype ? $tarifftable : '')
-        .'WHERE deleted = ' . $deleted
+        . 'WHERE deleted = ' . $deleted
         . ($consent ? ' AND ' . ($type == MSG_SMS || $type == MSG_ANYSMS ? 'c.smsnotice' : 'c.mailingnotice') . ' = 1' : '')
         . ($type == MSG_WWW ? ' AND c.id IN (SELECT DISTINCT ownerid FROM nodes)' : '')
         . (empty($state) ? '' : ' AND c.status = ' . $state)
@@ -411,14 +411,14 @@ function GetRecipients($filter, $type = MSG_MAIL)
         . (empty($division) ? '' : ' AND c.divisionid = ' . $division)
         . $document_condition
         . $network_condition
-        .($customergroup ? ' AND c.id IN (SELECT customerid FROM vcustomerassignments
+        . ($customergroup ? ' AND c.id IN (SELECT customerid FROM vcustomerassignments
 			WHERE customergroupid IN (' . $customergroup . '))' : '')
-        .($nodegroup ? ' AND c.id IN (SELECT ownerid FROM vnodes
+        . ($nodegroup ? ' AND c.id IN (SELECT ownerid FROM vnodes
 			JOIN nodegroupassignments ON nodeid = vnodes.id
 			WHERE nodegroupid IN (' . $nodegroup . '))' : '')
-        .($linktype != '' ? ' AND c.id IN (SELECT ownerid FROM vnodes
+        . ($linktype != '' ? ' AND c.id IN (SELECT ownerid FROM vnodes
 			WHERE linktype = ' . $linktype . ')' : '')
-        .($disabled ? ' AND EXISTS (SELECT 1 FROM vnodes WHERE ownerid = c.id
+        . ($disabled ? ' AND EXISTS (SELECT 1 FROM vnodes WHERE ownerid = c.id
 			GROUP BY ownerid HAVING (SUM(access) != COUNT(access)))' : '')
         . ($indebted ? ' AND COALESCE(b.balance, 0) < 0' : '')
         . ($indebted2 ? ' AND t.value > 0 AND COALESCE(b.balance, 0) < -t.value' : '')
@@ -435,7 +435,7 @@ function GetRecipients($filter, $type = MSG_MAIL)
 			WHERE customerid = c.id AND tariffid IS NULL AND liabilityid IS NULL
 				AND (datefrom = 0 OR datefrom < ?NOW?)
 				AND (dateto = 0 OR dateto > ?NOW?))' : '')
-        .' ORDER BY c.divisionid, customername',
+        . ' ORDER BY c.divisionid, customername',
         array(
             CONTACT_BANKACCOUNT | CONTACT_INVOICES | CONTACT_DISABLED,
             CONTACT_BANKACCOUNT | CONTACT_INVOICES,
@@ -664,7 +664,7 @@ function replaceSymbols(&$content, $data, $format)
                 . ($format == 'html' ? '<br>' : PHP_EOL);
             unset($services['total_value']);
             foreach ($services as $row) {
-                $lN .= strtoupper($row['tarifftypename']) .": ";
+                $lN .= strtoupper($row['tarifftypename']) . ": ";
                 $lN .= moneyf($row['sumvalue'], $currency) . ($format == 'html' ? '<br>' : PHP_EOL);
             }
         }

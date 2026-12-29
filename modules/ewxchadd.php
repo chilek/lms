@@ -90,7 +90,7 @@ if (isset($_POST['channel'])) {
 
         $id = $DB->GetLastInsertId('ewx_channels');
 
-        $SESSION->redirect('?m=ewxchinfo&id='.$id);
+        $SESSION->redirect('?m=ewxchinfo&id=' . $id);
     }
 
     $SMARTY->assign('error', $error);

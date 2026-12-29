@@ -44,7 +44,7 @@ function get_save_file($file_url, $filename)
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_USERAGENT, $user_agent);
     $data_rows=curl_exec($ch);
-    $f=fopen("files/".$filename, "w");
+    $f=fopen("files/" . $filename, "w");
     fputs($f, $data_rows);
     fclose($f);
     curl_close($ch);
@@ -68,10 +68,10 @@ function inc_to_lms($data_rows)
         $opis=substr($line[6], 0, -2);
         $id=substr($line[5], -12);
         $id=1*$id;
-        $hash=md5($line[0].$KKSGW);
+        $hash=md5($line[0] . $KKSGW);
         $kto=addslashes(iconv("ISO-8859-2", "UTF-8", $kto));
         $opis=addslashes(iconv("ISO-8859-2", "UTF-8", $opis));
-        $rs=mysql_query("Select id from cashimport where Hash='".$hash."'");
+        $rs=mysql_query("Select id from cashimport where Hash='" . $hash . "'");
         if (mysql_num_rows($rs)==0) {
             mysql_query("Insert into cashimport (Date,Value,Customer,Description,CustomerId,Hash) values ('$data','$kwota','$kto','$opis','$id','$hash')");
       //          echo ("Insert into cashimport (Date,Value,Customer,Description,CustomerId,Hash) values ('$data','$kwota','$kto','$opis','$id','$hash')")."\n";
@@ -105,7 +105,7 @@ $params="action=lista";
 
 $ch=curl_init();
 
-curl_setopt($ch, CURLOPT_URL, $url."?".$params);
+curl_setopt($ch, CURLOPT_URL, $url . "?" . $params);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 curl_setopt($ch, CURLOPT_COOKIEFILE, "cookie/ciastko");
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
@@ -144,7 +144,7 @@ while ($start!==false) {
 //echo $filename." - URL $file_url \n";
 
 //pobieranie pliku
-    inc_to_lms(get_save_file("https://www.centrum24.pl/rapkm/".$file_url, $filename));
+    inc_to_lms(get_save_file("https://www.centrum24.pl/rapkm/" . $file_url, $filename));
 //koniec pobierania pliku
 
 

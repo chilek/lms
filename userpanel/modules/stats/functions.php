@@ -50,7 +50,7 @@ function Traffic($from = 0, $to = 0, $owner = 0, $order = '')
     global $LMS, $DB;
 
     if ($owner) {
-        $owner = ' AND ownerid = '.$owner;
+        $owner = ' AND ownerid = ' . $owner;
     }
 
     // period
@@ -96,9 +96,9 @@ function Traffic($from = 0, $to = 0, $owner = 0, $order = '')
 		    FROM stats 
 		    LEFT JOIN nodes ON stats.nodeid=nodes.id 
 		    WHERE 1=1 '
-            .($dt ?: '')
-            .($owner ?: '')
-            .' GROUP BY nodeid, name, ipaddr '.$order;
+            . ($dt ?: '')
+            . ($owner ?: '')
+            . ' GROUP BY nodeid, name, ipaddr ' . $order;
 
     // get results
     if ($traffic = $LMS->DB->GetAll($query)) {
@@ -108,8 +108,8 @@ function Traffic($from = 0, $to = 0, $owner = 0, $order = '')
         foreach ($traffic as $idx => $row) {
             $traffic['upload']['data'][] = $row['upload'];
             $traffic['download']['data'][] = $row['download'];
-            $traffic['upload']['name'][] = ($row['name'] ?: 'nieznany (ID: '.$row['nodeid'].')');
-            $traffic['download']['name'][] = ($row['name'] ?: 'nieznany (ID: '.$row['nodeid'].')');
+            $traffic['upload']['name'][] = ($row['name'] ?: 'nieznany (ID: ' . $row['nodeid'] . ')');
+            $traffic['download']['name'][] = ($row['name'] ?: 'nieznany (ID: ' . $row['nodeid'] . ')');
             $traffic['upload']['ipaddr'][] = $row['ip'];
             $traffic['download']['nodeid'][] = $row['nodeid'];
             $traffic['upload']['nodeid'][] = $row['nodeid'];

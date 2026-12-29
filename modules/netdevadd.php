@@ -258,7 +258,7 @@ if (isset($netdev)) {
             die;
         }
 
-        $SESSION->redirect('?m=netdevinfo&id='.$netdevid);
+        $SESSION->redirect('?m=netdevinfo&id=' . $netdevid);
     } elseif ($api) {
         header('Content-Type: application/json');
         echo json_encode($error);
