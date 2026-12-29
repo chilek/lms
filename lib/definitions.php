@@ -500,7 +500,8 @@ const CONFIG_TYPE_AUTO = 0,
     CONFIG_TYPE_MAIL_BACKEND = 9,
     CONFIG_TYPE_MAIL_SECURE = 10,
     CONFIG_TYPE_DATE_FORMAT = 11,
-    CONFIG_TYPE_EMAILS = 12;
+    CONFIG_TYPE_EMAILS = 12,
+    CONFIG_TYPE_SECRET = 13;
 
 $CONFIG_TYPES = array(
     CONFIG_TYPE_AUTO => trans('— auto —'),
@@ -516,6 +517,7 @@ $CONFIG_TYPES = array(
     CONFIG_TYPE_MAIL_SECURE => trans('mail security protocol'),
     CONFIG_TYPE_DATE_FORMAT => trans('date format'),
     CONFIG_TYPE_EMAILS => trans('comma separated emails'),
+    CONFIG_TYPE_SECRET => trans('secret'),
 );
 
 // Helpdesk ticket status

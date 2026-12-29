@@ -1397,6 +1397,9 @@ version 28-git (????-??-??):
     appended to note and message notifications and notifications on queue change via favorite queue buttons;
     variable: rt.use_first_message_on_ticket_change, default: false; true restores sending the first ticket
     message on ticket changes) [interduo]
+  - enhancement: added 'CONFIG_TYPE_SECRET' configuration variable type; values of variables of this type
+    are hidden on the configuration list and can be copied with a button; existing secret variables
+    (passwords, API keys and tokens) with 'auto' or 'none' type are migrated to this type [interduo]
 
 version 27.0 (2021-08-20):
 

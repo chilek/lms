@@ -143,8 +143,11 @@
 			<td class="bold">
 				{$config.var}
 			</td>
-			<td{if isset($config.fullvalue)} data-full-value="{base64_encode(nl2br($config.fullvalue|escape|replace:" ":"&nbsp;"))}"{/if}>
-				{if isset($config.fullvalue)}
+			<td{if !$config.sensitive && isset($config.fullvalue)} data-full-value="{base64_encode(nl2br($config.fullvalue|escape|replace:" ":"&nbsp;"))}"{/if}>
+				{if $config.sensitive}
+					{button icon="clipboard" label="Copy to clipboard" class="lms-ui-button-clipboard"
+						data_clipboard_text=$config.value|escape}
+				{elseif isset($config.fullvalue)}
 					<div>
 						<div class="show-full-value lms-ui-ignore-target-url">
 							{icon name="next"}
