@@ -1030,8 +1030,7 @@ abstract class LMSDB_common implements LMSDBInterface
     }
 
     /**
-     * Prints an upgrade message on the console. Web requests stay silent
-     * so output does not start before HTTP headers.
+     * Logs an upgrade message, also displaying it on the CLI.
      *
      * @param string $message
      */
@@ -1040,6 +1039,7 @@ abstract class LMSDB_common implements LMSDBInterface
         if (PHP_SAPI === 'cli') {
             echo $message . PHP_EOL;
         }
+        writesyslog($message, LOG_INFO);
     }
 
     /**
@@ -1125,7 +1125,9 @@ abstract class LMSDB_common implements LMSDBInterface
             $errors = $this->errors;
             $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
             if ($version !== null && $version !== false && $version >= $dbver) {
-                $this->_upgrade_log($keytype . ': ' . $version);
+                if (PHP_SAPI === 'cli') {
+                    $this->_upgrade_log($keytype . ': ' . $version);
+                }
                 return $dbver;
             }
 
