@@ -64,6 +64,10 @@ switch ($type) {
 
         $id = intval($_POST['customer']);
 
+        if (!$LMS->checkUserCustomerPermission($id)) {
+            access_denied();
+        }
+
         $aggregate_documents = !empty($_POST['aggregate_documents']);
 
         $layout['pagetitle'] = trans('Customer $a Balance Sheet ($b to $c)', $LMS->GetCustomerName($id), ($from ?: ''), $to);
@@ -833,17 +837,18 @@ switch ($type) {
                     $reportlist = empty($tmplist) ? array() : $tmplist;
                     break;
                 default:
+                    $table = [];
                     foreach ($reportlist as $idx => $row) {
                         $table['idx'][] = $idx;
-                        $table['value'][] = $row['value'];
+                        $table['value'][] = array_sum(array_column($row['values'], 'value'));
                     }
-                    if (is_array($table)) {
+                    if (!empty($table)) {
                         array_multisort($table['value'], ($direction == 'desc' ? SORT_DESC : SORT_ASC), $table['idx']);
                         foreach ($table['idx'] as $idx) {
                             $tmplist[] = $reportlist[$idx];
                         }
                     }
-                    $reportlist = $tmplist;
+                    $reportlist = empty($tmplist) ? [] : $tmplist;
                     break;
             }
 
@@ -888,7 +893,8 @@ switch ($type) {
         $user = isset($_POST['user']) ? intval($_POST['user']) : 0;
         $group = isset($_POST['group']) ? intval($_POST['group']) : 0;
         $sorttype = $_POST['sorttype'] ?? null;
-        $where = '';
+        $rightsWhere = ' AND regid IN (SELECT regid FROM cashrights WHERE userid = ' . Auth::GetCurrentUser() . ' AND (rights & 1) > 0)';
+        $where = $rightsWhere;
 
         if ($registry) {
             $where .= ' AND regid = '.$registry;
@@ -915,6 +921,7 @@ switch ($type) {
                 'SELECT SUM(value * d.currencyvalue) FROM receiptcontents
 						LEFT JOIN documents d ON (docid = d.id AND type = ?)
 						WHERE cdate < ?'
+                        . $rightsWhere
                         .($registry ? ' AND regid='.$registry : '')
                         .($user ? ' AND userid='.$user : '')
                         .($group ? $groupwhere : '')
@@ -1131,7 +1138,7 @@ switch ($type) {
         $SMARTY->assign('numberplans', $LMS->GetNumberPlans(array(
             'doctype' => array(DOC_INVOICE, DOC_CNOTE),
         )));
-        $SMARTY->assign('cashreglist', $DB->GetAllByKey('SELECT id, name FROM cashregs ORDER BY name', 'id'));
+        $SMARTY->assign('cashreglist', $DB->GetAllByKey('SELECT id, name FROM cashregs WHERE id IN (SELECT regid FROM cashrights WHERE userid = ' . Auth::GetCurrentUser() . ' AND (rights & 1) > 0) ORDER BY name', 'id'));
         $SMARTY->assign('divisions', $LMS->GetDivisions());
         $SMARTY->assign('sourcelist', $LMS->getCashSources());
         $SMARTY->assign('printmenu', 'finances');

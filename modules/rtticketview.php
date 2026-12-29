@@ -76,6 +76,22 @@ if (!empty($ticket['parentid'])) {
     }
 }
 
+if (!empty($ticket['childtickets'])) {
+    $ticket['childtickets'] = array_values(array_filter($ticket['childtickets'], function ($childTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($childTicket['id'], RT_RIGHT_READ);
+    }));
+}
+
+if (!empty($ticket['relatedtickets'])) {
+    $ticket['relatedtickets'] = array_filter($ticket['relatedtickets'], function ($relatedTicket) use ($LMS) {
+        return $LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ);
+    });
+}
+
+if (!empty($ticket['parent']['id']) && !$LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
+    $ticket['parent']['name'] = '';
+}
+
 $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());
 if (empty($categories)) {
     $categories = array();
@@ -97,7 +113,7 @@ if ($ticket['customerid'] && $show_stats) {
     $SMARTY->assign('stats', $stats);
 }
 
-if ($ticket['customerid'] && $notification_customerinfo) {
+if ($ticket['customerid'] && $notification_customerinfo && $LMS->checkUserCustomerPermission($ticket['customerid'])) {
     $customer = $LMS->GetCustomer($ticket['customerid'], true);
     $customer['groups'] = $LMS->CustomergroupGetForCustomer($ticket['customerid']);
 
@@ -133,7 +149,9 @@ foreach ($categories as $category) {
     $ncategories[] = $category;
 }
 $categories = $ncategories;
-$assignedevents = $LMS->GetEventsByTicketId($id);
+$assignedevents = array_filter($LMS->GetEventsByTicketId($id) ?: [], function ($event) use ($LMS) {
+    return $LMS->checkUserEventPermission($event['id']);
+});
 
 $LMS->MarkTicketAsRead($id);
 

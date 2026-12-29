@@ -82,7 +82,7 @@
 									{if ($smarty.now-$node.lastonline) > $lastonline_limit}
 										{button icon="nodeoff" type="link" class="lms-ui-ignore-target-url"
 											onclick="ping_popup('{$node.ip}')" label=$node.name
-											tip="{trans("Last online:")} {$node.lastonline_date}"}
+											tip="{trans("Last online:")} {$node.lastonlinedate}"}
 									{else}
 										{button icon="nodeon" type="link" class="lms-ui-ignore-target-url"
 											onclick="ping_popup('{$node.ip}')" label=$node.name tip="online"}
@@ -99,9 +99,9 @@
 										{if !$assignment.commited} lms-ui-assignment-not-commited{/if}">{$assignment.name}</span></a>{if !$assignment@last}, {/if}{/foreach})
 							{/if}
 							{if $node.location}<BR>
-								<span class="nobr" class="lms-ui-ignore-target-url">
+								<span class="nobr lms-ui-ignore-target-url">
 									{if $node.teryt}
-										{button icon="map" type="link" href="?m=netdevmap&nodeid={$node.id}"} {t a=$node.location|trunescape:60}$a (TERYT){/t}</a>
+										{button icon="map" type="link" href="?m=netdevmap&nodeid={$node.id}"} {t a=$node.location|trunescape:60}$a (TERYT){/t}
 									{else}
 										{button icon="map" type="link" href="?m=netdevmap&nodeid={$node.id}" label="{$node.location|trunescape:60}" }
 									{/if}

@@ -51,6 +51,9 @@ $now = time();
 
 if (!empty($_GET['ticketid']) && intval($_GET['ticketid'])) {
     $eventticketid = intval($_GET['ticketid']);
+    if (!$LMS->CheckTicketAccess($eventticketid, RT_RIGHT_READ)) {
+        access_denied();
+    }
 }
 
 if (isset($_POST['event']['helpdesk']) && isset($_POST['ticket'])) {
@@ -195,10 +198,38 @@ if (isset($_POST['event'])) {
         $event['customerid'] = $event['custid'];
     }
 
+    if (empty($event['custid']) && !empty($event['ticketid']) && $LMS->CheckTicketAccess($event['ticketid'], RT_RIGHT_READ)) {
+        $ticketCustomerId = $LMS->getTickets($event['ticketid'])['customerid'];
+        if (!empty($ticketCustomerId) && !$LMS->checkUserCustomerPermission($ticketCustomerId)) {
+            $event['custid'] = $event['customerid'] = $ticketCustomerId;
+            $ticketContents = $LMS->GetTicketContents($event['ticketid'], true);
+            if (empty($event['address_id']) && !empty($ticketContents['address_id'])) {
+                $event['address_id'] = $ticketContents['address_id'];
+            }
+            if (empty($event['nodeid']) && !empty($ticketContents['nodeid'])) {
+                $event['nodeid'] = $ticketContents['nodeid'];
+            }
+        }
+    }
+
     $event['private'] = isset($event['private']) ? 1 : 0;
 
     switch ($event['helpdesk']) {
         case 'new':
+            if (!($LMS->GetUserRightsRT(Auth::GetCurrentUser(), $ticket['queue']) & RT_RIGHT_WRITE)) {
+                $error['queue'] = trans('You have no privileges to this queue!');
+            }
+
+            if (!empty($ticket['parentid']) && !$LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
+                access_denied();
+            }
+
+            foreach (Utils::filterIntegers($ticket['relatedtickets'] ?? []) as $relatedTicketId) {
+                if (!$LMS->CheckTicketAccess($relatedTicketId, RT_RIGHT_WRITE)) {
+                    access_denied();
+                }
+            }
+
             if (empty($ticket['categories']) && (!$allow_empty_categories || (empty($ticket['categorywarn']) && $empty_category_warning))) {
                 if ($allow_empty_categories) {
                     $ticket['categorywarn'] = 1;
@@ -219,8 +250,18 @@ if (isset($_POST['event'])) {
                 $error['ticketid'] = trans('Nonexistent ticket!');
             } elseif (!($LMS->checkTicketAccess($event['ticketid'], RT_RIGHT_READ))) {
                 $error['ticketid'] = trans('Ticket access denied!');
+                $event['ticketid'] = null;
             }
             break;
+        default:
+            $event['ticketid'] = null;
+            break;
+    }
+
+    if (!empty($event['custid']) && !$LMS->checkUserCustomerPermission($event['custid'])
+        && (empty($event['ticketid']) || $LMS->getTickets($event['ticketid'])['customerid'] != $event['custid'])) {
+        $error['custid'] = trans('Specified ID is not proper or does not exist!');
+        $event['custid'] = $event['customerid'] = null;
     }
 
     if ($ticket['requestor_userid'] == '0') {
@@ -462,13 +503,19 @@ if (isset($_POST['event'])) {
 } else {
     if (isset($_GET['id']) && intval($_GET['id'])) {
         // new event initialization during existing event clone
+        if (!$LMS->checkUserEventPermission($_GET['id'])) {
+            access_denied();
+        }
         $event = $LMS->GetEvent($_GET['id']);
         if (!empty($event['userlist'])) {
             $event['userlist'] = array_keys($event['userlist']);
         }
-        if (!empty($event['ticketid'])) {
+        if (!empty($event['ticketid']) && $LMS->CheckTicketAccess($event['ticketid'], RT_RIGHT_READ)) {
             $event['helpdesk'] = 'assign';
             $eventticketid = $event['ticketid'];
+        }
+        if (!empty($event['customerid']) && !$LMS->checkUserCustomerPermission($event['customerid'])) {
+            $event['customerid'] = null;
         }
 
         if (empty($event['enddate'])) {
@@ -577,10 +624,13 @@ if (isset($eventticketid) && empty($_GET['id'])) {
     }
 }
 
-if (isset($_GET['customerid'])) {
+if (isset($_GET['customerid']) && $LMS->checkUserCustomerPermission(intval($_GET['customerid']))) {
     $event['customerid'] = intval($_GET['customerid']);
 }
-if (!empty($event['customerid'])) {
+$customerAccessible = empty($event['customerid']) || $LMS->checkUserCustomerPermission($event['customerid']);
+$SMARTY->assign('customerAccessible', $customerAccessible);
+
+if (!empty($event['customerid']) && $customerAccessible) {
     $event['customername'] = $LMS->GetCustomerName($event['customerid']);
     $addresses = $LMS->getCustomerAddresses($event['customerid']);
     $address_id = $LMS->determineDefaultCustomerAddress($addresses);

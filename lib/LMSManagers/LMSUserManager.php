@@ -487,7 +487,7 @@ class LMSUserManager extends LMSManager implements LMSUserManagerInterface
             if ($userinfo['accessto']) {
                 $userinfo['accessto'] = date('Y/m/d', $userinfo['accessto']);
             } else {
-                $userinfo['accessot'] = '';
+                $userinfo['accessto'] = '';
             }
 
             if ($userinfo['lastlogindate']) {
@@ -701,17 +701,22 @@ class LMSUserManager extends LMSManager implements LMSUserManagerInterface
 
     public function checkPassword($password, $net = false)
     {
+        if (!is_string($password)) {
+            return false;
+        }
+
         if ($net) {
-            return $this->db->GetOne(
+            $dbpasswd = $this->db->GetOne(
                 'SELECT netpasswd FROM users WHERE id = ?',
                 array(Auth::GetCurrentUser())
-            ) == $password;
+            );
+            return is_string($dbpasswd) && $dbpasswd !== '' && hash_equals($dbpasswd, $password);
         } else {
             $dbpasswd = $this->db->GetOne(
                 'SELECT passwd FROM users WHERE id = ?',
                 array(Auth::GetCurrentUser())
             );
-            return password_verify($password, $dbpasswd);
+            return is_string($dbpasswd) && password_verify($password, $dbpasswd);
         }
     }
 

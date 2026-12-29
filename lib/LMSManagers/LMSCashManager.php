@@ -370,7 +370,8 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
 
                             if (isset($matches['invoice_month']) && $matches['invoice_month'] > 0) {
                                 $to_month = $invmonth + 1;
-                            } elseif (isset($pattern['pinvoice_month']) && $pattern['pinvoice_month'] > 0) {
+                            } elseif (isset($pattern['pinvoice_month'], $matches[$pattern['pinvoice_month']])
+                                && $matches[$pattern['pinvoice_month']] > 0) {
                                 $to_month = $invmonth + 1;
                             } else {
                                 $to_month = 13;

@@ -246,24 +246,36 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             die('<B>Zip extension not loaded! In order to use this extension you must compile PHP with zip support by using the --enable-zip configure option. </B>');
         }
 
-        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'LMS_ZIPPED_CONTAINER_');
+        if ($filename === false) {
+            return null;
+        }
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZIPARCHIVE::CREATE)) {
+        try {
+            if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                return null;
+            }
             foreach ($files as $file) {
                 $filepath = DOC_DIR . DIRECTORY_SEPARATOR . substr($file['md5sum'], 0, 2) . DIRECTORY_SEPARATOR . $file['md5sum'];
-                $zip->addFile($filepath, $file['filename']);
+                if (!@$zip->addFile($filepath, $file['filename'])) {
+                    return null;
+                }
             }
-            $zip->close();
+            if (!@$zip->close() || !is_file($filename)) {
+                return null;
+            }
+
+            // send zip archive package to web browser
+            header('Content-type: application/zip');
+            header('Content-Disposition: attachment; filename="' . $zipname . '"');
+            header('Pragma: public');
+            readfile($filename);
+        } finally {
+            unset($zip);
+            if (file_exists($filename)) {
+                unlink($filename);
+            }
         }
-
-        // send zip archive package to web browser
-        header('Content-type: application/zip');
-        header('Content-Disposition: attachment; filename="' . $zipname . '"');
-        header('Pragma: public');
-        readfile($filename);
-
-        // remove already unneeded zip archive package file
-        unlink($filename);
     }
 
     /**
@@ -303,7 +315,8 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
             $name = $path . DIRECTORY_SEPARATOR . $md5sum;
 
-            if ($document_manager->DocumentAttachmentExists($md5sum)
+            if (file_exists($name)
+                || $document_manager->DocumentAttachmentExists($md5sum)
                 || $this->FileExists($md5sum)) {
                 if (isset($file['data'])) {
                     $filesize = strlen($file['data']);
@@ -312,8 +325,9 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                     $filesize = filesize($file['name']);
                     $sha256sum = hash_file('sha256', $file['name']);
                 }
-                if (filesize($name) != $filesize
-                    || hash_file('sha256', $name) != $sha256sum) {
+                if (!is_file($name)
+                    || filesize($name) != $filesize
+                    || hash_file('sha256', $name) !== $sha256sum) {
                     $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
                     die(trans('Specified file exists in database!'));
                     break;
@@ -326,7 +340,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             @mkdir($path, 0700);
             if (!file_exists($name)) {
                 if (isset($file['data'])) {
-                    if (file_put_contents($name, $file['data']) === false) {
+                    if (file_put_contents($name, $file['data']) !== strlen($file['data'])) {
                         $this->db->Execute('DELETE FROM filecontainers WHERE id = ?', array($containerid));
                         die(trans('Can\'t save file in "$a" directory!', $path));
                     }

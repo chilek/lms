@@ -159,14 +159,14 @@ switch ($type) {
                         a.zip
                     FROM vnodes n
                     LEFT JOIN addresses a ON a.id = n.address_id
-                    LEFT JOIN customers c ON c.id = n.ownerid
+                    LEFT JOIN customerview c ON c.id = n.ownerid
                     LEFT JOIN cash ON cash.customerid = c.id
                     LEFT JOIN location_streets lst ON lst.id = n.location_street
                     LEFT JOIN location_cities lc ON lc.id = n.location_city
                     LEFT JOIN location_boroughs lb ON lb.id = lc.boroughid
                     LEFT JOIN location_districts ld ON ld.id = lb.districtid
                     LEFT JOIN location_states ls ON ls.id = ld.stateid
-                    WHERE 1 = 1 '
+                    WHERE (n.ownerid IS NULL OR c.id IS NOT NULL) '
                         . ($net ? ' AND ((n.ipaddr > ' . $net['address'] . ' AND n.ipaddr < ' . $net['broadcast'] . ') OR (n.ipaddr_pub > ' . $net['address'] . ' AND n.ipaddr_pub < ' . $net['broadcast'] . '))' : '')
                         . ($group ? ' AND EXISTS (SELECT 1 FROM vcustomerassignments WHERE customerid = ownerid)' : '')
                     . ' GROUP BY n.id, n.ownerid, n.ipaddr, n.mac, n.name, n.info, c.lastname, c.name, c.type, lc.name,

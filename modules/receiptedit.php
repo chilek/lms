@@ -319,7 +319,7 @@ switch ($action) {
         }
 
         if (!isset($error)) {
-            if ($LMS->CustomerExists(($cid))) {
+            if ($LMS->CustomerExists($cid) && ($cid == $oldcid || $LMS->checkUserCustomerPermission($cid))) {
                 $customer = $LMS->GetCustomer($cid, true);
                 $customer['groups'] = $LMS->CustomergroupGetForCustomer($customer['id']);
 
@@ -537,7 +537,7 @@ switch ($action) {
 
             $fullnumber = docnumber(array(
                 'number' => $receipt['number'],
-                'template' => empty($receipt['nnumberplanid'])
+                'template' => empty($receipt['numberplanid'])
                     ? null : $DB->GetOne('SELECT template FROM numberplans WHERE id = ?', array($receipt['numberplanid'])),
                 'cdate' => $receipt['cdate'],
             ));

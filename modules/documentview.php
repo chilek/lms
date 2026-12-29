@@ -229,10 +229,13 @@ if (!empty($docids)) {
                     }
 
                     $zip_temp_filename = tempnam(sys_get_temp_dir(), 'lms-documentview');
+                    if ($zip_temp_filename === false) {
+                        die('Error: cannot create temporary ZipArchive!');
+                    }
 
                     $zip = new ZipArchive;
-                    $zip->open($zip_temp_filename, ZipArchive::CREATE);
-                    if (empty($zip)) {
+                    if ($zip->open($zip_temp_filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                        @unlink($zip_temp_filename);
                         die('Error: cannot create temporary ZipArchive: \'' . $zip_temp_filename . '\'!');
                     }
                 }

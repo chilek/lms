@@ -33,7 +33,7 @@ $script_parameters = array(
 
 $script_help = <<<EOF
 -t, --test                      dont change customer 'VAT payer' flag;
-    --customerid=<id>           limit assignments to to specifed customer
+    --customerid=<id>           limit assignments to specified customer
 -g, --customergroups=<group1,group2,...>
                                 allow to specify customer groups to which notified customers
                                 should be assigned

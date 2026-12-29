@@ -100,13 +100,13 @@
 
 			{t a=$network.page b=$network.pages}Page $a of $b{/t}
 
-			{if $network.page < $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 1" x=$network.page}'; return false;">&raquo;</A>{else}<span CLASS="blend">&raquo;<span>{/if}</B>
+			{if $network.page < $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 1" x=$network.page}'; return false;">&raquo;</A>{else}<span CLASS="blend">&raquo;</span>{/if}
 
-			{if $network.page + 10 <= $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 10" x=$network.page}'; return false;">&raquo;&raquo;</A>{elseif $network.pages > 10}<span CLASS="blend">&raquo;&raquo;<span>{/if}</B>
+			{if $network.page + 10 <= $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 10" x=$network.page}'; return false;">&raquo;&raquo;</A>{elseif $network.pages > 10}<span CLASS="blend">&raquo;&raquo;</span>{/if}
 
-			{if $network.page + 50 <= $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 50" x=$network.page}'; return false;">&raquo;&raquo;&raquo;</A>{elseif $network.pages > 50}<span CLASS="blend">&raquo;&raquo;&raquo;<span>{/if}</B>
+			{if $network.page + 50 <= $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={math equation="x + 50" x=$network.page}'; return false;">&raquo;&raquo;&raquo;</A>{elseif $network.pages > 50}<span CLASS="blend">&raquo;&raquo;&raquo;</span>{/if}
 
-			{if $network.page < $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={$network.pages}'; return false;">&#9658;</A>{elseif $network.pages > 1}<span CLASS="blend">&#9658;<span>{/if}
+			{if $network.page < $network.pages}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page={$network.pages}'; return false;">&#9658;</A>{elseif $network.pages > 1}<span CLASS="blend">&#9658;</span>{/if}
 			</B>
 		</td>
 	</tr>

@@ -1042,7 +1042,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 					callback: function (response) {
 						if (response.status == 200) {
 							try {
-								data = JSON.parse(response.responseText);
+								JSON.parse(response.responseText);
 							} catch (e) {
 								alertDialog($t('Network link update failed!'));
 							}
@@ -1154,7 +1154,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 							mappopup.groupDiv.style.width = 'auto';
 							mappopup.groupDiv.style.height = 'auto';
 							mappopup.contentDiv.style.width = 'auto';
-							mappopup.contentDiv.style.heigh = 'auto';
+							mappopup.contentDiv.style.height = 'auto';
 							//mappopup.updateSize();
 
 							// workaround popup positioning error manually moving popup to correct position
@@ -1326,9 +1326,14 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 								content += '<div class="lms-ui-map-info-popup-details"><i class="lms-ui-icon-url fa-fw"></i>' +
 									'<div class="lms-ui-map-info-popup-details-list">';
 								for (j in urls) {
-									content += '<a href="' + urls[j] + '"' +
-										(urls[j].match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
-										(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									var safeUrl = /^(https?|ftp|ssh|sftp|telnet):\/\//i.test(urls[j]) ? urls[j] : '';
+									if (safeUrl) {
+										content += '<a href="' + safeUrl + '"' +
+											(safeUrl.match(/^(https?|ftp):/) ? ' target="_blank"' : '') + '>' +
+											(comments[j].length ? comments[j] : urls[j]) + '</a>';
+									} else {
+										content += comments[j].length ? comments[j] : urls[j];
+									}
 								}
 								content += '</div></div>';
 							}
@@ -1350,7 +1355,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 					featurepopup.groupDiv.style.width = 'auto';
 					featurepopup.groupDiv.style.height = 'auto';
 					featurepopup.contentDiv.style.width = 'auto';
-					featurepopup.contentDiv.style.heigh = 'auto';
+					featurepopup.contentDiv.style.height = 'auto';
 					featurepopup.feature = feature;
 					//featurepopup.updateSize();
 					feature.popup = featurepopup;
@@ -1454,7 +1459,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 						pingpopup.groupDiv.style.width = 'auto';
 						pingpopup.groupDiv.style.height = 'auto';
 						pingpopup.contentDiv.style.width = 'auto';
-						pingpopup.contentDiv.style.heigh = 'auto';
+						pingpopup.contentDiv.style.height = 'auto';
 						//pingpopup.updateSize();
 						document.forms[pingpopup.id + '_ipform'].ip.focus();
 						break;

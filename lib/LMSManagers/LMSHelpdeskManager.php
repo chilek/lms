@@ -618,7 +618,20 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             array($userid, $userid, $userid, $userid, 'image/%')
         )) {
             $ticket_categories = $this->GetUserCategories($userid);
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            $customerAccess = [];
             foreach ($result as &$ticket) {
+                if (!empty($ticket['customerid'])) {
+                    if (!isset($customerAccess[$ticket['customerid']])) {
+                        $customerAccess[$ticket['customerid']] = $customer_manager->checkUserCustomerPermission($ticket['customerid']);
+                    }
+                    if (!$customerAccess[$ticket['customerid']]) {
+                        $ticket['customerid'] = null;
+                        $ticket['customername'] = '';
+                        $ticket['address'] = '';
+                        $ticket['city'] = '';
+                    }
+                }
                 if (!empty($ticket['categories']) && ConfigHelper::checkConfig('rt.show_ticket_categories')) {
                     $categories = explode(',', $ticket['categories']);
                     if (!empty($categories)) {
@@ -1086,59 +1099,62 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             $ticket_dir = $rt_dir . DIRECTORY_SEPARATOR . sprintf('%06d', $ticketid);
             $message_dir = $ticket_dir . DIRECTORY_SEPARATOR . sprintf('%06d', $messageid);
 
-            @umask(0007);
+            $oldMask = umask(0007);
+            try {
+                @mkdir($ticket_dir, $storage_dir_permission);
+                @chown($ticket_dir, $storage_dir_owneruid);
+                @chgrp($ticket_dir, $storage_dir_ownergid);
+                @mkdir($message_dir, $storage_dir_permission);
+                @chown($message_dir, $storage_dir_owneruid);
+                @chgrp($message_dir, $storage_dir_ownergid);
 
-            @mkdir($ticket_dir, $storage_dir_permission);
-            @chown($ticket_dir, $storage_dir_owneruid);
-            @chgrp($ticket_dir, $storage_dir_ownergid);
-            @mkdir($message_dir, $storage_dir_permission);
-            @chown($message_dir, $storage_dir_owneruid);
-            @chgrp($message_dir, $storage_dir_ownergid);
-
-            foreach ($files as $file) {
-                // handle spaces and unknown characters in filename
-                // on systems having problems with that
-                $filename = preg_replace('/[^\w.\-]/', '_', basename($file['name']));
-                if ($filename === '' || $filename === '.' || $filename === '..') {
-                    continue;
-                }
-                $dstfile = $message_dir . DIRECTORY_SEPARATOR . $filename;
-                if (isset($file['content'])) {
-                    $fh = @fopen($dstfile, 'w');
-                    if (empty($fh)) {
+                foreach ($files as $file) {
+                    // handle spaces and unknown characters in filename
+                    // on systems having problems with that
+                    $filename = preg_replace('/[^\w.\-]/', '_', basename($file['name']));
+                    if ($filename === '' || $filename === '.' || $filename === '..') {
                         continue;
                     }
-                    fwrite($fh, $file['content'], strlen($file['content']));
-                    fclose($fh);
-                } else {
-                    $source = $file['tmp_name'] ?? $file['name'];
-                    if (!is_string($source) || is_link($source) || !is_file($source)) {
-                        continue;
-                    }
-                    if (!is_uploaded_file($source)) {
-                        $stagingDir = dirname($source);
-                        $tmpdir = basename($stagingDir);
-                        $registeredUploads = isset($SESSION) ? $SESSION->get('fileupload_tmpdirs') : null;
-                        if (!is_array($registeredUploads) || !isset($registeredUploads[$tmpdir])
-                            || !preg_match('/^lms-fileupload-[0-9a-f]{32}$/D', $tmpdir)
-                            || is_link($stagingDir)
-                            || realpath($stagingDir) !== realpath(sys_get_temp_dir()) . DIRECTORY_SEPARATOR . $tmpdir) {
+                    $dstfile = $message_dir . DIRECTORY_SEPARATOR . $filename;
+                    if (isset($file['content'])) {
+                        $fh = @fopen($dstfile, 'w');
+                        if (empty($fh)) {
+                            continue;
+                        }
+                        fwrite($fh, $file['content'], strlen($file['content']));
+                        fclose($fh);
+                    } else {
+                        $source = $file['tmp_name'] ?? $file['name'];
+                        if (!is_string($source) || is_link($source) || !is_file($source)) {
+                            continue;
+                        }
+                        if (!is_uploaded_file($source)) {
+                            $stagingDir = dirname($source);
+                            $tmpdir = basename($stagingDir);
+                            $registeredUploads = isset($SESSION) ? $SESSION->get('fileupload_tmpdirs') : null;
+                            if (!is_array($registeredUploads) || !isset($registeredUploads[$tmpdir])
+                                || !preg_match('/^lms-fileupload-[0-9a-f]{32}$/D', $tmpdir)
+                                || is_link($stagingDir)
+                                || realpath($stagingDir) !== realpath(sys_get_temp_dir()) . DIRECTORY_SEPARATOR . $tmpdir) {
+                                continue;
+                            }
+                        }
+                        if (!@rename($source, $dstfile)) {
                             continue;
                         }
                     }
-                    if (!@rename($source, $dstfile)) {
-                        continue;
-                    }
-                }
 
-                @chown($dstfile, $storage_dir_owneruid);
-                @chgrp($dstfile, $storage_dir_ownergid);
+                    @chown($dstfile, $storage_dir_owneruid);
+                    @chgrp($dstfile, $storage_dir_ownergid);
 
-                $this->db->Execute(
-                    'INSERT INTO rtattachments (messageid, filename, contenttype, cid)
+                    $this->db->Execute(
+                        'INSERT INTO rtattachments (messageid, filename, contenttype, cid)
 					VALUES (?, ?, ?, ?)',
-                    array($messageid, $filename, $file['type'], $file['content-id'] ?? null)
-                );
+                        array($messageid, $filename, $file['type'], $file['content-id'] ?? null)
+                    );
+                }
+            } finally {
+                umask($oldMask);
             }
         }
     }
@@ -1402,6 +1418,13 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             return null;
         }
 
+        if (!empty($ticket['customerid'])) {
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            if (!$customer_manager->checkUserCustomerPermission($ticket['customerid'])) {
+                $ticket['customername'] = '';
+            }
+        }
+
         $ticket['requestor_name'] = $ticket['requestor'];
         if (empty($ticket['requestor_userid'])
             && (!empty($ticket['requestor'])
@@ -1497,21 +1520,24 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
             }
         }
 
+        if (!empty($messages)) {
+            $customer_manager = new LMSCustomerManager($this->db, $this->auth, $this->cache, $this->syslog);
+            foreach ($messages as &$message) {
+                if (!empty($message['customerid']) && !$customer_manager->checkUserCustomerPermission($message['customerid'])) {
+                    $message['customername'] = '';
+                }
+            }
+            unset($message);
+        }
+
         return $messages;
     }
 
     public function changeTicketWatching($ticketid, $watching)
     {
         $userid = Auth::GetCurrentUser();
-        $ticketprivilege = $this->db->GetOne(
-            'SELECT rights FROM rtrights
-	        WHERE
-	              userid = ?
-	              AND queueid = (SELECT queueid FROM rttickets WHERE id = ?)',
-            array($userid, $ticketid)
-        );
 
-        if (!$ticketprivilege) {
+        if (!$this->CheckTicketAccess($ticketid, RT_RIGHT_READ)) {
             die("No permission to watch this ticket. Don't mess with the developer.");
         }
 
@@ -3544,7 +3570,8 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
 
         $rightsJoin = '';
         $rightsArgs = array();
-        if (!ConfigHelper::checkPrivilege('full_access')) {
+        $fullAccess = ConfigHelper::checkPrivilege('full_access');
+        if (!$fullAccess) {
             $rightsJoin = 'JOIN rtrights r ON r.queueid = t.queueid AND r.userid = ? AND (r.rights & ?) > 0';
             $rightsArgs = array(Auth::GetCurrentUser(), RT_RIGHT_READ);
         }
@@ -3557,7 +3584,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 FROM rttickets t
                 JOIN rtqueues q ON q.id = t.queueid
                 ' . $rightsJoin . '
-                LEFT JOIN customers c ON c.id = t.customerid
+                LEFT JOIN customerview c ON c.id = t.customerid
                 WHERE ' . $sql . '
                     AND t.deleted = 0
                     AND t.state <> ' . RT_RESOLVED . '
@@ -3566,7 +3593,7 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
                 LIMIT ' . $limit,
                 array_merge($rightsArgs, array($arg), $narrowArgs)
             ) as $ticket) {
-                if (empty($ticket['id'])) {
+                if (empty($ticket['id']) || !$fullAccess && !$this->CheckTicketAccess($ticket['id'], RT_RIGHT_READ)) {
                     continue;
                 }
                 $byId[$ticket['id']] = $ticket;

@@ -42,7 +42,7 @@ $layout['pagetitle'] = trans('Instances List');
 if (!isset($_GET['id'])) {
         $SESSION->restore('dilh', $hostid);
 } else {
-    $hostid = $_GET['id'];
+    $hostid = intval($_GET['id']);
 }
 $SESSION->save('dilh', $hostid);
 

@@ -94,7 +94,7 @@ if (isset($_POST['document'])) {
     if (($documentedit['numberplanid'] && !$LMS->checkNumberPlanAccess($documentedit['numberplanid']))
         || ($document['numberplanid'] && !$LMS->checkNumberPlanAccess($document['numberplanid']))) {
         $documentedit['numberplanid'] = $document['numberplanid'];
-        $error['numberplanid'] = trans('Persmission denied!');
+        $error['numberplanid'] = trans('Permission denied!');
     }
 
     if (!isset($error['numberplanid'])) {

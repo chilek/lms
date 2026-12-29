@@ -786,6 +786,9 @@ if (isset($_POST['message'])) {
 
         if (isset($_GET['id'])) {
             $reply = $LMS->GetMessage($_GET['id']);
+            if (empty($reply) || $reply['ticketid'] != $ticketid) {
+                access_denied();
+            }
             switch ($content_type) {
                 case 'html':
                     $message['contenttype'] = 'text/html';
@@ -981,6 +984,9 @@ if (!is_array($message['ticketid'])) {
 
     if (!empty($message['inreplyto'])) {
         $reply = $LMS->GetMessage($message['inreplyto']);
+        if (empty($reply) || $reply['ticketid'] != $message['ticketid']) {
+            access_denied();
+        }
 
         if (!empty($reply['to'])) {
             foreach ($reply['to'] as $to) {

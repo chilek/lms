@@ -535,7 +535,7 @@
 										<div class="customer-contact-wrapper">
 											<input type="hidden" name="message[customers][{$customerid}][emails][{$email.id}]" value="0">
 											<input type="checkbox" name="message[customers][{$customerid}][emails][{$email.id}]"
-												value="{$email.contact}" id="customer-contact-{$email.id}" class="customer-contact"
+												value="{$email.contact|escape}" id="customer-contact-{$email.id}" class="customer-contact"
 												{if !empty($email.checked)}checked{/if}>
 											<label for="customer-contact-{$email.id}">
 												{$email.contact|escape}{if $email.name} ({$email.name|escape}){/if}
@@ -587,7 +587,7 @@
 										<div class="customer-contact-wrapper">
 											<input type="hidden" name="message[customers][{$customerid}][phones][{$phone.id}]" value="0">
 											<input type="checkbox" name="message[customers][{$customerid}][phones][{$phone.id}]"
-												value="{$phone.contact}" id="customer-contact-{$phone.id}" class="customer-contact"
+												value="{$phone.contact|escape}" id="customer-contact-{$phone.id}" class="customer-contact"
 												{if !empty($phone.checked)}checked{/if}>
 											<label for="customer-contact-{$phone.id}">
 												{$phone.contact|escape}{if $phone.name} ({$phone.name|escape}){/if}
@@ -631,7 +631,7 @@
 					{tip trigger="startdate" class="lms-ui-datetime"}>
 			</td>
 		</tr>
-		<tr id="attemtps-row" class="scheduled-message"{if $message.type != $smarty.const.MSG_MAIL && $message.type != $smarty.const.MSG_SMS && !$message.type != $smarty.const.MSG_ANYSMS} style="display: none;"{/if}>
+		<tr id="attempts-row" class="scheduled-message"{if $message.type != $smarty.const.MSG_MAIL && $message.type != $smarty.const.MSG_SMS && !$message.type != $smarty.const.MSG_ANYSMS} style="display: none;"{/if}>
 			<td>
 				{icon name="reload" class="attempts-field"}
 			</td>

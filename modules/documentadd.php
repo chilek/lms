@@ -212,6 +212,7 @@ if (isset($_POST['document'])) {
     }
 
     $files = array();
+    $generatedOutputs = [];
 
     if (!isset($_GET['ajax'])) {
         if (isset($document['reference']) && $document['reference']) {
@@ -384,23 +385,10 @@ if (isset($_POST['document'])) {
                 }
 
                 if (!empty($outputs)) {
-                    foreach ($outputs as $output) {
-                        $file = tempnam(sys_get_temp_dir(), 'lms-document-attachment-');
-                        file_put_contents($file, $output['output']);
-
-                        $files[] = array(
-                            'tmpname' => $file,
-                            'filename' => $output['filename'],
-                            'name' => $output['filename'],
-                            'type' => $output['content-type'],
-                            'md5sum' => md5_file($file),
-                            'attachmenttype' => 1,
-                        );
-                    }
-                } else {
-                    if (empty($error)) {
-                        $error['templ'] = trans('Problem during file generation!');
-                    }
+                    // Defer temporary files until upload validation has passed.
+                    $generatedOutputs = $outputs;
+                } elseif (empty($error)) {
+                    $error['templ'] = trans('Problem during file generation!');
                 }
             }
         }
@@ -489,7 +477,16 @@ if (isset($_POST['document'])) {
     }
 
     if (!$error && !$warning) {
-        $error = $LMS->AddDocumentFileAttachments($files);
+        $generatedAttachments = new LMSGeneratedDocumentAttachments();
+        $generatedFiles = $generatedAttachments->generate($generatedOutputs);
+        if ($generatedFiles === null) {
+            $error['templ'] = trans('Problem during file generation!');
+        } else {
+            $files = array_merge($generatedFiles, $files);
+            $error = $LMS->AddDocumentFileAttachments($files);
+        }
+        unset($generatedAttachments);
+
         if (empty($error) && !empty($tmppath)) {
             rrmdir($tmppath);
         }

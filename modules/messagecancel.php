@@ -38,7 +38,8 @@ if (!empty($ids)) {
         'UPDATE messageitems
         SET status = ?
         WHERE messageid IN ?
-            AND status = ?',
+            AND status = ?
+            AND (customerid IS NULL OR customerid IN (SELECT id FROM customerview))',
         array(
             MSG_CANCELLED,
             $ids,

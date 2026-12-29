@@ -36,7 +36,7 @@ $SMARTY->assign('xajax', $LMS->RunXajax());
 
 if (!isset($_POST['xjxfun'])) {                  // xajax was called and handled by netdevxajax.inc.php
     $netdev = $LMS->GetNetDev($id);
-    if (!empty($netdev['ownerid'])) {
+    if (!empty($netdev['ownerid']) && $LMS->checkUserCustomerPermission($netdev['ownerid'])) {
         $assignments = $LMS->GetCustomerAssignments($netdev['ownerid'], true, false);
         $assignments = $LMS->GetNetDevCustomerAssignments($id, $assignments);
         $SMARTY->assign(array(
@@ -201,6 +201,9 @@ if (!isset($_POST['xjxfun'])) {                  // xajax was called and handled
 
     if (isset($_GET['ip'])) {
         $ip = intval($_GET['ip']);
+        if (!$DB->GetOne('SELECT id FROM nodes WHERE id = ? AND netdev = ? AND ownerid IS NULL', [$ip, $id])) {
+            access_denied();
+        }
         $nodeipdata = $LMS->GetNodeConnType($ip);
         $netdevauthtype = array();
         $authtype = $nodeipdata;

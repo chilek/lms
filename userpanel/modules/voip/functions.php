@@ -132,8 +132,18 @@ if (isset($_GET['record'])) {
                              WHERE
                                 id = ? AND
                                (c.callervoipaccountid in (select id from voipaccounts where ownerid = ?) OR
-                                c.calleevoipaccountid in (select id from voipaccounts where ownerid = ?))',
-        array($_GET['record'], $SESSION->id, $SESSION->id)
+                                c.calleevoipaccountid in (select id from voipaccounts where ownerid = ?)) AND
+                               (c.direction = ? AND (c.caller_flags & ?) > 0 OR
+                                c.direction = ? AND (c.callee_flags & ?) > 0)',
+        [
+            $_GET['record'],
+            $SESSION->id,
+            $SESSION->id,
+            BILLING_RECORD_DIRECTION_OUTGOING,
+            VOIP_ACCOUNT_FLAG_CUSTOMER_RECORDING,
+            BILLING_RECORD_DIRECTION_INCOMING,
+            VOIP_ACCOUNT_FLAG_CUSTOMER_RECORDING,
+        ]
     );
 
     if (empty($uid) || basename($uid) !== $uid || strpos($uid, '\\') !== false) {

@@ -148,7 +148,7 @@ if (isset($_POST['dateto'])) {
     $dateto = 0;
 }
 
-if ($cid && !$LMS->CustomerExists($cid)) {
+if ($cid && (!$LMS->CustomerExists($cid) || !$LMS->checkUserCustomerPermission($cid))) {
     $SESSION->redirect('?m=customerlist');
 }
 if ($uid && !$LMS->userExists($uid)) {

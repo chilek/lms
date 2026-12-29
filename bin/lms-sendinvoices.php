@@ -74,7 +74,7 @@ $script_help = <<<EOF
     --output-file=/file/name    all invoices, credit notes, pro formas, debit notes and other documents
                                 are merged to single file with specified name
 -n, --no-attachments            dont attach documents
-    --customerid=<id>           limit invoices to specifed customer
+    --customerid=<id>           limit invoices to specified customer
     --division=<shortname>
                                 limit assignments to customers which belong to specified
                                 division
@@ -332,7 +332,8 @@ $weekday = date('N', $current_time);
 $holidays = array(
     $year => getHolidays($year),
 );
-if ($omit_free_days && ($weekday > 5 || isset($holidays[$year][$current_time]))) {
+$current_day_time = strtotime('today', $current_time);
+if ($omit_free_days && ($weekday > 5 || isset($holidays[$year][$current_day_time]))) {
     die('Invoices are not sent, because current day is free day!' . PHP_EOL);
 }
 

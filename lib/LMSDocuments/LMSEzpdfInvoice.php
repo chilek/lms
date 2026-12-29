@@ -466,6 +466,7 @@ class LMSEzpdfInvoice extends LMSInvoice
                     } else {
                         $y = $this->backend->text_wrap($x, $y, 160, $font_size, '<b>' . $line . '</b>', 'left');
                     }
+                    $i++;
                 }
             } else {
                 $y = $this->backend->text_wrap($x, $y, 160, $font_size, '<b>' . $this->data['name'] . '</b>', 'left');

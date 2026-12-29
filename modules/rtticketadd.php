@@ -92,6 +92,17 @@ if (isset($_POST['ticket'])) {
         $error['queue'] = trans('You have no privileges to this queue!');
     }
 
+    if (!empty($ticket['parentid']) && !$LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
+        $error['parentid'] = trans('Ticket access denied!');
+        $ticket['parentid'] = null;
+    }
+
+    foreach (Utils::filterIntegers($ticket['relatedtickets'] ?? []) as $relatedTicketId) {
+        if (!$LMS->CheckTicketAccess($relatedTicketId, RT_RIGHT_WRITE)) {
+            access_denied();
+        }
+    }
+
     if ($ticket['subject'] == '') {
         $error['subject'] = trans('Ticket must have its title!');
     } elseif (mb_strlen($ticket['subject']) > ConfigHelper::getConfig('rt.subject_max_length', 50)) {
@@ -113,7 +124,7 @@ if (isset($_POST['ticket'])) {
     }
 
     if ((isset($ticket['customerid']) && $ticket['customerid'] !=0 && $ticket['custid'] != $ticket['customerid'])
-        || (intval($ticket['custid']) && !$LMS->CustomerExists($ticket['custid']))) {
+        || (intval($ticket['custid']) && (!$LMS->CustomerExists($ticket['custid']) || !$LMS->checkUserCustomerPermission($ticket['custid'])))) {
         $error['custid'] = trans('Specified ID is not proper or does not exist!');
     } else {
         $ticket['customerid'] = $ticket['custid'] ?: 0;
@@ -140,7 +151,7 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticket['customcreatetime'])) {
         $customcreatetime = datetime_to_timestamp($ticket['customcreatetime']);
         if (!isset($customcreatetime)) {
-            $error['customcreatetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.');
+            $error['customcreatetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.', $ticket['customcreatetime']);
         }
     } else {
         $customcreatetime = null;
@@ -149,7 +160,7 @@ if (isset($_POST['ticket'])) {
     if (!empty($ticket['customresolvetime'])) {
         $customresolvetime = datetime_to_timestamp($ticket['customresolvetime']);
         if (!isset($customresolvetime)) {
-            $error['customresolvetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.');
+            $error['customresolvetime'] = trans('Invalid date format: $a.\\nFormat accepted is \'YYYY/MM/DD hh:mm\'.', $ticket['customresolvetime']);
         }
     } else {
         $customresolvetime = null;
@@ -620,6 +631,9 @@ if (isset($_POST['ticket'])) {
     $ticket['categorywarn'] = 0;
 
     if (isset($_GET['ticketid'])) {
+        if (!$LMS->CheckTicketAccess(intval($_GET['ticketid']), RT_RIGHT_READ)) {
+            access_denied();
+        }
         $oldticket = $LMS->GetTicketContents($_GET['ticketid']);
         $ticket['queue'] = $oldticket['queueid'];
         $ticket['customerid'] = $oldticket['customerid'];
@@ -662,8 +676,12 @@ if (isset($_POST['ticket'])) {
         $ticket['netdevid'] = $oldticket['netdevid'];
     }
 }
-if (!empty($ticket['parentid'])) {
+if (!empty($ticket['parentid']) && $LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
     $ticket['parent'] = $LMS->getTickets($ticket['parentid']);
+}
+
+if (!empty($ticket['customerid']) && !$LMS->checkUserCustomerPermission($ticket['customerid'])) {
+    $ticket['customerid'] = '';
 }
 
 $layout['pagetitle'] = trans('New Ticket');

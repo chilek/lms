@@ -140,7 +140,7 @@
 			{/if}
 		</TD>
 		<TD class="bold text-right nobr">
-			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type}{/if}"}
+			{button icon="add" label="New Subscription" href="?m=tariffadd{if $listdata.type}&t={$listdata.type|escape:"url"}{/if}"}
 		</TD>
 	</TR>
 	<TR>
@@ -267,7 +267,7 @@
 			<BR>
 			{if $tariff.description}
 				{icon name="info"}
-				{$tariff.description}
+				{$tariff.description|escape}
 			{/if}
 			{if !empty($tariff.tags)}
 			<br>
@@ -386,7 +386,7 @@
 			<IMG SRC="img/info2.gif" ALT="">&nbsp;<B>{trans("Total:")}</B>
 		</TD>
 		<TD class="text-right nobr">
-			<B>{$listdata.totalcustomerscount}({$listdata.totalcount},{$listdata.totalactivecount})</B>
+			<B>{$listdata.totalcustomers}({$listdata.totalcount},{$listdata.totalactivecount})</B>
 		</TD>
 		<TD class="text-right nobr">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_summaries')}

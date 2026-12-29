@@ -75,7 +75,7 @@ $netdevlist = $DB->GetAll(
 );
 if (!empty($netdevlist)) {
     foreach ($netdevlist as &$netdev) {
-        if (!$netdev['location'] && $netdev['ownerid']) {
+        if (!$netdev['location'] && $netdev['ownerid'] && $LMS->checkUserCustomerPermission($netdev['ownerid'])) {
             $netdev['location'] = $LMS->getAddressForCustomerStuff($netdev['ownerid']);
         }
     }

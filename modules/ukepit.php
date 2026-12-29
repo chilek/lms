@@ -800,7 +800,7 @@ if ($report_type == 'full') {
 
             if ($location) {
                 $netdevice['location'] = $location;
-            } else if ($netdevice['ownerid']) {
+            } else if ($netdevice['ownerid'] && $LMS->checkUserCustomerPermission($netdevice['ownerid'])) {
                 $netdevice['location'] = $LMS->getAddressForCustomerStuff($netdevice['ownerid']);
             }
 
@@ -2977,19 +2977,24 @@ if ($report_type == 'full') {
 
 if (!$summary_only) {
     if ($report_type == 'full') {
-        $filename = tempnam(sys_get_temp_dir(), 'lms-pit') . '.zip';
+        $filename = tempnam(sys_get_temp_dir(), 'lms-pit');
+        if ($filename === false) {
+            die('Error: cannot create temporary ZipArchive!');
+        }
         $zipname = 'lms-pit.zip';
 
         $zip = new ZipArchive();
-        if ($zip->open($filename, ZipArchive::CREATE)) {
-            $zip->addFromString('podmioty_obce.csv', $po_buffer);
-            $zip->addFromString('wezly.csv', $w_buffer);
-            $zip->addFromString('punkty_elastycznosci.csv', $pe_buffer);
-            $zip->addFromString('uslugi_w_adresach.csv', $ua_buffer);
-            $zip->addFromString('linie_bezprzewodowe.csv', $lb_buffer);
-            $zip->addFromString('linie_kablowe.csv', $lk_buffer);
-
-            $zip->close();
+        if ($zip->open($filename, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true
+            || !$zip->addFromString('podmioty_obce.csv', $po_buffer)
+            || !$zip->addFromString('wezly.csv', $w_buffer)
+            || !$zip->addFromString('punkty_elastycznosci.csv', $pe_buffer)
+            || !$zip->addFromString('uslugi_w_adresach.csv', $ua_buffer)
+            || !$zip->addFromString('linie_bezprzewodowe.csv', $lb_buffer)
+            || !$zip->addFromString('linie_kablowe.csv', $lk_buffer)
+            || !$zip->close()) {
+            unset($zip);
+            @unlink($filename);
+            die('Error: cannot create temporary ZipArchive!');
         }
 
         header('Content-type: application/zip');

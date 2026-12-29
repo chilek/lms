@@ -128,7 +128,7 @@
 							{strip}
 								<span{if $customerinfo.icexpires - time() < 31 * 86400} class="lms-ui-alert bold"{/if}>
 									{$customerinfo.icexpires|date_format:"Y-m-d"}
-								<span>
+								</span>
 							{/strip}
 						{/textformat}
 						({t a=$icexpires}expires $a{/t})

@@ -45,6 +45,10 @@ if ($id && !DomainExists($id)) {
 $domain = $DB->GetRow('SELECT id, name, ownerid, description, master, last_check, type, notified_serial, account, mxbackup
 	FROM domains WHERE id = ?', array($id));
 
+if (!empty($domain['ownerid']) && !$LMS->checkUserCustomerPermission($domain['ownerid'])) {
+    access_denied();
+}
+
 $layout['pagetitle'] = trans('Domain Edit: $a', $domain['name']);
 
 if (isset($_POST['domain'])) {
@@ -74,6 +78,10 @@ if (isset($_POST['domain'])) {
             $error['name'] = trans('Domain name contains forbidden characters!');
     } elseif ($olddomain != $domain['name'] && GetDomainIdByName($domain['name'])) {
         $error['name'] = trans('Domain with specified name exists!');
+    }
+
+    if (!empty($domain['ownerid']) && !$LMS->checkUserCustomerPermission($domain['ownerid'])) {
+        $error['ownerid'] = trans('Inexistent owner selected!');
     }
 
     if ($domain['ownerid'] && $domain['ownerid'] != $oldowner) {

@@ -26,8 +26,8 @@
 
 $_LANG['Modules'] = 'Moduly';
 $_LANG['Loaded modules'] = 'Načítanie modulov';
-$_LANG['Show informations about modules'] = 'Zobrazí informácie o moduloch';
-$_LANG['This module is for showing informations about modules'] = 'Tento modul zobrazuje informácie o načítaných modulov';
+$_LANG['Show information about modules'] = 'Zobrazí informácie o moduloch';
+$_LANG['This module is for showing information about modules'] = 'Tento modul zobrazuje informácie o načítaných modulov';
 $_LANG['Module'] = 'Modul';
 $_LANG['Display name'] = 'Zobraziť meno';
 $_LANG['Prio'] = 'Priorita';

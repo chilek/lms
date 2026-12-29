@@ -23,9 +23,9 @@
 
 $this->BeginTrans();
 
-define('CONFIG_TYPE_AUTO_2026121900', 0);
-define('CONFIG_TYPE_NONE_2026121900', 7);
-define('CONFIG_TYPE_SECRET_2026121900', 13);
+define('CONFIG_TYPE_AUTO_2026122900', 0);
+define('CONFIG_TYPE_NONE_2026122900', 7);
+define('CONFIG_TYPE_SECRET_2026122900', 13);
 
 $secretConfigOptions = [
     ['callcenter', 'pass'],
@@ -71,11 +71,11 @@ foreach ($secretConfigOptions as $secretConfigOption) {
     $this->Execute(
         'UPDATE uiconfig SET type = ? WHERE section = ? AND var = ? AND type IN (?, ?)',
         [
-            CONFIG_TYPE_SECRET_2026121900,
+            CONFIG_TYPE_SECRET_2026122900,
             $secretConfigOption[0],
             $secretConfigOption[1],
-            CONFIG_TYPE_AUTO_2026121900,
-            CONFIG_TYPE_NONE_2026121900,
+            CONFIG_TYPE_AUTO_2026122900,
+            CONFIG_TYPE_NONE_2026122900,
         ]
     );
 }
@@ -84,16 +84,16 @@ foreach ($secretConfigOptions as $secretConfigOption) {
 $this->Execute(
     'UPDATE uiconfig SET type = ? WHERE var IN (?, ?, ?, ?) AND type IN (?, ?)',
     [
-        CONFIG_TYPE_SECRET_2026121900,
+        CONFIG_TYPE_SECRET_2026122900,
         'imap_password',
         'password',
         'smtp_pass',
         'smtp_password',
-        CONFIG_TYPE_AUTO_2026121900,
-        CONFIG_TYPE_NONE_2026121900,
+        CONFIG_TYPE_AUTO_2026122900,
+        CONFIG_TYPE_NONE_2026122900,
     ]
 );
 
-$this->Execute("UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?", ['2026121900', 'dbversion']);
+$this->Execute("UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?", ['2026122900', 'dbversion']);
 
 $this->CommitTrans();

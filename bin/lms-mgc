@@ -328,7 +328,7 @@ sub instance($)
 		
 	if($header)
 	{
-		print STDOUT "Writting headers...\n" unless $quiet;
+		print STDOUT "Writing headers...\n" unless $quiet;
 		$header =~ s/\\n/\n/g;
 		$header =~ s/\\t/\t/g;
 		$header =~ s/\%TIMES/$times/g;
@@ -803,7 +803,7 @@ sub instance($)
 
 	if($footer)
 	{
-		print STDOUT "Writting footer...\n" unless $quiet;
+		print STDOUT "Writing footer...\n" unless $quiet;
 		$footer =~ s/\\n/\n/g;
 		$footer =~ s/\\t/\t/g;
 		$footer =~ s/\%TIMES/$times/g;
@@ -895,6 +895,6 @@ foreach my $instance (@instanceslist)
 	$runi++;
 }
 
-print STDOUT "Finished. $runi instances runned.\n" unless $quiet;
+print STDOUT "Finished. $runi instances ran.\n" unless $quiet;
 
 $dbase->disconnect();

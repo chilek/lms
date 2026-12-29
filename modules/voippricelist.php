@@ -186,6 +186,11 @@ function loadFromFile($list_id)
     return 0;
 }
 
+if ((!empty($pricelist) || isset($_GET['action']) && $_GET['action'] == 'delete')
+    && !AccessRights::getInstance()->checkRights('voiptariffrules', (array) $LMS->GetUserRights(Auth::GetCurrentUser()))) {
+    access_denied();
+}
+
 if (isset($_GET['action']) && $_GET['action'] == 'delete') {
     clearPricelist($pricelist_id);
 
@@ -231,7 +236,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete') {
             $file_err = loadFromFile($pricelist_id);
         }
 
-        if (!$error) {
+        if (!$file_err) {
             $DB->CommitTrans();
         } else {
             $SMARTY->assign('file_err', $file_err);

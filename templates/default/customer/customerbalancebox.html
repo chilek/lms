@@ -91,7 +91,7 @@
 			<input type="text" name="newtransferformcustomvalue" pattern="[0-9]+(\.[0-9]{literal}{1,2}{/literal})?" size="5" style="display: none;" form="addbalance-form">
 			{if ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
 				<a id="newdocanchor" class="lms-ui-button" {if $customerinfo.deleted} disabled{/if}
-					ref="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("New document")}</a>
+					href="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("New document")}</a>
 				<select name="newdocument" onchange="javascript:new_doc_type_changed(this.options[this.selectedIndex].value)" form="addbalance-form"
 					{if $customerinfo.deleted} disabled{/if}>
 					<option value="?m=invoicenew&action=init&customerid={$balancelist.customerid}">{trans("invoice")}</option>
@@ -287,7 +287,8 @@
 											return false;
 										{/textformat}
 										{if empty($item.ksefhash) && empty($item.ksefsubmit)
-											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300)}
+											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300) && $item.ksefstatus != 440
+												&& ($item.mdate < $item.kseflastupdate || $item.ksefretrydelay == -1 || $item.ksefretrydelay > -1 && ($smarty.now - $item.mdate) < $item.ksefretrydelay)}
 											{button type="link" icon="edit" class="lms-ui-hint-rollover"
 												href="?m=invoiceedit&id={$item.docid}&action=edit"
 												onclick=$onclick
@@ -370,7 +371,9 @@
 								{/if}
 								{if !$item.archived && !$item.referenced && (!$item.published || ConfigHelper::checkPrivilege('published_document_modification'))}
 									{if  ConfigHelper::checkPrivilege('financial_operations') || ConfigHelper::checkPrivilege('finances_management')}
-										{if empty($item.ksefhash) && empty($item.ksefsubmit)}
+										{if empty($item.ksefhash) && empty($item.ksefsubmit)
+											|| !empty($item.ksefstatus) && ($item.ksefstatus < 200 || $item.ksefstatus >= 300) && $item.ksefstatus != 440
+												&& ($item.mdate < $item.kseflastupdate || $item.ksefretrydelay == -1 || $item.ksefretrydelay > -1 && ($smarty.now - $item.mdate) < $item.ksefretrydelay)}
 											{textformat assign="onclick" wrap=5000}
 												{if $item.published}
 													confirmDialog($t('Document has been published already! Are you sure you want to edit it despite this?'), this)

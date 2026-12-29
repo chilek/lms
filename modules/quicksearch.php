@@ -544,7 +544,8 @@ switch ($mode) {
 			    AND NOT EXISTS (
                     SELECT 1 FROM vcustomerassignments a
                     JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
-			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)";
+			        WHERE e.userid = lms_current_user() AND a.customerid = n.ownerid)
+                AND (n.ownerid IS NULL OR n.ownerid IN (SELECT id FROM customerview))";
 
             $candidates = $DB->GetAll(
                 str_replace('%where', $sql_where, $sql_query),
@@ -577,9 +578,9 @@ switch ($mode) {
                     if ((empty($properties) || isset($properties['id'])) && preg_match('~^' . $regexSearch . '$~i', $row['id'])) {
                         $description = trans('Id') . ': ' . $row['id'];
                     } else if ((empty($properties) || isset($properties['name'])) && preg_match('~' . $regexSearch . '~i', $row['name'])) {
-                        $description = trans('Name') . ': ' . $row['name'];
+                        $description = trans('Name') . ': ' . htmlspecialchars($row['name']);
                     } else if ((empty($properties) || isset($properties['login'])) && isset($row['login']) && preg_match('~' . $regexSearch . '~i', $row['login'])) {
-                        $description = trans('<!node>Login') . ': ' . $row['login'];
+                        $description = trans('<!node>Login') . ': ' . htmlspecialchars($row['login']);
                     } else if ((empty($properties) || isset($properties['ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip'])) {
                         $description = trans('IP') . ': ' . $row['ip'];
                     } else if ((empty($properties) || isset($properties['public_ip'])) && preg_match('~' . $regexSearch . '~i', $row['ip_pub'])) {
@@ -1115,12 +1116,15 @@ switch ($mode) {
 					FROM passwd p
 					JOIN domains d ON (p.domainid = d.id)
 					WHERE p.login ?LIKE? LOWER($username)
+					AND (p.ownerid IS NULL OR p.ownerid IN (SELECT id FROM customerview))
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					UNION 
 					(SELECT a.id, a.login, d.name AS domain, 1 AS type 
 					FROM aliases a
 					JOIN domains d ON (a.domainid = d.id)
 					WHERE a.login ?LIKE? LOWER($username)
+					AND (d.ownerid IS NULL OR d.ownerid IN (SELECT id FROM customerview))
 					".($domain ? "AND d.name ?LIKE? LOWER($domain)" : '').")
 					ORDER BY login, domain
 					LIMIT ?", array(intval(ConfigHelper::getConfig('phpui.quicksearch_limit', 15))));

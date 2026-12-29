@@ -35,7 +35,7 @@ if (is_array($_POST['id'])) {
 
 $customernames = array();
 foreach ($ids as $id) {
-    if (!($id = intval($id))) {
+    if (!($id = intval($id)) || !$LMS->checkUserCustomerPermission($id)) {
         continue;
     }
     $customername = $LMS->GetCustomerName($id);

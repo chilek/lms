@@ -572,7 +572,6 @@ if (isset($_POST['customeradd'])) {
     $customeradd['info'] = ConfigHelper::getConfig('customers.default_info', '', true);
     $customeradd['notes'] = ConfigHelper::getConfig('customers.default_notes', '', true);
     $customeradd['message'] = ConfigHelper::getConfig('customers.default_message', '', true);
-    $customeradd['documentmemo'] = ConfigHelper::getConfig('customers.default_documentmemo', '', true);
 
     $customeradd['group'] = array();
     if ($groups_required && !preg_match('/^(1|y|on|yes|true|tak|t|enabled)$/i', $groups)) {
