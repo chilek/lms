@@ -1079,22 +1079,17 @@ abstract class LMSDB_common implements LMSDBInterface
             && preg_match('/^\s*\/\/\s*LMS-UPGRADE-TRANSACTION:\s*off\s*$/m', $source) === 1;
     }
 
-    private function _upgrade_idle_transaction_error($error)
-    {
-        if (empty($error['error']) || !is_string($error['error'])) {
-            return false;
-        }
-        $message = strtolower($error['error']);
-        return str_contains($message, 'no transaction in progress')
-            || str_contains($message, 'no active transaction')
-            || str_contains($message, 'there is no current transaction');
-    }
-
     private function _upgrade_drop_idle_transaction_errors($errorsCount)
     {
         while (count($this->errors) > $errorsCount) {
-            $error = $this->errors[count($this->errors) - 1];
-            if (!$this->_upgrade_idle_transaction_error($error)) {
+            $error = $this->errors[count($this->errors) - 1]['error'] ?? null;
+            if (empty($error) || !is_string($error)) {
+                break;
+            }
+            $message = strtolower($error);
+            if (!str_contains($message, 'no transaction in progress')
+                && !str_contains($message, 'no active transaction')
+                && !str_contains($message, 'there is no current transaction')) {
                 break;
             }
             array_pop($this->errors);
