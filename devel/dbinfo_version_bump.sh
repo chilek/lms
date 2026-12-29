@@ -17,7 +17,7 @@ LMSDIR="${CWD}/.."
 schemafile=${LMSDIR}/doc/lms.pgsql
 currentversion=`grep "INSERT INTO dbinfo" ${schemafile} |sed -e "s/^.\+'\([0-9]\+\)'.\+$/\1/g"`
 
-if [ $1 -le $currentversion ]; then
+if [ $1 -le ${currentversion} ]; then
 	echo "Target db schema version should be greater than current db schema version!"
 	echo "Current db schema version: ${currentversion}"
 	exit 3
