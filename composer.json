@@ -225,7 +225,7 @@
         "squizlabs/php_codesniffer": "*"
     },
     "autoload": {
-        "classmap": ["lib/", "plugins/"]
+        "classmap": ["lib/", "%plugin_dir%/"]
     },
     "autoload-dev": {
         "psr-4": { "LMS\\Tests\\": "tests/" }
