@@ -10,7 +10,7 @@ header('Content-Type: text/html; charset=UTF-8');
 ini_set('display_errors', '0');
 
 $preview = null;
-if (($_SERVER['HTTPS'] ?? '') === 'on' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+if (Utils::isSecureConnection() && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     $preview = LMSTicketPreview::getTicket($DB, $_GET['ticketview']);
 }
 if ($preview === null) {

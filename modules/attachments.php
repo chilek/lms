@@ -105,7 +105,9 @@ if (isset($_GET['attachmentaction'])) {
             if (!$SESSION->validatePostToken()
                 || empty($_GET['id'])
                 || empty($fileId)
-                || !$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)) {
+                || !$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)
+                || ($containerType == 'messageid'
+                    && !checkMessageAttachmentAccess($DB->GetOne('SELECT messageid FROM filecontainers WHERE id = ?', [$containerId])))) {
                 access_denied();
             }
 
