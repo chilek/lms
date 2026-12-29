@@ -351,7 +351,13 @@ $real_netnodes = $DB->GetAllByKey("SELECT nn.id, nn.name, nn.invprojectid, nn.ty
 		a.zip AS location_zip
 	FROM netnodes nn
 	LEFT JOIN addresses a ON nn.address_id = a.id
+	WHERE COALESCE(nn.status, 0) <> " . NETELEMENTSTATUS_OUTOFUSE . "
 	ORDER BY nn.id", 'id');
+
+$exportable_netdevices = '(SELECT nd.* FROM netdevices nd
+    LEFT JOIN netnodes nn ON nn.id = nd.netnodeid
+    WHERE COALESCE(nd.status, 0) <> ' . NETELEMENTSTATUS_OUTOFUSE . '
+        AND COALESCE(nn.status, 0) <> ' . NETELEMENTSTATUS_OUTOFUSE . ')';
 
 // prepare info about network devices from lms database
 $netdevices = $DB->GetAllByKey("SELECT nd.id, nd.ownerid, ports,
@@ -362,7 +368,7 @@ $netdevices = $DB->GetAllByKey("SELECT nd.id, nd.ownerid, ports,
 		a.city AS location_city_name, a.street AS location_street_name,
 		(CASE WHEN (a.flat IS NULL OR a.flat = '') THEN a.house ELSE " . $DB->Concat('a.house', "'/'", 'a.flat') . " END) AS address_budynek,
 		a.zip AS location_zip
-	FROM netdevices nd
+	FROM " . $exportable_netdevices . " nd
 	LEFT JOIN netnodes nn ON nn.id = nd.netnodeid
 	LEFT JOIN addresses a ON nd.address_id = a.id
 	WHERE " . ($customer_netdevices ? 'nd.ownerid IS NULL AND' : '') . " EXISTS (
@@ -417,9 +423,9 @@ if ($customer_netdevices) {
 			(CASE WHEN ndsrc.ownerid IS NULL THEN adst.house ELSE asrc.house END) AS location_house,
 			(CASE WHEN ndsrc.ownerid IS NULL THEN adst.zip ELSE asrc.zip END) AS location_zip
 		FROM netlinks nl
-		JOIN netdevices ndsrc ON ndsrc.id = nl.src
+		JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
 		LEFT JOIN addresses asrc ON asrc.id = ndsrc.address_id
-		JOIN netdevices nddst ON nddst.id = nl.dst
+		JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 		LEFT JOIN addresses adst ON adst.id = nddst.address_id
 		JOIN customers c ON (ndsrc.ownerid IS NULL AND c.id = nddst.ownerid)
 			OR (nddst.ownerid IS NULL AND c.id = ndsrc.ownerid)
@@ -434,8 +440,8 @@ if ($customer_netdevices) {
         $customer_netlinks = $DB->GetAllByKey(
             "SELECT " . $DB->Concat('nl.src', "'_'", 'nl.dst') . " AS netlink
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
+			JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 			WHERE ndsrc.ownerid IS NOT NULL AND nddst.ownerid IS NOT NULL
 				AND ndsrc.ownerid = nddst.ownerid",
             'netlink'
@@ -445,7 +451,7 @@ if ($customer_netdevices) {
             "SELECT " . $DB->GroupConcat('n.id') . " AS nodeids,
 				" . $DB->Concat('CASE WHEN n.ownerid IS NULL THEN nd.ownerid ELSE n.ownerid END', "'_'", 'n.netdev') . " AS customerid_netdev
 			FROM nodes n
-			LEFT JOIN netdevices nd ON nd.id = n.netdev AND n.ownerid IS NULL AND nd.ownerid IS NOT NULL
+			JOIN " . $exportable_netdevices . " nd ON nd.id = n.netdev
 			WHERE n.ownerid IS NOT NULL OR nd.ownerid IS NOT NULL
 				AND EXISTS (
 					SELECT na.id FROM nodeassignments na
@@ -539,10 +545,10 @@ if ($netdevices) {
 					ELSE (CASE WHEN rsdst.frequency IS NULL THEN rssrc.frequency ELSE rsdst.frequency END) END) AS freq,
 				COUNT(nl.id) AS portcount
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
+			JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
 			LEFT JOIN netnodes nnsrc ON nnsrc.id = ndsrc.netnodeid
 			LEFT JOIN netradiosectors rssrc ON rssrc.id = nl.srcradiosector
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 			LEFT JOIN netnodes nndst ON nndst.id = nddst.netnodeid
 			LEFT JOIN netradiosectors rsdst ON rsdst.id = nl.dstradiosector
 			WHERE (src = ? OR dst = ?)
@@ -558,10 +564,10 @@ if ($netdevices) {
 					ELSE (CASE WHEN rsdst.frequency IS NULL THEN rssrc.frequency ELSE rsdst.frequency END) END) AS freq,
 				COUNT(nl.id) AS portcount
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
+			JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
 			LEFT JOIN netnodes nnsrc ON nnsrc.id = ndsrc.netnodeid
 			LEFT JOIN netradiosectors rssrc ON rssrc.id = nl.srcradiosector
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 			LEFT JOIN netnodes nndst ON nndst.id = nddst.netnodeid
 			LEFT JOIN netradiosectors rsdst ON rsdst.id = nl.dstradiosector
 			WHERE (src = ? OR dst = ?)
@@ -596,8 +602,8 @@ if ($netdevices) {
             // append uni links to access ports
             $access_links = $DB->GetAll("SELECT nl.id
 				FROM netlinks nl
-				JOIN netdevices ndsrc ON ndsrc.id = nl.src
-				JOIN netdevices nddst ON nddst.id = nl.dst
+				JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
+				JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 				WHERE (nl.src = ? AND ndsrc.ownerid IS NULL AND nddst.ownerid IS NOT NULL)
 					OR (nl.dst = ? AND nddst.ownerid IS NULL AND ndsrc.ownerid IS NOT NULL)
 				", array($netdevice['id'], $netdevice['id']));
@@ -1453,7 +1459,7 @@ if ($netnodes) {
 						AND aa.datefrom < ?NOW?
 						AND (aa.dateto > ?NOW? OR aa.dateto = 0) GROUP BY aa.customerid)
 					AS allsuspended ON allsuspended.cid = c.id
-				JOIN netdevices nd ON nd.id = n.netdev
+				JOIN " . $exportable_netdevices . " nd ON nd.id = n.netdev
 				WHERE n.ownerid IS NOT NULL AND n.netdev IS NOT NULL AND n.linktype = ? AND n.linktechnology = ? AND addr.city_id = ?
 					AND (addr.street_id = ? OR addr.street_id IS NULL) AND addr.house = ?
 					AND a.suspended = 0 AND a.period IN (" . implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)) . ")
@@ -1488,7 +1494,7 @@ if ($netnodes) {
 						AND aa.datefrom < ?NOW?
 						AND (aa.dateto > ?NOW? OR aa.dateto = 0) GROUP BY aa.customerid)
 					AS allsuspended ON allsuspended.cid = c.id
-				JOIN netdevices nd ON nd.id = n.netdev
+				JOIN " . $exportable_netdevices . " nd ON nd.id = n.netdev
 				WHERE n.id IN (" . implode(',', $uni_link['nodes']) . ")
 					AND a.suspended = 0 AND a.period IN (" . implode(',', array(YEARLY, HALFYEARLY, QUARTERLY, MONTHLY, DISPOSABLE)) . ")
 					AND a.datefrom < ?NOW? AND (a.dateto = 0 OR a.dateto > ?NOW?)
@@ -2020,8 +2026,8 @@ if ($netdevices) {
 			(CASE src WHEN ? THEN (CASE WHEN srcrs.frequency IS NULL THEN dstrs.frequency ELSE srcrs.frequency END)
 				ELSE (CASE WHEN dstrs.frequency IS NULL THEN srcrs.frequency ELSE dstrs.frequency END) END) AS frequency
 			FROM netlinks nl
-			JOIN netdevices ndsrc ON ndsrc.id = nl.src
-			JOIN netdevices nddst ON nddst.id = nl.dst
+			JOIN " . $exportable_netdevices . " ndsrc ON ndsrc.id = nl.src
+			JOIN " . $exportable_netdevices . " nddst ON nddst.id = nl.dst
 			LEFT JOIN netradiosectors srcrs ON srcrs.id = nl.srcradiosector
 			LEFT JOIN netradiosectors dstrs ON dstrs.id = nl.dstradiosector
 			WHERE (src = ?" . ($customer_netdevices ? 'AND nddst.ownerid IS NULL' : '') . ")
