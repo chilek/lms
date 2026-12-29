@@ -128,6 +128,8 @@ interface LMSDBInterface
 
     public function &GetErrors();
 
+    public function GetErrorCount(): int;
+
     public function SetErrors(array $errors = array());
 
     public function SetDebug($debug = true);

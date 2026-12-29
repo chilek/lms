@@ -177,6 +177,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 $this->errors[] = array(
                     'query' => $this->_query,
                     'error' => 'DEBUG: NOERROR',
+                    'success' => true,
                     'time' => $sqlQueryTime,
                 );
             }
@@ -212,6 +213,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 $this->errors[] = array(
                     'query' => $this->_query,
                     'error' => 'DEBUG: NOERROR',
+                    'success' => true,
                     'time' => microtime(true) - $start,
                 );
             }
@@ -359,6 +361,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 $this->errors[] = array(
                     'query' => $this->_query,
                     'error' => 'DEBUG: NOERROR',
+                    'success' => true,
                     'time' => $sqlQueryTime,
                 );
             }
@@ -997,7 +1000,7 @@ abstract class LMSDB_common implements LMSDBInterface
     }
 
     /**
-     * Returns errors.
+     * Returns query diagnostics, including successful queries recorded for debugging.
      *
      * @return array
      */
@@ -1005,6 +1008,20 @@ abstract class LMSDB_common implements LMSDBInterface
     {
 
         return $this->errors;
+    }
+
+    /**
+     * Count actual errors, excluding successful queries recorded for debugging.
+     */
+    public function GetErrorCount(): int
+    {
+        $count = 0;
+        foreach ($this->errors as $diagnostic) {
+            if (empty($diagnostic['success'])) {
+                $count++;
+            }
+        }
+        return $count;
     }
 
     public function GetConnectionError()
