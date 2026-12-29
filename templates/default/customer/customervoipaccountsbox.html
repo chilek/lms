@@ -23,7 +23,7 @@
 			{if $customerinfo.status != $smarty.const.CSTATUS_INTERESTED && !$customerinfo.deleted}
 				<a href="?m=voipaccountadd&ownerid={$customerinfo.id}">
 					{trans("New VoIP Account")}
-					{icon name="next" class="fa-fw"}
+					{icon name="next"}
 				</a>
 			{/if}
 		{/tab_header_cell}

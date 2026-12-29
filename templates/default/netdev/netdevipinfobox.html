@@ -87,7 +87,7 @@
 								</tr>
 								<tr>
 									<td>
-										{icon name="routed" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$nodeipdata.ip}
+										{icon name="routed" class="lms-ui-button-clipboard" data_clipboard_text=$nodeipdata.ip}
 									</td>
 									<td>
 										{trans("IP address")}
@@ -100,7 +100,7 @@
 								{if $nodeipdata.ip_pub != "0.0.0.0"}
 								<tr>
 									<td>
-										{icon name="routed" class="lms-ui-button-clipboard fa-fw" data_clipboard_text=$nodeipdata.ip_pub}
+										{icon name="routed" class="lms-ui-button-clipboard" data_clipboard_text=$nodeipdata.ip_pub}
 									</td>
 									<td>
 										{trans("Pub. IP address")}
@@ -114,7 +114,7 @@
 								{foreach $nodeipdata.macs as $item}
 								<tr>
 									<td>
-										{icon name="mac" class="lms-ui-button-clipboard mac-address-copy-to-clipboard fa-fw" data_clipboard_handler="1"}
+										{icon name="mac" class="lms-ui-button-clipboard mac-address-copy-to-clipboard" data_clipboard_handler="1"}
 									</td>
 									<td>
 										{trans("MAC address")}
