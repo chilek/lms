@@ -1117,22 +1117,51 @@ abstract class LMSDB_common implements LMSDBInterface
 
     public function UpgradeDb($dbver = DBVERSION, $pluginclass = null, $libdir = null, $docdir = null)
     {
-        static $dbversions = null;
-
-        $this->DisableWarnings();
-
-        if (!isset($dbversions)) {
-            $result = $this->GetAll('SELECT * FROM dbinfo WHERE keytype ?LIKE? ?', array('dbversion%'));
-            if (empty($result)) {
-                $result = array();
-            }
-            $dbversions = Utils::array_column($result, 'keyvalue', 'keytype');
-        }
-
-        $lastupgrade = null;
         $keytype = 'dbversion' . (is_null($pluginclass) ? '' : '_' . $pluginclass);
-        if (isset($dbversions[$keytype])) {
-            $dbversion = $dbversions[$keytype];
+        $warnings = $this->_warnings;
+        $this->DisableWarnings();
+        try {
+            // Avoid serializing ordinary requests when the schema is already current.
+            $errors = $this->errors;
+            $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
+            if ($version !== null && $version !== false && $version >= $dbver) {
+                $this->_upgrade_log($keytype . ': ' . $version);
+                return $dbver;
+            }
+
+            // A concurrent installer may create dbinfo before the locked read.
+            $this->errors = $errors;
+
+            // The lock must survive commits between migration files.
+            $postgres = $this->_dbtype == LMSDB::POSTGRESQL;
+            $handle = 'lms.upgrade.' . md5($this->_dbname);
+            $locked = $postgres
+                ? $this->Execute("SELECT pg_advisory_lock(hashtext('lms.upgrade'))")
+                : $this->LockByHandle($handle);
+            if (!$locked) {
+                throw new RuntimeException('Could not acquire database upgrade lock');
+            }
+
+            try {
+                return $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir);
+            } finally {
+                if ($postgres) {
+                    $this->Execute("SELECT pg_advisory_unlock(hashtext('lms.upgrade'))");
+                } else {
+                    $this->UnLockByHandle($handle);
+                }
+            }
+        } finally {
+            $this->_warnings = $warnings;
+        }
+    }
+
+    private function _upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir)
+    {
+        // Another session may have upgraded the schema while we waited.
+        $dbversion = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
+        $lastupgrade = null;
+        if ($dbversion !== null && $dbversion !== false) {
             $this->_upgrade_log($keytype . ': ' . $dbversion);
             if ($dbver > $dbversion) {
                 if (isset($GLOBALS['CONFIG']['database']['auto_update']) && ConfigHelper::checkValue($GLOBALS['CONFIG']['database']['auto_update'])) {
@@ -1243,7 +1272,6 @@ abstract class LMSDB_common implements LMSDBInterface
                                         }
                                     }
                                     $committed = true;
-                                    $dbversions[$keytype] = $upgrade;
                                     $this->_upgrade_log(
                                         'DB version is now: ' . $upgrade
                                         . ', took ' . $this->_upgrade_format_duration(microtime(true) - $fileStartedAt)
@@ -1307,7 +1335,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 } elseif ($this->_dbtype == LMSDB::MYSQL || $this->_dbtype == LMSDB::MYSQLI) {
                     $schema = 'lms.mysql';
                 } else {
-                    die('Could not determine database type!');
+                    throw new RuntimeException('Could not determine database type!');
                 }
 
                 if (is_null($docdir)) {
@@ -1315,18 +1343,16 @@ abstract class LMSDB_common implements LMSDBInterface
                 }
 
                 if (!$sql = file_get_contents($docdir . DIRECTORY_SEPARATOR . $schema)) {
-                    die('Could not open database schema file ' . $docdir . DIRECTORY_SEPARATOR . $schema);
+                    throw new RuntimeException('Could not open database schema file ' . $docdir . DIRECTORY_SEPARATOR . $schema);
                 }
 
                 if ($this->MultiExecute($sql) === false) {    // execute
-                    die('Could not load database schema!');
+                    throw new RuntimeException('Could not load database schema!');
                 }
             } else {                 // database might be installed so don't miss any error
                 $this->errors = array_merge($err_tmp, $this->errors);
             }
         }
-
-        $this->EnableWarnings();
 
         return $lastupgrade ?? $dbver;
     }
