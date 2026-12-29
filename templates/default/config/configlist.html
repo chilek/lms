@@ -145,6 +145,7 @@
 			</td>
 			<td{if !$config.sensitive && isset($config.fullvalue)}
 				data-full-value="{base64_encode(nl2br($config.fullvalue|escape|replace:" ":"&nbsp;"))}"
+			{else}
 				class="lms-ui-ignore-target-url"
 			{/if}>
 				{if $config.sensitive}
