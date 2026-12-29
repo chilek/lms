@@ -463,6 +463,7 @@
 											{trans("Subject of mail sent after new ticket is created")}
 											<br>
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<input type="text" name="queue[newticketsubject]"
 											form="queue-form" value="{$queue.newticketsubject}"
@@ -481,6 +482,7 @@
 											{trans("Body of mail sent after new ticket is created")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - new ticket body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[newticketbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
@@ -499,6 +501,7 @@
 											{trans("Subject of mail sent after new message is added")}
 											<br>
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<input type="text" name="queue[newmessagesubject]"
 											form="queue-form" value="{$queue.newmessagesubject}"
@@ -517,6 +520,7 @@
 											{trans("Body of mail sent after new message is added")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - new message body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[newmessagebody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
@@ -535,6 +539,7 @@
 											{trans("Subject of mail sent after ticket is resolved")}
 											<br>
 											{trans("<!customer-notification-subject>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%title</strong> - ticket title.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<input type="text" name="queue[resolveticketsubject]"
 											   form="queue-form" value="{$queue.resolveticketsubject}"
@@ -553,6 +558,7 @@
 											{trans("Body of mail sent after ticket is resolved")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - ticket last message body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[resolveticketbody]" rows="10" form="queue-form"
 												  class="lms-ui-box-field-value"
@@ -575,6 +581,7 @@
 											{trans("SMS sent after new ticket is created")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - new ticket body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[newticketsmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
@@ -593,6 +600,7 @@
 											{trans("SMS sent after new message is added")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - new message body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[newmessagesmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"
@@ -611,6 +619,7 @@
 											{trans("SMS sent after ticket is resolved")}
 											<br>
 											{trans("<!customer-notification-body>The following special symbols are supported:<br><strong>%tid</strong> - ticket identifier,<br><strong>%cid</strong> - customer identifier,<br><strong>%pin</strong> - customer PIN,<br><strong>%customername</strong> - customer full name,<br><strong>%title</strong> - ticket title,<br><strong>%body</strong> - ticket last message body.<br>")}
+											<strong>%userpanel-ticket-url</strong> - {trans("Ticket URL in userpanel")}.<br>
 										{/capture}
 										<textarea name="queue[resolveticketsmsbody]" rows="10" form="queue-form"
 											class="lms-ui-box-field-value"

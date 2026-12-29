@@ -1179,7 +1179,7 @@ function handleRtparserMessage()
                     function ($m) use ($ticket_id) {
                         return sprintf('%0' . $m[1] . 'd', $ticket_id);
                     },
-                    $autoreply_subject_template
+                    $LMS->replaceCustomerTicketUrl($autoreply_subject_template, $ticket_id, false, false, false)
                 );
                 $current_autoreply_subject = str_replace('%subject', $mail_mh_subject, $current_autoreply_subject);
                 $current_autoreply_body = preg_replace_callback(
@@ -1189,7 +1189,6 @@ function handleRtparserMessage()
                     },
                     $autoreply_body_template
                 );
-                $current_autoreply_body = str_replace('%subject', $mail_mh_subject, $current_autoreply_body);
 
                 if ($replytoemail) {
                     $mailto = $replytoemail;
@@ -1233,6 +1232,20 @@ function handleRtparserMessage()
                         }
                     }
 
+                    $allowPreview = !empty($reqcustid) && empty($autoreplyHeaders['Cc'])
+                        && in_array(
+                            mb_strtolower($mailto),
+                            array_map('mb_strtolower', $LMS->GetCustomerEmail($reqcustid, CONTACT_HELPDESK_NOTIFICATIONS, CONTACT_DISABLED) ?: []),
+                            true
+                        );
+                    $current_autoreply_body = $LMS->replaceCustomerTicketUrl(
+                        $current_autoreply_body,
+                        $ticket_id,
+                        true,
+                        $autoreply_format == 'html',
+                        $allowPreview
+                    );
+                    $current_autoreply_body = str_replace('%subject', $mail_mh_subject, $current_autoreply_body);
                     $LMS->SendMail($mailto, $autoreplyHeaders, $current_autoreply_body, null, null, $smtp_options);
                     rememberAutoreplyTicket($ticket_id, autoreplyDestinations([
                         'customerid' => $reqcustid,
@@ -1383,7 +1396,7 @@ function handleRtparserMessage()
             }
 
             if (!empty($queuedata[$ticketsubject_variable]) && !empty($queuedata[$ticketbody_variable]) && !empty($emails)) {
-                $custmail_subject = $queuedata[$ticketsubject_variable];
+                $custmail_subject = $LMS->replaceCustomerTicketUrl($queuedata[$ticketsubject_variable], $ticket_id);
                 $custmail_subject = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($ticket_id) {
@@ -1392,7 +1405,7 @@ function handleRtparserMessage()
                     $custmail_subject
                 );
                 $custmail_subject = str_replace('%title', $mh_subject, $custmail_subject);
-                $custmail_body = $queuedata[$ticketbody_variable];
+                $custmail_body = $LMS->replaceCustomerTicketUrl($queuedata[$ticketbody_variable], $ticket_id, $new_ticket, $contenttype == 'text/html');
                 $custmail_body = preg_replace_callback(
                     '/%(\\d*)tid/',
                     function ($m) use ($ticket_id) {

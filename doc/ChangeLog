@@ -1400,6 +1400,12 @@ version 28-git (????-??-??):
   - enhancement: added 'CONFIG_TYPE_SECRET' configuration variable type; values of variables of this type
     are hidden on the configuration list and can be copied with a button; existing secret variables
     (passwords, API keys and tokens) with 'auto' or 'none' type are migrated to this type [interduo]
+  - enhancement: %userpanel-ticket-url in helpdesk customer notifications and new ticket confirmations from
+    lms-rtparser.php and lms-sms2rt.php; read-only, sessionless ticket preview with expiring hashed tokens,
+    no attachments or internal notes, login required to reply (userpanel.ticket_preview_queues: semicolon-separated
+    queue IDs, empty by default - the link is added only for listed queues; userpanel.ticket_preview_link_validity:
+    seconds, default 604800, max 2592000). The link uses HTTPS division userpanel URL or userpanel.url.
+    To revoke all links for a ticket, delete its rows from up_ticket_preview_tokens [interduo]
 
 version 27.0 (2021-08-20):
 
