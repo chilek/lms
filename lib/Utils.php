@@ -376,6 +376,10 @@ class Utils
 
     public static function MarkdownToHtml($markdown)
     {
+        if ($markdown === null) {
+            return '';
+        }
+
         static $markdown_parser = null;
         if (!isset($markdown_parser)) {
             $markdown_parser = new Parsedown();
