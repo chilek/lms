@@ -155,18 +155,31 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
             $error[$id] = trans('Customer not selected!');
             unset($marks[$idx]);
         } else {
-            $marks[$idx] = $id;
+            $marks[$idx] = $customers[$id];
         }
     }
 
     $marks = Utils::filterIntegers($marks);
 
     if (!empty($marks)) {
-        $marks = $DB->GetCol(
+        $allowedMarks = $DB->GetCol(
             'SELECT id FROM cashimport
             WHERE id IN ?
                 AND (customerid IS NULL OR customerid IN (SELECT id FROM customerview))',
-            array($marks)
+            [
+                array_keys($marks),
+            ]
+        );
+        if (empty($allowedMarks)) {
+            $allowedMarks = [];
+        }
+        $allowedMarks = array_flip($allowedMarks);
+        $marks = array_filter(
+            $marks,
+            function ($customerId, $markIdx) use ($allowedMarks) {
+                return isset($allowedMarks[$markIdx]);
+            },
+            ARRAY_FILTER_USE_BOTH
         );
     }
 

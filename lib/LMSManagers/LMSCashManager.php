@@ -767,8 +767,8 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
             LEFT JOIN sourcefiles f ON f.id = i.sourcefileid
             LEFT JOIN customers c ON c.id = i.customerid
             WHERE i.closed = 0
-                AND i.customerid IS NOT NULL
-                ' . (empty($ids) ? '' : ' AND i.id IN ' . $this->db->Escape($ids))
+                ' . (empty($ids) ? '' : ' AND i.id IN ' . $this->db->Escape(array_keys($ids)))
+                . (empty($ids) ? ' AND i.customerid IS NOT NULL' : '')
         );
 
         if (!empty($imports)) {
@@ -788,11 +788,20 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
             $customers = $cashimports = [];
 
             foreach ($imports as $import) {
+                if (empty($import['customerid'])) {
+                    if (empty($ids[$import['id']])) {
+                        continue;
+                    }
+                    $customerId = $ids[$import['id']];
+                } else {
+                    $customerId = $import['customerid'];
+                }
+
                 $this->db->BeginTrans();
 
                 $balance['time'] = $idate ? $import['idate'] : $import['date'];
                 $balance['value'] = $import['value'];
-                $balance['customerid'] = $import['customerid'];
+                $balance['customerid'] = $customerId;
                 $balance['comment'] = $import['description'];
                 $balance['importid'] = $import['id'];
                 $balance['sourceid'] = $import['sourceid'];
@@ -883,7 +892,7 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
                         SYSLOG::RES_CASHIMPORT => $import['id'],
                         SYSLOG::RES_CASHSOURCE => $import['sourceid'],
                         SYSLOG::RES_SOURCEFILE => $import['sourcefileid'],
-                        SYSLOG::RES_CUST => $import['customerid'],
+                        SYSLOG::RES_CUST => $customerId,
                         'closed' => 1,
                     );
                     $this->syslog->AddMessage(SYSLOG::RES_CASHIMPORT, SYSLOG::OPER_UPDATE, $args);
@@ -892,8 +901,8 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
                 if (!empty($receiptCashRegId)) {
                     $receiptCashReg = $cashRegsByCashSources[$import['sourceid']][$receiptCashRegId];
 
-                    if (!isset($customers[$import['customerid']])) {
-                        $customers[$import['customerid']] = $customer_manager->GetCustomer($import['customerid'], true);
+                    if (!isset($customers[$customerId])) {
+                        $customers[$customerId] = $customer_manager->GetCustomer($customerId, true);
                     }
 
                     switch ($receiptCashReg['receiptdatesource']) {
@@ -913,7 +922,7 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
                         'numberplanid' => $receiptCashReg['numberplanid'],
                         'cdate' => $cdate,
                         'type' => 'in',
-                        'customer' => $customers[$import['customerid']],
+                        'customer' => $customers[$customerId],
                         'cashsourceid' => $import['sourceid'],
                         'contents' => [
                             [
