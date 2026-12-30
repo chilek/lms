@@ -100,7 +100,7 @@
 					<option value="0"></option>
 				{/if}
 				{foreach $states as $item}
-					<option value="{$item.id}">{$item.name}</option>
+					<option value="{$item.id}">{$item.name|escape}</option>
 				{/foreach}
 			</select>
 		</td>
@@ -113,7 +113,7 @@
 					<option value="0"></option>
 				{/if}
 				{foreach $districts as $item}
-					<option value="{$item.id}">{$item.name}</option>
+					<option value="{$item.id}">{$item.name|escape}</option>
 				{/foreach}
 			</select>
 		</td>
@@ -126,7 +126,7 @@
 					<option value="0"></option>
 				{/if}
 				{foreach $cities as $item}
-					<option value="{$item.id}" data-terc="{$item.terc}" data-simc="{$item.simc}">{$item.name}</option>
+					<option value="{$item.id}" data-terc="{$item.terc}" data-simc="{$item.simc}">{$item.name|escape}</option>
 				{/foreach}
 			</select>
 		</td>
@@ -140,11 +140,11 @@
 				{/if}
 				{foreach $streets as $street}
 					<option value="{$street.id}"
-						data-street-type="{$street.typename}"
+						data-street-type="{$street.typename|escape}"
 						data-street-name-1="{$street.name1|escape}"
 						data-ulic="{$street.ulic}"
 						{if $street.name2} data-street-name-2="{$street.name2|escape}"{/if}
-					>{$street.name}</option>
+					>{$street.name|escape}</option>
 				{/foreach}
 			</select>
 		</td>
