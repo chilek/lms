@@ -28,7 +28,7 @@
 
 	</style>
 	<P class="text-center">
-	<FORM method="POST" action="?m={$layout.module}" name="event" id="event">
+	<FORM method="POST" action="?m={$layout.module}{if $layout.module == 'eventedit'}&id={$event.id}{/if}" name="event" id="event">
 		<INPUT type="hidden" name="event[id]" value="{$event.id}">
 		<INPUT type="hidden" name="event[overlapwarned]" value="{$event.overlapwarned}">
 		<INPUT type="submit" class="hiddenbtn">

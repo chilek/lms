@@ -116,6 +116,10 @@ $netdevices = $LMS->GetNetDevList();
 unset($netdevices['total'], $netdevices['order'], $netdevices['direction']);
 
 if (isset($_POST['event'])) {
+    if (empty($id)) {
+        die(trans('Specified ID is not proper or does not exist!'));
+    }
+
     $currentTicketId = $event['ticketid'] ?? null;
     $currentCustomerId = $event['customerid'] ?? null;
     $currentAddressId = $event['address_id'] ?? null;
