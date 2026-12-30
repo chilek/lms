@@ -3573,6 +3573,12 @@ class LMS
         );
     }
 
+    public function checkUserMessagePermission(int|string $messageId): bool
+    {
+        $manager = $this->getMessageManager();
+        return $manager->checkUserMessagePermission($messageId);
+    }
+
     public function GetMessages($customerid, $limit = null)
     {
         $manager = $this->getMessageManager();
