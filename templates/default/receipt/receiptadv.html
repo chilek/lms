@@ -39,20 +39,20 @@
 <INPUT type="submit" class="hiddenbtn">
 <INPUT type="hidden" name="receipt[id]" value="{$receipt.id}">
 <input type="hidden" name="receipt[currency]" value="{$receipt.currency}">
-<TABLE WIDTH="100%" CELLPADDING="3">
+<table class="lms-ui-form-grid">
 	<TR CLASS="light">
-		<TD width="100%" CLASS="ftopu">
+		<td class="lms-ui-fill ftopu">
 			<label>
 				<INPUT type="radio" name="receipt[type]" value="return" id="radio_return" onclick="show('tab_return')" checked>
 				<strong>{trans("return")}</strong>
 			</label>
 			<BR>
-			    <TABLE width="100%" id="tab_return" style="margin-left: 40px;{if isset($receipt.type) && $receipt.type!="return"} display: none;{/if}">
+			    <table class="lms-ui-fill" id="tab_return" style="margin-left: 40px;{if isset($receipt.type) && $receipt.type!="return"} display: none;{/if}">
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Cash-in receipt number:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{if $receipt.number}{$receipt.number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="number"}>
 					{if $receipt.extnumber || $receipt.in_extended}
 					    {trans("Additional number:")}
@@ -61,10 +61,10 @@
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Settlement date:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receiptr[cdate]" VALUE="{if $receipt.cdate}{$receipt.cdate|date_format:"Y/m/d"}{/if}" SIZE="10" placeholder="{trans("yyyy/mm/dd")}" {tip class="lms-ui-date" text="Enter date of settlement in YYYY/MM/DD format (empty field means current date) or click to select it from calendar" trigger="cdate"}>
 					{if $receipt.cdatewarning}
 					<INPUT TYPE="HIDDEN" NAME="receiptr[cdatewarning]" VALUE="1">
@@ -77,12 +77,12 @@
 				<strong>{trans("settlement")}</strong>
 			</label>
 			<BR>
-			    <TABLE width="100%" id="tab_settle" style="margin-left: 40px;{if $receipt.type!="settle"} display: none;{/if}">
+			    <table class="lms-ui-fill" id="tab_settle" style="margin-left: 40px;{if $receipt.type!="settle"} display: none;{/if}">
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Cash-in receipt number:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[in_number]" VALUE="{if $receipt.in_number}{$receipt.in_number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="in_number"}>
 					{if $receipt.in_extnumber || $receipt.in_extended}
 					    {trans("Additional number:")}
@@ -91,10 +91,10 @@
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Cash-out receipt number:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[out_number]" VALUE="{if $receipt.out_number}{$receipt.out_number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="out_number"}>
 					{if $receipt.out_extnumber || $receipt.out_extended}
 					    {trans("Additional number:")}
@@ -103,10 +103,10 @@
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Settlement date:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[cdate]" VALUE="{if $receipt.cdate}{$receipt.cdate|date_format:"Y/m/d"}{/if}" SIZE="10" placeholder="{trans("yyyy/mm/dd")}" {tip class="lms-ui-date" text="Enter date of settlement in YYYY/MM/DD format (empty field means current date) or click to select it from calendar" trigger="cdate"}>
 					{if $receipt.cdatewarning}
 					<INPUT TYPE="HIDDEN" NAME="receipt[cdatewarning]" VALUE="1">
@@ -114,26 +114,26 @@
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Value:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[value]" VALUE="{if $receipt.value}{$receipt.value|string_format:"%.2f"}{/if}" SIZE="10" {tip text="Enter real amount of expense" trigger="value"}>
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Recipient:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[name]" VALUE="{$receipt.name}" SIZE="70" {tip text="Enter recipient" trigger="name"}>
 				    </TD>
 				</TR>
 				<TR>
-				    <TD WIDTH="1%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-fit">
 					{trans("Description:")}
 				    </TD>
-				    <TD WIDTH="99%" NOWRAP>
+				    <td class="lms-ui-nowrap lms-ui-cell-main">
 					<INPUT TYPE="TEXT" NAME="receipt[description]" VALUE="{$receipt.description}" SIZE="70" {tip text="Enter receipt description" trigger="description"}>
 				    </TD>
 				</TR>
@@ -141,7 +141,7 @@
 		</TD>
 	</TR>
 	<TR CLASS="light">
-		<TD WIDTH="100%" ALIGN="right" CLASS="fbottomu">
+		<td class="lms-ui-align-right lms-ui-fill fbottomu">
 			<label>
 				<INPUT type="checkbox" name="which[{$smarty.const.DOC_ENTITY_ORIGINAL}]"
 						value="{$smarty.const.DOC_ENTITY_ORIGINAL}"

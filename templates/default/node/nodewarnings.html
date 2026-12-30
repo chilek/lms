@@ -63,16 +63,16 @@
 <H1>{$layout.pagetitle}</H1>
 <FORM NAME="setwarnings" METHOD="POST" ACTION="?m=nodewarn" id="setwarnings">
 <INPUT type="submit" class="hiddenbtn">
-<TABLE width="100%" cellpadding="3">
+<table class="lms-ui-form-grid">
 	<TR>
-		<TD WIDTH="1%" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-cell-fit">
 			<TABLE class="lmsbox">
                             <THEAD>
 				<TR>
-					<TD WIDTH="1%">
+					<td class="lms-ui-cell-fit">
 						<IMG SRC="img/node.gif" alt="">&nbsp;<B>{trans("Nodes:")}</B>
 					</TD>
-					<TD WIDTH="99%" COLSPAN="2">
+					<td class="lms-ui-cell-main" colspan="2">
 						<IMG SRC="img/mail.gif" alt="">&nbsp;<B>{trans("Notice content:")}</B>
 					</TD>
 				</TR>
@@ -118,14 +118,14 @@
 					</TD>
 				</TR>
 				<TR>
-					<TD WIDTH="1%" nowrap>
+					<td class="lms-ui-nowrap lms-ui-cell-fit">
 						<INPUT TYPE="checkbox" NAME="nodes" OnClick="javascript:SelectAllNodes()"><A HREF="javascript:SelectAllNodes2()">{trans("Select All<!nodes>")}</A>
 					</TD>
-					<TD ALIGN="left">
+					<td class="lms-ui-align-left">
 						 <INPUT TYPE="checkbox" NAME="setwarnings[warnon]" ID="warnon" OnClick="switchbox(this);"{if $warnon}CHECKED{/if}><A HREF="javascript:switchbox1()">{trans("Enable")}</A>
 						 / <INPUT TYPE="checkbox" NAME="setwarnings[warnoff]" ID="warnoff" OnClick="switchbox(this);" {if $warnoff}CHECKED{/if}><A HREF="javascript:switchbox2()">{trans("Disable")}</A>
 					</TD>
-					<TD ALIGN="RIGHT">
+					<td class="lms-ui-align-right">
 						<A HREF="javascript:document.setwarnings.submit()">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
 					</TD>
 				</TR>

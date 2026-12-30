@@ -42,10 +42,10 @@
 	{tab_contents id="messagespanel"}
 
 		{tab_table}
-			<TABLE id="customermessages-datatable" class="lmsbox-inner lms-ui-datatable"
+			<table id="customermessages-datatable" class="lms-ui-fill lmsbox-inner lms-ui-datatable"
 					{if $limit} data-page-length="{$limit}"
 					data-empty-table-message="{trans("There are no messages in database.")}"
-					data-order='[[ 0, "desc" ]]' style="display: none;"{/if} width="100%">
+					data-order='[[ 0, "desc" ]]' style="display: none;"{/if}>
 				<COLGROUP>
 					<COL style="width: 1%;">
 					<COL style="width: 93%;">

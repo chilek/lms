@@ -1,8 +1,8 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE width="100%" align="center">
+<table class="lms-ui-table-align-center lms-ui-fill">
 	<TR>
-		<TD width="100%" align="RIGHT">
+		<td class="lms-ui-align-right lms-ui-fill">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -11,7 +11,7 @@
 	</TR>
 </TABLE>
 <P>
-<TABLE width="100%" cellpadding="3" border="1" align="CENTER">
+<table class="lms-ui-report-table">
 	<COLGROUP>
 		<COL style="width: 1%;">
 		<COL style="width: 99%;">
@@ -119,7 +119,7 @@
 </TABLE>
 {if $stats}
 <P>
-<TABLE width="100%" cellpadding="3" align="center">
+<table class="lms-ui-report-header">
 	<COLGROUP>
 		<COL style="width: 1%;">
 		<COL style="width: 99%;">
@@ -140,7 +140,7 @@
 {/if}
 {if $messages || $notes}
 <p>
-<table width="100%" cellpadding="3" border="1" align="center">
+<table class="lms-ui-report-table">
 	<COLGROUP>
 		<COL style="width: 1%;">
 		<COL style="width: 1%;">
@@ -218,14 +218,14 @@
 </p>
 {/if}
 <P>
-<TABLE width="100%" cellpadding="3" align="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD width="100%" class="HEAD">
+		<td class="lms-ui-fill HEAD">
 		{trans("Notes")}
 		</TD>
 	</TR>
 	<TR>
-		<TD width="100%" class="fall">
+		<td class="lms-ui-fill fall">
 			<P>&nbsp;</p>
 			<P>&nbsp;</p>
 			<P>&nbsp;</p>

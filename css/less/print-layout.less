@@ -1,0 +1,135 @@
+/*
+ * LMS version 1.11-git
+ *
+ *  (C) Copyright 2001-2020 LMS Developers
+ *
+ *  Please, see the doc/AUTHORS for more information about authors!
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License Version 2 as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307,
+ *  USA.
+ *
+ *  $Id$
+ */
+
+
+@{layout-selector-start}.lms-ui-joined-cells@{layout-selector-end} { border-spacing: 0; }
+.layout-cell-property(~".lms-ui-report-header"; padding; @layout-form-cell-padding);
+.layout-report-table();
+@{layout-selector-start}.lms-ui-report-id@{layout-selector-end} { width: 30px; }
+@{layout-selector-start}.lms-ui-report-amount@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-report-date@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-report-header@{layout-selector-end} {
+	width: 100%;
+	.layout-center-object();
+}
+@{layout-selector-start}.lms-ui-report-liability@{layout-selector-end} { width: 60px; }
+@{layout-selector-start}.lms-ui-report-meta@{layout-selector-end} { width: 180px; }
+@{layout-selector-start}.lms-ui-report-reference@{layout-selector-end} { width: 45px; }
+@{layout-selector-start}.lms-ui-report-sequence@{layout-selector-end} { width: 15px; }
+@{layout-selector-start}.lms-ui-report-title@{layout-selector-end} { width: 535px; }
+@{layout-selector-start}.lms-ui-report-grid@{layout-selector-end} {
+	border-width: 1px;
+	border-style: @layout-table-border;
+}
+.layout-cell-property(~".lms-ui-report-grid"; border-width; 1px);
+.layout-cell-property(~".lms-ui-report-grid"; border-style; @layout-cell-border);
+
+@{layout-selector-start}.lms-ui-item-description@{layout-selector-end} { width: 93%; }
+@{layout-selector-start}.lms-ui-document-sections@{layout-selector-end} { border-spacing: 3px; }
+@{layout-selector-start}.lms-ui-invoice-recipient@{layout-selector-end} { width: 34%; }
+@{layout-selector-start}.lms-ui-invoice-seller@{layout-selector-end} { width: 66%; }
+@{layout-selector-start}.lms-ui-note-issuer@{layout-selector-end} { width: 54%; }
+@{layout-selector-start}.lms-ui-note-recipient@{layout-selector-end} { width: 46%; }
+@{layout-selector-start}.lms-ui-note-signature@{layout-selector-end} { width: 27%; }
+@{layout-selector-start}.lms-ui-note-title@{layout-selector-end} { width: 80%; }
+@{layout-selector-start}.lms-ui-note-value@{layout-selector-end} { width: 19%; }
+@{layout-selector-start}.lms-ui-invoice-report-meta@{layout-selector-end} { width: 200px; }
+@{layout-selector-start}.lms-ui-invoice-reference@{layout-selector-end} { width: 100px; }
+@{layout-selector-start}.lms-ui-invoice-contractor@{layout-selector-end} { width: 520px; }
+@{layout-selector-start}.lms-ui-invoice-identifier@{layout-selector-end} { width: 25px; }
+@{layout-selector-start}.lms-ui-invoice-report-title@{layout-selector-end} { width: 800px; }
+@{layout-selector-start}.lms-ui-invoice-summary-reference@{layout-selector-end} { width: 125px; }
+
+.layout-cell-property(~".lms-ui-receipt-form"; padding; @layout-form-cell-padding);
+.layout-cell-property(~".lms-ui-receipt-signature"; padding; @layout-detail-cell-padding);
+@{layout-selector-start}.lms-ui-receipt-heading@{layout-selector-end} { width: 34%; }
+@{layout-selector-start}.lms-ui-receipt-amount@{layout-selector-end} { width: 16%; }
+@{layout-selector-start}.lms-ui-receipt-approval@{layout-selector-end} { width: 17%; }
+@{layout-selector-start}.lms-ui-receipt-total-label@{layout-selector-end} { width: 17%; }
+@{layout-selector-start}.lms-ui-receipt-caption@{layout-selector-end} { width: 120px; }
+@{layout-selector-start}.lms-ui-receipt-details@{layout-selector-end} { width: 68%; }
+@{layout-selector-start}.lms-ui-receipt-extended-caption@{layout-selector-end} { width: 180px; }
+@{layout-selector-start}.lms-ui-receipt-form@{layout-selector-end} {
+	.layout-center-object();
+	width: 580px;
+}
+@{layout-selector-start}.lms-ui-receipt-number@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-receipt-party@{layout-selector-end} { width: 225px; }
+@{layout-selector-start}.lms-ui-receipt-reference@{layout-selector-end} { width: 32%; }
+@{layout-selector-start}.lms-ui-receipt-signature@{layout-selector-end} {
+	.layout-center-object();
+	width: 90%;
+}
+@{layout-selector-start}.lms-ui-receipt-total-spacer@{layout-selector-end} { width: 51%; }
+
+@{layout-selector-start}.lms-ui-debtor-name@{layout-selector-end} { width: 200px; }
+@{layout-selector-start}.lms-ui-customer-services@{layout-selector-end} { width: 150px; }
+@{layout-selector-start}.lms-ui-node-owner@{layout-selector-end} { width: 150px; }
+@{layout-selector-start}.lms-ui-debtor-balance@{layout-selector-end} { width: 30px; }
+@{layout-selector-start}.lms-ui-node-customer-type@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-node-description@{layout-selector-end} { width: 100px; }
+@{layout-selector-start}.lms-ui-node-address@{layout-selector-end} { width: 75px; }
+@{layout-selector-start}.lms-ui-node-id@{layout-selector-end} { width: 20px; }
+@{layout-selector-start}.lms-ui-node-identity@{layout-selector-end} { width: 80px; }
+
+@{layout-selector-start}.lms-ui-balance-amount@{layout-selector-end} { width: 40px; }
+@{layout-selector-start}.lms-ui-balance-customer@{layout-selector-end} { width: 120px; }
+@{layout-selector-start}.lms-ui-balance-description@{layout-selector-end} { width: 200px; }
+@{layout-selector-start}.lms-ui-balance-details@{layout-selector-end} { width: 280px; }
+@{layout-selector-start}.lms-ui-income-amount@{layout-selector-end} { width: 150px; }
+@{layout-selector-start}.lms-ui-uke-metric@{layout-selector-end} { width: 30px; }
+@{layout-selector-start}.lms-ui-import-amount@{layout-selector-end} { width: 100px; }
+@{layout-selector-start}.lms-ui-import-customer@{layout-selector-end} { width: 400px; }
+@{layout-selector-start}.lms-ui-liability-amount@{layout-selector-end} { width: 35px; }
+@{layout-selector-start}.lms-ui-liability-customer@{layout-selector-end} { width: 450px; }
+
+@{layout-selector-start}.lms-ui-dispatch-address@{layout-selector-end} { width: 250px; }
+@{layout-selector-start}.lms-ui-dispatch-recipient@{layout-selector-end} { width: 150px; }
+@{layout-selector-start}.lms-ui-dispatch-entry@{layout-selector-end} { height: 50px; }
+@{layout-selector-start}.lms-ui-dispatch-field@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-dispatch-meta@{layout-selector-end} { width: 350px; }
+@{layout-selector-start}.lms-ui-dispatch-number@{layout-selector-end} { width: 100px; }
+@{layout-selector-start}.lms-ui-dispatch-register@{layout-selector-end} { width: 850px; }
+@{layout-selector-start}.lms-ui-dispatch-title@{layout-selector-end} { width: 500px; }
+
+@{layout-selector-start}.lms-ui-voip-owner@{layout-selector-end} { width: 250px; }
+@{layout-selector-start}.lms-ui-voip-credentials@{layout-selector-end} { width: 50px; }
+@{layout-selector-start}.lms-ui-traffic-day@{layout-selector-end} { width: 100px; }
+@{layout-selector-start}.lms-ui-traffic-speed@{layout-selector-end} { width: 75px; }
+@{layout-selector-start}.lms-ui-traffic-volume@{layout-selector-end} { width: 80px; }
+
+.layout-cell-property(~".lms-ui-ticket-report"; padding; @layout-form-cell-padding);
+@{layout-selector-start}.lms-ui-ticket-print-customer@{layout-selector-end} { width: 95%; }
+@{layout-selector-start}.lms-ui-ticket-print-heading@{layout-selector-end} { width: 97%; }
+@{layout-selector-start}.lms-ui-ticket-print-subject@{layout-selector-end} { width: 96%; }
+@{layout-selector-start}.lms-ui-ticket-report@{layout-selector-end} {
+	.layout-center-object();
+	width: 640px;
+}
+@{layout-selector-start}.lms-ui-ticket-report@{layout-selector-end} {
+	border-width: 1px;
+	border-style: @layout-table-border;
+}
+.layout-cell-property(~".lms-ui-ticket-report"; border-width; 1px);
+.layout-cell-property(~".lms-ui-ticket-report"; border-style; @layout-cell-border);

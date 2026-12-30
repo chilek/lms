@@ -8,15 +8,15 @@
 {else}
 <DIV{if $item > 1} style="page-break-before: always; border-style: none;"{/if}>
 {/if}
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" ALIGN="LEFT">
+		<td class="lms-ui-align-left lms-ui-report-title">
 			<B><span class="hdf">{$layout.pagetitle}</span></B><span class="sdr">{if $pagescount} ({t a=$item b=$pagescount}Page $a from $b{/t}){/if}</span><BR>
 			{if $layout.username} <B>{$layout.username}</B>{/if}
 			{if $layout.registry} <B>{$layout.registry}</B>{/if}
 			{if $layout.group} <B>{$layout.group}</B>{/if}
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -25,93 +25,93 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="45" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-reference HEAD">
 			{trans("Number")}<BR>
 			{trans("Date")}
 		</TD>
-		<TD WIDTH="225" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-receipt-party HEAD">
 			{trans("Customer")}
 		</TD>
-		<TD WIDTH="180" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-receipt-extended-caption HEAD">
 			{trans("Title")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Income")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Expense")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("After")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
         {section name=receiptlist loop=$receiptlist start=$totals.$item.rowstart max=$totals.$item.rows}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{$receiptlist[receiptlist].number}<BR>
 			{$receiptlist[receiptlist].cdate|date_format:"d.m.Y"}
 		</TD>
-		<TD ALIGN="LEFT">
+		<td class="lms-ui-align-left">
 			{$receiptlist[receiptlist].name} {if $receiptlist[receiptlist].customerid}({$receiptlist[receiptlist].customerid|string_format:"%04d"}){/if}<BR>
 			{$receiptlist[receiptlist].zip} {$receiptlist[receiptlist].city} {$receiptlist[receiptlist].address}
 		</TD>
-		<TD ALIGN="LEFT">
+		<td class="lms-ui-align-left">
 			{foreach from=$receiptlist[receiptlist].title item=title}
 				{$title|truncate:"100":"":true}<BR>
 			{/foreach}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if $receiptlist[receiptlist].value > 0}{moneyf($receiptlist[receiptlist].value, $receiptlist[receiptlist].currency)}{else}-{/if}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if $receiptlist[receiptlist].value < 0}{moneyf($receiptlist[receiptlist].value*-1, $receiptlist[receiptlist].currency)}{else}-{/if}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{moneyf($receiptlist[receiptlist].after)}
 		</TD>
 	</TR>
 	{/section}
 	<TR>
-		<TD COLSPAN="4" ALIGN="RIGHT">
+		<td class="lms-ui-align-right" colspan="4">
 			<B>{trans("Page total")}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 		        <B>{moneyf($totals.$item.income)}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 		        <B>{moneyf($totals.$item.expense)}</B>
 		</TD>
 		<TD></TD>
 	</TR>
 	<TR>
-		<TD COLSPAN="4" ALIGN="RIGHT">
+		<td class="lms-ui-align-right" colspan="4">
 			<B>{trans("Transferred from previous page")}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 		        <B>{moneyf($totals.$previtem.totalincome)}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 		        <B>{moneyf($totals.$previtem.totalexpense)}</B>
 		</TD>
 		<TD></TD>
 	</TR>
 	<TR>
-		<TD COLSPAN="4" ALIGN="RIGHT">
+		<td class="lms-ui-align-right" colspan="4">
 			<B>{trans("Total from start of period")}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			<B>{moneyf($totals.$item.totalincome)}</B>
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			<B>{moneyf($totals.$item.totalexpense)}</B>
 		</TD>
 		<TD></TD>
@@ -123,14 +123,14 @@
 </DIV>
 {/if}
 {foreachelse}
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR style="border-style: none;">
-		<TD WIDTH="535" ALIGN="LEFT">
+		<td class="lms-ui-align-left lms-ui-report-title">
 			<B><span class="hdf">{$layout.pagetitle}</span></B><BR>
 			{if $layout.username} <B>{$layout.username}</B>{/if}
 			{if $layout.registry} <B>{$layout.registry}</B>{/if}
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -139,28 +139,28 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="45" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-reference HEAD">
 			{trans("Number")}<BR>
 			{trans("Date")}
 		</TD>
-		<TD WIDTH="225" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-receipt-party HEAD">
 			{trans("Customer")}
 		</TD>
-		<TD WIDTH="180" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-receipt-extended-caption HEAD">
 			{trans("Title")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Income")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Expense")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("After")}
 		</TD>
 	</TR>

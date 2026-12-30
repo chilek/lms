@@ -1,3 +1,8 @@
+@import "less/layout";
+@import "less/operator-layout";
+.layout-alignment();
+@import "less/overlib-layout";
+
 /*
  * LMS version 1.11-git
  *
@@ -480,7 +485,7 @@ form.lms-ui-quick-search {
 
 .bottomline { border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: @dark; }
 
-TD {
+TD, TH.lms-ui-column-header {
 	font-size: @font-size-high;
 	@media screen and (max-width: @font-size-normal-max-width) {
 		font-size: @font-size-normal;
@@ -1549,6 +1554,10 @@ table.lmsbox {
 }
 
 table.lmsbox {
+	> thead th.lms-ui-column-header {
+		padding: 0.3em;
+		padding-left: 0.5em;
+	}
 	> thead {
 		text-align: left;
 	}

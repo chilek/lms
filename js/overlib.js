@@ -338,7 +338,7 @@ function overlib_pagedefaults() {
 
 // This function decides what it is we want to display and how we want it done.
 function olMain() {
-	var layerhtml, styleType;
+	var layerhtml;
  	runHook("olMain", FBEFORE);
  	
 	if (o3_background!="" || o3_fullhtml) {
@@ -346,19 +346,7 @@ function olMain() {
 		layerhtml = runHook('ol_content_background', FALTERNATE, o3_css, o3_text, o3_background, o3_fullhtml);
 	} else {
 		// They want a popup box.
-		styleType = (pms[o3_css-1-pmStart] == "cssoff" || pms[o3_css-1-pmStart] == "cssclass");
-
-		// Prepare popup background
-		if (o3_fgbackground != "") o3_fgbackground = "background=\""+o3_fgbackground+"\"";
-		if (o3_bgbackground != "") o3_bgbackground = (styleType ? "background=\""+o3_bgbackground+"\"" : o3_bgbackground);
-
-		// Prepare popup colors
-		if (o3_fgcolor != "") o3_fgcolor = (styleType ? "bgcolor=\""+o3_fgcolor+"\"" : o3_fgcolor);
-		if (o3_bgcolor != "") o3_bgcolor = (styleType ? "bgcolor=\""+o3_bgcolor+"\"" : o3_bgcolor);
-
-		// Prepare popup height
-		if (o3_height > 0) o3_height = (styleType ? "height=\""+o3_height+"\"" : o3_height);
-		else o3_height = "";
+		if (o3_height <= 0) o3_height = "";
 
 		// Decide which kinda box.
 		if (o3_cap=="") {
@@ -417,12 +405,46 @@ function olMain() {
 ////////
 // These functions just handle popup content with tags that should adhere to the W3C standards specification.
 
-// Makes simple table without caption
+
+function olLayoutAttrs(width, height, padding, className, style, color, background) {
+	var classes = className ? [className] : [];
+	var styles = [];
+	function dimension(value, property, ignoreZero) {
+		var match = /^\s*([0-9]+(?:\.[0-9]+)?)(%)?/.exec(value);
+		if (!match || (ignoreZero && Number(match[1]) === 0)) return;
+		classes.push('lms-ui-tooltip-' + property);
+		styles.push('--lms-ui-tooltip-' + property + ': ' + match[1] + (match[2] || 'px') + ';');
+	}
+	function escapeAttribute(value) {
+		return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+	}
+
+	dimension(width, 'width', true);
+	dimension(height, 'height', false);
+	if (padding !== null && padding !== undefined) {
+		classes.push('lms-ui-tooltip-table');
+		var match = /^\s*([0-9]+)/.exec(padding);
+		if (match) {
+			classes.push('lms-ui-tooltip-cellpadding');
+			styles.push('--lms-ui-tooltip-cellpadding: ' + match[1] + 'px;');
+		}
+	}
+	if (color) {
+		classes.push('lms-ui-tooltip-bgcolor');
+		styles.push('--lms-ui-tooltip-bgcolor: ' + color + ';');
+	}
+	if (background) {
+		classes.push('lms-ui-tooltip-background');
+		styles.push('--lms-ui-tooltip-background: url(' + JSON.stringify(background) + ');');
+	}
+	if (style) styles.push(style);
+
+	return (classes.length ? ' class="' + escapeAttribute(classes.join(' ')) + '"' : '')
+		+ (styles.length ? ' style="' + escapeAttribute(styles.join(' ')) + '"' : '');
+}
+
 function ol_content_simple(text) {
-	var cpIsMultiple = /,/.test(o3_cellpad);
-//	var txt = '<table width="'+o3_width+ '" border="0" cellpadding="'+o3_border+'" cellspacing="0" '+(o3_bgclass ? 'class="'+o3_bgclass+'"' : o3_bgcolor+' '+o3_height)+'><tr><td><table width="100%" border="0" '+((olNs4||!cpIsMultiple) ? 'cellpadding="'+o3_cellpad+'" ' : '')+'cellspacing="0" '+(o3_fgclass ? 'class="'+o3_fgclass+'"' : o3_fgcolor+' '+o3_fgbackground+' '+o3_height)+'><tr><td valign="TOP"'+(o3_textfontclass ? ' class="'+o3_textfontclass+'">' : ((!olNs4&&cpIsMultiple) ? ' style="'+setCellPadStr(o3_cellpad)+'">' : '>'))+(o3_textfontclass ? '' : wrapStr(0,o3_textsize,'text'))+text+(o3_textfontclass ? '' : wrapStr(1,o3_textsize))+'</td></tr></table></td></tr></table>';
-// LMS-mod
-	var txt = '<div '+(o3_bgclass ? 'class="'+o3_bgclass+'"' : o3_bgcolor+' '+o3_height)+'>'+text+'</div>';
+	var txt = '<div' + (o3_bgclass ? ' class="' + o3_bgclass + '"' : '') + '>' + text + '</div>';
 
 	set_background("");
 	return txt;
@@ -437,14 +459,21 @@ function ol_content_caption(text,title,close) {
 	closeevent = "onmouseover";
 	if (o3_closeclick == 1) closeevent = (o3_closetitle ? "title='" + o3_closetitle +"'" : "") + " onclick";
 	if (o3_capicon != "") {
-	  nameId = ' hspace = \"5\"'+' align = \"middle\" alt = \"\"';
-	  if (typeof o3_dragimg != 'undefined' && o3_dragimg) nameId =' hspace=\"5\"'+' name=\"'+o3_dragimg+'\" id=\"'+o3_dragimg+'\" align=\"middle\" alt=\"Drag Enabled\" title=\"Drag Enabled\"';
+	  nameId = ' class="lms-ui-tooltip-grip lms-ui-image-align-middle" alt=""';
+	  if (typeof o3_dragimg != 'undefined' && o3_dragimg) nameId = ' class="lms-ui-tooltip-grip lms-ui-image-align-middle" id="' + o3_dragimg + '" alt="Drag Enabled" title="Drag Enabled"';
 	  o3_capicon = '<img src=\"'+o3_capicon+'\"'+nameId+' />';
 	}
 
 	if (close != "")
-		closing = '<td '+(!o3_compatmode && o3_closefontclass ? 'class="'+o3_closefontclass : 'align="RIGHT')+'"><a href="javascript:return '+fnRef+'cClick();"'+((o3_compatmode && o3_closefontclass) ? ' class="' + o3_closefontclass + '" ' : ' ')+closeevent+'="return '+fnRef+'cClick();">'+(o3_closefontclass ? '' : wrapStr(0,o3_closesize,'close'))+close+(o3_closefontclass ? '' : wrapStr(1,o3_closesize,'close'))+'</a></td>';
-	txt = '<table width="'+o3_width+ '" border="0" cellpadding="'+o3_border+'" cellspacing="0" '+(o3_bgclass ? 'class="'+o3_bgclass+'"' : o3_bgcolor+' '+o3_bgbackground+' '+o3_height)+'><tr><td><table width="100%" border="0" cellpadding="2" cellspacing="0"><tr><td'+(o3_captionfontclass ? ' class="'+o3_captionfontclass+'">' : '>')+(o3_captionfontclass ? '' : '<b>'+wrapStr(0,o3_captionsize,'caption'))+o3_capicon+title+(o3_captionfontclass ? '' : wrapStr(1,o3_captionsize)+'</b>')+'</td>'+closing+'</tr></table><table width="100%" border="0" '+((olNs4||!cpIsMultiple) ? 'cellpadding="'+o3_cellpad+'" ' : '')+'cellspacing="0" '+(o3_fgclass ? 'class="'+o3_fgclass+'"' : o3_fgcolor+' '+o3_fgbackground+' '+o3_height)+'><tr><td valign="TOP"'+(o3_textfontclass ? ' class="'+o3_textfontclass+'">' :((!olNs4&&cpIsMultiple) ? ' style="'+setCellPadStr(o3_cellpad)+'">' : '>'))+(o3_textfontclass ? '' : wrapStr(0,o3_textsize,'text'))+text+(o3_textfontclass ? '' : wrapStr(1,o3_textsize)) + '</td></tr></table></td></tr></table>';
+		closing = '<td '+(!o3_compatmode && o3_closefontclass ? 'class="'+o3_closefontclass : 'class="lms-ui-align-right')+'"><a href="javascript:return '+fnRef+'cClick();"'+((o3_compatmode && o3_closefontclass) ? ' class="' + o3_closefontclass + '" ' : ' ')+closeevent+'="return '+fnRef+'cClick();">'+(o3_closefontclass ? '' : wrapStr(0,o3_closesize,'close'))+close+(o3_closefontclass ? '' : wrapStr(1,o3_closesize,'close'))+'</a></td>';
+	txt = '<table' + olLayoutAttrs(o3_width, o3_bgclass ? null : o3_height, o3_border, o3_bgclass, '', o3_bgclass ? '' : o3_bgcolor, o3_bgclass ? '' : o3_bgbackground)
+		+ '><tr><td><table' + olLayoutAttrs('100%', null, 2)
+		+ '><tr><td' + (o3_captionfontclass ? ' class="' + o3_captionfontclass + '">' : '>')
+		+ (o3_captionfontclass ? '' : '<b>' + wrapStr(0, o3_captionsize, 'caption')) + o3_capicon + title
+		+ (o3_captionfontclass ? '' : wrapStr(1, o3_captionsize) + '</b>') + '</td>' + closing + '</tr></table><table'
+		+ olLayoutAttrs('100%', o3_fgclass ? null : o3_height, cpIsMultiple ? '' : o3_cellpad, o3_fgclass, '', o3_fgclass ? '' : o3_fgcolor, o3_fgclass ? '' : o3_fgbackground)
+		+ '><tr><td' + olLayoutAttrs(null, null, null, 'lms-ui-valign-top' + (o3_textfontclass ? ' ' + o3_textfontclass : ''), !o3_textfontclass && cpIsMultiple ? setCellPadStr(o3_cellpad) : '') + '>'
+		+ (o3_textfontclass ? '' : wrapStr(0, o3_textsize, 'text')) + text + (o3_textfontclass ? '' : wrapStr(1, o3_textsize)) + '</td></tr></table></td></tr></table>';
 
 	set_background("");
 	return txt;
@@ -455,7 +484,11 @@ function ol_content_background(text,picture,hasfullhtml) {
 	if (hasfullhtml) {
 		txt=text;
 	} else {
-		txt='<table width="'+o3_width+'" border="0" cellpadding="0" cellspacing="0" height="'+o3_height+'"><tr><td colspan="3" height="'+o3_padyt+'"></td></tr><tr><td width="'+o3_padxl+'"></td><td valign="TOP" width="'+(o3_width-o3_padxl-o3_padxr)+(o3_textfontclass ? '" class="'+o3_textfontclass : '')+'">'+(o3_textfontclass ? '' : wrapStr(0,o3_textsize,'text'))+text+(o3_textfontclass ? '' : wrapStr(1,o3_textsize))+'</td><td width="'+o3_padxr+'"></td></tr><tr><td colspan="3" height="'+o3_padyb+'"></td></tr></table>';
+		txt = '<table' + olLayoutAttrs(o3_width, o3_height, 0) + '><tr><td colspan="3"' + olLayoutAttrs(null, o3_padyt)
+			+ '></td></tr><tr><td' + olLayoutAttrs(o3_padxl) + '></td><td'
+			+ olLayoutAttrs(o3_width - o3_padxl - o3_padxr, null, null, 'lms-ui-valign-top' + (o3_textfontclass ? ' ' + o3_textfontclass : ''))
+			+ '>' + (o3_textfontclass ? '' : wrapStr(0, o3_textsize, 'text')) + text + (o3_textfontclass ? '' : wrapStr(1, o3_textsize))
+			+ '</td><td' + olLayoutAttrs(o3_padxr) + '></td></tr><tr><td colspan="3"' + olLayoutAttrs(null, o3_padyb) + '></td></tr></table>';
 	}
 
 	set_background(picture);
@@ -848,12 +881,20 @@ function OLonLoad_handler(e) {
 function wrapStr(endWrap,fontSizeStr,whichString) {
 	var fontStr, fontColor, isClose=((whichString=='close') ? 1 : 0), hasDims=/[%\-a-z]+$/.test(fontSizeStr);
 	fontSizeStr = (olNs4) ? (!hasDims ? fontSizeStr : '1') : fontSizeStr;
-	if (endWrap) return (hasDims&&!olNs4) ? (isClose ? '</span>' : '</div>') : '</font>';
+	if (endWrap) return (hasDims&&!olNs4) ? (isClose ? '</span>' : '</div>') : '</span>';
 	else {
 		fontStr='o3_'+whichString+'font';
 		fontColor='o3_'+((whichString=='caption')? 'cap' : whichString)+'color';
-		return (hasDims&&!olNs4) ? (isClose ? '<span style="font-family: '+quoteMultiNameFonts(eval(fontStr))+'; color: '+eval(fontColor)+'; font-size: '+fontSizeStr+';">' : '<div style="font-family: '+quoteMultiNameFonts(eval(fontStr))+'; color: '+eval(fontColor)+'; font-size: '+fontSizeStr+';">') : '<font face="'+eval(fontStr)+'" color="'+eval(fontColor)+'" size="'+(parseInt(fontSizeStr)>7 ? '7' : fontSizeStr)+'">';
+		return (hasDims&&!olNs4) ? (isClose ? '<span style="font-family: '+quoteMultiNameFonts(eval(fontStr))+'; color: '+eval(fontColor)+'; font-size: '+fontSizeStr+';">' : '<div style="font-family: '+quoteMultiNameFonts(eval(fontStr))+'; color: '+eval(fontColor)+'; font-size: '+fontSizeStr+';">') : '<span style="font-family: '+quoteMultiNameFonts(eval(fontStr))+'; color: '+eval(fontColor)+'; font-size: '+olLegacyFontSize(fontSizeStr)+';">';
 	}
+}
+
+function olLegacyFontSize(size) {
+	var match = /^\s*([+-]?)([0-9]+)/.exec(size);
+	if (!match) return '';
+	var value = parseInt(match[2], 10);
+	if (match[1]) value = 3 + (match[1] == '-' ? -value : value);
+	return ['x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', 'xxx-large'][Math.max(1, Math.min(7, value)) - 1];
 }
 
 // Quotes Multi word font names; needed for CSS Standards adherence in font-family

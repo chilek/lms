@@ -109,7 +109,7 @@
 	</xsl:template>
 	<xsl:template name="NaglowekTytulowyKSeF">
 		<div style="text-align:left">
-			<b>Krajowy System <font style="color:red">e</font>-Faktur (KS<font style="color:red">e</font>F)</b>
+			<b>Krajowy System <span style="color:red">e</span>-Faktur (KS<span style="color:red">e</span>F)</b>
 		</div>
 	</xsl:template>
 	<xsl:template name="SystemTeleinfor">
@@ -3243,7 +3243,7 @@
 			<br/>
 			<div align="center">
 				<a href="https://www.gov.pl/web/kas/krajowy-system-e-faktur">
-					<b>Krajowy System <font style="color:red">e</font>-Faktur</b>
+					<b>Krajowy System <span style="color:red">e</span>-Faktur</b>
 				</a>
 			</div>
 			<br/>

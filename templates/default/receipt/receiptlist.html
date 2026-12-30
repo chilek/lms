@@ -53,26 +53,26 @@
 <TABLE class="lmsbox lms-ui-background-cycle">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A href="?m=receiptlist&o=cdate{if $listdata.direction == "asc" && $listdata.order == "cdate"},desc{/if}">{trans("Date:")}</A> {if $listdata.order == "cdate"}<IMG src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<A href="?m=receiptlist&o=user{if $listdata.direction == "asc" && $listdata.order == "user"},desc{/if}">{trans("User:")}</A> {if $listdata.order == "user"}<IMG src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A href="?m=receiptlist&o=number{if $listdata.direction == "asc" && $listdata.order == "number"},desc{/if}">{trans("Number:")}</A> {if $listdata.order == "number"}<IMG src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{trans("Income:")}
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{trans("Expense:")}
 		</TD>
-		<TD WIDTH="40%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-receipt-customer-heading">
 			<A href="?m=receiptlist&o=name{if $listdata.direction == "asc" && $listdata.order == "name"},desc{/if}">{trans("For:")}</A> {if $listdata.order == "name"}<IMG src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="50%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-receipt-title">
 			{trans("Positions:")}
 		</TD>
-		<TD WIDTH="1%" class="text-right nobr">
+		<td class="lms-ui-cell-fit text-right nobr">
 			<A href="?m=receiptadd&type=in&action=init&regid={$listdata.regid}">{trans("New Cash-in Receipt")} <img src="img/save.gif" alt=""></A><BR>
 			<A href="?m=receiptadd&type=out&action=init&regid={$listdata.regid}">{trans("New Cash-out Receipt")} <img src="img/save.gif" alt=""></A>
 		</TD>
@@ -124,34 +124,34 @@
 	{foreach $receiptlist as $receipt}
 	{assign var=receiptid value=$receipt.id}
 	<TR class="highlight" data-name="{$receipt.number}">
-		<TD WIDTH="1%" NOWRAP><A id="{$receipt.id}"></A>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"><a id="{$receipt.id}"></a>
 			{if !$receipt.closed}<span class="lms-ui-alert">{/if}
 			{$receipt.cdate|date_format:"Y-m-d H:i"}<BR>
 			{$receipt.user|truncate:"16":"&hellip;":true}
 			{if !$receipt.closed}</span>{/if}
 		</TD>
-		<TD WIDTH="1%" NOWRAP align="right"{if !$receipt.closed} class="lms-ui-alert"{/if}>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit{if !$receipt.closed} lms-ui-alert{/if}">
 			{$receipt.number}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT"{if !$receipt.closed} class="lms-ui-alert"{/if}>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit{if !$receipt.closed} lms-ui-alert{/if}">
 			{if $receipt.value > 0}{moneyf($receipt.value, $receipt.currency)}{else}-{/if}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT"{if !$receipt.closed} class="lms-ui-alert"{/if}>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit{if !$receipt.closed} lms-ui-alert{/if}">
 			{if $receipt.value < 0}{moneyf($receipt.value*-1, $receipt.currency)}{else}-{/if}
 		</TD>
-		<TD WIDTH="45%"{if !$receipt.closed} class="lms-ui-alert"{/if}>
+		<td class="lms-ui-receipt-customer{if !$receipt.closed} lms-ui-alert{/if}">
 			{if $receipt.customerid}<A HREF="?m=customerinfo&id={$receipt.customerid}">{/if}
 			{$receipt.customer|truncate:"60":"&hellip;":true}
 			{if $receipt.customerid}</A>{/if}
 		</TD>
-		<TD WIDTH="50%"{if !$receipt.closed} class="lms-ui-alert"{/if}>
+		<td class="lms-ui-receipt-title{if !$receipt.closed} lms-ui-alert{/if}">
 			{foreach $receipt.positions as $position}
 				{$position.description|truncate:"80":"&hellip;":true}
 				({moneyf($position.value, $receipt.currency)})
 				{if !$position@last}<br>{/if}
 			{/foreach}
 		</TD>
-		<TD WIDTH="1%" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{if !$receipt.closed}
 			<A HREF="?m=receiptadv&id={$receipt.id}"><IMG SRC="img/eraser.gif" alt="{trans("Settle advance")}" title="{trans("Settle advance")}"></A>
 			{/if}
@@ -179,9 +179,9 @@
 	{/if}
 	<TR>
 		<TD COLSPAN="7">
-			<TABLE WIDTH="100%">
+			<table class="lms-ui-fill">
 				<TR>
-					<TD ALIGN="left" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-left">
 						<A HREF="javascript:prints();">{trans("Print")} <IMG SRC="img/printr.gif" ALT="" ></A>&nbsp;
 						 <label>
 							<INPUT type="checkbox" name="which[{$smarty.const.DOC_ENTITY_ORIGINAL}]"
@@ -207,7 +207,7 @@
 		</TD>
 	</TR>
         <TR>
-		<TD colspan="2" align="right" NOWRAP style="vertical-align: top;">
+		<td class="lms-ui-nowrap lms-ui-align-right" colspan="2" style="vertical-align: top;">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_summaries')}
 			<B>{trans("Total:")}</B><HR>
 			<B>{trans("Initial balance:")}</B><BR>
@@ -221,12 +221,12 @@
 			{moneyf($listdata.endbalance)}
 			{/if}
 		</TD>
-		<TD nowrap align="right" style="vertical-align: top;">
+		<td class="lms-ui-nowrap lms-ui-align-right" style="vertical-align: top;">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_summaries')}
 			{moneyf($listdata.totalexpense)}<HR>
 			{/if}
 		</TD>
-		<TD colspan="3" align="right">
+		<td class="lms-ui-align-right" colspan="3">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_summaries')}
 			<H1>{trans("Cash state:")} <B>{moneyf($listdata.cashstate)}</B></H1>{/if}
 			<A href="?m=cashreglogview&regid={$listdata.regid}">{trans("Cash history")} <img src="img/value.gif" alt=""></A>&nbsp;
@@ -239,19 +239,19 @@
 </FORM>
 {if $logentry}
 <P>
-<TABLE WIDTH="100%" CELLPADDING="3">
+<table class="lms-ui-form-grid">
 	<TR>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/time.gif" ALT=""> <B>{trans("Cash History Last Entry:")}</B>
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{$logentry.time|date_format:"Y-m-d H:i"} &nbsp;
 			<B>
 			{if $logentry.value<0}<span class="lms-ui-alert">{/if}{$logentry.value|money_format}{if $logentry.value<0}</span>{/if}
 			<span class="blend">({trans("Cash state:")} {$logentry.snapshot|money_format})</span> &nbsp;
 			</B>
 		</TD>
-		<TD WIDTH="98%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-field-value">
 			{$logentry.description}
 		</TD>
 	</TR>

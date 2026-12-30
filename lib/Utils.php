@@ -1295,6 +1295,9 @@ class Utils
                 $content = $tidy->repairString($content, $config, 'utf8');
             }
 
+            $content = '<link rel="stylesheet" type="text/css" href="'
+                . htmlspecialchars(SYS_DIR . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'style_print_pdf.css')
+                . '">' . $content;
             $html2pdf->WriteHTML($content);
 
             if (!empty($copy)) {

@@ -1,16 +1,16 @@
 {include file="header.html"}
 <!--// $Id$ //-->
 <h1>{$layout.pagetitle}</h1>
-<TABLE WIDTH="100%" CELLPADDING="3">
+<table class="lms-ui-form-grid">
     <TR CLASS="dark"><TD CLASS="fall"><strong>{trans("Module Configuration:")}</strong></TD></TR>
     <TR CLASS="light"><TD CLASS="fall">
             <FORM NAME="moduleconfig" METHOD="POST" ACTION="?m=userpanel&module=helpdesk&f=submit_setup" id="helpdesksetup">
-                <TABLE WIDTH="100%">
+                <table class="lms-ui-fill">
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             {trans("Queues:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <SELECT NAME="queues[]" multiple id="queues" size="20" {tip text="Helpdesk queues for tickets requested in Userpanel"}>
                                 {*<OPTION value="" SELECTED>{trans("- select queues -")}</OPTION>*}
                                 {foreach $queuelist as $queue}
@@ -20,34 +20,34 @@
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             <label for="tickets_from_selected_queues">{trans("Show tickets from selected queues only:")}</label>
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <INPUT type="checkbox" name="tickets_from_selected_queues" id="tickets_from_selected_queues" value="1" {if $tickets_from_selected_queues}CHECKED{/if}>
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             <label for="allow_message_add_to_closed_tickets">{trans("Allow message add to closed tickets:")}</label>
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <INPUT type="checkbox" name="allow_message_add_to_closed_tickets" id="allow_message_add_to_closed_tickets" value="1" {if $allow_message_add_to_closed_tickets}CHECKED{/if}>
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             <label for="limit_ticket_movements_to_selected_queues">{trans("Limit ticket movements to selected queues:")}</label>
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <INPUT type="checkbox" name="limit_ticket_movements_to_selected_queues" id="limit_ticket_movements_to_selected_queues" value="1" {if $limit_ticket_movements_to_selected_queues}CHECKED{/if}>
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             {trans("Default user:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <SELECT NAME="default_userid" {tip text="Sender of new request notifications and his email. If not specified notifications goes from queue address."}> 
                                 <OPTION value="0" SELECTED>{trans("— select user —")}</OPTION>
                                 {foreach $userlist as $user}
@@ -57,18 +57,18 @@
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             {trans("LMS url:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <INPUT TYPE="TEXT" NAME="lms_url" VALUE="{$lms_url|escape}" SIZE="50" {tip text="LMS address needed to build link to new ticket in notification message"}>
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" style="vertical-align:top" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit" style="vertical-align:top">
                             {trans("Default categories:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             {foreach $categories as $category}
                             <INPUT type="checkbox" name="lms_categories[{$category.id}]" ID="cat{$category.id}" value="1" {if $category.checked > 0}CHECKED{/if}>
                             <label for="cat{$category.id}">{$category.name|escape}</label><BR>
@@ -77,7 +77,7 @@
                     </TR>
                 </TABLE>
             </FORM>
-            <p align="right">
+            <p class="lms-ui-align-right">
                 <A HREF="?m=userpanel">{trans("Cancel")} <IMG SRC="img/cancel.gif" ALT=""></A>
                 <A HREF="javascript:document.moduleconfig.submit();" ACCESSKEY="S">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
             </p>

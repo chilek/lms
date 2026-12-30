@@ -9,17 +9,17 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD COLSPAN="2" ALIGN="left">
+		<td class="lms-ui-align-left" colspan="2">
 			<B>{trans("Compacting parameters")}</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-	 	<TD WIDTH="1%" ALIGN="right" {tip text="Compacting of database removes non-essential data from database and averages existing data. This will decrease number of records in database and reduce results latency, but also decrease stats precision."} NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit" {tip text="Compacting of database removes non-essential data from database and averages existing data. This will decrease number of records in database and reduce results latency, but also decrease stats precision."}>
 			<B>{trans("Data precision level:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<B><INPUT TYPE="radio" NAME="level" ID="low" VALUE="low" {tip text="Data older than one day will be combined into one day"}><label for="low">{trans("Low")}</label><BR>
 			   <INPUT TYPE="radio" NAME="level" ID="medium" VALUE="medium" {tip text="Data older than one month will be combined into one day"}><label for="medium">{trans("Medium")}</label><BR>
 			   <INPUT TYPE="radio" NAME="level" ID="high" VALUE="high" {tip text="Data older than one month will be combined into one hour"}><label for="high">{trans("High")}</label>
@@ -27,21 +27,21 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 		</TD>
-		<TD WIDTH="99%" {tip text="Check that option to remove records older than one year"}>
+		<td class="lms-ui-cell-main" {tip text="Check that option to remove records older than one year"}>
 		    <INPUT TYPE="checkbox" NAME="removeold" ID="removeold" VALUE="1"><B><label for="removeold">{trans("Delete data older than one year")}</label></B>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 		</TD>
-		<TD WIDTH="99%" {tip text="Check that option to remove stats of deleted nodes"} NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main" {tip text="Check that option to remove stats of deleted nodes"}>
 		    <INPUT TYPE="checkbox" NAME="removedeleted" ID="removedeleted" VALUE="1"><B><label for="removedeleted">{trans("Delete stats of non-existing (deleted) nodes")}</label></B>
 		</TD>
 	</TR>
 	<TR>
-		<TD COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right" colspan="2">
 			<A HREF="javascript:document.trafficdbcompact.submit();" ACCESSKEY="K">{trans("Compact")} <IMG SRC="img/save.gif" alt=""></A>
 		</TD>
 	</TR>

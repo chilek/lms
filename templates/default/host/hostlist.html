@@ -6,19 +6,19 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<img src="img/host.gif" alt=""><B>{trans("Name:")}</B>
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{trans("ID:")}
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{trans("Last Reload:")}
 		</TD>
-		<TD WIDTH="96%">
+		<td class="lms-ui-host-description">
 			{trans("Description:")}
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A href="?m=hostadd">{trans("Add host")} <img src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
@@ -27,20 +27,20 @@
 	{cycle values="light,lucid" print=false}
 	{foreach from=$hostlist item=host}
 	<TR class="highlight {cycle}" data-name="{$host.name}">
-		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';" nowrap>
+		<td class="lms-ui-nowrap" onclick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
 			<IMG src="img/host.gif" alt="">
 			<B>{$host.name}</B>
 		</TD>
 		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
 			({$host.id|string_format:"%04d"})
 		</TD>
-		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';" nowrap>
+		<td class="lms-ui-nowrap" onclick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
 			{if $host.lastreload}{$host.lastreload|date_format:"Y-m-d H:i:s"}{else}-{/if}
 		</TD>
 		<TD onClick="return self.location.href='?m=hostedit&amp;id={$host.id}';">
 			{$host.description}
 		</TD>
-		<TD align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			<A HREF="?m=hostedit&amp;id={$host.id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>
 			<A class="delete-host" HREF="?m=hostdel&id={$host.id}"><IMG src="img/delete.gif" alt="{trans("Delete")}" title="{trans("Delete")}"></A>
 		</TD>
@@ -55,7 +55,7 @@
         </TBODY>
         <TFOOT>
 	<TR>
-		<TD colspan="5" align="right">
+		<td class="lms-ui-align-right" colspan="5">
 			<A href="?m=hostadd">{trans("Add host")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>

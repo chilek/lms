@@ -1,13 +1,13 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<P class="hdf"><B>{$layout.pagetitle}</B>
 			{if $source}<BR><span class="sdr"><B>{trans("Source:")} {$source}</B></span>{/if}
 			</P>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -16,31 +16,31 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-date HEAD">
 			{trans("Date")}
 		</TD>
-		<TD WIDTH="100" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-import-amount HEAD">
 			{trans("Value")}
 		</TD>
-		<TD WIDTH="400" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-import-customer HEAD">
 			{trans("Customer")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
 	{section name=importlist loop=$importlist}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center">
 			{$importlist[importlist].time|date_format:"d.m.Y"}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{$importlist[importlist].value|money_format}
 		</TD>
 		<TD>
@@ -56,10 +56,10 @@
 	</tr>
 	{/section}
 	<TR>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT" COLSPAN="2">
+		<td class="lms-ui-align-right HEADGREY" colspan="2">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY">
 			<B>{$total|money_format}</B>
 		</TD>
 		<TD CLASS="HEADGREY"></TD>

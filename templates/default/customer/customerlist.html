@@ -12,13 +12,13 @@
 				display: flex;
 				flex-direction: column;
 			}
-			thead td.text-right {
+			thead :is(td, th.lms-ui-column-header).text-right {
 				text-align: left;
 			}
-			thead td:last-child {
+			thead :is(td, th.lms-ui-column-header):last-child {
 				text-align: right;
 			}
-			thead td:first-child > img {
+			thead :is(td, th.lms-ui-column-header):first-child > img {
 				display: none;
 			}
 
@@ -78,7 +78,7 @@
 	<THEAD>
         {block name="customerlist-list-header"}
 	<TR {tip text="Click on column name to change sorting order"}>
-		<td scope="col" class="nobr">
+		<th scope="col" class="lms-ui-column-header nobr">
 			{icon name="customer"}
 			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=customername{if $filter.direction == "asc" && $filter.order == "customername"},desc{/if}">
 				{trans("First/last or Company name")}
@@ -96,23 +96,23 @@
 				{trans("Address")}
 			</A>
 			{if $filter.order == "address"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
-		</td>
-		<td scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
 			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=extid{if $filter.direction == "asc" && $filter.order == "extid"},desc{/if}"><span class="bold">{trans("External ID")}</span></A> {if $filter.order == "extid"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			/
 			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=id{if $filter.direction == "asc" && $filter.order == "id"},desc{/if}"><span class="bold">{trans("ID")}</span></A> {if $filter.order == "id"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			<BR>
 			{trans("Services")}
-		</td>
-		<td scope="col" class="text-right">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right">
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
 			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=balance{if $filter.direction == "asc" && $filter.order == "balance"},desc{/if}">{trans("Balance")}</A>&nbsp;{if $filter.order == "balance"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<a href="?m={$layout.module}{if !empty($filter.state)}&s[]={implode('&s[]=', $filter.state)|escape}{/if}&o=tariff{if $filter.direction == "asc" && $filter.order == "tariff"},desc{/if}">{trans("Subscription")}</A>&nbsp;{if $filter.order == "tariff"}<IMG src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		{/if}
-		</td>
-		<td scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
                         {t a=$pagination->getTotal()}Total: $a{/t}
-		</td>
+		</th>
 	</TR>
         {/block}
         {block name="customerlist-list-filters"}

@@ -6,16 +6,16 @@
 	{$colspan = $colspan + 1}
 	{$colspan2 = $colspan2 + 1}
 {/if}
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="800" ALIGN="LEFT">
+		<td class="lms-ui-align-left lms-ui-invoice-report-title">
 			<P class="hdf"><B>{$layout.pagetitle}</B>
 			{if $layout.division}<BR><span class="sdr"><B>{implode(', ', $layout.division)}</B></span>{/if}
 			{if $layout.group}<BR><span class="sdr"><B>{$layout.group}</B></span>{/if}
 			{if $layout.servicetypes}<BR><span class="sdr"><strong>{$layout.servicetypes}</strong></span>{/if}
 			</P>
 		</TD>
-		<TD WIDTH="200" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-invoice-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -24,42 +24,42 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="25" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-invoice-identifier HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="100" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-invoice-reference HEAD">
 			{if in_array(DOC_DNOTE, $doctypes)}{trans("Debit Note No.")}{else}{trans("Invoice No.")}{/if}<BR>
 			{trans("Draw-up date")}
 		</TD>
-		<TD WIDTH="100" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-invoice-reference HEAD">
 			{trans("Sale date")}<BR>
 			{trans("Deadline")}
 		</TD>
-		<TD WIDTH="520" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-invoice-contractor HEAD">
 			{trans("Contractor")}
 		</TD>
 		{if $printextid}
-			<td width="25" class="HEAD" align="center">
+			<td class="lms-ui-align-center lms-ui-invoice-identifier HEAD">
 				{trans("Document external ID")}
 			</td>
 		{/if}
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{if in_array(DOC_DNOTE, $doctypes)}{trans("Value")}{else}{trans("Gross value")}{/if}
 		</TD>
 		{if !in_array(DOC_DNOTE, $doctypes)}
 		{foreach item=tax from=$taxes}
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Net value")} {$tax.label}
 		</TD>
 		{if $tax.value}
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Tax value")} {$tax.label}
 		</TD>
 		{/if}
 		{/foreach}
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Total Tax")}
 		</TD>
 		{/if}
@@ -68,14 +68,14 @@
 	{cycle values="grey,white" print=false}
 	{foreach $invoicelist as $invoice}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			<B>{$invoice.number}</B><BR>
 			{$invoice.cdate|date_format:"d.m.Y"}
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{if $invoice.sdate}{$invoice.sdate|date_format:"d.m.Y"}{else}{$invoice.cdate|date_format:"d.m.Y"}{/if}<BR>
 			{$invoice.pdate|date_format:"d.m.Y"}
 		</TD>
@@ -91,29 +91,29 @@
 			{/strip}
 		</TD>
 		{if $printextid}
-			<td width="25" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-invoice-identifier head">
 				{$invoice.extid}
 			</td>
 		{/if}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{($invoice.brutto * $invoice.currencyvalue)|string_format:"%01.2f"}
 			{if $invoice.currency != Localisation::getCurrentCurrency()}<br>({moneyf($invoice.brutto, $invoice.currency)}){/if}
 		</TD>
 		{if !in_array(DOC_DNOTE, $doctypes)}
 		{foreach item=tax from=$taxes}
 		{assign var=taxid value=$tax.id}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{($invoice.$taxid.val * $invoice.currencyvalue)|string_format:"%01.2f"}
 			{if $invoice.currency != Localisation::getCurrentCurrency()}<br>({moneyf($invoice.$taxid.val, $invoice.currency)}){/if}
 		</TD>
 		{if $tax.value}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{($invoice.$taxid.tax * $invoice.currencyvalue)|string_format:"%01.2f"}
 			{if $invoice.currency != Localisation::getCurrentCurrency()}<br>({moneyf($invoice.$taxid.tax, $invoice.currency)}){/if}
 		</TD>
 		{/if}
 		{/foreach}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{($invoice.tax * $invoice.currencyvalue)|string_format:"%01.2f"}
 			{if $invoice.currency != Localisation::getCurrentCurrency()}<br>({moneyf($invoice.tax, $invoice.currency)}){/if}
 		</TD>
@@ -128,92 +128,92 @@
 	{/foreach}
 	{/if}
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="{$colspan2}" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY" colspan="{$colspan2}">
 			<B>{trans("<!invoice>Invoices with receipt")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.brutto_receipt|string_format:"%01.2f"}</B>
 		</TD>
 		{foreach item=tax from=$taxes}
 			{assign var=taxid value=$tax.id}
-			<TD CLASS="HEADGREY" ALIGN="RIGHT">
+			<td class="lms-ui-align-right HEADGREY">
 				<B>{$listdata.$taxid.val_receipt|string_format:"%01.2f"}</B>
 			</TD>
 			{if $tax.value}
-				<TD CLASS="HEADGREY" ALIGN="RIGHT">
+				<td class="lms-ui-align-right HEADGREY">
 					<B>{$listdata.$taxid.tax_receipt|string_format:"%01.2f"}</B>
 				</TD>
 				{/if}
 			{/foreach}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.tax_receipt|string_format:"%01.2f"}</B>
 		</TD>
 	</TR>
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="{$colspan2}" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY" colspan="{$colspan2}">
 			<B>{trans("<!invoice>Correction notes with receipt")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.brutto_correction_note_receipt|string_format:"%01.2f"}</B>
 		</TD>
 		{foreach item=tax from=$taxes}
 			{assign var=taxid value=$tax.id}
-			<TD CLASS="HEADGREY" ALIGN="RIGHT">
+			<td class="lms-ui-align-right HEADGREY">
 				<B>{$listdata.$taxid.val_correction_note_receipt|string_format:"%01.2f"}</B>
 			</TD>
 			{if $tax.value}
-				<TD CLASS="HEADGREY" ALIGN="RIGHT">
+				<td class="lms-ui-align-right HEADGREY">
 					<B>{$listdata.$taxid.tax_correction_note_receipt|string_format:"%01.2f"}</B>
 				</TD>
 			{/if}
 		{/foreach}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.tax_correction_note_receipt|string_format:"%01.2f"}</B>
 		</TD>
 	</TR>
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="{$colspan2}" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY" colspan="{$colspan2}">
 			<B>{trans("<!invoice>Without receipt")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.brutto|string_format:"%01.2f"}</B>
 		</TD>
 		{if !in_array(DOC_DNOTE, $doctypes)}
 		{foreach item=tax from=$taxes}
 		{assign var=taxid value=$tax.id}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.$taxid.val|string_format:"%01.2f"}</B>
 		</TD>
 		{if $tax.value}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.$taxid.tax|string_format:"%01.2f"}</B>
 		</TD>
 		{/if}
 		{/foreach}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{$listdata.tax|string_format:"%01.2f"}</B>
 		</TD>
 		{/if}
 	</TR>
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="{$colspan2}" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY" colspan="{$colspan2}">
 			<B>{trans("Total")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{($listdata.brutto+$listdata.brutto_receipt)|string_format:"%01.2f"}</B>
 		</TD>
 		{foreach item=tax from=$taxes}
 			{assign var=taxid value=$tax.id}
-			<TD CLASS="HEADGREY" ALIGN="RIGHT">
+			<td class="lms-ui-align-right HEADGREY">
 				<B>{($listdata.$taxid.val+$listdata.$taxid.val_receipt)|string_format:"%01.2f"}</B>
 			</TD>
 			{if $tax.value}
-				<TD CLASS="HEADGREY" ALIGN="RIGHT">
+				<td class="lms-ui-align-right HEADGREY">
 					<B>{($listdata.$taxid.tax+$listdata.$taxid.tax_receipt)|string_format:"%01.2f"}</B>
 				</TD>
 			{/if}
 		{/foreach}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>{($listdata.tax+$listdata.tax_receipt)|string_format:"%01.2f"}</B>
 		</TD>
 	</TR>

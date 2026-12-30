@@ -8,12 +8,12 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/payment.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%"><B>{trans("Name:")}</B>
+		<td class="lms-ui-cell-fit"><b>{trans("Name:")}</b>
 		</TD>
-		<TD WIDTH="98%" COLSPAN="2" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-field-value" colspan="2">
 			<INPUT TYPE="text" NAME="payment[name]" VALUE="{$payment.name|escape}" {tip text="Enter standing payment name" trigger="name" bold=1}>
 			<B>&nbsp;({$payment.id|string_format:"%04d"})</B>
 		</TD>
@@ -21,34 +21,34 @@
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/creditor.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Creditor:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT TYPE="TEXT" SIZE="50" NAME="payment[creditor]" VALUE="{$payment.creditor}" {tip text="Enter creditor name" trigger="creditor"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/value.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%"><B>{trans("Value:")}</B>
+		<td class="lms-ui-cell-fit"><b>{trans("Value:")}</b>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT TYPE="text" NAME="payment[value]" VALUE="{$payment.value|string_format:"%01.2f"}" SIZE="8" {tip text="Enter value" trigger="value"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/calendar.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Accounting day:")}</B>
 		</TD>
-		<TD WIDTH="98%">								
+		<td class="lms-ui-field-value">
 			<SELECT SIZE="1" NAME="payment[period]" {tip text="Select accounting frequency"}>
 				{foreach from=$_PERIODS item=item key=key}{if $key>0}
 				<OPTION VALUE="{$key}"{if $payment.period == $key} SELECTED{/if}>{$item}</OPTION>
@@ -58,18 +58,18 @@
 		</TD>
 	</TR>	
 	<TR>	
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/info1.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Description:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<TEXTAREA NAME="payment[description]" COLS="50" ROWS="5" {tip text="Enter additional information (optional)"}>{$payment.description}</TEXTAREA>
 		</TD>
 	</TR>
 	<TR>
-	        <TD ALIGN="RIGHT" COLSPAN="3">
+	        <td class="lms-ui-align-right" colspan="3">
 			<A HREF="javascript:document.paymentedit.submit();" ACCESSKEY="S">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
 			<A HREF="?m=paymentlist">{trans("Cancel")} <IMG SRC="img/cancel.gif" ALT=""></A> 
 		</TD>

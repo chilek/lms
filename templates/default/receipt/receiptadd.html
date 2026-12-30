@@ -73,26 +73,26 @@
 	</colgroup>
     <THEAD>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2">
+		<td class="lms-ui-fill" colspan="2">
 			<B>{trans("Main Information:")}</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Cash Registry:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP id="cashregistries">
+		<td class="lms-ui-nowrap lms-ui-cell-main" id="cashregistries">
 			{include file="receipt/receiptcashregistries.html" regid=$receipt.regid}
 		</TD>
 	</TR>
 	{if !$receipt.type}
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Type:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="type" {tip text="Select cash receipt type"}>
 				<OPTION VALUE="in"{if $receipt.type=="in"} SELECTED{/if}>{trans("pay in")}</OPTION>
 				<OPTION VALUE="out"{if $receipt.type=="out"} SELECTED{/if}>{trans("pay out")}</OPTION>
@@ -102,10 +102,10 @@
 	{/if}
 	{if $receipt.numberplanid != ""}
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Receipt number:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{if $receipt.number}{$receipt.number}{/if}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS! (leave this field empty to obtain next number)" trigger="number"}{if ($rights & 256) != 256 } readonly{/if}>
 		{if $receipt.extnumber || $receipt.extended}
 			{trans("Additional number:")}
@@ -116,10 +116,10 @@
 	{/if}
 	{if $receipt.cdate}
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Settlement date:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<INPUT TYPE="TEXT" NAME="receipt[cdate]" class="lms-ui-date" VALUE="{$receipt.cdate|date_format:"Y/m/d"}" SIZE="10" {tip text="Enter date of settlement in YYYY/MM/DD format (empty field means current date) or click to select it from calendar" trigger="cdate"} {if ($rights & 256) != 256}readonly{/if}>
 			{if $receipt.cdatewarning}
 			<INPUT TYPE="HIDDEN" NAME="receipt[cdatewarning]" VALUE="1">
@@ -235,29 +235,29 @@
 		<INPUT type="hidden" name="customerid" value="{$receipt.customerid}">
 	{/if}
 	<TR>
-		<TD WIDTH="100%" ALIGN="right" COLSPAN="2">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A HREF="javascript:saveHeader();">{trans("Select")} <IMG SRC="img/save.gif" ALT=""></A>
 		</TD>
 	</TR>
     </TBODY>
 </TABLE>
 </form>
-{if $error.nocash}<h2 align="center"><span class="lms-ui-error">{$error.nocash}</span></h2>{/if}
+{if $error.nocash}<h2 class="lms-ui-align-center"><span class="lms-ui-error">{$error.nocash}</span></h2>{/if}
 {if $receipt.selected && $customer}
 <P>
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/customer.gif" ALT=""> <B>{trans("Customer:")}</B>
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{$customer.customername}</B>
 			&nbsp;&raquo;&nbsp; {if $customer.postoffice && $customer.postoffice != $customer.city && $customer.street}{$customer.city}, {/if}{$customer.address},
 				{$customer.zip} {if $customer.postoffice}{$customer.postoffice}{else}{$customer.city}{/if}
 			&nbsp;&raquo;&nbsp; {if $customer.balance < 0}<span class="red">{/if}{$customer.balance|money_format}{if $customer.balance < 0}</span>{/if}
 		</TD>
-		<TD WIDTH="98%" align="right">
+		<td class="lms-ui-align-right lms-ui-field-value">
 			{if $customer.groups}<span class="red bold">
 			({foreach from=$customer.groups item=item name=groups}{$item.name}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
 			</span>{/if}
@@ -270,7 +270,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/note.gif" ALT=""> <B>{trans("Notes:")}</B>
 		</TD>
 		<TD>
@@ -285,7 +285,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/docum.gif" ALT=""> <B>{trans("Documents:")}</B>
 		</TD>
 		<TD>
@@ -300,7 +300,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/node.gif" ALT=""> <B>{trans("Nodes:")}</B>
 		</TD>
 		<TD>
@@ -315,7 +315,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/nodegroup.gif" ALT=""> <B>{trans("Groups:")}</B>
 		</TD>
 		<TD>
@@ -391,14 +391,14 @@
                             </THEAD>
                             <TBODY>
 				<TR>
-					<TD width="100%">
+					<td class="lms-ui-fill">
 						<TABLE class="lmsbox-inner">
                                                     <THEAD>
 							<TR>
-								<TD width="1%">{trans("Date:")}</TD>
-								<TD width="97%">{trans("Invoice:")}</TD>
-								<TD width="1%" align="right">{trans("Value:")}</TD>
-								<TD width="1%">&nbsp;</TD>
+								<td class="lms-ui-cell-fit">{trans("Date:")}</td>
+								<td class="lms-ui-item-name">{trans("Invoice:")}</td>
+								<td class="lms-ui-align-right lms-ui-cell-fit">{trans("Value:")}</td>
+								<td class="lms-ui-cell-fit">&nbsp;</td>
 							</TR>
                                                     </THEAD>
                                                     <TBODY>
@@ -407,13 +407,13 @@
 							<TR class="highlight {cycle}"  >
 								<TD onclick="checkElement('mark{$item.id}')" class="nobr">{$item.cdate|date_format:"Y-m-d"}</TD>
 								<TD onclick="checkElement('mark{$item.id}')">{$item.number}</TD>
-								<TD align="right" onclick="checkElement('mark{$item.id}')" class="nobr">
+								<td onclick="checkElement('mark{$item.id}')" class="lms-ui-align-right nobr">
 									{moneyf($item.value * $item.currencyvalue)}
 									{if $item.currency != Localisation::getCurrentCurrency()}
 										<br>({moneyf($item.value, $item.currency)})
 									{/if}
 								</TD>
-								<TD align="right">
+								<td class="lms-ui-align-right">
 									<INPUT TYPE="checkbox" ID="mark{$item.id}" form="additemlist" NAME="marks[]" VALUE="{$item.id}" checked>
 								</TD>
 							</TR>
@@ -425,13 +425,13 @@
 							</tr>
 							{/foreach}
 							<TR>
-								<TD colspan="2" nowrap>
+								<td class="lms-ui-nowrap" colspan="2">
 									<label>
 										<input type="checkbox" form="additemlist" name="allbox" onchange="CheckAll('additemlist', this)" value="1"  checked>
 										{trans("Check All")}
 									</label>
 								</TD>
-							        <TD ALIGN="right" colspan="2" nowrap>
+							        <td class="lms-ui-nowrap lms-ui-align-right" colspan="2">
 									<A href="javascript:addItemList();">{trans("Add items")} <IMG src="img/save.gif" ALT=""></A>
 								</TD>
 							</TR>
@@ -445,32 +445,32 @@
         </TR>
 	{/if}
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("No.")}</B>
 		</TD>
-		<TD WIDTH="97%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-item-name">
 			{trans("Name of product, commodity or service")}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{trans("Value")}
 		</TD>
-		<TD WIDTH="1%" NOWRAP></TD>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"></td>
 	</TR>
     </THEAD>
     <TBODY>
 	{cycle values="light,lucid" print=false name="items"}
 	{foreach from=$contents item=item}
 	<TR class="highlight {cycle name="items"}"  >
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{counter}.</B>
 		</TD>
-		<TD WIDTH="93%">
+		<td class="lms-ui-item-description">
 			{$item.description}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{$item.value|string_format:"%01.2f"}<BR>
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A HREF="?m=receiptadd&action=deletepos&posuid={$item.posuid}"><IMG SRC="img/delete.gif" {tip text="Remove this item from list"}></A>
 		</TD>
 	</TR>
@@ -483,13 +483,13 @@
 	{/foreach}
 	{if $contents}
 	<TR>
-		<TD COLSPAN="2" WIDTH="98%" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-field-value" colspan="2">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{sum array=$contents column=value assign="total_value"}{$total_value|string_format:"%01.2f"}
 		</TD>
-		<TD WIDTH="1%"></TD>
+		<td class="lms-ui-cell-fit"></td>
 	</TR>
 	{/if}
     </TBODY>

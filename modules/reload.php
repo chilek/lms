@@ -45,7 +45,7 @@ switch ($_RELOAD_TYPE) {
             foreach ($hosts as $host) {
                 if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
                     echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
-                    echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
+                    echo '<table class="lms-ui-detail-grid superlight"><tr><td class="fall">';
                     foreach ($execlist as $execcmd) {
                         $execcmd = str_replace('%host', escapeshellarg($host['name']), $execcmd);
                         $execcmd_buffer = popen("$execcmd", "r");
@@ -98,7 +98,7 @@ switch ($_RELOAD_TYPE) {
                 foreach ($hosts as $host) {
                     if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
                         echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
-                        echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
+                        echo '<table class="lms-ui-detail-grid superlight"><tr><td class="fall">';
                         foreach ($sqlqueries as $query) {
                             $query = str_replace('%TIME%', '?NOW?', $query);
                             $query = str_replace('%host', $host['name'], $query);
@@ -133,6 +133,6 @@ switch ($_RELOAD_TYPE) {
         break;
 
     default:
-        echo '<P><B><FONT COLOR="RED">' . trans('Error: Unknown reload type: "$a"!', $_RELOAD_TYPE) . '</FONT></B></P>';
+        echo '<p><b><span style="color:red">' . trans('Error: Unknown reload type: "$a"!', $_RELOAD_TYPE) . '</span></b></p>';
         break;
 }

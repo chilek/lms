@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,46 +14,46 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-report-sequence head">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="30" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-report-id head">
 			{trans("ID")}
 		</TD>
-		<TD WIDTH="50" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-voip-credentials head">
 			{trans("Login<!voipaccounts>")}
 		</TD>
-		<TD WIDTH="50" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-voip-credentials head">
 			{trans("Password")}
 		</TD>
-		<TD WIDTH="50" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-voip-credentials head">
 			{trans("Phone")}
 		</TD>
-		<TD WIDTH="250" ALIGN="CENTER" CLASS="head">
+		<td class="lms-ui-align-center lms-ui-voip-owner head">
 			{trans("Owner")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
 	{section name=voipaccountlist loop=$voipaccountlist}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$voipaccountlist[voipaccountlist].id|string_format:"%04d"}
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			<B>{$voipaccountlist[voipaccountlist].login}</B>
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$voipaccountlist[voipaccountlist].passwd}
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$voipaccountlist[voipaccountlist].phone}
 		</TD>
-		<TD ALIGN="LEFT">
+		<td class="lms-ui-align-left">
 			{$voipaccountlist[voipaccountlist].owner}
 		</TD>
 	</TR>

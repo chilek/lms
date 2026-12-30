@@ -1,0 +1,71 @@
+/*
+ * LMS version 1.11-git
+ *
+ *  (C) Copyright 2001-2020 LMS Developers
+ *
+ *  Please, see the doc/AUTHORS for more information about authors!
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License Version 2 as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307,
+ *  USA.
+ *
+ *  $Id$
+ */
+
+
+:where(.lms-ui-picker-layout) { height: 100%; }
+.layout-cell-property(~".lms-ui-selection-table"; padding; @layout-selection-cell-padding);
+.layout-cell-property(~".lms-ui-summary-table"; padding; @layout-summary-cell-padding);
+.layout-report-table();
+:where(.lms-ui-column-header) {
+	font-weight: inherit;
+	text-align: inherit;
+}
+
+:where(.lms-ui-account-description) { width: 19%; }
+:where(.lms-ui-alias-id) { width: 19%; }
+:where(.lms-ui-alias-login) { width: 80%; }
+
+:where(.lms-ui-channel-label) { width: 30%; }
+:where(.lms-ui-channel-location) { width: 67%; }
+:where(.lms-ui-channel-name) { width: 92%; }
+:where(.lms-ui-domain-label) { width: 150px; }
+:where(.lms-ui-host-description) { width: 96%; }
+:where(.lms-ui-record-label) { width: 2%; }
+:where(.lms-ui-record-field) { width: 46%; }
+:where(.lms-ui-image-align-left) { float: left; }
+:where(.lms-ui-device-models) { border-spacing: 3px; }
+
+:where(.lms-ui-customer-name) { width: 97%; }
+:where(.lms-ui-setting-description) { width: 40%; }
+:where(.lms-ui-tariff-editor-heading) { width: 40%; }
+:where(.lms-ui-setting-value) { width: 58%; }
+:where(.lms-ui-tariff-customer) { width: 33%; }
+
+:where(.lms-ui-item-name) { width: 97%; }
+:where(.lms-ui-item-description) { width: 93%; }
+:where(.lms-ui-item-editor) { width: 94%; }
+:where(.lms-ui-receipt-customer) { width: 45%; }
+:where(.lms-ui-receipt-customer-heading) { width: 40%; }
+:where(.lms-ui-receipt-title) { width: 50%; }
+
+:where(.lms-ui-export-user) { width: 93%; }
+:where(.lms-ui-traffic-bar) {
+	border-width: 1px;
+	border-style: solid;
+}
+:where(.lms-ui-action-icon) {
+	margin-left: 2px;
+	margin-right: 2px;
+}
+:where(.lms-ui-rtstats-item) { width: var(--lms-ui-rtstats-item-width); }

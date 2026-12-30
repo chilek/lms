@@ -6,23 +6,23 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/settings.gif" alt=""> <B>{trans("Name:")}</B>
 		</TD>
-		<TD align="right" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{trans("Host:")}
 		</TD>
-		<TD align="right" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{trans("Priority:")}
 		</TD>
-		<TD align="right" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{trans("Module:")}<BR>
 			{trans("Crontab:")}
 		</TD>
-		<TD WIDTH="95%">
+		<td class="lms-ui-list-summary">
 			{trans("Description:")}
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A href="?m=daemoninstanceadd&amp;hostid={$hostid}">{trans("Add instance")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>
@@ -46,23 +46,23 @@
 	{cycle values="light,lucid" print=false}
 	{foreach from=$instancelist item=instance}
 	<TR class="highlight {cycle}{if $instance.disabled} blend{/if}" data-name="{$instance.name}">
-		<TD onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';" nowrap>
+		<td class="lms-ui-nowrap" onclick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			<IMG src="img/settings.gif" alt="">
 			<B>{$instance.name}</B>
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			{$instance.hostname}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			{$instance.priority}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right" onclick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			{$instance.module}<BR>{$instance.crontab}
 		</TD>
 		<TD onClick="return self.location.href='?m=daemoninstanceview&amp;id={$instance.id}';">
 			{$instance.description}
 		</TD>
-		<TD align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			<A HREF="?m=daemoninstanceview&amp;id={$instance.id}"><IMG SRC="img/view.gif" alt="{trans("Browse Configuration")}" title="{trans("Browse Configuration")}"></A>
 			<A HREF="?m=daemoninstanceedit&amp;id={$instance.id}&amp;statuschange=1"><IMG SRC="img/wait.gif" alt="{if $instance.disabled}{trans("Enable")}{else}{trans("Disable")}{/if}" title="{if $instance.disabled}{trans("Enable")}{else}{trans("Disable")}{/if}"></A>
 			<A HREF="?m=daemoninstanceadd&amp;id={$instance.id}"><IMG SRC="img/clone.gif" alt="{trans("Clone")}" title="{trans("Clone")}"></A>
@@ -80,7 +80,7 @@
     </TBODY>
     <TFOOT>
 	<TR>
-		<TD colspan="6" align="right">
+		<td class="lms-ui-align-right" colspan="6">
 			<A href="?m=daemoninstanceadd&amp;hostid={$hostid}">{trans("Add instance")} <IMG src="img/save.gif" alt=""></A>
 		</TD>
 	</TR>

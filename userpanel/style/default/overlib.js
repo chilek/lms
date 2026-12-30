@@ -713,28 +713,7 @@ function overlib351() {
 	} else {
 		// They want a popup box.
 
-		// Prepare popup background
-		if (o3_fgbackground != "" && o3_css == CSSOFF) {
-			o3_fgbackground = "BACKGROUND=\""+o3_fgbackground+"\"";
-		}
-		if (o3_bgbackground != "" && o3_css == CSSOFF) {
-			o3_bgbackground = "BACKGROUND=\""+o3_bgbackground+"\"";
-		}
-
-		// Prepare popup colors
-		if (o3_fgcolor != "" && o3_css == CSSOFF) {
-			o3_fgcolor = "BGCOLOR=\""+o3_fgcolor+"\"";
-		}
-		if (o3_bgcolor != "" && o3_css == CSSOFF) {
-			o3_bgcolor = "BGCOLOR=\""+o3_bgcolor+"\"";
-		}
-
-		// Prepare popup height
-		if (o3_height > 0 && o3_css == CSSOFF) {
-			o3_height = "HEIGHT=" + o3_height;
-		} else {
-			o3_height = "";
-		}
+		if (!(o3_height > 0 && o3_css == CSSOFF)) o3_height = "";
 
 		// Decide which kinda box.
 		if (o3_cap == "") {
@@ -797,11 +776,57 @@ function overlib351() {
 // LAYER GENERATION FUNCTIONS
 ////////////////////////////////////////////////////////////////////////////////////
 
+function olLegacyFontSize(size) {
+	var match = /^\s*([+-]?)([0-9]+)/.exec(size);
+	if (!match) return '';
+	var value = parseInt(match[2], 10);
+	if (match[1]) value = 3 + (match[1] == '-' ? -value : value);
+	return ['x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', 'xxx-large'][Math.max(1, Math.min(7, value)) - 1];
+}
+
+
+function olLayoutAttrs(width, height, padding, className, style, color, background) {
+	var classes = className ? [className] : [];
+	var styles = [];
+	function dimension(value, property, ignoreZero) {
+		var match = /^\s*([0-9]+(?:\.[0-9]+)?)(%)?/.exec(value);
+		if (!match || (ignoreZero && Number(match[1]) === 0)) return;
+		classes.push('lms-ui-tooltip-' + property);
+		styles.push('--lms-ui-tooltip-' + property + ': ' + match[1] + (match[2] || 'px') + ';');
+	}
+	function escapeAttribute(value) {
+		return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+	}
+
+	dimension(width, 'width', true);
+	dimension(height, 'height', false);
+	if (padding !== null && padding !== undefined) {
+		classes.push('lms-ui-tooltip-table');
+		var match = /^\s*([0-9]+)/.exec(padding);
+		if (match) {
+			classes.push('lms-ui-tooltip-cellpadding');
+			styles.push('--lms-ui-tooltip-cellpadding: ' + match[1] + 'px;');
+		}
+	}
+	if (color) {
+		classes.push('lms-ui-tooltip-bgcolor');
+		styles.push('--lms-ui-tooltip-bgcolor: ' + color + ';');
+	}
+	if (background) {
+		classes.push('lms-ui-tooltip-background');
+		styles.push('--lms-ui-tooltip-background: url(' + JSON.stringify(background) + ');');
+	}
+	if (style) styles.push(style);
+
+	return (classes.length ? ' class="' + escapeAttribute(classes.join(' ')) + '"' : '')
+		+ (styles.length ? ' style="' + escapeAttribute(styles.join(' ')) + '"' : '');
+}
+
 // Makes simple table without caption
 function ol_content_simple(text) {
-	if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 class=\""+o3_bgclass+"\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 class=\""+o3_fgclass+"\"><TR><TD VALIGN=TOP><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 style=\"background-color: "+o3_bgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 style=\"color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD VALIGN=TOP><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 "+o3_bgcolor+" "+o3_height+"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 "+o3_fgcolor+" "+o3_fgbackground+" "+o3_height+"><TR><TD VALIGN=TOP><FONT FACE=\""+o3_textfont+"\" COLOR=\""+o3_textcolor+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
+	if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, o3_bgclass)+"><tr><td><table"+olLayoutAttrs("100%", null, 2, o3_fgclass)+"><tr><td class=\"lms-ui-valign-top\"><span class=\""+o3_textfontclass+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, "", "background-color: "+o3_bgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td><table"+olLayoutAttrs("100%", null, 2, "", "color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, o3_border, "", "", o3_bgcolor)+"><tr><td><table"+olLayoutAttrs("100%", o3_height, 2, "", "", o3_fgcolor, o3_fgbackground)+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td></tr></table></td></tr></table>";
 
 	set_background("");
 	return txt;
@@ -819,14 +844,14 @@ function ol_content_caption(text, title, close) {
 	if (o3_capicon != "") o3_capicon = "<IMG SRC=\""+o3_capicon+"\"> ";
 
 	if (close != "") {
-		if (o3_css == CSSCLASS) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" class=\""+o3_closefontclass+"\">"+close+"</A></TD>";
-		if (o3_css == CSSSTYLE) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" style=\"color: "+o3_closecolor+"; font-family: "+o3_closefont+"; font-size: "+o3_closesize+o3_closesizeunit+"; text-decoration: "+o3_closedecoration+"; font-weight: "+o3_closeweight+"; font-style:"+o3_closestyle+";\">"+close+"</A></TD>";
-		if (o3_css == CSSOFF) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\"><FONT COLOR=\""+o3_closecolor+"\" FACE=\""+o3_closefont+"\" SIZE=\""+o3_closesize+"\">"+close+"</FONT></A></TD>";
+		if (o3_css == CSSCLASS) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" class=\""+o3_closefontclass+"\">"+close+"</a></td>";
+		if (o3_css == CSSSTYLE) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" style=\"color: "+o3_closecolor+"; font-family: "+o3_closefont+"; font-size: "+o3_closesize+o3_closesizeunit+"; text-decoration: "+o3_closedecoration+"; font-weight: "+o3_closeweight+"; font-style:"+o3_closestyle+";\">"+close+"</a></td>";
+		if (o3_css == CSSOFF) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\"><span style=\"font-family: "+o3_closefont+"; color: "+o3_closecolor+"; font-size: "+olLegacyFontSize(o3_closesize)+";\">"+close+"</span></a></td>";
 	}
 
-	if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 class=\""+o3_bgclass+"\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><FONT class=\""+o3_captionfontclass+"\">"+o3_capicon+title+"</FONT></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 class=\""+o3_fgclass+"\"><TR><TD VALIGN=TOP><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 style=\"background-color: "+o3_bgcolor+"; background-image: url("+o3_bgbackground+"); height: "+o3_height+o3_heightunit+";\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><FONT style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+o3_captionsize+o3_captionsizeunit+"; font-weight: "+o3_captionweight+"; font-style: "+o3_captionstyle+"; text-decoration: " + o3_captiondecoration + ";\">"+o3_capicon+title+"</FONT></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 style=\"color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD VALIGN=TOP><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 "+o3_bgcolor+" "+o3_bgbackground+" "+o3_height+"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><B><FONT COLOR=\""+o3_capcolor+"\" FACE=\""+o3_captionfont+"\" SIZE=\""+o3_captionsize+"\">"+o3_capicon+title+"</FONT></B></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 "+o3_fgcolor+" "+o3_fgbackground+" "+o3_height+"><TR><TD VALIGN=TOP><FONT COLOR=\""+o3_textcolor+"\" FACE=\""+o3_textfont+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
+	if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, o3_bgclass)+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><span class=\""+o3_captionfontclass+"\">"+o3_capicon+title+"</span></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", null, 2, o3_fgclass)+"><tr><td class=\"lms-ui-valign-top\"><span class=\""+o3_textfontclass+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, "", "background-color: "+o3_bgcolor+"; background-image: url("+o3_bgbackground+"); height: "+o3_height+o3_heightunit+";")+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><span style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+o3_captionsize+o3_captionsizeunit+"; font-weight: "+o3_captionweight+"; font-style: "+o3_captionstyle+"; text-decoration: " + o3_captiondecoration + ";\">"+o3_capicon+title+"</span></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", null, 2, "", "color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, o3_border, "", "", o3_bgcolor, o3_bgbackground)+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><b><span style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+olLegacyFontSize(o3_captionsize)+";\">"+o3_capicon+title+"</span></b></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", o3_height, 2, "", "", o3_fgcolor, o3_fgbackground)+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td></tr></table></td></tr></table>";
 
 	set_background("");
 	return txt;
@@ -843,9 +868,9 @@ function ol_content_background(text, picture, hasfullhtml) {
 		hU = (o3_heightunit == '%' ? '%' : '');
 		wU = (o3_widthunit == '%' ? '%' : '');
 
-		if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+"></TD></TR><TR><TD WIDTH="+o3_padxl+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+"><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+"></TD></TR></TABLE>";
-		if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+wU+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+hU+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+pU+"></TD></TR><TR><TD WIDTH="+o3_padxl+pU+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+pU+"><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+";\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+pU+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+pU+"></TD></TR></TABLE>";
-		if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+"></TD></TR><TR><TD WIDTH="+o3_padxl+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+"><FONT FACE=\""+o3_textfont+"\" COLOR=\""+o3_textcolor+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+"></TD></TR></TABLE>";
+		if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, o3_height, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl)+"></td><td"+olLayoutAttrs(o3_width-o3_padxl-o3_padxr, null, null, "lms-ui-valign-top")+"><span class=\""+o3_textfontclass+"\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb)+"></td></tr></table>";
+		if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width+wU, o3_height+hU, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt+pU)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl+pU)+"></td><td"+olLayoutAttrs((o3_width-o3_padxl-o3_padxr)+pU, null, null, "lms-ui-valign-top")+"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+";\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr+pU)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb+pU)+"></td></tr></table>";
+		if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl)+"></td><td"+olLayoutAttrs(o3_width-o3_padxl-o3_padxr, null, null, "lms-ui-valign-top")+"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb)+"></td></tr></table>";
 	}
 	set_background(picture);
 	return txt;

@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,28 +14,28 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-date HEAD">
 			{trans("Date")}
 		</TD>
-		<TD WIDTH="150" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-income-amount HEAD">
 			{trans("Value")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
 	{section name=incomelist loop=$incomelist}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center">
 			{$incomelist[incomelist].date|date_format:"d.m.Y"}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{moneyf($incomelist[incomelist].value)}
 		</TD>
 	</TR>
@@ -47,11 +47,11 @@
 	</tr>
 	{/section}
 	<TR>
-		<TD CLASS="HEADGREY" ALIGN="CENTER"></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP>
+		<td class="lms-ui-align-center HEADGREY"></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY">
 			<B>{sum column=value array=$incomelist assign="total_value"}{moneyf($total_value)}</B>
 		</TD>
 	</TR>

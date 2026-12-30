@@ -1,14 +1,14 @@
 {include file="header.html"}
 <!--// $Id$ //-->
 <h1>{$layout.pagetitle}</h1>
-<TABLE width="100%">
+<table class="lms-ui-fill">
     <TR class="dark">
-        <TD width="100%" class="fall">
+        <td class="lms-ui-fill fall">
             <strong>{trans("Module Configuration:")}</strong>
         </TD>
     </TR>
     <TR class="light">
-        <TD width="100%" class="fall">
+        <td class="lms-ui-fill fall">
             {if $tree}
             {include file=$treefile tree=$tree treefile=$treefile}
             {else}

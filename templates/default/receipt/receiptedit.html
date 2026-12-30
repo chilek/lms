@@ -42,17 +42,17 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2">
+		<td class="lms-ui-fill" colspan="2">
 			<B>{trans("Main Information:")}</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Cash Registry:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="receipt[regid]" {tip text="Select cash registry" trigger="regid"}>
 				{foreach from=$cashreglist item=c}
 				<OPTION VALUE="{$c.id}"{if $c.id == $receipt.regid} SELECTED{/if}>{$c.name|truncate:40:"&hellip;":true} ({$c.id|string_format:"%04d"})</OPTION>
@@ -61,10 +61,10 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Receipt number:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<INPUT TYPE="TEXT" NAME="receipt[number]" VALUE="{$receipt.number}" SIZE="10" {tip text="Enter receipt number. WARNING! Changing this number can be DANGEROUS!" trigger="number"}>
 			{if $receipt.extnumber || $receipt.extended}
 			        {trans("Additional number:")}
@@ -74,7 +74,7 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Settlement date:")}</B>
 		</TD>
 		<TD style="width: 99%;" class="nobr">
@@ -93,10 +93,10 @@
 		</td>
 	</tr>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Target:")}</B>
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 		    <TABLE>
 			<TR>
 				<TD style="width: 1%;" class="nobr">
@@ -118,18 +118,18 @@
 				</TD>
 			</TR>
 			<TR>
-			    <TD width="1%" nowrap>
+			    <td class="lms-ui-nowrap lms-ui-cell-fit">
 				<INPUT TYPE="radio" NAME="receipt[o_type]" VALUE="advance" id="radio_advance" {if $receipt.o_type=="advance"} checked{/if}> <label for="radio_advance">{trans("advance")}:</label>
 			    </TD>
-			    <TD width="99%">
+			    <td class="lms-ui-cell-main">
 				<INPUT TYPE="text" NAME="receipt[adv_name]" VALUE="{$receipt.adv_name}" SIZE="70" {tip text="Enter recipient" trigger="adv_name"} onclick="document.getElementById('radio_advance').checked=true">
 			    </TD>
 			</TR>
 			<TR>
-			    <TD width="1%" nowrap>
+			    <td class="lms-ui-nowrap lms-ui-cell-fit">
 				<INPUT TYPE="radio" NAME="receipt[o_type]" VALUE="other" id="radio_other" {if $receipt.o_type=="other"} checked{/if}> <label for="radio_other">{trans("other")}:</label>
 			    </TD>
-			    <TD width="99%">
+			    <td class="lms-ui-cell-main">
 				<INPUT TYPE="text" NAME="receipt[other_name]" VALUE="{$receipt.other_name}" SIZE="70" {if $receipt.type=="out"}{tip text="Enter recipient" trigger="other_name"}{else}{tip text="Enter payer" trigger="other_name"}{/if} onclick="document.getElementById('radio_other').checked=true">
 			    </TD>
 			</TR>
@@ -137,28 +137,28 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" ALIGN="right" COLSPAN="2">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A HREF="javascript: saveheader();">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
 		</TD>
 	</TR>
     </TBODY>
 </TABLE>
 </form>
-{if $error.nocash}<h2 align="center"><span class="lms-ui-error">{$error.nocash}</span></h2>{/if}
+{if $error.nocash}<h2 class="lms-ui-align-center"><span class="lms-ui-error">{$error.nocash}</span></h2>{/if}
 {if $receipt.selected && $customer}
 <P>
 <TABLE class="lmsbox">
     <THEAD>
         <TR>
-	        <TD WIDTH="1%" nowrap>
+	        <td class="lms-ui-nowrap lms-ui-cell-fit">
 		        <IMG SRC="img/customer.gif" ALT=""> <B>{trans("Customer:")}</B>
 		</TD>
-		<TD WIDTH="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 		        <B>{$customer.customername}</B>
 		        &nbsp;&raquo;&nbsp; {$customer.address} &nbsp; {$customer.zip} {$customer.city}
 		        &nbsp;&raquo;&nbsp; {if $customer.balance < 0}<span class="red">{/if}{$customer.balance|money_format}{if $customer.balance < 0}</span>{/if}
                 </TD>
-		<TD WIDTH="98%" align="right">
+		<td class="lms-ui-align-right lms-ui-field-value">
                         {if $customer.groups}<span class="red bold">
 			({foreach from=$customer.groups item=item name=groups}{$item.name}{if $smarty.foreach.groups.iteration < count($customer.groups)}, {/if}{/foreach})
 			</span>{/if}
@@ -171,7 +171,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/note.gif" ALT=""> <B>{trans("Notes:")}</B>
 		</TD>
 		<TD>
@@ -186,7 +186,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/docum.gif" ALT=""> <B>{trans("Documents:")}</B>
 		</TD>
 		<TD>
@@ -201,7 +201,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/node.gif" ALT=""> <B>{trans("Nodes:")}</B>
 		</TD>
 		<TD>
@@ -216,7 +216,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG SRC="img/nodegroup.gif" ALT=""> <B>{trans("Groups:")}</B>
 		</TD>
 		<TD>
@@ -232,32 +232,32 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("No.")}</B>
 		</TD>
-		<TD WIDTH="97%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-item-name">
 			{trans("Name of product, commodity or service")}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{trans("Value")}
 		</TD>
-		<TD WIDTH="1%" NOWRAP></TD>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"></td>
 	</TR>
     </THEAD>
     <TBODY>
 	{cycle values="light,lucid" print=false name="items"}
 	{foreach from=$contents item=item}
 	<TR class="highlight {cycle name="items"}"  >
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{counter}.</B>
 		</TD>
-		<TD WIDTH="93%">
+		<td class="lms-ui-item-description">
 			{$item.description}
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{$item.value|string_format:"%01.2f"}<BR>
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<A HREF="?m=receiptedit&action=deletepos&posuid={$item.posuid}"><IMG SRC="img/delete.gif" {tip text="Remove this item from list"}></A>
 		</TD>
 	</TR>
@@ -270,13 +270,13 @@
 	{/foreach}
 	{if $contents}
 	<TR>
-		<TD COLSPAN="2" WIDTH="98%" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-field-value" colspan="2">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD WIDTH="1%" NOWRAP ALIGN="RIGHT">
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			{sum array=$contents column=value assign="total_value"}{$total_value|string_format:"%01.2f"}
 		</TD>
-		<TD WIDTH="1%"></TD>
+		<td class="lms-ui-cell-fit"></td>
 	</TR>
 	{/if}
     </TBODY>
@@ -284,10 +284,10 @@
 	<FORM METHOD="POST" {*ACTION="?m=receiptedit&action=additem"*} NAME="additem">
 	<INPUT type="submit" class="hiddenbtn">
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{counter}.</B>
 		</TD>
-		<TD WIDTH="94%">
+		<td class="lms-ui-item-editor">
 			<INPUT TYPE="text" NAME="description" SIZE="80" {tip text="Enter item description"}>
 		</TD>
 		<TD>
@@ -298,7 +298,7 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD COLSPAN="4" CLASS="{if $covenantlist}flr{else}fbottomu{/if}" ALIGN="RIGHT">
+		<td colspan="4" class="lms-ui-align-right {if $covenantlist}flr{else}fbottomu{/if}">
 			<label>
 				<INPUT type="checkbox" name="which[{$smarty.const.DOC_ENTITY_ORIGINAL}]"
 						value="{$smarty.const.DOC_ENTITY_ORIGINAL}"

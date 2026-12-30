@@ -13,17 +13,17 @@
 <H1>{$layout.pagetitle}</H1>
 {if $bars}
 {if ($download || $upload) && function_exists('imagecreate')}
-<P align="center">
+<p class="lms-ui-align-center">
 	<IMG src="?m=trafficgraph&amp;bar={$bar}{if $customer}&customer={$customer}{/if}{if $net}&net={$net}{/if}{if $datefrom}&from={$datefrom}{/if}{if $dateto}&to={$dateto}{/if}" alt="{trans("Network Statistics")}">
 </P>
 {/if}
-<TABLE WIDTH="100%" ALIGN="center" CELLPADDING="3">
+<table class="lms-ui-form-table lms-ui-table-align-center lms-ui-fill">
 	<TR>
-		<TD style="vertical-align:top" WIDTH="50%">
+		<td class="lms-ui-split-pane" style="vertical-align:top">
 			<TABLE class="lmsbox">
                             <THEAD>
 				<TR>
-					<TD align="center" COLSPAN="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<P><B>{trans("Download")}</B></P>
 					</TD>
 				</TR>
@@ -31,11 +31,18 @@
                             <TBODY>
 				{section name=download loop=$download.name}
 				<TR>
-					<TD WIDTH="1%" NOWRAP>
+					<td class="lms-ui-nowrap lms-ui-cell-fit">
 						<B><A HREF="?m=nodeinfo&id={$download.nodeid[download]}">{if $showips}{$download.ipaddr[download]}{else}{$download.name[download]|truncate:25:"&hellip;":true}{/if}</A></B>
 					</TD>
-					<TD CLASS="fright hand" WIDTH="99%" NOWRAP>
-						<IMG SRC="img/redpx.gif" HEIGHT="12" WIDTH="{$download.bar[download]}" BORDER="1" ALT="" {tip a=$download.nodeid[download] b=$bar c=$datefrom d=$dateto sticky=1 popup='?m=trafficgraph&nodeid=$a&amp;bar=$b&from=$c&to=$d'}>
+					<td class="lms-ui-nowrap lms-ui-cell-main fright hand">
+						<img class="lms-ui-traffic-bar" src="img/redpx.gif" height="12" width="{$download.bar[download]}" alt="" {tip
+							a=$download.nodeid[download]
+							b=$bar
+							c=$datefrom
+							d=$dateto
+							sticky=1
+							popup='?m=trafficgraph&nodeid=$a&amp;bar=$b&from=$c&to=$d'
+						}>
 						{$download.data[download]|string_format:"%.2f"}&nbsp;{$download.unit[download]} ({$download.avg[download]|string_format:"%d"}&nbsp;kbit/s)
 					</TD>
 				</TR>
@@ -43,18 +50,18 @@
                             </TBODY>
                             <TFOOT>
 				<TR>
-					<TD ALIGN="center" COLSPAN="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<P><B>{trans("Total:")} {$download.sum.data|string_format:"%.2f "}{$download.sum.unit} ({$download.avgsum|string_format:"%d"}&nbsp;kbit/s)</B></P>
 					</TD>
 				</TR>
                             </TFOOT>
 			</TABLE>
 		</TD>
-		<TD style="vertical-align:top" WIDTH="50%">
+		<td class="lms-ui-split-pane" style="vertical-align:top">
 			<TABLE class="lmsbox">
                             <THEAD>
 				<TR>
-					<TD align="center" COLSPAN="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<P><B>{trans("Upload")}</B></P>
 					</TD>
 				</TR>
@@ -62,11 +69,18 @@
                             <TBODY>
 				{section name=upload loop=$upload.name}
 				<TR>
-					<TD WIDTH="1%" NOWRAP>
+					<td class="lms-ui-nowrap lms-ui-cell-fit">
 						<B><A HREF="?m=nodeinfo&id={$upload.nodeid[upload]}">{if $showips}{$upload.ipaddr[upload]}{else}{$upload.name[upload]|truncate:25:"&hellip;":true}{/if}</A></B>
 					</TD>
-					<TD CLASS="fright hand" WIDTH="99%" NOWRAP>
-						<IMG SRC="img/bluepx.gif" HEIGHT="12" WIDTH="{$upload.bar[upload]}" BORDER="1" ALT="" {tip a=$upload.nodeid[upload] b=$bar c=$datefrom d=$dateto sticky=1 popup='?m=trafficgraph&nodeid=$a&amp;bar=$b&from=$c&to=$d'}>
+					<td class="lms-ui-nowrap lms-ui-cell-main fright hand">
+						<img class="lms-ui-traffic-bar" src="img/bluepx.gif" height="12" width="{$upload.bar[upload]}" alt="" {tip
+							a=$upload.nodeid[upload]
+							b=$bar
+							c=$datefrom
+							d=$dateto
+							sticky=1
+							popup='?m=trafficgraph&nodeid=$a&amp;bar=$b&from=$c&to=$d'
+						}>
 						{$upload.data[upload]|string_format:"%.2f"}&nbsp;{$upload.unit[upload]} ({$upload.avg[upload]|string_format:"%d"}&nbsp;kbit/s)
 					</TD>
 				</TR>
@@ -74,7 +88,7 @@
                             </TBODY>
                             <TFOOT>
 				<TR>
-					<TD ALIGN="center" COLSPAN="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<P><B>{trans("Total:")} {$upload.sum.data|string_format:"%.2f "}{$upload.sum.unit} ({$upload.avgsum|string_format:"%d"}&nbsp;kbit/s)</B></P>
 					</TD>
 				</TR>
@@ -83,7 +97,7 @@
 		</TD>
 	</TR>
 	{if $smarty.section.download.index_next}
-	<TR><TD WIDTH="100%" COLSPAN="2" ALIGN="center">{t a=$smarty.section.download.index_next}Rows: $a{/t}</TD></TR>
+	<tr><td class="lms-ui-align-center lms-ui-fill" colspan="2">{t a=$smarty.section.download.index_next}Rows: $a{/t}</td></tr>
 	{/if}
 </TABLE>
 {else}

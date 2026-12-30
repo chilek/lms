@@ -1065,7 +1065,7 @@ function init_attachment_lists(selector) {
 		return false;
 	});
 
-	$(selector + ' .container-file-del').click(function() {
+	$(selector + ' .container-file-del').on('click', function() {
 		var filename = escapeHtml($(this).attr('data-filename')).replace(/\$/g, '&#36;');
 		var message = $(this.form).find('.container-file-del').length === 1 ?
 			$t("Delete the last file '$a' and its container?", filename)
@@ -1077,7 +1077,7 @@ function init_attachment_lists(selector) {
 		return false;
 	});
 
-	$(selector + ' .container-add-button').click(function() {
+	$(selector + ' .container-add-button').on('click', function() {
 		var addbutton = $(this);
 		addbutton.closest('.lms-ui-tab-buttons').prop('disabled', true);
 		var formdata = new FormData(this.form);

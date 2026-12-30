@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%">
+<table class="lms-ui-fill">
 	<TR>
-		<TD WIDTH="99%" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-cell-main">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="1%" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -13,40 +13,40 @@
 		</TD>
 	</TR>
 </TABLE>
-<TABLE WIDTH="640" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-ticket-report">
 	<TR>
-		<TD CLASS="HEAD" ALIGN="CENTER" WIDTH="1%">
+		<td class="lms-ui-align-center lms-ui-cell-fit HEAD">
 			<B>{trans("No.")}</B>
 		</TD>
-		<TD CLASS="HEAD" ALIGN="CENTER" WIDTH="1%">
+		<td class="lms-ui-align-center lms-ui-cell-fit HEAD">
 			<B>{trans("Ticket No.")}</B>
 		</TD>
-		<TD CLASS="HEAD" ALIGN="CENTER" WIDTH="1%">
+		<td class="lms-ui-align-center lms-ui-cell-fit HEAD">
 			{trans("Request date")}
 		</TD>
-		<TD CLASS="HEAD" ALIGN="CENTER" WIDTH="96%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-ticket-print-subject HEAD">
 			{trans("Subject")}
 		</TD>
-		<TD CLASS="HEAD" ALIGN="CENTER" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-cell-fit HEAD">
 			{trans("Customer")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
 	{foreach $list as $ticket}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			<B>{$ticket.id|string_format:"%08d"}</B>
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$ticket.createtime|date_format:"Y-m-d"}
 		</TD>
 		<TD>
 			{$ticket.subject|escape}
 		</TD>
-		<TD NOWRAP>
+		<td class="lms-ui-nowrap">
 			{if $ticket.customerid && !empty($ticket.customername)}
 			{$ticket.customername|trunescape:50} ({$ticket.customerid|string_format:"%04d"})
 			{if $ticket.city}<BR>{$ticket.city|escape}{if $ticket.address}, {$ticket.address|escape}{/if}{/if}

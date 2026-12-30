@@ -6,33 +6,33 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR {tip text="Click on column name to change sorting order"}>
-		<TD WIDTH="92%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-channel-name">
 			<IMG SRC="img/channel.gif" ALT=""> <A href="?m=ewxchlist&o=name{if $listdata.direction == "asc" && $listdata.order == "name"},desc{/if}"><B>{trans("Name:")}</B></A> {if $listdata.order == "name"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=id{if $listdata.direction == "asc" && $listdata.order == "id"},desc{/if}">{trans("ID:")}</A> {if $listdata.order == "id"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=cid{if $listdata.direction == "asc" && $listdata.order == "cid"},desc{/if}">STMID:</A> {if $listdata.order == "cid"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=downceil{if $listdata.direction == "asc" && $listdata.order == "downceil"},desc{/if}">{trans("Downceil:")}</A> {if $listdata.order == "downceil"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<A href="?m=ewxchlist&o=upceil{if $listdata.direction == "asc" && $listdata.order == "upceil"},desc{/if}">{trans("Upceil:")}</A> {if $listdata.order == "upceil"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=downceil_n{if $listdata.direction == "asc" && $listdata.order == "downceil_n"},desc{/if}">{trans("Night Downceil:")}</A> {if $listdata.order == "downceil_n"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<A href="?m=ewxchlist&o=upceil_n{if $listdata.direction == "asc" && $listdata.order == "upceil_n"},desc{/if}">{trans("Night Upceil:")}</A> {if $listdata.order == "upceil_n"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=halfduplex{if $listdata.direction == "asc" && $listdata.order == "halfduplex"},desc{/if}">{trans("Half duplex")}:</A> {if $listdata.order == "halfduplex"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=devcnt{if $listdata.direction == "asc" && $listdata.order == "devcnt"},desc{/if}">{trans("Devices:")}</A> {if $listdata.order == "devcnt"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<A href="?m=ewxchlist&o=nodecnt{if $listdata.direction == "asc" && $listdata.order == "nodecnt"},desc{/if}">{trans("Nodes:")}</A> {if $listdata.order == "nodecnt"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD WIDTH="1%" class="text-right nobr">
+		<td class="lms-ui-cell-fit text-right nobr">
 			<B>{t a=$listdata.total}Total: $a{/t}</B>
 		</TD>
 	</TR>
@@ -51,31 +51,31 @@
 		<TD onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			<IMG SRC="img/channel.gif" ALT="">&nbsp;{if $channels[channels].id}<B>{$channels[channels].name}</B>{else}[{$channels[channels].name}]{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{if $channels[channels].id}({$channels[channels].id|string_format:"%04d"}){else}-{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{if $channels[channels].cid}[{$channels[channels].cid|string_format:"%04d"}]{else}-{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{$channels[channels].downceil}<BR>
 			{$channels[channels].upceil}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{if $channels[channels].downceil_n}{$channels[channels].downceil_n}{else}-{/if}<BR>
 			{if $channels[channels].upceil_n}{$channels[channels].upceil_n}{else}-{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 		    {if $channels[channels].halfduplex}{trans("yes")}{else}{trans("no")}{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{$channels[channels].devcnt|default:0}
 			{if $channels[channels].devcnt}
 				<img src="img/netdev.gif" alt="" class="lms-ui-hint-rollover"
 					data-url="?m=ewxdevlist&id={$channels[channels].id}">
 			{/if}
 		</TD>
-		<TD align="right" onClick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
+		<td class="lms-ui-align-right" onclick="return self.location.href='?m=ewxchinfo&id={$channels[channels].id}'">
 			{$channels[channels].nodecnt|default:0}
 			{if $channels[channels].nodecnt}
 				<img src="img/node.gif" alt="" class="lms-ui-hint-rollover"
@@ -107,7 +107,7 @@
 	</TR>
         {/if}
 	<TR>
-		<TD COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right" colspan="2">
 			<IMG SRC="img/info2.gif" ALT="">&nbsp;<B>{t a=$listdata.total}Total: $a{/t}</B>
 		</TD>
 		<TD COLSPAN="7">

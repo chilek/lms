@@ -4,7 +4,7 @@
 <!--// $Id$ //-->
 <H1>{$layout.pagetitle}</H1>
 {if $emptydb}
-    <TABLE WIDTH="100%"><TR><TD WIDTH="100%" ALIGN="Center">
+    <table class="lms-ui-fill"><tr><td class="lms-ui-align-center lms-ui-fill">
 	<BR><BR><span class="lms-ui-alert">{trans("No such devices in database.")}</span>
     </TD></TR></TABLE>
 {elseif $type=='openlayers'}
@@ -31,7 +31,7 @@
 
 </script>
 {elseif $gd}
-<P ALIGN="CENTER">
+<p class="lms-ui-align-center">
 <IMG SRC="?m=netdevmap&amp;graph=true&amp;start={$start}{if $mini}&mini=1{/if}" ALT="" USEMAP="#devices">
 <MAP NAME="devices">
 {section name=devicemap loop=$devicemap}
@@ -43,12 +43,12 @@
 </MAP>
 </P>
 {else}
-    <TABLE WIDTH="100%"><TR><TD WIDTH="100%" ALIGN="Center">
+    <table class="lms-ui-fill"><tr><td class="lms-ui-align-center lms-ui-fill">
 	<BR><BR><span class="lms-ui-alert">{trans("Your PHP does not support GD library required for map generation!")}</span>
     </TD></TR></TABLE>
 {/if}
 {if !$emptydb && $type != 'openlayers'}
-<P ALIGN="CENTER">
+<p class="lms-ui-align-center">
 <FORM METHOD="GET" ACTION="?m=netdevmap" NAME="x">
 	<INPUT type="submit" class="hiddenbtn">
 	{trans("Start map from:")}

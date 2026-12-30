@@ -8,31 +8,31 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<img src="img/host.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Name:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<INPUT type="text" size="40" name="hostedit[name]" value="{$hostedit.name}" {tip text="Enter host name" trigger="name" bold=1}>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<img src="img/info.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Description:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<TEXTAREA rows="5" cols="50" name="hostedit[description]" {tip text="Enter additional information (optional)" trigger="value"}>{$hostedit.description}</TEXTAREA>
 		</TD>
 	</TR>
 	<TR>
-		<TD align="right" colspan="3">
+		<td class="lms-ui-align-right" colspan="3">
 			<A href="javascript:document.hostedit.submit();" accesskey="s">{trans("Submit")} <img src="img/save.gif" alt=""></A>
 			<A href="?m=hostlist">{trans("Cancel")} <img src="img/cancel.gif" alt=""></A><BR>
 		</TD>

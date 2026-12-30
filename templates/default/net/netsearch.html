@@ -15,43 +15,43 @@
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/network.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Network name:")}</B>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="networkname" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[network_name]" VALUE="" {tip text="Enter network name or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/ip.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Network address:")}</B>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="networkaddress" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[network_address]" VALUE="" {tip text="Enter IP address or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/dhcp.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("DHCP range:")}</B>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT TYPE="TEXT" NAME="search[dhcp]" VALUE="" {tip text="DHCP range:"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/cmp.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Network size:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT TYPE="TEXT" NAME="search[size]" VALUE="" {tip text="Network address count"}>
 			<select size="1" name="search[size_compare_char]" {tip text="Compare method" trigger="hostid"}>
 				<option value="=">{trans("equal to")}</option>
@@ -64,115 +64,115 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/mac.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Interface:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netinterface" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[interface]" VALUE="" {tip text="Enter network interface (optional)"}>
 			<INPUT TYPE="text" SIZE="5" NAME="search[vlanid]" MAXLENGTH="4" {tip text="Enter vlan ID (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/gateway.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Gateway:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netgateway" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[gateway]" VALUE="" {tip text="Enter gateway address (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/dns.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("DNS Server:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netdns" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[dns]" VALUE="" {tip text="Enter address or name of DNS server (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/wins.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("WINS:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netwins" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[wins]" VALUE="" {tip text="Enter WINS address (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/node.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Domain:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netdomain" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[domain]" VALUE="" {tip text="Enter network domain (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/host.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Host:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 		<INPUT ID="nethost" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[host]" VALUE="" {tip text="Enter host name (optional)"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/desc.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Description:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="netdesc" CLASS="autosuggest-{ConfigHelper::getConfig('phpui.default_autosuggest_placement')}" TYPE="TEXT" NAME="search[description]" VALUE="" {tip text="Enter additional information"}>
 		</TD>
 	</TR>
 	
 	<TR CLASS="space_row">
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/info.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Additional settings:")}</B>
 		</TD>
-		<TD WIDTH="98%"></TD>
+		<td class="lms-ui-field-value"></td>
 	</TR>
 	<TR>
-		<TD WIDTH="1%"></TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-cell-fit"></td>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Qualification operator:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT CLASS="radio light" TYPE="radio" ID="operator0" value="AND" name="search[operatorType]"{if $k!='OR'} CHECKED{/if}><label for="operator0">{trans("and")}</label>
 			<INPUT CLASS="radio light" TYPE="radio" ID="operator1" value="OR" name="search[operatorType]"{if $k=='OR'} CHECKED{/if}><label for="operator1">{trans("or")}</label>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%"></TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-cell-fit"></td>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<LABEL for="allowlike"><B>{trans("Partial matches")}</B></LABEL>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			<INPUT ID="allowlike" TYPE="checkbox" NAME="search[compareType]" VALUE="LIKE" CHECKED>
 		</TD>
 	</TR>
 	
 	<TR>
-		<TD WIDTH="100%" COLSPAN="3" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="3">
 			<A HREF="javascript:document.search.submit();" ACCESSKEY="s">{trans("Search")} <IMG SRC="img/search.gif" alt=""></A>
 			<A HREF="?m=netlist">{trans("Cancel")} <IMG SRC="img/cancel.gif" alt=""></A>
 		</TD>

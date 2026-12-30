@@ -25,7 +25,7 @@
 
 <!--// $Id$ //-->
 <div{if !$invoice.last} style="page-break-after: always"{/if}>
-	<table width="100%" cellspacing="3">
+	<table class="lms-ui-document-sections lms-ui-fill">
 		<colgroup>
 			{if empty($ksefurl)}
 				<col style="width: 1%;">
@@ -37,7 +37,7 @@
 			<col style="width: 1%;">
 		</colgroup>
 		<tr>
-			<td class="hdf{if !empty($ksefurl)} ksef-invoice{/if}" valign="top" nowrap>
+			<td class="lms-ui-valign-top lms-ui-nowrap hdf{if !empty($ksefurl)} ksef-invoice{/if}">
 				{number number=$invoice.number template=$invoice.template time=$invoice.cdate customerid=$invoice.customerid assign=number}
 				{if $invoice.invoice && $invoice.doctype == $smarty.const.DOC_CNOTE}
 					{number number=$invoice.invoice.number template=$invoice.invoice.template time=$invoice.invoice.cdate customerid=$invoice.invoice.customerid assign=number_ref}
@@ -87,7 +87,7 @@
 					{/if}
 				</td>
 			{/if}
-			<td nowrap align="right" valign="top" class="sdr">
+			<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-right sdr">
 				{trans("Draw-up date:")}
 				<br>
 				{if !ConfigHelper::checkConfig('invoices.hide_sale_date')}
@@ -110,7 +110,7 @@
 					{trans("Payment type:")}
 				{/if}
 			</td>
-			<td nowrap align="left" valign="top" class="sdr">
+			<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-left sdr">
 				{$invoice.cdate|date_format:"Y-m-d"}
 				{if $invoice.division_cplace != ""}
 					, {$invoice.division_cplace}
@@ -146,15 +146,15 @@
 			</td>
 		</tr>
 		<tr>
-			<td colspan="{if empty($ksefurl)}3{else}4{/if}" align="center">
+			<td class="lms-ui-align-center" colspan="{if empty($ksefurl)}3{else}4{/if}">
 				&nbsp;
 			</td>
 		</tr>
 	</table>
 
-	<table width="100%" cellspacing="3">
+	<table class="lms-ui-document-sections lms-ui-fill">
 		<tr>
-			<td width="66%" valign="top">
+			<td class="lms-ui-valign-top lms-ui-invoice-seller">
 				<div class="address-header">{trans("Seller:")}</div>
 				{if !ConfigHelper::checkConfig('invoices.show_only_alternative_accounts')
 					|| empty($invoice.bankaccounts)}
@@ -263,7 +263,7 @@
 					{/if}
 				{/if}
 			</td>
-			<td width="34%" valign="top" class="sdr">
+			<td class="lms-ui-valign-top lms-ui-invoice-recipient sdr">
 				{if ConfigHelper::checkConfig('invoices.post_address', true)}
 					<br>
 					<br>
@@ -289,7 +289,7 @@
 			</td>
 		</tr>
 		<tr>
-			<td width="100%" colspan="2">
+			<td class="lms-ui-fill" colspan="2">
 				&nbsp;
 				<br>
 				&nbsp;
@@ -297,54 +297,54 @@
 		</tr>
 	</table>
 
-	<table width="100%" cellpadding="3">
+	<table class="lms-ui-form-grid">
 		<tr class="fall">
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("No.")}</strong>
 			</td>
-			<td width="{-$cols + 101}%" class="head" align="center">
+			<td style="width: {-$cols + 101}%;" class="lms-ui-align-center head">
 				<strong>{trans("Name of Product, Commodity or Service")}</strong>
 			</td>
 			{if !$hide_prodid}
-				<td width="1%" class="head" align="center">
+				<td class="lms-ui-align-center lms-ui-cell-fit head">
 					<strong>{trans("<!invoice>Product ID")}</strong>
 				</td>
 			{/if}
 			{if $show_tax_category}
-				<td width="1%" class="head" align="center">
+				<td class="lms-ui-align-center lms-ui-cell-fit head">
 					<strong>{trans("Tax Category")}</strong>
 				</td>
 			{/if}
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Unit")}</strong>
 			</td>
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Amount")}</strong>
 			</td>
 			{if !$hide_discount && ($invoice.pdiscount != 0 || $invoice.vdiscount != 0)}
-				<td width="1%" class="head" align="center">
+				<td class="lms-ui-align-center lms-ui-cell-fit head">
 					<strong>{trans("Discount")}</strong>
 				</td>
 			{/if}
 			{if $invoice.netflag}
-				<td width="1%" class="head" align="center">
+				<td class="lms-ui-align-center lms-ui-cell-fit head">
 					<strong>{trans("Unitary Net Value")}</strong>
 				</td>
 			{else}
-				<td width="1%" class="head" align="center">
+				<td class="lms-ui-align-center lms-ui-cell-fit head">
 					<strong>{trans("Unitary gross value")}</strong>
 				</td>
 			{/if}
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Net Value")}</strong>
 			</td>
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Tax Rate")}</strong>
 			</td>
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Tax Value")}</strong>
 			</td>
-			<td width="1%" class="head" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit head">
 				<strong>{trans("Gross Value")}</strong>
 			</td>
 		</tr>
@@ -358,10 +358,10 @@
 			{counter start=0 print=false}
 			{foreach from=$invoice.invoice.content item=item}
 				<tr class="{cycle}">
-					<td class="flr" align="right">
+					<td class="lms-ui-align-right flr">
 						{counter}.
 					</td>
-					<td width="{-$cols + 101}%" class="flr">
+					<td style="width: {-$cols + 101}%;" class="flr">
 						{$item.description}
 					</td>
 					{if !$hide_prodid}
@@ -370,20 +370,20 @@
 						</td>
 					{/if}
 					{if $show_tax_category}
-						<td class="flr" align="center">
+						<td class="lms-ui-align-center flr">
 							{if !empty($item.taxcategory)}
 								{sprintf('%02d', $item.taxcategory)}
 							{/if}
 						</td>
 					{/if}
-					<td class="flr" align="center">
+					<td class="lms-ui-align-center flr">
 						{$item.content}
 					</td>
-					<td class="flr" align="center">
+					<td class="lms-ui-align-center flr">
 						{floatval($item.count)}
 					</td>
 					{if !$hide_discount && ($invoice.pdiscount != 0 || $invoice.vdiscount != 0)}
-						<td class="flr" align="right" nowrap>
+						<td class="lms-ui-nowrap lms-ui-align-right flr">
 							{if $item.pdiscount != 0}
 								{Localisation::formatNumber($item.pdiscount)} %
 							{else}
@@ -392,68 +392,68 @@
 						</td>
 					{/if}
 					{if $invoice.netflag}
-						<td class="flr" align="right" nowrap>
+						<td class="lms-ui-nowrap lms-ui-align-right flr">
 							{Localisation::smartFormatNumber($item.basevalue)}
 						</td>
 					{else}
-						<td class="flr" align="right" nowrap>
+						<td class="lms-ui-nowrap lms-ui-align-right flr">
 							{Localisation::smartFormatNumber($item.value)}
 						</td>
 					{/if}
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{Localisation::formatNumber($item.totalbase)}
 					</td>
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{$item.taxlabel}
 					</td>
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{Localisation::formatNumber($item.totaltax)}
 					</td>
-					<td width="1%" class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit flr">
 						{Localisation::formatNumber($item.total)}
 					</td>
 				</tr>
 			{/foreach}
 			<tr>
-				<td colspan="{$cols - 4}" align="right" class="ftop" style="text-align: right">
-					<p align="right"><strong>{trans("Total:")}</strong></p>
+				<td colspan="{$cols - 4}" class="lms-ui-align-right ftop" style="text-align: right">
+					<p class="lms-ui-align-right"><strong>{trans("Total:")}</strong></p>
 				</td>
-				<td align="right" class="fall" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($invoice.invoice.totalbase)}
 				</td>
-				<td class="fall" align="right">
+				<td class="lms-ui-align-right fall">
 					<strong>x</strong>
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($invoice.invoice.totaltax)}
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($invoice.invoice.total)}
 				</td>
 				</tr>
 				<tr>
-				<td colspan="{$cols - 4}" align="right">
+				<td class="lms-ui-align-right" colspan="{$cols - 4}">
 					&nbsp;
 				</td>
-				<td colspan="4" align="center">
+				<td class="lms-ui-align-center" colspan="4">
 					<strong>{trans("in it:")}</strong>
 				</td>
 			</tr>
 			{foreach from=$invoice.invoice.taxest item=item}
 				<tr>
-					<td colspan="{$cols - 4}" align="right">
+					<td class="lms-ui-align-right" colspan="{$cols - 4}">
 						&nbsp;
 					</td>
-					<td align="right" class="fall" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right fall">
 						{Localisation::formatNumber($item.base)}
 					</td>
-					<td class="fall" align="right">
+					<td class="lms-ui-align-right fall">
 						{$item.taxlabel}
 					</td>
-					<td class="fall" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right fall">
 						{Localisation::formatNumber($item.tax)}
 					</td>
-					<td class="fall" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right fall">
 						{Localisation::formatNumber($item.total)}
 					</td>
 				</tr>
@@ -468,10 +468,10 @@
 		{counter start=0 print=false}
 		{foreach from=$invoice.content item=item}
 			<tr class="{cycle name=cycle2}">
-				<td class="flr" align="right">
+				<td class="lms-ui-align-right flr">
 					{counter}.
 				</td>
-				<td width="{-$cols + 101}%" class="flr">
+				<td style="width: {-$cols + 101}%;" class="flr">
 					{$item.description}
 				</td>
 				{if !$hide_prodid}
@@ -480,86 +480,86 @@
 					</td>
 				{/if}
 				{if $show_tax_category}
-					<td class="flr" align="center">
+					<td class="lms-ui-align-center flr">
 						{if !empty($item.taxcategory)}
 							{sprintf('%02d', $item.taxcategory)}
 						{/if}
 					</td>
 				{/if}
-				<td class="flr" align="center">
+				<td class="lms-ui-align-center flr">
 					{$item.content}
 				</td>
-				<td class="flr" align="center">
+				<td class="lms-ui-align-center flr">
 					{floatval($item.count)}
 				</td>
 				{if !$hide_discount && ($invoice.pdiscount != 0 || $invoice.vdiscount != 0)}
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{if $item.pdiscount != 0}{Localisation::formatNumber($item.pdiscount)} %{else}{Localisation::smartFormatNumber($item.vdiscount)}{/if}
 					</td>
 				{/if}
 				{if $invoice.netflag}
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{Localisation::smartFormatNumber($item.basevalue)}
 					</td>
 				{else}
-					<td class="flr" align="right" nowrap>
+					<td class="lms-ui-nowrap lms-ui-align-right flr">
 						{Localisation::smartFormatNumber($item.value)}
 					</td>
 				{/if}
-				<td class="flr" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right flr">
 					{Localisation::formatNumber($item.totalbase)}
 				</td>
-				<td class="flr" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right flr">
 					{$item.taxlabel}
 				</td>
-				<td class="flr" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right flr">
 					{Localisation::formatNumber($item.totaltax)}
 				</td>
-				<td class="flr" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right flr">
 					{Localisation::formatNumber($item.total)}
 				</td>
 			</tr>
 		{/foreach}
 		<tr>
-			<td colspan="{$cols - 4}" align="right" class="ftop" style="text-align: right">
-				<p align="right"><strong>{trans("Total:")}</strong></p>
+			<td colspan="{$cols - 4}" class="lms-ui-align-right ftop" style="text-align: right">
+				<p class="lms-ui-align-right"><strong>{trans("Total:")}</strong></p>
 			</td>
-			<td align="right" class="fall" nowrap>
+			<td class="lms-ui-nowrap lms-ui-align-right fall">
 				{Localisation::formatNumber($invoice.totalbase)}
 			</td>
-			<td class="fall" align="right">
+			<td class="lms-ui-align-right fall">
 				<strong>x</strong>
 			</td>
-			<td class="fall" align="right" nowrap>
+			<td class="lms-ui-nowrap lms-ui-align-right fall">
 				{Localisation::formatNumber($invoice.totaltax)}
 			</td>
-			<td class="fall" align="right" nowrap>
+			<td class="lms-ui-nowrap lms-ui-align-right fall">
 				{Localisation::formatNumber($invoice.total)}
 			</td>
 		</tr>
 		<tr>
-			<td colspan="{$cols - 4}" align="right">
+			<td class="lms-ui-align-right" colspan="{$cols - 4}">
 				&nbsp;
 			</td>
-			<td colspan="4" align="center">
+			<td class="lms-ui-align-center" colspan="4">
 				<strong>{trans("in it:")}</strong>
 			</td>
 		</tr>
 		{foreach from=$invoice.taxest item=item}
 			<tr>
-				<td colspan="{$cols - 4}" align="right">
+				<td class="lms-ui-align-right" colspan="{$cols - 4}">
 					&nbsp;
 				</td>
-				<td align="right" class="fall" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($item.base)}
 				</td>
-				<td class="fall" align="right">
+				<td class="lms-ui-align-right fall">
 					{$item.taxlabel}
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($item.tax)}
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{Localisation::formatNumber($item.total)}
 				</td>
 			</tr>
@@ -572,19 +572,19 @@
 				<td colspan="{$cols}"></td>
 				</tr>
 				<tr>
-				<td colspan="{$cols - 4}" align="right">
+				<td class="lms-ui-align-right" colspan="{$cols - 4}">
 					<strong>{trans("Difference value:")}</strong>
 				</td>
-				<td align="right" class="fall" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{if $totalbase > 0}+{/if}{Localisation::formatNumber($totalbase)}
 				</td>
-				<td class="fall" align="right">
+				<td class="lms-ui-align-right fall">
 					<strong>x</strong>
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{if $totaltax > 0}+{/if}{Localisation::formatNumber($totaltax)}
 				</td>
-				<td class="fall" align="right" nowrap>
+				<td class="lms-ui-nowrap lms-ui-align-right fall">
 					{if $total > 0}+{/if}{Localisation::formatNumber($total)}
 				</td>
 			</tr>
@@ -598,9 +598,9 @@
 		{/if}
 	</table>
 
-	<table width="100%" cellpadding="3">
+	<table class="lms-ui-form-grid">
 		<tr>
-			<td width="50%" align="left" class="hdf">
+			<td class="lms-ui-align-left lms-ui-split-pane hdf">
 				{if $invoice.rebate}
 					{if $use_alert_color && !$show_balance_summary}<span style="color: red; font-weight: bold;">{/if}
 					{if $invoice.invoice && $invoice.doctype == $smarty.const.DOC_CNOTE}
@@ -635,7 +635,7 @@
 					{if $use_alert_color && !$show_balance_summary}</span>{/if}
 				{/if}
 			</td>
-			<td width="50%" align="right" rowspan="2">
+			<td class="lms-ui-align-right lms-ui-split-pane" rowspan="2">
 				{if !ConfigHelper::checkConfig('invoices.hide_expositor')}
 					{t a=$invoice.expositor}Expositor: <b>$a</b>{/t}
 				{/if}
@@ -643,7 +643,7 @@
 		</tr>
 		{if !ConfigHelper::checkConfig('invoices.hide_in_words')}
 			<tr>
-				<td width="50%" align="left" class="SDR">
+				<td class="lms-ui-align-left lms-ui-split-pane SDR">
 					{trans("In words:")}
 					{if ConfigHelper::checkConfig('phpui.to_words_short_version')}
 						{$invoice.value|string_format:"%d"|to_words:0:"":1} {$invoice.valuep|string_format:"%02d"}/100
@@ -750,15 +750,15 @@
 		{/if}
 	</table>
 
-	<table width="100%" cellpadding="3">
+	<table class="lms-ui-form-grid">
 		<tr>
-			<td width="100%" align="center" colspan="2" class="hd1">
+			<td colspan="2" class="lms-ui-align-center lms-ui-fill hd1">
 				<strong>{trans("Thanks for using our services!")}</strong>
 			</td>
 		</tr>
 		{if $invoice.division_footer}
 			<tr>
-				<td width="100%" align="center" colspan="2">
+				<td class="lms-ui-align-center lms-ui-fill" colspan="2">
 					{$invoice.division_footer|replace:"\n":"<br>"}
 				</td>
 			</tr>
@@ -766,9 +766,9 @@
 	</table>
 
 	{if ConfigHelper::checkConfig('invoices.show_memo', true) && $invoice.memo}
-		<table width="100%" cellpadding="3">
+		<table class="lms-ui-form-grid">
 			<tr>
-				<td width="100%" colspan="2">
+				<td class="lms-ui-fill" colspan="2">
 					<strong>{trans("Memo:")}</strong><br>
 					<blockquote>
 						{$invoice.memo}
@@ -795,14 +795,14 @@
 	*}
 
 	{if $invoice.customerbalancelist.list}
-		<table cellpadding="5" cellspacing="0" width="100%">
+		<table class="lms-ui-joined-cells lms-ui-detail-grid">
 			<tr>
-				<td width="1%" class="fleftu">{trans("Date:")}</td>
-				<td width="1%" class="fbt" align="right">{trans("Value:")}</td>
-				<td width="1%" class="fbt" align="right">{trans("Tax:")}</td>
-				<td width="1%" class="fbt" align="center">&raquo;</td>
-				<td width="1%" class="fbt" align="right">{trans("After:")}</td>
-				<td width="93%" class="frightu">{trans("Description:")}</td>
+				<td class="lms-ui-cell-fit fleftu">{trans("Date:")}</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("Value:")}</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("Tax:")}</td>
+				<td class="lms-ui-align-center lms-ui-cell-fit fbt">&raquo;</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("After:")}</td>
+				<td class="lms-ui-item-description frightu">{trans("Description:")}</td>
 			</tr>
 			{if $invoice.customerbalancelistlimit >= $invoice.customerbalancelist.total}
 				{assign var="startloop" value="0"}
@@ -813,16 +813,16 @@
 			{* section name=balancelist loop=$invoice.customerbalancelist.list start=$invoice.customerbalancelistlimit step=-1 *}
 			{$item=$invoice.customerbalancelist.list[balancelist]}
 			<tr>
-				<td width="1%" class="nobr">{$item.date}</td>
-				<td width="1%" align="right" class="nobr">{if $item.value > 0}+{/if}{moneyf($item.value, $item.currency)}</td>
-				<td width="1%" align="right" class="nobr">{$item.tax}</td>
-				<td width="1%" align="center">&raquo;</td>
-				<td width="1%" align="right" class="nobr">
+				<td class="lms-ui-cell-fit nobr">{$item.date}</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit nobr">{if $item.value > 0}+{/if}{moneyf($item.value, $item.currency)}</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit nobr">{$item.tax}</td>
+				<td class="lms-ui-align-center lms-ui-cell-fit">&raquo;</td>
+				<td class="lms-ui-align-right lms-ui-cell-fit nobr">
 					{if $item.after < 0}<STRONG>{/if}
 						{moneyf($item.after)}
 					{if $item.after < 0}</STRONG>{/if}
 				</td>
-				<td width="93%">{$item.comment}</td>
+				<td class="lms-ui-item-description">{$item.comment}</td>
 				</tr>
 			{/section}
 		</table>

@@ -22,9 +22,9 @@
     <body class="lms-ui-popup">
         <form name="search" method="post" action="?m=choosenetdevice&netdevid={$netdevid}&p=main" target="main">
             <input type="submit" class="hiddenbtn">
-            <table cellpadding="5" width="100%">
+            <table class="lms-ui-detail-grid">
                 <tr>
-                    <td class="fall dark" align="center" nowrap>
+                    <td class="lms-ui-nowrap lms-ui-align-center fall dark">
                         <img src="img/netdev.gif" alt="">
                         <input type="text" name="searchnetdev" value="{$searchnetdev}" size="20" onkeyup="document.search.submit();">
                     </td>

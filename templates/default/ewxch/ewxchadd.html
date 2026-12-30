@@ -8,7 +8,7 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR COLSPAN="2">
-		<TD WIDTH="1%" NOWRAP><IMG SRC="img/channel.gif" ALT=""> <B>{trans("Channel name:")}</B></TD>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"><img src="img/channel.gif" alt=""> <b>{trans("Channel name:")}</b></td>
 		<TD>
 			<INPUT TYPE="TEXT" NAME="channel[name]" VALUE="{$channel.name}" SIZE="30" {tip text="Enter channel name" trigger="name"}>
 		</TD>
@@ -16,28 +16,28 @@
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP><IMG SRC="img/downrate.gif" ALT=""> <B>{trans("Downceil:")}</B></TD>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"><img src="img/downrate.gif" alt=""> <b>{trans("Downceil:")}</b></td>
 		<TD>
 			<INPUT TYPE="TEXT" SIZE="10" NAME="channel[downceil]" VALUE="{if $channel.downceil}{$channel.downceil}{/if}" {tip text="Enter maximal download value" trigger="downceil"}>
 			{trans("night:")} <INPUT TYPE="TEXT" SIZE="10" NAME="channel[downceil_n]" VALUE="{if $channel.downceil_n}{$channel.downceil_n}{/if}" {tip text="Enter maximal download value (optional)" trigger="downceil_n"}> kbit/s
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP><IMG SRC="img/uprate.gif" ALT=""> <B>{trans("Upceil:")}</B></TD>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"><img src="img/uprate.gif" alt=""> <b>{trans("Upceil:")}</b></td>
 		<TD>
 			<INPUT TYPE="TEXT" SIZE="10" NAME="channel[upceil]" VALUE="{if $channel.upceil}{$channel.upceil}{/if}" {tip text="Enter maximal upload value" trigger="upceil"}>
 			{trans("night:")} <INPUT TYPE="TEXT" SIZE="10" NAME="channel[upceil_n]" VALUE="{if $channel.upceil_n}{$channel.upceil_n}{/if}" {tip text="Enter maximal upload value (optional)" trigger="upceil_n"}> kbit/s
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP><IMG SRC="img/options.gif" ALT=""> <B>{trans("Options:")}</B></TD>
-		<TD NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit"><img src="img/options.gif" alt=""> <b>{trans("Options:")}</b></td>
+		<td class="lms-ui-nowrap">
 		    <label for="halfduplex">{trans("Half duplex")}:</label>
             <INPUT TYPE="checkbox" NAME="channel[halfduplex]" VALUE="1" id="halfduplex" {if $channel.halfduplex} checked{/if} {tip text="Select transmission mode"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD width="100%" COLSPAN="2" align="right">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A HREF="javascript:document.channel.submit();" accesskey="s">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
 			<A HREF="?m=ewxchlist">{trans("Cancel")} <IMG SRC="img/cancel.gif" ALT=""></A>
 		</TD>

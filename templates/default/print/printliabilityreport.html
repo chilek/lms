@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" ALIGN="LEFT">
+		<td class="lms-ui-align-left lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,26 +14,26 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="450" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-liability-customer HEAD">
 			{trans("Customer")}
 		</TD>
-		<TD WIDTH="35" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-liability-amount HEAD">
 			{trans("Gross value")}
 		</TD>
 		{foreach item=tax from=$taxes}
-		<TD WIDTH="35" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-liability-amount HEAD">
 			{trans("Net value")}
 		</TD>
-		<TD WIDTH="35" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-liability-amount HEAD">
 			{trans("Tax value")} {$tax.label}
 		</TD>
 		{/foreach}
-		<TD WIDTH="35" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-liability-amount HEAD">
 			{trans("Total Tax")}
 		</TD>
 	</TR>
@@ -42,7 +42,7 @@
 	{cycle values="white,grey" print=false}
 	{foreach $reportlist as $report}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
 		<TD>
@@ -50,7 +50,7 @@
 			{$report.address}
 			{if $report.ten}<BR>{$report.ten}{/if}
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{foreach $report.values as $currency => $values}
 				{if !$values@first}<br>{/if}
 				{moneyf($values.value, $currency)}
@@ -62,20 +62,20 @@
 		</TD>
 		{foreach item=tax from=$taxes}
 		{assign var=taxid value=$tax.id}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{foreach $report.values as $currency => $values}
 				{if !$values@first}<br>{/if}
 				{moneyf($values[$taxid].netto, $currency)}
 			{/foreach}
 		</TD>
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{foreach $report.values as $currency => $values}
 				{if !$values@first}<br>{/if}
 				{moneyf($values[$taxid].tax, $currency)}
 			{/foreach}
 		</TD>
 		{/foreach}
-		<TD ALIGN="RIGHT">
+		<td class="lms-ui-align-right">
 			{foreach $report.values as $currency => $values}
 				{if !$values@first}<br>{/if}
 				{moneyf($values.taxsum, $currency)}
@@ -94,10 +94,10 @@
 	</tr>
 	{/foreach}
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="2" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY" colspan="2">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>
 				{foreach $total_value as $currency => $value}
 					{if !$value@first}<br>{/if}
@@ -107,7 +107,7 @@
 		</TD>
 		{foreach item=tax from=$taxes}
 		{assign var=taxid value=$tax.id}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>
 				{foreach $total.netto as $currency => $total_netto}
 					{if !$total_netto@first}<br>{/if}
@@ -115,7 +115,7 @@
 				{/foreach}
 			</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>
 				{foreach $total.tax as $currency => $total_tax}
 					{if !$total_tax@first}<br>{/if}
@@ -124,7 +124,7 @@
 			</B>
 		</TD>
 		{/foreach}
-		<TD CLASS="HEADGREY" ALIGN="RIGHT">
+		<td class="lms-ui-align-right HEADGREY">
 			<B>
 				{foreach $total_tax as $currency => $tax}
 					{if !$tax@first}<br>{/if}

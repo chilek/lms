@@ -1,9 +1,9 @@
 <!--// $Id$ //-->
 <div style="width:600px; margin:auto; text-align:center;">
 {box title="Database errors occurred!"}
-<table width="100%" cellpadding="10"><tr>
-<td width="1%">{img src="warning.png" alt="Error!"}</td>
-<td width="99%">
+<table class="lms-ui-panel-body"><tr>
+<td class="lms-ui-cell-fit">{img src="warning.png" alt="Error!"}</td>
+<td class="lms-ui-cell-main">
 {foreach from=$layout.dberrors item=dberror}
     <strong>{trans("Query:")}</strong> {$dberror.query|escape}<br>
     <strong>{trans("Error:")}</strong> {$dberror.error|escape}<br>

@@ -5,18 +5,18 @@
 <TABLE class="lmsbox lms-ui-background-cycle">
     <THEAD>
 	<TR>
-		<TD width="46%" NOWRAP>{trans("Host:")}</TD>
-		<TD width="2%" NOWRAP align="right">{trans("TTL")}:</TD>
-		<TD width="2%" NOWRAP>{trans("Type")}:</TD>
-		<TD width="2%" NOWRAP>{trans("Priority:")}</TD>
-		<TD width="46%" NOWRAP>{trans("Content")}:</TD>
-		<TD width="2%" align="right" NOWRAP><B>{t a=$listdata.total}Total: $a{/t}</B>&nbsp;</TD>
+		<td class="lms-ui-nowrap lms-ui-record-field">{trans("Host:")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-record-label">{trans("TTL")}:</td>
+		<td class="lms-ui-nowrap lms-ui-record-label">{trans("Type")}:</td>
+		<td class="lms-ui-nowrap lms-ui-record-label">{trans("Priority:")}</td>
+		<td class="lms-ui-nowrap lms-ui-record-field">{trans("Content")}:</td>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-record-label"><b>{t a=$listdata.total}Total: $a{/t}</b>&nbsp;</td>
 	</TR>
 	<TR>
 		<TD colspan="6">
-			<TABLE cellpadding="0" cellspacing="0" width="100%">
+			<table class="lms-ui-layout-grid lms-ui-fill">
 			    <TR>
-                    		<TD width="1%" NOWRAP class="nobr">
+		<td class="lms-ui-cell-fit nobr">
 				<FORM method="GET" action="?m={$layout.module}" name="filter">
 				    <input type="hidden" name="m" value="{$layout.module}">
 				    {trans("Domain:")}
@@ -27,7 +27,7 @@
 				    </SELECT>
 				</FORM>
 			    </TD>
-			    <TD width="99%" align="right" nowrap>
+			    <td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-main">
                         	<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
             		    </TD>
 			</TR>
@@ -45,11 +45,11 @@
     <TBODY>
 	{section name=recordslist loop=$recordslist start=$start max=$pagelimit}
 	<TR class="highlight" data-name="{$recordslist[recordslist].name}">
-		<TD NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name}</TD>
-		<TD align="center">{$recordslist[recordslist].ttl}</TD>
-		<TD align="center" NOWRAP>{$recordslist[recordslist].type}</TD>
-		<TD align="center" NOWRAP>{$recordslist[recordslist].prio}</TD>
-		<TD align="left" NOWRAP onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content}</TD>
+		<td class="lms-ui-nowrap" onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].name}</td>
+		<td class="lms-ui-align-center">{$recordslist[recordslist].ttl}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center">{$recordslist[recordslist].type}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center">{$recordslist[recordslist].prio}</td>
+		<td class="lms-ui-nowrap lms-ui-align-left" onclick="return location.href='?m=recordedit&id={$recordslist[recordslist].id}'">{$recordslist[recordslist].content}</td>
 		<TD class="nobr text-right">
 			{if $showaddedit}
 			<A href="?m=recordedit&id={$recordslist[recordslist].id}"><IMG src="img/edit.gif" alt="{trans("Edit")}" title="{trans("Edit")}"></A>
@@ -76,8 +76,8 @@
 	</TR>
 	{/if}
 	<TR>
-        	<TD colspan="3" align="right" valign="top"></TD>
-		<TD colspan="3" align="right">
+	<td class="lms-ui-valign-top lms-ui-align-right" colspan="3"></td>
+		<td class="lms-ui-align-right" colspan="3">
 		{if $showaddedit}
 			<A href="?m=recordadd&d={$listdata.domain|escape}">{trans("New Record")} <IMG src="img/save.gif" alt=""></A>
 		{/if}

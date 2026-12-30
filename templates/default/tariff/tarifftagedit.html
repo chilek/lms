@@ -7,8 +7,8 @@
             <input type="submit" class="hiddenbtn">
             <thead>
                 <tr>
-                    <td width="1%" nowrap><b>{trans("Name:")}</b></td>
-                    <td width="99%">
+                    <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("Name:")}</b></td>
+                    <td class="lms-ui-cell-main">
                         <input type="text" value="{$tarifftag.name}" name="tarifftag[name]" size="40" required {tip trigger="name" bold=1}>
                         <b>&nbsp;({$tarifftag.id|string_format:"%04d"})</b>
                     </td>
@@ -16,14 +16,14 @@
             </thead>
             <tbody>
                 <tr>
-                    <td width="1%"><b>{trans("Description:")}</b></td>
-                    <td width="99%">
+                    <td class="lms-ui-cell-fit"><b>{trans("Description:")}</b></td>
+                    <td class="lms-ui-cell-main">
                         <textarea rows="5" cols="50" name="tarifftag[description]" {tip text="Enter additional information (optional)"}>{$tarifftag.description}</textarea>
                     </td>
                 </tr>
         </form>
         <tr>
-            <td width="100%" colspan="2" align="right">
+            <td class="lms-ui-align-right lms-ui-fill" colspan="2">
                 {if count($tarifftags) > 1 && $tarifftag.count}
                     <form name="tmove" method="get" action="">
                         <input type="hidden" name="is_sure" value="1">

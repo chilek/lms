@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,12 +14,12 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" ALIGN="CENTER" CLASS="HEAD">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{if $type == '$linktechnologies'}
 				{trans("<!uke-income>Link technology")}
 			{elseif $type == 'tariffs'}
@@ -28,37 +28,37 @@
 				{trans("<!uke-income>Service type")}
 			{/if}
 		</TD>
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Business services")}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Business income")}
 		</TD>
 		{/if}
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Private services")}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Private income")}
 		</TD>
 		{/if}
 		{if !empty($budgetaryunits)}
-			<td width="30" class="HEAD nobr" align="CENTER">
+			<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 				{trans("<!uke-income>Budgetary unit services")}
 			</td>
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-				<td width="30" class="HEAD nobr" align="CENTER">
+				<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 					{trans("<!uke-income>Budgetary unit income")}
 				</td>
 			{/if}
 		{/if}
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Total services")}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-uke-metric HEAD nobr">
 			{trans("<!uke-income>Total income")}
 		</TD>
 		{/if}
@@ -66,10 +66,10 @@
 	{cycle values="white,grey" print=false}
 	{foreach $income as $row}
 	<TR class="{cycle advance=false}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{if $row.type}
 				{if $type == 'linktechnologies'}
 					{$linktechnologies[$row.type]}
@@ -82,7 +82,7 @@
 				{trans("(undefined)")}
 			{/if}
 		</TD>
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{if empty($budgetaryunits)}
 				{$row.businesscount + $row.budgetaryunitcount}
 			{else}
@@ -90,7 +90,7 @@
 			{/if}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{if empty($budgetaryunits)}
 				{moneyf($row.businessincome + $row.budgetaryunitincome)}
 			{else}
@@ -98,49 +98,49 @@
 			{/if}
 		</TD>
 		{/if}
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$row.privatecount}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{moneyf($row.privateincome)}
 		</TD>
 		{/if}
 		{if !empty($budgetaryunits)}
-			<td align="center">
+			<td class="lms-ui-align-center">
 				{$row.budgetaryunitcount}
 			</td>
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-				<td align="center">
+				<td class="lms-ui-align-center">
 					{moneyf($row.budgetaryunitincome)}
 				</td>
 			{/if}
 		{/if}
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{$row.totalcount}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{moneyf($row.totalincome)}
 		</TD>
 		{/if}
 	</TR>
 	{if isset($bandwidth_variation) && isset($bandwidth_variation[$row.type])}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			&nbsp;
 		</TD>
-		<TD ALIGN="CENTER" colspan="{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}7{else}5{/if}">
-			<table width="100%" border="1">
+		<td class="lms-ui-align-center" colspan="{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}7{else}5{/if}">
+			<table class="lms-ui-report-grid lms-ui-fill">
 				<thead>
 					<tr>
-						<td width="30" CLASS="HEAD nobr text-center">{trans("Bandwidth interval")}</td>
-						<td width="30" CLASS="HEAD nobr text-center">{trans("<!link>Business links")}</td>
-						<td width="30" CLASS="HEAD nobr text-center">{trans("<!link>Private links")}</td>
+						<td class="lms-ui-uke-metric HEAD nobr text-center">{trans("Bandwidth interval")}</td>
+						<td class="lms-ui-uke-metric HEAD nobr text-center">{trans("<!link>Business links")}</td>
+						<td class="lms-ui-uke-metric HEAD nobr text-center">{trans("<!link>Private links")}</td>
 						{if !empty($budgetaryunits)}
-							<td width="30" CLASS="HEAD nobr text-center">{trans("<!link>Budgetary unit links")}</td>
+							<td class="lms-ui-uke-metric HEAD nobr text-center">{trans("<!link>Budgetary unit links")}</td>
 						{/if}
-						<td width="30" CLASS="HEAD nobr text-center">{trans("Total")}</td>
+						<td class="lms-ui-uke-metric HEAD nobr text-center">{trans("Total")}</td>
 					</tr>
 				</thead>
 				<tbody>
@@ -175,17 +175,17 @@
 	{/foreach}
 	{if ConfigHelper::checkConfig('privileges.superuser') || (!ConfigHelper::checkConfig('privileges.hide_finances') && !ConfigHelper::checkConfig('privileges.hide_summaries'))}
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="2" ALIGN="RIGHT"><B>{trans("Total:")}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="businesscount"}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="businessincome" assign="businessincome"}{moneyf($businessincome)}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="privatecount"}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="privateincome" assign="privateincome"}{moneyf($privateincome)}</B></TD>
+		<td class="lms-ui-align-right HEADGREY" colspan="2"><b>{trans("Total:")}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="businesscount"}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="businessincome" assign="businessincome"}{moneyf($businessincome)}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="privatecount"}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="privateincome" assign="privateincome"}{moneyf($privateincome)}</b></td>
 		{if !empty($budgetaryunits)}
-			<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="budgetaryunitcount"}</B></TD>
-			<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="budgetaryunitincome" assign="budgetaryunitincome"}{moneyf($budgetaryunitincome)}</B></TD>
+			<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="budgetaryunitcount"}</b></td>
+			<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="budgetaryunitincome" assign="budgetaryunitincome"}{moneyf($budgetaryunitincome)}</b></td>
 		{/if}
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="totalcount"}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="CENTER" NOWRAP><B>{sum array=$income column="totalincome" assign="totalincome"}{moneyf($totalincome)}</B></TD>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="totalcount"}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-center HEADGREY"><b>{sum array=$income column="totalincome" assign="totalincome"}{moneyf($totalincome)}</b></td>
 	</TR>
 	{/if}
 </TABLE>

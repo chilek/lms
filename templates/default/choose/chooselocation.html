@@ -41,7 +41,7 @@
 <div id="location-box-autosuggest" style="display: none;" class="lms-ui-popup"><ul></ul></div>
 
 <form name="location-search" id="location-search" method="post" action="?m=chooselocation">
-	<table id="searchtable" cellpadding="5">
+	<table class="lms-ui-detail-table" id="searchtable">
 		<tr>
 			<td class="dark nobr">
 				<i class="lms-ui-icon-home"></i>
@@ -78,7 +78,7 @@
 </script>
 {/if}
 
-<table id="location-table" cellpadding="3"
+<table class="lms-ui-form-table" id="location-table"
 	{if !empty($data.allow_empty_streets)} data-allow-empty-streets="true"{/if}
 	{if !empty($data.allow_empty_building_numbers)} data-allow-empty-building-numbers="true"{/if}>
 	<colgroup>

@@ -22,9 +22,9 @@
     <body class="lms-ui-popup">
         <form name="search" method="post" action="?m=choosenodedevice&p=main" target="main">
             <input type="submit" class="hiddenbtn">
-            <table cellpadding="5" width="100%">
+            <table class="lms-ui-detail-grid">
                 <tr>
-                    <td class="fall dark" align="center" nowrap>
+                    <td class="lms-ui-nowrap lms-ui-align-center fall dark">
                         <img src="img/node.gif" alt="">
                         <input type="text" name="searchnodedev" value="{$searchnodedev}" size="20" onkeyup="document.search.submit();">
                     </td>
@@ -39,12 +39,12 @@
     {if $part eq "main"}
     <body class="lms-ui-popup">
 		{$lastonline_limit = ConfigHelper::getConfig('phpui.lastonline_limit')}
-        <table cellpadding="3" width="100%">
+        <table class="lms-ui-form-grid">
             {if $netdevices}
                 <tr class="dark" style="border-right: 1px solid black;">
-                    <td nowrap="" class="fleftu"><b>{trans('Node:')}</b></td>
-                    <td nowrap="" class="fbt">{trans('Customer:')}</td>
-                    <td nowrap="" class="fbt">{trans('Address:')}</td>
+                    <td class="lms-ui-nowrap fleftu"><b>{trans('Node:')}</b></td>
+                    <td class="lms-ui-nowrap fbt">{trans('Customer:')}</td>
+                    <td class="lms-ui-nowrap fbt">{trans('Address:')}</td>
                 </tr>
             {/if}
             {cycle values="light,lucid" print=false}
@@ -67,7 +67,7 @@
                 </tr>
             {foreachelse}
                 <tr>
-                    <td colspan="5" align="center">
+                    <td class="lms-ui-align-center" colspan="5">
                         <p>&nbsp;</p>
                         <p><b>
                         {if $searchnodedev}

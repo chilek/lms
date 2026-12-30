@@ -6,55 +6,55 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/payment.gif" ALT="">
 		</TD>
-		<TD WIDTH="98%" COLSPAN="2">
+		<td class="lms-ui-field-value" colspan="2">
 			<B>{$payment.name} ({$payment.id|string_format:"%04d"})</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/creditor.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Creditor:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			{$payment.creditor}
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/value.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Value:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			{$payment.value|money_format}
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/calendar.gif" ALT="">
 		</TD>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Payment day:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			{$payment.payday}
 		</TD>
 	</TR>
 	{if $payment.description}
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/info1.gif" ALT="">
 		</TD>
-		<TD WIDTH="98%" COLSPAN="2">
-			<TABLE WIDTH="100%" CELLPADDING="5">
+		<td class="lms-ui-field-value" colspan="2">
+			<table class="lms-ui-detail-grid">
 			    <TR><TD CLASS="fall superlight">
 				    {$payment.description|replace:"\n":"<BR>"}
 			    </TD></TR>
@@ -63,7 +63,7 @@
 	</TR>
 	{/if}
 	<TR>
-		<TD WIDTH="100%" COLSPAN="3" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="3">
 			<FORM NAME="addbalance" METHOD="POST" ACTION="?m=balanceadd">
 			<INPUT type="submit" class="hiddenbtn">
 			<INPUT TYPE="HIDDEN" NAME="m" VALUE="balanceadd">

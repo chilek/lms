@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,34 +14,34 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" ALIGN="CENTER" CLASS="HEAD">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-id HEAD nobr">
 			{trans("ID")}
 		</TD>
-		<TD WIDTH="30" CLASS="HEAD nobr" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-id HEAD nobr">
 			{trans("External ID")}
 		</TD>
-		<TD WIDTH="{if $customernodes}250{else}400{/if}" CLASS="HEAD">
+		<td style="width: {if $customernodes}250{else}400{/if}px;" class="HEAD">
 			<B>{trans("First/last name")} / {trans("Name")}</B><BR>
 			{trans("Address")}<BR>
 			{trans("Phone")}
 		</TD>
 		{if $customernodes}
-			<td width="150" class="HEADER" align="right">
+			<td class="lms-ui-align-right lms-ui-customer-services HEADER">
 				{trans("Nodes")}
 			</td>
 		{/if}
-		<TD WIDTH="150" CLASS="HEAD" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-customer-services HEAD">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}{trans("Subscription")}<BR>{/if}
 			{trans("E-mail")}<BR>
 			{trans("TEN/SSN")}
 		</TD>
 		{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="RIGHT">
+		<td class="lms-ui-align-right lms-ui-report-amount HEAD">
 			{trans("Balance")}
 		</TD>
 		{/if}
@@ -122,9 +122,9 @@
 	{/foreach}
 	{if ConfigHelper::checkConfig('privileges.superuser') || (!ConfigHelper::checkConfig('privileges.hide_finances') && !ConfigHelper::checkConfig('privileges.hide_summaries'))}
 	<TR>
-		<TD CLASS="HEADGREY" COLSPAN="{if $customernodes}5{else}4{/if}" ALIGN="RIGHT"><B>{trans("Total:")}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT" NOWRAP><B>{sum array=$customerlist column="tariffvalue" string_format=Localisation::getCurrentMoneyFormat()}</B></TD>
-		<TD CLASS="HEADGREY" ALIGN="RIGHT" NOWRAP><B>{sum array=$customerlist column="balance" string_format=Localisation::getCurrentMoneyFormat()}</B></TD>
+		<td class="lms-ui-align-right HEADGREY" colspan="{if $customernodes}5{else}4{/if}"><b>{trans("Total:")}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY"><b>{sum array=$customerlist column="tariffvalue" string_format=Localisation::getCurrentMoneyFormat()}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY"><b>{sum array=$customerlist column="balance" string_format=Localisation::getCurrentMoneyFormat()}</b></td>
 	</TR>
 	{/if}
 </TABLE>

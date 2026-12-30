@@ -24,7 +24,7 @@
 {if $message.from}<B>{trans("Sender:")}</B> {$message.from} &lt;{$message.sender}&gt;<BR>{/if}
 <B>{trans("Subject:")}</B> {$message.subject|escape}<BR>
 <B>{trans("Message:")}</B><BR>
-<TABLE CELLPADDING="5" width="100%">
+<table class="lms-ui-detail-grid">
 	<TR>
 		<TD class="fall superlight">
 			<PRE id="message-body">{if $message.contenttype == 'text/plain'}{nl2br(htmlspecialchars($message.body), false)}{else}{$message.body}{/if}</PRE>
