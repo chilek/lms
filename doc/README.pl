@@ -2349,8 +2349,8 @@ MISC_OTHER="-A -x -j"
    Możliwe jest kompaktowanie bazy danych z wykorzystaniem cron'a. Stronę
    kompaktowania można wywołać (uruchomić) bezpośrednio w przeglądarce,
    np. w następujący sposób:
-links -dump \
-"http://lms/?m=trafficdbcompact&level=low&removeold=1&removedeleted=1&loginform[login]=login&loginform[pwd]=pass&override=1
+wget -q -O - --post-data "loginform[login]=login&loginform[pwd]=pass" \
+"http://lms/?m=trafficdbcompact&level=low&removeold=1&removedeleted=1"
      __________________________________________________________________
 
 3.12.3. Raporty

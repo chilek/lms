@@ -110,9 +110,7 @@ class Auth
         }
         $this->ip = str_replace('::ffff:', '', $ip);
 
-        if (isset($_GET['override'])) {
-            $loginform = $_GET['loginform'];
-        } elseif (isset($_POST['loginform'])) {
+        if (isset($_POST['loginform'])) {
             $loginform = $_POST['loginform'];
         } elseif (isset($_POST['authcodeform'])) {
             $loginform = $_POST['authcodeform'];
