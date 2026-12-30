@@ -50,7 +50,10 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             SYSLOG::RES_DIV => empty($event['divisionid']) || !empty($event['custid']) ? null : $event['divisionid'],
         );
 
-        $this->db->BeginTrans();
+        $ownTransaction = !$this->db->InTransaction();
+        if ($ownTransaction) {
+            $this->db->BeginTrans();
+        }
 
         $this->db->Execute(
             'INSERT INTO events (title, description, date, begintime, enddate,
@@ -100,7 +103,9 @@ class LMSEventManager extends LMSManager implements LMSEventManagerInterface
             ));
         }
 
-        $this->db->CommitTrans();
+        if ($ownTransaction) {
+            $this->db->CommitTrans();
+        }
 
         return $id;
     }

@@ -52,7 +52,7 @@ $plugin_manager = LMSPluginManager::getInstance();
 
 $LMS->setPluginManager($plugin_manager);
 
-$schedulePlanningForwardEvents = ConfigHelper::getConfig('rt.schedule_planning_forward_events', 3);
+$schedulePlanningForwardEvents = max(0, (int) ConfigHelper::getConfig('rt.schedule_planning_forward_events', 3));
 
 function periodicOccurrence(int $anchor, int $periodicity, int $k): ?int
 {
@@ -126,79 +126,105 @@ $ticketIds = $DB->GetCol(
 );
 
 foreach ($ticketIds ?: [] as $ticketId) {
-    $ticket = $LMS->GetTicketContents($ticketId);
-    if (empty($ticket)) {
-        continue;
+    $errors = $DB->GetErrorCount();
+    if ($scheduleTickets && $DB->BeginTrans() === false) {
+        throw new RuntimeException('Could not begin ticket scheduling transaction.');
     }
-    $ticketEvents = $LMS->GetEventsByTicketId($ticket['ticketid']) ?: [];
-    $firstEvent = null;
-    $lastEvent = null;
-    foreach ($ticketEvents as $event) {
-        if ($firstEvent === null
-            || [$event['date'], $event['begintime'], $event['id']]
-                < [$firstEvent['date'], $firstEvent['begintime'], $firstEvent['id']]
-        ) {
-            $firstEvent = $event;
-        }
-        if ($lastEvent === null || [$event['date'], $event['id']] > [$lastEvent['date'], $lastEvent['id']]) {
-            $lastEvent = $event;
-        }
-    }
-    $anchor = $firstEvent ? (int) $firstEvent['date'] : strtotime('today', $ticket['createtime']);
-    $lastEvent = $lastEvent ?? [];
-    $lastDate = !empty($lastEvent['date']) ? (int) $lastEvent['date'] : null;
 
-    for ($a = ($ticket['openeventcount'] ?? 0); $a < $schedulePlanningForwardEvents; $a++) {
-        $date = isset($lastDate) ? nextOccurrence($anchor, (int) $ticket['periodicity'], $lastDate, $today)
-            : max($anchor, $today);
-        if (!isset($date)) {
-            break;
-        }
-        $lastDate = $date;
-
-        $eventExists = false;
-        foreach ($ticketEvents as $event) {
-            if ((int) $event['date'] === (int) $date) {
-                $eventExists = true;
-                break;
-            }
-        }
-        if ($eventExists) {
+    try {
+        // Keep the lock until the transaction commits; read the ticket again after acquiring it.
+        if ($scheduleTickets && !$DB->AcquireNamedLocks(['timetable-scheduler:' . $ticketId])) {
             continue;
         }
-
-        $params = [
-            'date' => $date,
-            'begintime' => $lastEvent['begintime'] ?? 0,
-            'endtime' => $lastEvent['endtime'] ?? 0,
-            'enddate' => shiftEventEndDate($date, $lastEvent),
-            'title' => $ticket['messages'][0]['subject'] ?? null,
-            'description' => $lastEvent['description'] ?? ($ticket['messages'][0]['body'] ?? null),
-            'note' => $lastEvent['note'] ?? null,
-            'userlist' => isset($ticket['owner']) ? [$ticket['owner']] : null,
-            'custid' => $ticket['customerid'] ?? null,
-            'address_id' => $ticket['address_id'] ?? null,
-            'ticketid' => $ticket['ticketid'],
-            'nodeid' => $ticket['nodeid'] ?? null,
-            'private' => $lastEvent['private'] ?? 0,
-            'type' => $lastEvent['type'] ?? EVENT_OTHER,
-            'loggedas' => $ticket['owner'] ?? $ticket['creatorid'],
-        ];
-
-        if (!$quiet) {
-            printf(
-                '%s ticket #%06d: %s %s' . PHP_EOL,
-                $scheduleTickets ? 'Creating event for' : '[dry-run] Would create event for',
-                $ticket['ticketid'],
-                date('Y/m/d', $date),
-                $params['title']
-            );
+        $ticket = $LMS->GetTicketContents($ticketId);
+        if (empty($ticket) || !empty($ticket['deleted']) || $ticket['state'] == RT_RESOLVED) {
+            continue;
         }
-        if ($debug) {
-            echo print_r($params, true) . PHP_EOL;
+        $periodicity = LMSHelpdeskManager::normalizeTicketPeriodicity($ticket['periodicity']);
+        if (!$periodicity || $DB->GetErrorCount() !== $errors) {
+            continue;
         }
-        if ($scheduleTickets) {
-            $LMS->EventAdd($params);
+        $ticketEvents = $LMS->GetEventsByTicketId($ticket['ticketid']) ?: [];
+        if ($DB->GetErrorCount() !== $errors) {
+            continue;
+        }
+        $firstEvent = null;
+        $lastEvent = null;
+        foreach ($ticketEvents as $event) {
+            if ($firstEvent === null
+                || [$event['date'], $event['begintime'], $event['id']]
+                    < [$firstEvent['date'], $firstEvent['begintime'], $firstEvent['id']]
+            ) {
+                $firstEvent = $event;
+            }
+            if ($lastEvent === null || [$event['date'], $event['id']] > [$lastEvent['date'], $lastEvent['id']]) {
+                $lastEvent = $event;
+            }
+        }
+        $anchor = $firstEvent ? (int) $firstEvent['date'] : strtotime('today', $ticket['createtime']);
+        $lastEvent = $lastEvent ?? [];
+        $lastDate = !empty($lastEvent['date']) ? (int) $lastEvent['date'] : null;
+
+        for ($a = ($ticket['openeventcount'] ?? 0); $a < $schedulePlanningForwardEvents; $a++) {
+            $date = isset($lastDate) ? nextOccurrence($anchor, $periodicity, $lastDate, $today)
+                : max($anchor, $today);
+            if (!isset($date)) {
+                break;
+            }
+            $lastDate = $date;
+
+            $eventExists = false;
+            foreach ($ticketEvents as $event) {
+                if ((int) $event['date'] === (int) $date) {
+                    $eventExists = true;
+                    break;
+                }
+            }
+            if ($eventExists) {
+                continue;
+            }
+
+            $params = [
+                'date' => $date,
+                'begintime' => $lastEvent['begintime'] ?? 0,
+                'endtime' => $lastEvent['endtime'] ?? 0,
+                'enddate' => shiftEventEndDate($date, $lastEvent),
+                'title' => $ticket['messages'][0]['subject'] ?? null,
+                'description' => $lastEvent['description'] ?? ($ticket['messages'][0]['body'] ?? null),
+                'note' => $lastEvent['note'] ?? null,
+                'userlist' => isset($ticket['owner']) ? [$ticket['owner']] : null,
+                'custid' => $ticket['customerid'] ?? null,
+                'address_id' => $ticket['address_id'] ?? null,
+                'ticketid' => $ticket['ticketid'],
+                'nodeid' => $ticket['nodeid'] ?? null,
+                'private' => $lastEvent['private'] ?? 0,
+                'type' => $lastEvent['type'] ?? EVENT_OTHER,
+                'loggedas' => $ticket['owner'] ?? $ticket['creatorid'],
+            ];
+
+            if (!$quiet) {
+                printf(
+                    '%s ticket #%06d: %s %s' . PHP_EOL,
+                    $scheduleTickets ? 'Creating event for' : '[dry-run] Would create event for',
+                    $ticket['ticketid'],
+                    date('Y/m/d', $date),
+                    $params['title']
+                );
+            }
+            if ($debug) {
+                echo print_r($params, true) . PHP_EOL;
+            }
+            if ($scheduleTickets && (!$LMS->EventAdd($params) || $DB->GetErrorCount() !== $errors)) {
+                throw new RuntimeException('Could not create scheduled event.');
+            }
+        }
+
+        if ($scheduleTickets && $DB->CommitTrans() === false) {
+            throw new RuntimeException('Could not commit ticket scheduling transaction.');
+        }
+    } finally {
+        if ($scheduleTickets && $DB->InTransaction()) {
+            $DB->RollbackTrans();
         }
     }
 }
