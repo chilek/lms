@@ -10,6 +10,10 @@
 use setasign\Fpdi\Tcpdf\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
 
+if (ConfigHelper::checkConfig('userpanel.disable_invoices')) {
+    die;
+}
+
 global $LMS, $SESSION, $SMARTY, $layout;
 global $invoice_type, $which, $document, $classname;
 
@@ -149,18 +153,24 @@ if ($invoice_type == 'pdf') {
 if (!empty($_POST['inv'])) {
     $layout['pagetitle'] = trans('Invoices');
 
-    try_generate_archive_invoices(array_keys($_POST['inv']));
-
-    $count = count($_POST['inv']);
-    $i = 0;
+    $invIds = [];
     foreach (array_keys($_POST['inv']) as $key) {
         $docId = intval($key);
-
-        $i++;
-
-        if (!$LMS->isKsefDocument($docId)) {
-            continue;
+        if ($docId > 0 && $LMS->isKsefDocument($docId)) {
+            $invIds[] = $docId;
         }
+    }
+
+    if (empty($invIds)) {
+        die;
+    }
+
+    try_generate_archive_invoices($invIds);
+
+    $count = count($invIds);
+    $i = 0;
+    foreach ($invIds as $docId) {
+        $i++;
 
         $invoice = $LMS->GetInvoiceContent($docId);
 
