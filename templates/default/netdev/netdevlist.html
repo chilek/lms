@@ -148,7 +148,7 @@
 			{else}
 				<i class="lms-ui-icon-netdevunk"></i>
 			{/if}
-			<A href="?m=netdevinfo&amp;id={$netdev.id}" name="{$netdev.id}"
+			<a href="?m=netdevinfo&amp;id={$netdev.id}" id="{$netdev.id}"
 					title="{$netdev.description|replace:"\n":"<br>"|default:trans("— no description —")}">
 				<B>{$netdev.name}</B></A>
 			<br>

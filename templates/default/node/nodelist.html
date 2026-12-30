@@ -232,7 +232,7 @@
 	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}" data-name="{$node.name}">
 		<TD class="nobr">
 			<span class="bold">
-			<A name="{$node.id}">
+			<a id="{$node.id}">
 			{if $node.lastonline}
 				{if ($smarty.now-$node.lastonline) > $lastonline_limit}
 					{capture assign="lastonline"}{t a=$node.lastonlinedate}Last online: $a{/t}{/capture}

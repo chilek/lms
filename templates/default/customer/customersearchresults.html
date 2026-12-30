@@ -78,7 +78,7 @@
 			{if $customerlist[customerlist].info}
 				<i class="lms-ui-icon-optional-info" title="{nl2br(htmlspecialchars($customerlist[customerlist].info))}"></i>
 			{/if}
-			<a name="{$customerlist[customerlist].id}" class="lms-ui-hint-rollover"
+			<a id="{$customerlist[customerlist].id}" class="lms-ui-hint-rollover"
 				data-url="?m=customerinfoshort&id={$customerlist[customerlist].id}">
 					<strong>{$customerlist[customerlist].customername|escape}</strong>
 			</a>

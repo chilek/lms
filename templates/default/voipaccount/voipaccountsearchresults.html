@@ -55,7 +55,7 @@
         {section name=voipaccountlist loop=$voipaccountlist start=$start max=$pagelimit}
         <tr class="highlight {cycle}" data-name="{$voipaccountlist[voipaccountlist].login}">
             <td onClick="return self.location.href = '?m=voipaccountinfo&id={$voipaccountlist[voipaccountlist].id}';">
-                <a class="bold" name="{$voipaccountlist[voipaccountlist].id}">
+                <a class="bold" id="{$voipaccountlist[voipaccountlist].id}">
                     <img src="img/voip.gif" alt=""> {$voipaccountlist[voipaccountlist].login}
                 </a><br>
                 <img src="img/customer.gif" alt="">

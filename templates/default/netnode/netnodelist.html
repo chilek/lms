@@ -177,7 +177,7 @@
 		{foreach $nlist as $item}
 			<tr class="highlight" data-target-url="?m=netnodeinfo&id={$item.id}" data-name="{$item.name}">
 				<td class="valign-top">
-					<img src="img/netnode.png" ALT=""> <a name="{$item.id}"><span class="bold">{$item.name}</span></A><BR>
+					<img src="img/netnode.png" alt=""> <a id="{$item.id}"><span class="bold">{$item.name}</span></a><br>
 					<img src="img/producer.gif" ALT=""> {$_NETELEMENTTYPES[$item.type]} / {$_NETELEMENTSTATUSES[$item.status]}
 				</td>
 				<td class="text-center">

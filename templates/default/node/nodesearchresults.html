@@ -44,7 +44,7 @@
 	{section name=nodelist loop=$nodelist start=$start max=$pagelimit}
 	<TR class="highlight {if ! $nodelist[nodelist].access} blend{/if}" data-name="{$nodelist[nodelist].name}">
 		<TD onClick="return self.location.href='?m=nodeinfo&id={$nodelist[nodelist].id}';">
-			<a name="{$nodelist[nodelist].id}">
+			<a id="{$nodelist[nodelist].id}">
 			{if $nodelist[nodelist].lastonline}
 			    {if ($smarty.now-$nodelist[nodelist].lastonline) > $lastonline_limit}
 				<img src="img/node_off.gif" ALT="">

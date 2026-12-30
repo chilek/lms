@@ -80,7 +80,7 @@
 		{foreach $netlist as $net}
 			<tr class="highlight{if $net.disabled == 1} blend{/if}" data-target-url="?m=netinfo&id={$net.id}" data-name="{$net.name|escape}" data-assigned="{$net.assigned}">
 				<td>
-					<a name="{$net.id}" class="nobr">
+					<a id="{$net.id}" class="nobr">
 						<img src="img/network.gif">
 						<strong>{$net.name|trunescape:40}</strong>
 						<br>
