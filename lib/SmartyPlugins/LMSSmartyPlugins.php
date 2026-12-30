@@ -112,6 +112,32 @@ class LMSSmartyPlugins
 		</' . ($type == 'link' || $type == 'link-button' ? 'a' : 'button') . '>';
     }
 
+    public static function confirmationButtonFunction(array $params, $template)
+    {
+        $message = $params['text'] ?? (isset($params['content']) ? trans($params['content']) : '');
+        $params['data_confirmation_text'] = htmlspecialchars($message);
+        if (isset($params['resource'])) {
+            $params['data_confirmation_label'] = htmlspecialchars($params['resource']);
+        }
+        $type = $params['type'] ?? 'button';
+        if (isset($params['onclick']) || !in_array($type, ['button', 'link', 'link-button'], true)) {
+            throw new InvalidArgumentException('A confirmation button requires a navigation action.');
+        }
+        $action = $params['action'] ?? $params['href'] ?? null;
+        $url = is_string($action) && $action !== '' ? parse_url($action) : false;
+        if ($url === false || preg_match('/[\x00-\x20]/', $action)
+            || (isset($url['scheme']) && !in_array(strtolower($url['scheme']), ['http', 'https'], true))) {
+            throw new InvalidArgumentException('Invalid confirmation action URL.');
+        }
+        $params['data_href'] = htmlspecialchars($action);
+        unset($params['href'], $params['content'], $params['text'], $params['resource'], $params['action']);
+        if ($type != 'button') {
+            $params['href'] = '#';
+        }
+
+        return self::buttonFunction($params, $template);
+    }
+
     public static function currencySelectionFunction(array $params, $template)
     {
         $elemid = isset($params['elemid']) ? 'id="' . $params['elemid'] . '"' : null;

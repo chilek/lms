@@ -3270,10 +3270,12 @@ $(function() {
 		});
 	});
 
-	$('a[data-confirmation-text], button[data-confirmation-text]').click(function() {
+	$(document).on('click', 'a[data-confirmation-text], button[data-confirmation-text]', function() {
 		var btn = $(this);
-		confirmDialog($(this).attr('data-confirmation-text')).done(function() {
-			location.href = btn.attr('data-href');
+		var message = escapeHtml(btn.attr('data-confirmation-text'));
+		var label = btn.attr('data-confirmation-label');
+		confirmDialog(message + (label ? confirmationResourceList([label]) : '')).done(function() {
+			location.href = btn.attr('data-href') || btn.attr('href');
 		});
 		return false;
 	});
