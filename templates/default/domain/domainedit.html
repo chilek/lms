@@ -29,12 +29,16 @@
 			<B>{trans("Owner:")}</B>
 		</TD>
 		<TD width="98%"class="fright">
-			<SELECT SIZE="1" NAME="domain[ownerid]" {tip text="Select owner or 'SYSTEM DOMAIN' if you don't want to assign it to any customer" trigger="ownerid"}>
-				<OPTION VALUE="0"{if !$domain.ownerid} SELECTED{/if}>{trans("SYSTEM DOMAIN")}</OPTION>
-				{foreach from=$customers item=customer}
-					<OPTION VALUE="{$customer.id}"{if $domain.ownerid == $customer.id} SELECTED{/if}>{$customer.customername|truncate:40:"&hellip;":true} ({$customer.id|string_format:"%04d"})</OPTION>
-				{/foreach}
-			</SELECT>
+			{customerlist
+				customers=$customers
+				selected=$domain.ownerid
+				version=2
+				selectname="domain[customerid]"
+				inputname="domain[ownerid]"
+				firstoption="SYSTEM DOMAIN"
+				selecttip="Select owner or 'SYSTEM DOMAIN' if you don't want to assign it to any customer"
+				trigger="ownerid"
+			}
 		</TD>
 	</TR>
         <TR>
