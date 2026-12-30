@@ -3,7 +3,7 @@
 /*
  * LMS version 1.11-git
  *
- *  (C) Copyright 2001-2013 LMS Developers
+ *  (C) Copyright 2026 LMS Developers
  *
  *  Please, see the doc/AUTHORS for more information about authors!
  *
@@ -24,11 +24,14 @@
  *  $Id$
  */
 
+namespace Lms\Composer;
+
 use Composer\Script\Event;
 use Composer\Util\Filesystem;
 use Composer\Util\Platform;
+use RuntimeException;
 
-class LMSComposerScripts
+class Scripts
 {
     public static function setVendorDir(Event $event): void
     {
@@ -38,7 +41,7 @@ class LMSComposerScripts
     public static function syncVendorAssets(Event $event): void
     {
         $vendorDir = $event->getComposer()->getConfig()->get('vendor-dir');
-        $root = dirname(__DIR__);
+        $root = dirname(__DIR__, 2);
         $filesystem = new Filesystem();
         $assets = [
             'css/fontawesome/less' => 'fortawesome/font-awesome/less',
