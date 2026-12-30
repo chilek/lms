@@ -455,12 +455,22 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return $error;
         }
 
-        $temporary = @tempnam($path, '.lms-attachment-');
+        $directory = realpath($path);
+        if ($directory === false) {
+            return $error;
+        }
+
+        $temporary = @tempnam($directory, '.lms-attachment-');
         if ($temporary === false) {
             return $error;
         }
 
         try {
+            // tempnam() can fall back to the system directory. Keep the rename atomic.
+            if (dirname($temporary) !== $directory) {
+                return $error;
+            }
+
             if ($data === null) {
                 $saved = @copy($source, $temporary);
             } else {
