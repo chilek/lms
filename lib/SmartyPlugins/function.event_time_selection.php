@@ -30,7 +30,7 @@ function smarty_function_event_time_selection($params, $template)
 						' . trans("Begin:") . ' <INPUT type="text" id="event-start" placeholder="' . trans("yyyy/mm/dd hh:mm")
                             . '" name="' . $field_prefix . '[begin]" value="' . $begin . '" size="14" ' .
                             LMSSmartyPlugins::tipFunction(array(
-                                'class' => 'calendar-time',
+                                'class' => 'lms-ui-datetime',
                                 'text' => 'Enter date in YYYY/MM/DD hh:mm format (empty field means today) or click to choose it from calendar',
                                 'trigger' => 'begin',
                             ), $template)
@@ -40,7 +40,7 @@ function smarty_function_event_time_selection($params, $template)
 						' . trans("End:") . ' <INPUT type="text" id="event-end" placeholder="' . trans("yyyy/mm/dd hh:mm")
                             . '" name="' . $field_prefix . '[end]" value="' . $end . '" size="14" ' .
                             LMSSmartyPlugins::tipFunction(array(
-                                'class' => 'calendar-time',
+                                'class' => 'lms-ui-datetime',
                                 'text' => 'Enter date in YYYY/MM/DD hh:mm format (empty field means today) or click to choose it from calendar',
                                 'trigger' => 'end',
                             ), $template)
