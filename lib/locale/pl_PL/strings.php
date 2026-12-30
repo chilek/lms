@@ -6389,6 +6389,7 @@ $_LANG['<!ksef>Local Government Unit (role 8)'] = 'jednostka samorządu terytori
 $_LANG['<!ksef>VAT group (role 10)'] = 'grupa VAT (rola 10)';
 $_LANG['<!ksef>other (role 2)'] = 'inny (rola 2)';
 $_LANG['<!ksef>employee (role 11)'] = 'pracownik (rola 11)';
+$_LANG['<!ksef>additional buyer (role 4)'] = 'dodatkowy nabywca (rola 4)';
 
 $_LANG['<!ksef>Document type/number'] = 'Typ/numer dokumentu';
 $_LANG['KSeF number'] = 'Numer KSeF';

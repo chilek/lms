@@ -606,6 +606,9 @@ class KSeF
                 case 3:
                     $role = '11';
                     break;
+                case 4:
+                    $role = '4';
+                    break;
                 default:
                     $role = '2';
                     break;
@@ -689,6 +692,9 @@ class KSeF
                     break;
                 case 3:
                     $role2 = '11';
+                    break;
+                case 4:
+                    $role2 = '4';
                     break;
                 default:
                     $role2 = '2';

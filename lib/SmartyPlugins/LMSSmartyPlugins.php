@@ -574,6 +574,12 @@ class LMSSmartyPlugins
                         </label>
                         <br>
                         <label>
+                            <input type="radio" name="' . $input_name_entity_type . '" value="4" data-address="entity-type"
+                            ' . (!empty($params['location_entity_type']) && $params['location_entity_type'] == 4 ? ' checked' : '') . '>
+                            ' . trans('<!ksef>additional buyer (role 4)') . '
+                        </label>
+                        <br>
+                        <label>
                             <input type="radio" name="' . $input_name_entity_type . '" value="1" data-address="entity-type"
                             ' . (!empty($params['location_entity_type']) && $params['location_entity_type'] == 1 ? ' checked' : '') . '>
                             ' . trans('<!ksef>Local Government Unit (role 8)') . '
