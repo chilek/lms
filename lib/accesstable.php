@@ -34,7 +34,7 @@ $access_table = array(
             'helpdesk' => array('rtqueuelist', 'rtcategorylist', 'rtsearch'),
             'timetable' => array('eventlist', 'eventschedule', 'eventlist-overdue', 'eventsearch'),
             'auth' => array('chpasswd', 'twofactorauthinfo'),
-            'config' => array('settings', 'taxratelist', 'numberplanlist', 'statelist', 'divisionlist', 'hostlist', 'daemoninstancelist', 'cashsourcelist', 'promotionlist', 'pluginlist', 'invprojectlist'),
+            'config' => array('settings', 'taxratelist', 'numberplanlist', 'statelist', 'divisionlist', 'hostlist', 'cashsourcelist', 'promotionlist', 'pluginlist', 'invprojectlist'),
         ),
     ),
     'node_connections' => array(
@@ -256,13 +256,6 @@ $access_table = array(
         'allow_regexp' => '^invproject(add|del|edit|list)$',
         'allow_menu_items' => array(
             'config' => array('invprojectlist'),
-        ),
-    ),
-    'daemon_management' => array(
-        'label' => trans('daemon management and configuration'),
-        'allow_regexp' => '^((daemoninstance|daemonconfig)(list|edit|add|del|view))$',
-        'allow_menu_items' => array(
-            'config' => array('daemoninstancelist'),
         ),
     ),
     'cash_operations' => array(
