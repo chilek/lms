@@ -243,6 +243,11 @@ $CUSTOMERCONTACTTYPES = array(
                     'tip' => trans('Check if send helpdesk notifications'),
                     'alias' => 'helpdesk_notifications',
                 ),
+                CONTACT_USERPANEL_LOGIN => [
+                    'label' => $CONTACTTYPES[CONTACT_USERPANEL_LOGIN],
+                    'tip' => trans('Use this contact for userpanel login codes.'),
+                    'alias' => 'userpanel_login',
+                ],
                 CONTACT_DOCUMENTS => array(
                     'label' => $CONTACTTYPES[CONTACT_DOCUMENTS],
                     'tip' => trans('Check if contact should be printed on documents'),
@@ -284,6 +289,11 @@ $CUSTOMERCONTACTTYPES = array(
                     'tip' => trans('Check if send helpdesk notifications'),
                     'alias' => 'helpdesk_notifications',
                 ),
+                CONTACT_USERPANEL_LOGIN => [
+                    'label' => $CONTACTTYPES[CONTACT_USERPANEL_LOGIN],
+                    'tip' => trans('Use this contact for userpanel login codes.'),
+                    'alias' => 'userpanel_login',
+                ],
                 CONTACT_TECHNICAL => array(
                     'label' => $CONTACTTYPES[CONTACT_TECHNICAL],
                     'tip' => trans('Check if send technical notifications'),
