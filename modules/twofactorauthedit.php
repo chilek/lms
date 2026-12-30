@@ -41,7 +41,14 @@ if (isset($_GET['removetrusteddevices'])) {
 $layout['pagetitle'] = trans('Authentication Modification: $a', $userinfo['login']);
 
 if (isset($_POST['userinfo'])) {
-    $userinfo = $_POST['userinfo'];
+    $postedUserinfo = $_POST['userinfo'];
+    $currentPassword = $postedUserinfo['currentpasswd'] ?? null;
+    unset($postedUserinfo['currentpasswd']);
+    $userinfo = array_merge($userinfo, $postedUserinfo);
+
+    if (!$LMS->checkPassword($currentPassword)) {
+        $error['currentpasswd'] = trans('Wrong current password!');
+    }
 
     if ($userinfo['twofactorauth'] == 1) {
         if (strlen($userinfo['twofactorauthsecretkey']) != 16) {
