@@ -224,7 +224,7 @@ function RTSearch($search, $order = 'createtime,desc')
     }
 
     $result = $DB->GetAll('SELECT DISTINCT t.id, t.customerid, t.subject, t.state, t.owner AS ownerid, t.service, t.type,
-		t.address_id, va.name AS vaname, va.city AS vacity, va.street, va.house, va.flat, c.address, c.city,
+		t.address_id, va.location, va.name AS vaname, va.city AS vacity, va.street, va.house, va.flat, c.address, c.city,
 		vusers.name AS ownername, rtqueues.name as name, CASE WHEN t.customerid IS NULL THEN t.requestor ELSE '
         . $DB->Concat('UPPER(c.lastname)', "' '", 'c.name') . '
 		END AS requestor, t.requestor AS req, t.createtime,
@@ -261,7 +261,7 @@ function RTSearch($search, $order = 'createtime,desc')
         . (!empty($where) ? '(' . implode($op, $where) . ')' : '1 = 1')
         . (!empty($where_AND) ? ' AND (' . implode(' AND ', $where_AND) . ')' : '')
         . ' GROUP BY t.id, t.customerid, t.subject, t.state, t.owner, t.service, t.type,
-			t.address_id, va.name, va.city, va.street, va.house, va.flat, c.address, c.city,
+			t.address_id, va.location, va.name, va.city, va.street, va.house, va.flat, c.address, c.city,
 			vusers.name, rtqueues.name,
 			t.requestor, c.lastname, c.name, t.createtime, m.lastmodified, t.deleted, t.deltime, t.priority,
 			t.verifierid, t.deadline, eventcountopened, eventcountclosed, m3.messageid, ti.imagecount '

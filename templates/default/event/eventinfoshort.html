@@ -198,7 +198,7 @@
         </TD>
     </TR>
     {/if}
-    {if $event.netnode_name || $event.customerlocation}
+    {if $event.netnode_name || $event.customerlocation || !empty($event.location) || (!empty($event.nodeid) && !empty($event.node_location))}
     <TR>
         <TD>
             {icon name="location"}
@@ -209,15 +209,21 @@
         <TD class="nobr">
         {if $event.netnode_name}
             {button type='link' icon='netnode' href="?m=netnodeinfo&id={$event.netnodeid}" label=$event.netnode_name}
-            {if !empty($event.netnode_location)}<br>{$event.netnode_location|escape}{/if}
+            {if !empty($event.netnode_location)}<br>{location_address address=$event.netnode_location type=$smarty.const.LOCATION_ADDRESS}{/if}
         {else}
             {if $event.customername}
                 {if !empty($event.address_id)}
-                    {$event.location|escape}
+                    {location_address address=$event.location type=$smarty.const.LOCATION_ADDRESS}
                 {elseif !empty($event.nodeid)}
-                    <a href="?m=nodeinfo&id={$event.nodeid}">{$event.nodelocation|escape}</a>
+                    {button
+                        type="link"
+                        href="?m=nodeinfo&id={$event.nodeid}"
+                        icon="node"
+                        tip="Node"
+                    }
+                    {location_address address=$event.node_location type=$smarty.const.LOCATION_ADDRESS}
                 {else}
-		            {$event.customerlocation|escape}
+                    {location_address address=$event.customerlocation type=$smarty.const.LOCATION_ADDRESS}
                 {/if}
             {/if}
         {/if}
@@ -233,7 +239,7 @@
                 {trans("Node")}
             </TD>
             <TD class="nobr">
-                <a href="?m=nodeinfo&id={$event.nodeid}">{$event.node_name}: {$event.node_location|escape}</a>
+                <a href="?m=nodeinfo&id={$event.nodeid}">{$event.node_name|escape}: {$event.node_location|escape}</a>
             </TD>
         </TR>
     {/if}
