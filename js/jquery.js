@@ -1762,6 +1762,15 @@ function initDocumentViewers(selectors) {
 	});
 }
 
+function customerLocations(row) {
+	return [row.dataset.location, row.dataset.location2].filter(Boolean);
+}
+
+function matchesCustomerLocation(row, selected) {
+	var locations = customerLocations(row);
+	return !selected || (selected === 'none' ? !locations.length : locations.some(location => selected === 'location:' + location));
+}
+
 $(function() {
 	var autocomplete = "off";
 	var scrollTimeout = null;
@@ -2517,6 +2526,31 @@ $(function() {
 	init_datatables(dataTables);
 
 	init_titlebars('.lmsbox-titlebar');
+
+	$('.customer-location').each(function() {
+		var select = $(this);
+		var rows = select.closest('.lms-ui-tab-container').find('.lms-ui-tab-table-row[data-location]');
+		var locations = [...new Set(rows.get().flatMap(customerLocations))].sort((a, b) => a.localeCompare(b));
+		if (!locations.length) {
+			select.closest('.customer-location-filter').hide();
+			return;
+		}
+		locations.forEach(location => this.add(new Option(location, 'location:' + location)));
+		if (rows.get().some(row => !customerLocations(row).length)) {
+			this.add(new Option($t("<!filter>— none —"), 'none'));
+		}
+		select.closest('.customer-location-filter').click(e => e.stopPropagation());
+
+		if (select.closest('#customernodesbox').length) {
+			select.change(function() {
+				rows.each((i, row) => $(row).toggle(matchesCustomerLocation(row, this.value)));
+				var contents = rows.closest('.lms-ui-tab-contents').get(0);
+				if (contents && typeof contents.updateCheckAll === 'function') {
+					contents.updateCheckAll();
+				}
+			});
+		}
+	});
 
 	init_autolinker('.lms-ui-autolinker');
 
