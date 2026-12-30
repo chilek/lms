@@ -1763,7 +1763,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             }
 
             if (isset($doc['attributes']) && strlen($doc['attributes'])) {
-                $selected_assignment = unserialize($doc['attributes']);
+                $selected_assignment = unserialize($doc['attributes'], ['allowed_classes' => false]);
 
                 $nodeids = isset($doc['nodeids']) ? explode(',', $doc['nodeids']) : array();
                 $numberids = isset($doc['numberids']) ? explode(',', $doc['numberids']) : array();
