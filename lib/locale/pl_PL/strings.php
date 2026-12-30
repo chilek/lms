@@ -1966,6 +1966,7 @@ $_LANG['Purchase date:'] = 'Data zakupu:';
 $_LANG['Purchase date'] = 'Data zakupu';
 $_LANG['Purchase date cannot be empty when guarantee period is set!'] = 'Data zakupu nie może być pusta w przypadku gdy ustawiony jest okres ważności gwarancji!';
 $_LANG['Purchaser:'] = 'Nabywca:';
+$_LANG['Purchaser (additional):'] = 'Nabywca (dodatkowy):';
 $_LANG['Put in order'] = 'Uporządkuj';
 $_LANG['Qualification operator:'] = 'Operator warunkowy';
 $_LANG['Qualification operator'] = 'Operator warunkowy';

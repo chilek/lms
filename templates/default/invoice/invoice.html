@@ -223,17 +223,43 @@
 					<br>
 				{/if}
 
-				<br>
-
-				{if $invoice.recipient_address_id}
-					<div class="address-header">{trans("Recipient:")}</div>
+				{if !empty($invoice.recipient_address_id)}
+					<br>
+					<div class="address-header">
+						{if $invoice.recipient_type == 4}
+							{trans("Purchaser (additional):")}
+						{else}
+							{trans("Recipient:")}
+						{/if}
+					</div>
 					{document_address name=$invoice.rec_name address=$invoice.rec_address
-							street=$invoice.rec_street zip=$invoice.rec_zip
-							postoffice=$invoice.rec_postoffice city=$invoice.rec_city}
+						street=$invoice.rec_street zip=$invoice.rec_zip
+						postoffice=$invoice.rec_postoffice city=$invoice.rec_city}
 					{if (!empty($invoice.recipient_ten))}
 						<br>
 						{trans("TEN")}
 						{$invoice.recipient_ten}
+					{/if}
+				{/if}
+
+				<br>
+
+				{if !empty($invoice.recipient_address_id2)}
+					<br>
+					<div class="address-header">
+						{if !empty($invoice.recipient_address_id) && $invoice.recipient_type == 4}
+							{trans("Recipient:")}
+						{else}
+							{trans("Recipient (additional):")}
+						{/if}
+					</div>
+					{document_address name=$invoice.rec_name2 address=$invoice.rec_address2
+						street=$invoice.rec_street2 zip=$invoice.rec_zip2
+						postoffice=$invoice.rec_postoffice2 city=$invoice.rec_city2}
+					{if (!empty($invoice.recipient_ten2))}
+						<br>
+						{trans("TEN")}
+						{$invoice.recipient_ten2}
 					{/if}
 				{/if}
 			</td>
