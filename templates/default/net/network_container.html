@@ -38,10 +38,12 @@
                         <a href="?m=netdevinfo&id={$used_ips[$i]['id']}" class="blend">
                             <img src="img/netdev.gif" alt=""> {$used_ips[$i]['netdev_name']|escape}
                         </a>
-                    {elseif !empty($used_ips[$i]['id'])}
+                    {elseif $used_ips[$i]['id'] > 0}
                         <a href="?m=nodeinfo&id={$used_ips[$i]['id']}" class="blend">
-                            <img src="img/node.gif" alt=""> {$used_ips[$i]['name']}
+                            <img src="img/node.gif" alt=""> {$used_ips[$i]['name']|escape}
                         </a>
+                    {elseif $used_ips[$i]['id'] < 0}
+                        <img src="img/node.gif" alt="">
                     {else}
                         <img src="img/network.gif" alt=""> GATEWAY
                     {/if}

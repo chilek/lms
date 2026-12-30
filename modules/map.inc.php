@@ -173,8 +173,10 @@ $nodes = $DB->GetAllByKey(
         n.linktype,
         n.linktechnology
     FROM vnodes n
+    LEFT JOIN customerview c ON c.id = n.ownerid
     WHERE n.latitude IS NOT NULL
-        AND n.longitude IS NOT NULL',
+        AND n.longitude IS NOT NULL
+        AND (n.ownerid IS NULL OR c.id IS NOT NULL)',
     'id'
 );
 
