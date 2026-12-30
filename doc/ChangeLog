@@ -1408,10 +1408,11 @@ version 28-git (????-??-??):
     To revoke all links for a ticket, delete its rows from up_ticket_preview_tokens [interduo]
   - improvement: allow deleting individual files from attachment containers [interduo]
   - devel: UpgradeDb() uses the upgrade filename as the schema version, wraps each upgrade
-    in a transaction and prints per-upgrade duration on the console.
-    On MySQL, DDL issues an implicit commit, so a failed upgrade is not fully rolled back. [interduo]
+    in a transaction and prints per-upgrade duration on the console;
+    On MySQL, DDL issues an implicit commit, so a failed upgrade is not fully rolled back [interduo]
   - enhancement: 'finances.supported_paytypes' with empty default value controls what payment types
     are supported [chilan]
+  - enhancement: KSeF: added 'additional buyer (role 4)' support form 'Podmiot3' element [chilan]
 
 version 27.0 (2021-08-20):
 
