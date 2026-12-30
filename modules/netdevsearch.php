@@ -13,6 +13,8 @@ function NetDevSearch($order = 'name,asc', $search = null, $sqlskey = 'AND')
 
     $DB = LMSDB::getInstance();
 
+    $sqlskey = is_string($sqlskey) && strtoupper($sqlskey) == 'OR' ? 'OR' : 'AND';
+
     if (!isset($order)) {
         $order = 'name,asc';
     }

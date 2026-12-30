@@ -268,8 +268,8 @@ foreach my $local_dest (@local_dests_list)
 my %nodetable;
 foreach my $key (@networks)
 {
-	my $dbq = $dbase->prepare("SELECT address, mask, interface FROM networks WHERE name = UPPER('$key')");
-	$dbq->execute();
+	my $dbq = $dbase->prepare("SELECT address, mask, interface FROM networks WHERE name = UPPER(?)");
+	$dbq->execute($key);
 	while (my $row = $dbq->fetchrow_hashref())
 	{
 		my $netstart = $row->{'address'};
