@@ -6384,6 +6384,7 @@ $_LANG['<!uke-income>Budgetary unit services'] = 'Usługi świadczone dla jednos
 $_LANG['<!uke-income>Budgetary unit income'] = 'Przychód z jednostek budżetowych';
 $_LANG['<!link>Budgetary unit links'] = 'Łącza jednostek budżetowych';
 
+$_LANG['Location address'] = 'Adres lokalizacji';
 $_LANG['Location address is not selected'] = 'Nie wybrano adresu lokalizacji';
 
 $_LANG['2.5 Gbit/s'] = '2,5 Gbit/s';
