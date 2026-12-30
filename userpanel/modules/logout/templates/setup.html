@@ -24,7 +24,7 @@
 								{trans("Logout URL:")}
 							</td>
 							<td>
-								<input type="text" name="logouturl" value="{$logouturl}" size="50"
+								<input type="text" name="logouturl" value="{$logouturl|escape}" size="50"
 									{tip text="When your customer logs out, he will be redirected to this url. If url isn't specified, then he will be redirected to Userpanel's login screen"}>
 							</td>
 						</tr>

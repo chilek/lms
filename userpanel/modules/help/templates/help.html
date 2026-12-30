@@ -3,18 +3,18 @@
 <table width="100%" cellpadding="10"><tr><td>
 {box title="Help Center"}
 {if $solution.title}
-<h2>{$solution.title}</h2>
+<h2>{$solution.title|escape}</h2>
 {$solution.body}<br/><br/>
 {if $questions}
 {trans("Select:")}<br/>
 <ul>
 {section name=mysec loop=$questions}
-<li><a href="?m=help&pr={$questions[mysec].id}">{$questions[mysec].title}</a></li>
+<li><a href="?m=help&pr={$questions[mysec].id}">{$questions[mysec].title|escape}</a></li>
 {/section}
 {else}
 {trans("Now, you can only select:")}<br/>
 <ul>
-<li><a href="?m=helpdesk&subject={$solution.title}">{trans("Contact with administrators")}</a></li>
+<li><a href="?m=helpdesk&subject={$solution.title|escape:'url'}">{trans("Contact with administrators")}</a></li>
 <li><a href="?m=help">{trans("Back to beginning")}</a></li>
 {/if}
 {if $solution.reference>0}

@@ -47,7 +47,7 @@
 							</td>
 							<td>
 								<textarea name="consent_text" rows="4" cols="50"
-									{tip text="Enter text of agreement for personal data processing"}>{$consent_text}</textarea>
+									{tip text="Enter text of agreement for personal data processing"}>{$consent_text|escape}</textarea>
 							</td>
 						</tr>
 						<tr>
@@ -88,7 +88,7 @@
 											</td>
 											<td>
 												<input type="text" size="50" name="change_notification_mail_sender"
-													id="change_notification_mail_sender" value="{$change_notification_mail_sender}"
+													id="change_notification_mail_sender" value="{$change_notification_mail_sender|escape}"
 													{tip text="Enter customer data change notification mail sender"}>
 											</td>
 										</tr>
@@ -100,7 +100,7 @@
 											</td>
 											<td>
 												<input type="text" size="50" name="change_notification_mail_recipient"
-													id="change_notification_mail_recipient" value="{$change_notification_mail_recipient}"
+													id="change_notification_mail_recipient" value="{$change_notification_mail_recipient|escape}"
 													{tip text="Enter customer data change notification mail recipient"}>
 											</td>
 										</tr>
@@ -112,7 +112,7 @@
 											</td>
 											<td>
 												<input type="text" size="50" name="change_notification_mail_subject"
-													id="change_notification_mail_subject" value="{$change_notification_mail_subject}"
+													id="change_notification_mail_subject" value="{$change_notification_mail_subject|escape}"
 													{tip text="Enter customer data change notification mail subject"}>
 											</td>
 										</tr>
@@ -125,7 +125,7 @@
 											<td>
 												<textarea name="change_notification_mail_body" id="change_notification_mail_body"
 													cols="60" rows="7" {tip text="Enter customer data change notification mail body"}
-												>{$change_notification_mail_body}</textarea>
+												>{$change_notification_mail_body|escape}</textarea>
 											</td>
 										</tr>
 									</table>
@@ -148,7 +148,7 @@
 											</td>
 											<td>
 												<input type="text" size="50" name="change_confirmation_mail_subject"
-													id="change_confirmation_mail_subject" value="{$change_confirmation_mail_subject}"
+													id="change_confirmation_mail_subject" value="{$change_confirmation_mail_subject|escape}"
 													{tip text="Enter customer data change confirmation mail subject"}>
 											</td>
 										</tr>
@@ -161,7 +161,7 @@
 											<td>
 												<textarea name="change_confirmation_mail_body" id="change_confirmation_mail_body"
 													cols="60" rows="7" {tip text="Enter customer data change confirmation mail body"}
-												>{$change_confirmation_mail_body}</textarea>
+												>{$change_confirmation_mail_body|escape}</textarea>
 											</td>
 										</tr>
 										<tr>
@@ -172,7 +172,7 @@
 											</td>
 											<td>
 												<input type="text" size="50" name="change_rejection_mail_subject"
-													id="change_rejection_mail_subject" value="{$change_rejection_mail_subject}"
+													id="change_rejection_mail_subject" value="{$change_rejection_mail_subject|escape}"
 													{tip text="Enter customer data change rejection mail subject"}>
 											</td>
 										</tr>
@@ -185,7 +185,7 @@
 											<td>
 												<textarea name="change_rejection_mail_body" id="change_rejection_mail_body"
 													cols="60" rows="7" {tip text="Enter customer data change rejection mail body"}
-												>{$change_rejection_mail_body}</textarea>
+												>{$change_rejection_mail_body|escape}</textarea>
 											</td>
 										</tr>
 									</table>
