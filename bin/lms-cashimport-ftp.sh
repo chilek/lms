@@ -34,7 +34,11 @@ function check_dependencies {
 
 function get_payments {
 	echo "Pobieram raporty z Banku";
-	lftp "ftp://$login:$pass@${host#ftp://}" -e "mget -O '$import_dir' *.txt && mrm *.txt; bye"
+	lftp <<EOF
+open -u "$login,$pass" "$host"
+mget -O "$import_dir" *.txt && mrm *.txt
+bye
+EOF
 
 	files_count=`find "$import_dir" -type f | wc -l`
 
