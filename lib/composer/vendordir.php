@@ -31,7 +31,7 @@ use Composer\Util\Filesystem;
 use Composer\Util\Platform;
 use RuntimeException;
 
-class Scripts
+class VendorDir
 {
     public static function setVendorDir(Event $event): void
     {
