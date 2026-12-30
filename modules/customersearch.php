@@ -305,6 +305,28 @@ if (isset($_GET['search'])) {
             array(CONTACT_MOBILE | CONTACT_LANDLINE)
         ));
 
+        // default location address goes first
+        $location_addresses = $DB->GetAll(
+            'SELECT ca.customer_id, a.location
+            FROM customer_addresses ca
+            JOIN vaddresses a ON a.id = ca.address_id
+            WHERE ca.type IN ?
+            ORDER BY ca.customer_id, ca.type DESC, ca.id',
+            array(array(LOCATION_ADDRESS, DEFAULT_LOCATION_ADDRESS))
+        );
+        $locationlist = array();
+        if (!empty($location_addresses)) {
+            foreach ($location_addresses as $location_address) {
+                if (strlen($location_address['location'] ?? '')) {
+                    $locationlist[$location_address['customer_id']][] = $location_address['location'];
+                }
+            }
+        }
+        $SMARTY->assign('locationlist', array_map(function ($locations) {
+            // semicolon is CSV field separator
+            return str_replace(';', ',', implode(' | ', $locations));
+        }, $locationlist));
+
         $filename = 'customers-' . date('YmdHis') . '.csv';
         header('Content-Type: text/plain; charset=utf-8');
         header('Content-Disposition: attachment; filename=' . $filename);
