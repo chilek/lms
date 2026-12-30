@@ -127,10 +127,10 @@
             "type": "package",
             "package": {
                 "name": "lms/composer-plugin",
-                "version": "1.3.1",
+                "version": "1.3.2",
                 "type": "composer-plugin",
                 "dist": {
-                    "url": "https://chilan.com/lms-plus/lms-composer-plugin-1.3.1.zip",
+                    "url": "https://chilan.com/lms-plus/lms-composer-plugin-1.3.2.zip",
                     "type": "zip"
                 },
                 "require": {
