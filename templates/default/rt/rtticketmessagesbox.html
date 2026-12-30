@@ -196,10 +196,7 @@
 												{/if}
 											{/if}
 											{if $message.phonefrom}
-												{icon name="phone"}
-												<A class="phone_number" href="tel:{$message.phonefrom}">
-													{$message.phonefrom}
-												</A>
+												{phone number=$message.phonefrom}
 											{/if}
 										{else}
 											<A href="?m=userinfo&id={$message.userid}">{$message.username|escape}</A>

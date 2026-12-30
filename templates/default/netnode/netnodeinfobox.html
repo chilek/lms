@@ -325,8 +325,12 @@
 																<div class="nobr">
 																	{capture assign=contact_content}
 																		{strip}
-																			<a class="phone_number" href="tel:{$contact.contact|escape}">{$contact.contact|escape}</a>
-																			{Utils::createCallPhoneUrl($contact.contact)}
+																			{phone
+																				number=$contact.contact
+																				icon=false
+																				clipboard_button=false
+																				call_button=true
+																			}
 																		{/strip}
 																	{/capture}
 																	{contact type=$contact.type content=$contact_content text=$contact.contact

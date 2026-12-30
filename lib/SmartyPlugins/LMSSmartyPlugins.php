@@ -2019,6 +2019,38 @@ class LMSSmartyPlugins
         }
     }
 
+    public static function phoneFunction(array $params, $template)
+    {
+        $number = $params['number'] ?? '';
+        if (!is_scalar($number) || (string) $number === '') {
+            return '';
+        }
+
+        $label = $params['label'] ?? $number;
+        $icon = !isset($params['icon']) || ConfigHelper::checkValue($params['icon']);
+        $clipboardButton = !isset($params['clipboard_button']) || ConfigHelper::checkValue($params['clipboard_button']);
+        $callButton = !empty($params['call_button']) && ConfigHelper::checkValue($params['call_button']);
+
+        $content = '<a class="phone_number" href="tel:' . htmlspecialchars((string) $number) . '">'
+            . ($icon ? self::iconFunction(['name' => 'phone'], $template) . ' ' : '')
+            . htmlspecialchars((string) $label) . '</a>';
+
+        if ($clipboardButton) {
+            $content .= ' ' . self::iconFunction([
+                'name' => 'clipboard',
+                'class' => 'lms-ui-button-clipboard lms-ui-ignore-target-url',
+                'data_clipboard_text' => $number,
+                'tip' => 'Copy to clipboard',
+            ], $template);
+        }
+
+        if ($callButton) {
+            $content .= '&nbsp;' . Utils::createCallPhoneUrl($number);
+        }
+
+        return $content;
+    }
+
     public static function contactFunction($params, $template)
     {
         $content = $params['content'] ?? null;

@@ -188,8 +188,7 @@
             {if !empty($event.phones)}
                 <br>
                 {foreach $event.phones as $phone}
-                    {icon name="phone"}
-                    <a href="tel:{$phone.contact|escape}">{$phone.fullname|escape}</a>
+                    {phone number=$phone.contact label=$phone.fullname}
                     {if !$phone@last}
                         <br>
                     {/if}
