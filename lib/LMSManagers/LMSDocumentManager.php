@@ -4017,11 +4017,15 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     {
         return $this->db->GetAllByKey(
             'SELECT d.* FROM documents d
+            JOIN docrights r ON (d.type = r.doctype AND r.userid = ? AND r.rights & ' . DOCRIGHT_EDIT . ' > 0)
             JOIN customerview c ON c.id = d.customerid
             WHERE d.fullnumber = ?'
             . ($all_types ? '' : ' AND d.type < 0'),
             'id',
-            array($full_number)
+            [
+                Auth::GetCurrentUser(),
+                $full_number,
+            ]
         );
     }
 
