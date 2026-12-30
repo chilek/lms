@@ -45,6 +45,7 @@ $empty_category_warning = ConfigHelper::checkConfig('rt.empty_category_warning',
 
 if (isset($_POST['ticket'])) {
     $ticket = $_POST['ticket'];
+    $ticket['periodicity'] = LMSHelpdeskManager::normalizeTicketPeriodicity($ticket['periodicity'] ?? null) ?? DISPOSABLE;
     $queue = $ticket['queue'];
 
     $result = handle_file_uploads('files', $error);
@@ -651,6 +652,7 @@ if (isset($_POST['ticket'])) {
         $ticket['cause'] = $oldticket['cause'];
         $ticket['source'] = $oldticket['source'];
         $ticket['priority'] = $oldticket['priority'];
+        $ticket['periodicity'] = $oldticket['periodicity'];
         $ticket['address_id'] = $oldticket['address_id'];
         $ticket['nodeid'] = $oldticket['nodeid'];
         $ticket['netnodeid'] = $oldticket['netnodeid'];
