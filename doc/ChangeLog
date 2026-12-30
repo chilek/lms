@@ -1413,6 +1413,8 @@ version 28-git (????-??-??):
   - enhancement: 'finances.supported_paytypes' with empty default value controls what payment types
     are supported [chilan]
   - enhancement: KSeF: added 'additional buyer (role 4)' support form 'Podmiot3' element [chilan]
+  - security: userpanel subscribers can enroll an authenticator app after verifying a saved contact.
+    Two-factor login prefers the app and offers an alternative code via a configured channel [interduo]
 
 version 27.0 (2021-08-20):
 
