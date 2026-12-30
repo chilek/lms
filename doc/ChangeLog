@@ -1386,8 +1386,8 @@ version 28-git (????-??-??):
   - bugfix/security: (CVE-2026-156643) local privilege escalation - privileged import executes a worker-selected
     parser [chilan]
   - enhancement: added 'dynamic' flag for networks (can be usefull for RADIUS configuration generators) [chilan]
-  - bugfix/security: (CVE-2026-157928) check mime type from content-type mail header in bin/lms-rtparser.php backend script and escape
-    it in webui [chilan]
+  - bugfix/security: (CVE-2026-157928) check mime type from content-type mail header in bin/lms-rtparser.php backend
+    script and escape it in webui [chilan]
   - improvement: KSeF: separate delay 'ksef.retry_delay' (default value: 3600) allows to edit invoices which
     earlier send attemps had finished with errors [chilan]
   - bugfix/security/devel: set Secure attribute of session cookies behind trusted TLS proxy [interduo]
@@ -1410,6 +1410,8 @@ version 28-git (????-??-??):
   - devel: UpgradeDb() uses the upgrade filename as the schema version, wraps each upgrade
     in a transaction and prints per-upgrade duration on the console.
     On MySQL, DDL issues an implicit commit, so a failed upgrade is not fully rolled back. [interduo]
+  - enhancement: 'finances.supported_paytypes' with empty default value controls what payment types
+    are supported [chilan]
 
 version 27.0 (2021-08-20):
 
