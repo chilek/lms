@@ -9,7 +9,7 @@
 
 if (isset($_GET['id'])) {
     $ids = array(intval($_GET['id']));
-} elseif (isset($_POST['customerassignments'])) {
+} elseif (isset($_POST['customerassignments']) && is_array($_POST['customerassignments'])) {
     $ids = Utils::filterIntegers($_POST['customerassignments']);
 }
 
@@ -32,7 +32,7 @@ if (isset($ids) || isset($cid)) {
 			WHERE customerid = ?', array($cid));
     }
 
-    if (!$customer) {
+    if (empty($customer)) {
         $SESSION->redirect_to_history_entry();
     }
 
