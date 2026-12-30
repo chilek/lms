@@ -1,0 +1,60 @@
+{foreach [$smarty.const.BILLING_ADDRESS, $smarty.const.POSTAL_ADDRESS, null] as $type}
+	{foreach $addresses as $address}
+		{if $type === null}
+			{if $address.location_address_type < $smarty.const.LOCATION_ADDRESS}{continue}{/if}
+		{elseif $address.location_address_type != $type}
+			{continue}
+		{/if}
+		{if empty($address.location) && empty($address.location_name)}{continue}{/if}
+		{location_address address=$address assign="address_parts"}
+		<tr>
+			<td class="valign-top">{$address_parts.icon}</td>
+			<td>
+				<div class="address-container">
+					{$address_parts.text}
+					{if !$compact && !empty($address.location)}
+						<div class="address-buttons">
+							{$gps_location_url_replaced = str_replace(
+								[
+									'%location',
+									'%state',
+									'%city',
+									'%zip',
+									'%street',
+									'%full_street',
+									'%full_reversed_street',
+									'%short_street',
+									'%house'
+								],
+								[
+									$address.location,
+									$address.location_state_name,
+									$address.location_city_name,
+									$address.location_zip,
+									$address.location_street_name,
+									$address.location_full_street_name,
+									$address.location_full_reversed_street_name,
+									$address.location_short_street_name,
+									$address.location_house
+								],
+								$gps_location_url
+							)}
+							{button
+								type="link"
+								tip="Show on map"
+								icon="location"
+								href=$gps_location_url_replaced|escape
+							}
+							{show_on_map_all_buttons
+								cityid=$address.location_city
+								streetid=$address.location_street
+								building_num=$address.location_house
+							}
+						</div>
+					{/if}
+				</div>
+			</td>
+		</tr>
+		{if $type !== null}{break}{/if}
+	{/foreach}
+{/foreach}

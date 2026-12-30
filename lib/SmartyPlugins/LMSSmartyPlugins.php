@@ -743,18 +743,110 @@ class LMSSmartyPlugins
         echo '</div>';
     }
 
+    private static function locationPresentation($type): array
+    {
+        return match (is_numeric($type) ? (int) $type : null) {
+            BILLING_ADDRESS => ['home', trans('billing address')],
+            POSTAL_ADDRESS => ['message', trans('postal address')],
+            DEFAULT_LOCATION_ADDRESS => ['default-customer-location', trans('default location address')],
+            LOCATION_ADDRESS => ['customer-location', trans('location/recipient address')],
+            RECIPIENT_ADDRESS => ['document', trans('Recipient address')],
+            default => ['location', ''],
+        };
+    }
+
+    private static function formatLocation(array $data, bool $wrap = false): string
+    {
+        $location = htmlspecialchars($data['location']);
+        if ($location !== '') {
+            $location = '<span class="nobr">' . str_replace(', ', ',</span> <span class="nobr">', $location) . '</span>';
+        }
+        $streetLine = '';
+        if ($wrap) {
+            $house = $data['location_house'] ?? '';
+            $flat = $data['location_flat'] ?? '';
+            $number = $house . ($house !== '' && $flat !== '' ? '/' : '') . $flat;
+            $street = ($data['location_street_name'] ?? '') ?: ($data['location_city_name'] ?? '');
+            $line = $street . ($number === '' ? '' : ' ' . $number);
+            if ($street !== '' && str_ends_with($data['location'], ', ' . $line)) {
+                $streetLine = '<span class="nobr">' . htmlspecialchars($line) . '</span>';
+                $location = '<span class="nobr">' . htmlspecialchars(substr($data['location'], 0, -strlen($line) - 2)) . '</span>';
+            }
+        }
+        if (ConfigHelper::checkValue($data['teryt'] ?? false)) {
+            static $show_numeric_identifiers;
+            $show_numeric_identifiers ??= ConfigHelper::checkConfig('teryt.show_numeric_identifiers');
+            if (!$show_numeric_identifiers) {
+                $location = trans('$a (TERYT)', $location);
+            } else {
+                $terc = htmlspecialchars($data['terc'] ?? '');
+                $simc = htmlspecialchars($data['simc'] ?? '');
+                $identifiers = empty($data['location_street'])
+                    ? trans('TERC: $a, SIMC: $b', $terc, $simc)
+                    : trans(
+                        'TERC: $a, SIMC: $b, ULIC: $c',
+                        $terc,
+                        $simc,
+                        htmlspecialchars($data['ulic'] ?? '')
+                    );
+
+                $location .= ' <span class="nobr">(' . $identifiers . ')</span>';
+            }
+        }
+
+        if (!$wrap) {
+            return $location;
+        }
+        return ($streetLine === '' ? '' : '<div class="address-street">' . $streetLine . '</div>')
+            . '<div class="address-city-teryt">' . $location . '</div>';
+    }
+
+    public static function locationAddressFunction(array $params, $template)
+    {
+        $address = $params['address'] ?? '';
+        $structured = is_array($address);
+        $data = $structured ? $address : ['location' => $address];
+        $data['location'] = trim($data['location'] ?? '', " \t\n\r\0\x0B,");
+        $type = $data['location_address_type'] ?? $params['type'] ?? null;
+        [$icon] = self::locationPresentation($type);
+
+        $parts = [];
+        if (!empty($data['location_name'])) {
+            $parts[] = htmlspecialchars($data['location_name']);
+        }
+        if ($type != BILLING_ADDRESS && !empty($data['location_ten'])) {
+            $parts[] = trans('TEN') . ' ' . htmlspecialchars($data['location_ten']);
+        }
+        $copy = '';
+        $location = '';
+        if ($data['location'] !== '') {
+            $location = self::formatLocation($data, $structured);
+            $copy = self::iconFunction([
+                'name' => $icon,
+                'class' => 'lms-ui-button-clipboard lms-ui-ignore-target-url',
+                'tip' => 'Copy to clipboard',
+                'data_clipboard_text' => $data['location'],
+            ], $template);
+        }
+        if ($structured) {
+            $text = '<div class="address-properties">'
+                . ($parts ? '<div class="address-name">' . implode(', ', $parts) . '</div>' : '')
+                . $location . '</div>';
+        } elseif ($location !== '') {
+            $parts[] = $location;
+            $text = '<span>' . implode(', ', $parts) . '</span>';
+        } else {
+            $text = implode(', ', $parts);
+        }
+        if (isset($params['assign'])) {
+            $template->assign($params['assign'], ['icon' => $copy, 'text' => $text]);
+            return '';
+        }
+        return ($copy === '' ? '' : $copy . ' ') . $text;
+    }
+
     public static function locationBoxExpandableFunction(array $params, $template)
     {
-        static $show_numeric_identifiers = null;
-
-        if (!isset($show_numeric_identifiers)) {
-            $show_numeric_identifiers = ConfigHelper::checkConfig('teryt.show_numeric_identifiers');
-        }
-
-        if (empty($params)) {
-            $params = array();
-        }
-
         // set default prefix
         if (empty($params['data']['prefix'])) {
             $params['data']['prefix'] = 'address';
@@ -775,50 +867,8 @@ class LMSSmartyPlugins
                 ? trans('TEN') . ' ' . htmlspecialchars($params['data']['location_ten']) . ', '
                 : '';
 
-        $location_str .= isset($params['data']['location'])
-            ? (
-                isset($params['data']['teryt']) && $params['data']['teryt']
-                ? (
-                    $show_numeric_identifiers
-                    ? (
-                        empty($params['data']['location_street'])
-                        ? trans(
-                            '$a ($b)',
-                            htmlspecialchars($params['data']['location']),
-                            '<span class="nobr">TERC: ' . $params['data']['terc'] . ',</span> <span class="nobr">SIMC: ' . $params['data']['simc'] . '</span>'
-                        )
-                        : trans(
-                            '$a ($b)',
-                            htmlspecialchars($params['data']['location']),
-                            '<span class="nobr">TERC: ' . $params['data']['terc'] . ',</span> <span class="nobr">SIMC: ' . $params['data']['simc'] . ',</span> <span class="nobr">ULIC: ' . $params['data']['ulic'] . '</span>'
-                        )
-                    )
-                    : trans('$a (TERYT)', htmlspecialchars($params['data']['location']))
-                )
-                : htmlspecialchars($params['data']['location'])
-            )
-            : '...';
-
-        $title = '';
-
-        if (isset($params['data']['location_address_type'])) {
-            switch ($params['data']['location_address_type']) {
-                case POSTAL_ADDRESS:
-                    $title = trans('postal address');
-                    break;
-                case BILLING_ADDRESS:
-                    $title = trans('billing address');
-                    break;
-                case LOCATION_ADDRESS:
-                    $title = trans('location/recipient address');
-                    break;
-                case DEFAULT_LOCATION_ADDRESS:
-                    $title = trans('default location address');
-                    break;
-            }
-        } else {
-            $title = '';
-        }
+        $location_str .= isset($params['data']['location']) ? self::formatLocation($params['data']) : '...';
+        [, $title] = self::locationPresentation($params['data']['location_address_type'] ?? null);
 
         echo '<div class="address-full"
                 title="' . $title . '"
