@@ -45,7 +45,7 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
             WHERE i.customerid = ?'
             . (empty($userid) ? '' : ' AND (c.id IS NULL OR ud.userid IS NOT NULL)')
             . ' ORDER BY m.cdate DESC'
-            . ($limit ? ' LIMIT ' . $limit : ''),
+            . ($limit ? ' LIMIT ' . intval($limit) : ''),
             array($customerid)
         );
 
@@ -451,7 +451,10 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
 
     public function GetMessageList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'status', 'order', 'datefrom', 'dateto', 'type', 'count',
+            'limit', 'offset',
+        ]));
         foreach (array('search', 'cat', 'status') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -662,8 +665,8 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
             . (!empty($userjoin) ? 'JOIN vusers u ON u.id = m.userid ' : '')
             . (!empty($where) ? $where : '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : '')
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : '')
         );
 
         if (!empty($result)) {

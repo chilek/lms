@@ -2124,7 +2124,11 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
     public function GetInvoiceList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail',
+            'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto', 'cnotes', 'order', 'proforma',
+            'count', 'splitpayment', 'withreceipt', 'telecomservice', 'relatedentity', 'limit', 'offset',
+        ]));
         foreach (array('search', 'cat', 'group', 'numberplan', 'division', 'exclude', 'hideclosed', 'sendtoemail', 'ksefstatus', 'page', 'customer', 'valuefrom', 'valueto', 'cnotes') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -2442,8 +2446,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     kd.status, kd.statusdescription, kd.statusdetails, kd.hash, kd.ksefnumber, kd2.lastupdate, kc.delay, kc.retrydelay, kc.allconsumers, kc.boundarydate, c.type '
             . ($having ?? '')
             . $sqlord . ' ' . $direction
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''));
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''));
 
         if (!empty($invoicelist)) {
             $sentDocIds = array();
@@ -3270,7 +3274,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
     public function GetNoteList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'group', 'exclude', 'hideclosed', 'order', 'count', 'limit',
+            'offset',
+        ]));
         foreach (array('search', 'cat', 'group', 'exclude', 'hideclosed') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -3397,8 +3404,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 			d.name, address, zip, city, numberplans.template, closed, published, c.name, d.currency, d.currencyvalue '
             . ($having ?? '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''));
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''));
 
         if (empty($result)) {
             $result = array();
@@ -4128,7 +4135,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
     public function GetBalanceList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'type', 'source', 'group', 'exclude', 'from', 'to',
+            'count', 'limit', 'offset',
+        ]));
         foreach (array('search', 'cat', 'type', 'group', 'exclude') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -4305,8 +4315,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                     SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
                     AND customerid = cash.customerid)' : '')
             . ' ORDER BY time, cash.id'
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : '')
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : '')
         )) {
             $userlist = $this->db->GetAllByKey('SELECT id, name FROM vusers', 'id');
 
@@ -4330,7 +4340,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
                         SELECT 1 FROM vcustomerassignments WHERE customergroupid = ' . intval($group) . '
                         AND customerid = cash.customerid)' : '')
                     . ' ORDER BY time, cash.id '
-                    . (isset($offset) ? ' LIMIT ' . $offset : '')
+                    . (isset($offset) ? ' LIMIT ' . intval($offset) : '')
                 . ') a'
             );
 
@@ -4811,7 +4821,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
     public function GetReceiptList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'order', 'from', 'to', 'advances', 'count', 'registry',
+            'limit', 'offset',
+        ]));
         foreach (array('search', 'cat') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -4931,8 +4944,8 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             vusers.rname, extnumber, closed '
             . $having
             . (empty($sqlord) ? '' : $sqlord)
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : ''),
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
             array($registry)
         )) {
             foreach ($list as $idx => &$row) {
