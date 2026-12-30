@@ -41,9 +41,9 @@ rtattachments/*
 # Composer-generated asset links
 /css/fontawesome/less
 /css/fontawesome/webfonts
-/js/clipboard.min.js
+/js/clipboardjs
 /js/galleria
-/js/input-autogrow.min.js
+/js/input-autogrow
 /js/jquery
 /js/jquery-chosen
 /js/jquery-datatables
@@ -53,6 +53,5 @@ rtattachments/*
 /js/jqueryui
 /js/mousetrap
 /js/select2
-/js/sprintf.min.js
-/js/sprintf.min.js.map
+/js/sprintf
 /js/tinymce

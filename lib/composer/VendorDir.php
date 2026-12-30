@@ -46,9 +46,9 @@ class VendorDir
         $assets = [
             'css/fontawesome/less' => 'fortawesome/font-awesome/less',
             'css/fontawesome/webfonts' => 'fortawesome/font-awesome/webfonts',
-            'js/clipboard.min.js' => 'zenorocha/clipboardjs/dist/clipboard.min.js',
+            'js/clipboardjs' => 'zenorocha/clipboardjs/dist',
             'js/galleria' => 'galleriajs/galleria/dist',
-            'js/input-autogrow.min.js' => 'westonganger/input-autogrow/dist/input-autogrow.min.js',
+            'js/input-autogrow' => 'westonganger/input-autogrow/dist',
             'js/jquery' => 'components/jquery',
             'js/jquery-chosen' => 'harvesthq/chosen',
             'js/jquery-datatables' => 'datatables/datatables',
@@ -58,9 +58,14 @@ class VendorDir
             'js/jqueryui' => 'components/jqueryui',
             'js/mousetrap' => 'ccampbell/mousetrap',
             'js/select2' => 'select2/select2/dist',
-            'js/sprintf.min.js' => 'alexei/sprintf.js/dist/sprintf.min.js',
-            'js/sprintf.min.js.map' => 'alexei/sprintf.js/dist/sprintf.min.js.map',
+            'js/sprintf' => 'alexei/sprintf.js/dist',
             'js/tinymce' => 'tinymce/tinymce',
+        ];
+
+        $assetFiles = [
+            'js/clipboardjs' => ['clipboard.min.js'],
+            'js/input-autogrow' => ['input-autogrow.min.js'],
+            'js/sprintf' => ['sprintf.min.js', 'sprintf.min.js.map'],
         ];
 
         // Validate every source and destination before replacing any existing link.
@@ -69,6 +74,11 @@ class VendorDir
             $target = $vendorDir . '/' . $asset;
             if (!file_exists($target)) {
                 throw new RuntimeException('Missing Composer asset: ' . $target);
+            }
+            foreach ($assetFiles[$path] ?? [] as $assetFile) {
+                if (!file_exists($target . '/' . $assetFile)) {
+                    throw new RuntimeException('Missing Composer asset: ' . $target . '/' . $assetFile);
+                }
             }
             if (!is_link($link) && file_exists($link)) {
                 throw new RuntimeException('Cannot replace existing file or directory: ' . $link);
