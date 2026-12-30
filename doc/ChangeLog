@@ -1413,6 +1413,9 @@ version 28-git (????-??-??):
   - enhancement: 'finances.supported_paytypes' with empty default value controls what payment types
     are supported [chilan]
   - enhancement: KSeF: added 'additional buyer (role 4)' support form 'Podmiot3' element [chilan]
+  - enhancement: store invoice recipients and document locations in documentaddresses.
+    Multiple locations can be assigned when creating or editing a document, displayed
+    on document lists and used to filter documents [interduo]
 
 version 27.0 (2021-08-20):
 
