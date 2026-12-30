@@ -46,6 +46,7 @@ if ($LMS->UserExists($id)) {
             if (!$error) {
                 $LMS->SetUserPassword($id, $passwd['passwd'], $net);
                 if (!$net) {
+                    $SESSION->removeUserSessions($id, true);
                     $SESSION->remove('session_passwdrequiredchange');
                 }
                 $SESSION->redirect_to_history_entry();

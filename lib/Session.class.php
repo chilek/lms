@@ -551,6 +551,34 @@ class Session
         }
     }
 
+    public function removeUserSessions($userId, $keepCurrent = false)
+    {
+        $userId = intval($userId);
+        if ($userId <= 0) {
+            return;
+        }
+
+        $sessions = $this->DB->GetAll('SELECT id, content FROM sessions');
+        if (empty($sessions)) {
+            return;
+        }
+
+        $ids = [];
+        foreach ($sessions as $session) {
+            if ($keepCurrent && $session['id'] === $this->SID) {
+                continue;
+            }
+            $content = self::decodeContent($session['content']);
+            if ($content && isset($content['session_id']) && intval($content['session_id']) === $userId) {
+                $ids[] = $session['id'];
+            }
+        }
+
+        if ($ids) {
+            $this->DB->Execute('DELETE FROM sessions WHERE id IN ?', [$ids]);
+        }
+    }
+
     public function _destroySession()
     {
         if (isset($this->_content['mtime']) && time() - $this->_content['mtime'] >= $this->settings_timeout) {

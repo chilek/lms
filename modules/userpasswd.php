@@ -40,6 +40,9 @@ if ($LMS->UserExists($id)) {
 
         if (!$error) {
             $LMS->SetUserPassword($id, $passwd['passwd'], $net);
+            if (!$net) {
+                $SESSION->removeUserSessions($id, $id == Auth::GetCurrentUser());
+            }
             $SESSION->redirect_to_history_entry();
         }
     }
