@@ -1,6 +1,6 @@
 <!--// $Id$ //-->
 {box title="Balance"}
-<center>
+<div style="text-align: center;">
 <h1>{if $userinfo.balance < 0}
 	<div style="color: red; white-space: nowrap;"><strong>{moneyf($userinfo.balance)}</strong></div>
     {else}
@@ -17,5 +17,5 @@
 {else}
 	{trans("All your covenants are settled")}
 {/if}
-</center>
+</div>
 {/box}

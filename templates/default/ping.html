@@ -4,7 +4,7 @@
 	<div id="{$popupid}_popupCloseBox" class="olPopupCloseBox lms-ui-map-popup-closebox">&nbsp;</div>
 </div>
 <div class="lms-ui-map-ping-contents-frame">
-	<iframe id="autoiframe_{$popupid}" width="450px" height="300px" frameborder="0" framespacing="0" scrolling="no" src="?m=ping&ip={$ipaddr}&type={$type}"></iframe>
+	<iframe id="autoiframe_{$popupid}" style="width: 450px; height: 300px; border: 0;" src="?m=ping&ip={$ipaddr}&type={$type}"></iframe>
 </div>
 {elseif $part == "ipform"}
 <div class="lms-ui-map-popup-titlebar">
@@ -34,12 +34,12 @@
 {$xajax}
 </head>
 {if !$part}
-<frameset name="all" frameborder="0" framespacing="0" ROWS="*">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=ping&p=main&ip={$ipaddr}&type={$type}">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: minmax(0, 1fr); height: 100vh; overflow: hidden;">
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=ping&p=main&ip={$ipaddr}&type={$type}"></iframe>
+</body>
 {else}
 <script type="text/javascript" src="js/common.js"></script>
-<body style="overflow: auto">
+<body style="overflow: scroll">
 	<div id="data" class="lms-ui-map-ping-contents"></div>
 	<form id="params">
 	<table cellpadding="2" style="bottom: 0; position: absolute" width="100%">

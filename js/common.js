@@ -1088,11 +1088,11 @@ function autoiframe_correct_size() {
 	$('#autoiframe', window.parent.document).on('load', function() {
 		var width = 0;
 		var scrollBarWidth = 0;
-		$('frame', this.contentDocument).each(function(key, elem) {
+		$('iframe', this.contentDocument).each(function(key, elem) {
 			if (elem.contentDocument.body.scrollWidth > width) {
 				width = elem.contentDocument.body.scrollWidth;
 			}
-			if ($(elem).is('[scrolling="always"]')) {
+			if (elem.name == 'm') {
 				scrollBarWidth = elem.clientWidth - elem.contentDocument.body.clientWidth;
 			}
 		});

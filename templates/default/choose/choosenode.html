@@ -13,13 +13,13 @@
 </script>{/if}
 </head>
 {if ! $part}
-<frameset frameborder="0" framespacing="0" ROWS="30,*">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="cal" noresize src="?m=choosenode&id={$customerid}&p=top">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=choosenode&id={$customerid}&p=main">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 30px minmax(0, 1fr); height: 100vh; overflow: hidden;">
+	<iframe name="cal" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenode&id={$customerid}&p=top"></iframe>
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenode&id={$customerid}&p=main"></iframe>
+</body>
 {/if}
 {if $part == "main"}
-<body class="lms-ui-popup">
+<body style="overflow: scroll;" class="lms-ui-popup">
 <script type="text/javascript">
 <!--
 	var targetfield = window.opener.targetfield;

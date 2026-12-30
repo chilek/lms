@@ -7,28 +7,6 @@
  *  See LICENSE.md and COPYRIGHTS.md.
  */
 
-function drawtext($x, $y, $text, $r, $g, $b)
-{
-    global $m, $font;
-
-    if (!$text) {
-        return;
-    }
-
-    // remove special characters because we haven't got proper font
-    // or something else. I don't know why, but we have a problem with
-    // that characters on flash map.
-    $text = clear_utf($text);
-    
-    $t = new SWFTextField(SWFTEXTFIELD_NOEDIT | SWFTEXTFIELD_NOSELECT);
-    $t->setFont($font);
-    $t->setHeight(8);
-    $t->setColor($r, $g, $b);
-    $t->addString($text);
-    $i = $m->add($t);
-    $i->moveTo($x, $y);
-}
-
 function pngdrawtext($image, $font, $x, $y, $text, $color, $bgcolor)
 {
     if (ConfigHelper::getConfig('phpui.gd_translate_to')) {
@@ -382,7 +360,6 @@ if ($type == 'openlayers') {
     $SMARTY->assign('type', $type);
     $SMARTY->assign('emptydb', empty($deviceslist));
     $SMARTY->assign('gd', function_exists('imagepng'));
-    $SMARTY->assign('ming', function_exists('ming_useswfversion'));
     $SMARTY->display('netdev/netdevmap.html');
 } elseif ($graph == 'flash') {
     makemap($map, $seen, $start);

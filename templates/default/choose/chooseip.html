@@ -15,14 +15,14 @@
 <script>
 	autoiframe_correct_size();
 </script>
-<frameset name="all" frameborder="0" framespacing="0" ROWS="65,*,27">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="cal" noresize src="?m=chooseip&p=top&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=chooseip&p=main&netid={$netid}{if $ip}&ip={$ip}{/if}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="down" noresize src="?m=chooseip&p=down&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 65px minmax(0, 1fr) 27px; height: 100vh; overflow: hidden;">
+	<iframe name="cal" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=top&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=main&netid={$netid}{if $ip}&ip={$ip}{/if}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+	<iframe name="down" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=down&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+</body>
 {/if}
 {if $part == "main"}
-<body class="lms-ui-popup">
+<body style="overflow: scroll;" class="lms-ui-popup">
 	<script type="text/javascript">
 	<!--
 	function send_address_settings(ipaddr) {
@@ -60,7 +60,7 @@
 </body>
 {/if}
 {if $part == "top"}
-<body class="lms-ui-popup">
+<body style="overflow: hidden;" class="lms-ui-popup">
 <table cellpadding="5" width="100%">
 	<tr>
 		<td class="fall dark" align="center">
@@ -85,7 +85,7 @@
 </body>
 {/if}
 {if $part == "down"}
-<body class="lms-ui-popup">
+<body style="overflow: hidden;" class="lms-ui-popup">
 <table cellpadding="5" width="100%">
 	<tr>
 		<td class="fall light" align="center">
