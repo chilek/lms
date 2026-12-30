@@ -97,7 +97,7 @@
 	<script>
 		$('.delete-cashreg').click(function() {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove registry '$a' and all assigned receipts?", name), this).done(function() {
+			confirmDialog($t("Are you sure, you want to remove registry '$a' and all assigned receipts?", escapeHtml(name)), this).done(function() {
 				location.href = $(this).attr('href');
 			});
 			return false;

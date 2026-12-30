@@ -783,7 +783,7 @@
 	xajax_getRadioSectors({$nodeinfo.netdev}, {$nodeinfo.linktechnology});
 
 	function delete_node(nodeid, nodename) {
-		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", nodename), $('#delete-node')).done(function() {
+		confirmDialog($t("Are you sure, you want to remove node '$a' from database?", escapeHtml(nodename)), $('#delete-node')).done(function() {
 			location.href = '?m=nodedel&id='+nodeid;
 		});
 		return false;

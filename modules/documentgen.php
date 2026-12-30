@@ -203,7 +203,7 @@ if (isset($_POST['document'])) {
             $document['customerid'] = $gencust['id'];
             $gencount++;
             $output = null; // delete output
-            $genresult .= $gencount . '. ' . $gencust['customername'] . ': ';
+            $genresult .= $gencount . '. ' . htmlspecialchars($gencust['customername']) . ': ';
 
             $files = array();
             unset($docfile);

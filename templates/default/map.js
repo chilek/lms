@@ -6,13 +6,13 @@
 				lon: "{$device.lon}",
 				lat: "{$device.lat}",
 				state: {$device.state},
-				name: escapeHtml("{$device.name|replace:'"':'\\"'}"),
+				name: escapeHtml("{$device.name|escape:'javascript'}"),
 				location: "{$device.location|default:""|escape}",
 				ipaddr: "{$device.ipaddr}",
 				nodeid: "{$device.nodeid}",
 				id: {$device.id},
 				type: "netdevinfo",
-				url: escapeHtml("{$device.url|replace:'"':'\\"'}"),
+				url: escapeHtml("{$device.url|escape:'javascript'}"),
 				comment: escapeHtml("{$device.comment|escape:'javascript'}"),
 				radiosectors: [
 				{foreach $device.radiosectors as $radiosector}
@@ -51,7 +51,7 @@
 				typename: "{$devlink.typename}",
 				technologyname: "{$devlink.technologyname}",
 				speedname: "{$devlink.speedname}",
-				foreignentity: {if empty($devlink.foreignentity)}null{else}JSON.parse('{json_encode($devlink.foreignentity)}'){/if}
+				foreignentity: {if empty($devlink.foreignentity)}null{else}{json_encode($devlink.foreignentity)}{/if}
 			});
 		{/foreach}
 	{/if}
@@ -63,12 +63,12 @@
 				lon: "{$node.lon}",
 				lat: "{$node.lat}",
 				state: {$node.state},
-				name: escapeHtml("{$node.name|replace:'"':'\\"'}"),
+				name: escapeHtml("{$node.name|escape:'javascript'}"),
 				location: "{$node.location|default:""|escape}",
 				ipaddr: "{$node.ipaddr}",
 				id: {$node.id},
 				type: "nodeinfo",
-				url: escapeHtml("{$node.url|replace:'"':'\\"'}"),
+				url: escapeHtml("{$node.url|escape:'javascript'}"),
 				comment: escapeHtml("{$node.comment|escape:'javascript'}"),
 				linktype: "{$node.linktype}",
 				linktypeicon: "{$node.linktypeicon}",

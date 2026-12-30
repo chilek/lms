@@ -276,21 +276,21 @@
 	$(function() {
 		$('#delete-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtqueuedel&qaction=delete&id=' + $(this).attr('data-resource-id');
 			});
 		});
 
 		$('#restore-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to restore queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtrestore&qaction=restore&id=' + $(this).attr('data-resource-id');
 			});
 		});
 
 		$('#remove-rtqueue').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to permanently remove queue '$a' and all assigned tickets and messages?", escapeHtml(name)), this).done(function () {
 				location.href = '?m=rtremove&qaction=delperm&id=' + $(this).attr('data-resource-id');
 			});
 		});

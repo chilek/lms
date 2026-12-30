@@ -86,8 +86,7 @@ function update_netlink_properties($id, $devid, $link)
         }
     }
 
-    $port_content = '<i class="' . $icon . '" 
-			 title="<span class=&quot;nobr;&quot;>' . trans("Link type:") . ' ' . $LINKTYPES[$link['type']] . '<br>'
+    $port_title = '<span class="nobr;">' . trans("Link type:") . ' ' . $LINKTYPES[$link['type']] . '<br>'
             . ($isnetlink && $link['type'] == LINKTYPE_FIBER ?
                 (strlen($link['linecount']) ? trans('Fiber/line count:') . ' ' . $link['linecount'] . '<br>' : '')
                 . (strlen($link['usedlines']) ? trans('Used fibers/lines:') . ' ' . $link['usedlines'] . '<br>' : '')
@@ -98,9 +97,11 @@ function update_netlink_properties($id, $devid, $link)
                     . ($dstradiosectorname ? trans("Destination radio sector:") . ' ' . $dstradiosectorname . '<br>' : ''))
             . ($link['technology'] ? trans("Link technology:") . ' ' . $LINKTECHNOLOGIES[$link['type']][$link['technology']] . '<br>' : '')
             . trans("Link speed:") . ' ' . $LINKSPEEDS[$link['speed']]
-            . (empty($link['routetype']) ? '' : '<p class=&quot;lms-ui-route-type&quot;>' . trans('Duct type:') . ' ' . $NETWORK_DUCT_TYPES[$link['routetype']] . '</p>')
-            . (empty($foreign_entity) ? '' : '<p class=&quot;lms-ui-foreign-entity&quot;>' . trans('Foreign entity:') . ' ' . $foreign_entity . '</p>')
-            . '</span>"></i>';
+            . (empty($link['routetype']) ? '' : '<p class="lms-ui-route-type">' . trans('Duct type:') . ' ' . $NETWORK_DUCT_TYPES[$link['routetype']] . '</p>')
+            . (empty($foreign_entity) ? '' : '<p class="lms-ui-foreign-entity">' . trans('Foreign entity:') . ' ' . htmlspecialchars($foreign_entity) . '</p>')
+            . '</span>';
+
+    $port_content = '<i class="' . $icon . '" title="' . htmlspecialchars($port_title) . '"></i>';
 
     $link['typename'] = $LINKTYPES[$link['type']];
     $link['speedname'] = $LINKSPEEDS[$link['speed']];

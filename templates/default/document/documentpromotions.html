@@ -48,17 +48,17 @@
 	{if !empty($document.assignment.sphones)}
 	selected["sphones"] = {json_encode($document.assignment.sphones)};
 	{/if}
-	selected["location"] = "{if isset($document.assignment.location)}{$document.assignment.location}{/if}";
+	selected["location"] = "{if isset($document.assignment.location)}{$document.assignment.location|escape:"javascript"}{/if}";
 	selected["recipient_address_id"] = "{if isset($document.assignment.recipient_address_id)}{$document.assignment.recipient_address_id}{else}0{/if}";
 
-	var promotionAttachments = JSON.parse('{json_encode($promotionattachments, JSON_FORCE_OBJECT)}');
+	var promotionAttachments = {json_encode($promotionattachments, JSON_FORCE_OBJECT)};
 	var assignmentPromotionAttachments = {};
 	{if !empty($document.assignment['promotion-attachments'])}
-		assignmentPromotionAttachments = JSON.parse('{json_encode($document.assignment['promotion-attachments'], JSON_FORCE_OBJECT)}');
+		assignmentPromotionAttachments = {json_encode($document.assignment['promotion-attachments'], JSON_FORCE_OBJECT)};
 	{/if}
 	var assignmentPromotionSchemaAttachments = {};
 	{if !empty($document.assignment['promotion-schema-attachments'])}
-		assignmentPromotionSchemaAttachments = JSON.parse('{json_encode($document.assignment['promotion-schema-attachments'], JSON_FORCE_OBJECT)}');
+		assignmentPromotionSchemaAttachments = {json_encode($document.assignment['promotion-schema-attachments'], JSON_FORCE_OBJECT)};
 	{/if}
 
 	var assignment_settings = {

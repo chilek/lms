@@ -154,7 +154,7 @@
 	$(function() {
 		$('.delete-netnodedev').click(function () {
 			var name = $(this).closest('tr').attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove net device '$a' from node?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove net device '$a' from node?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('href');
 			});
 			return false;

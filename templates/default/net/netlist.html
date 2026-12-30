@@ -174,7 +174,7 @@
 			if (assigned) {
 				alertDialog($t("Network has assigned IP addresses!"), this);
 			} else {
-				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", name), this).done(function () {
+				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", escapeHtml(name)), this).done(function () {
 					location.href = $(this).attr('href');
 				});
 			}

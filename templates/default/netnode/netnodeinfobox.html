@@ -412,7 +412,7 @@
 	$(function() {
 		$('#delete-netnode').click(function () {
 			var name = $(this).attr('data-name');
-			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", name), this).done(function () {
+			confirmDialog($t("Are you sure, you want to remove net device node '$a' from database?", escapeHtml(name)), this).done(function () {
 				location.href = $(this).attr('data-href');
 			});
 		});
