@@ -1,8 +1,8 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
+{block name=pagetitle}<h1 align="center"><span class="red">{trans("Error!")}</span></h1>{/block}
 {block name=module_content}
 <!--// $Id$ //-->
-<H1 ALIGN="CENTER"><span class="red">{trans("Error!")}</span></H1>
 <P ALIGN="CENTER"><IMG SRC="img/error.gif" ALT=""></P>
 <P ALIGN="CENTER"><span class="lms-ui-alert">{trans("No such module. Requested URL:")}</span></P>
 <P ALIGN="CENTER"><span class="lms-ui-alert">{$server.QUERY_STRING|escape}</span></P>

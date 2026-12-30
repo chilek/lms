@@ -32,6 +32,7 @@ if (!empty($_POST['invprojectedit'])) {
 }
 
 $layout['pagetitle'] = trans('Edit investment project: $a', $oldinv['name']);
+$layout['pagetitle_escape'] = true;
 
 $SESSION->add_history_entry();
 $SMARTY->assign('invprojectedit', !empty($invproject) ? $invproject : $oldinv);

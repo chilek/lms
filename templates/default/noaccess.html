@@ -1,7 +1,6 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
-{block name=module_content}
-<!--// $Id$ //-->
+{block name=pagetitle}
 <h1 class="text-center lms-ui-alert">
 	{if isset($message) && !empty($message)}
 		{trans("Error!")}
@@ -9,6 +8,9 @@
 		{trans("Access denied!")}
 	{/if}
 </h1>
+{/block}
+{block name=module_content}
+<!--// $Id$ //-->
 <table width="100%">
 	<tr>
 		<td class="text-center">

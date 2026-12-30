@@ -1,16 +1,18 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
+{block name=pagetitle_text}
+	{if empty($event.ticketid)}
+		{$layout.pagetitle}
+	{else}
+		{t a=$event.ticketid}Add new event to request #$a{/t}
+	{/if}
+{/block}
 {block name=module_content}
 {$privacy_status_change_warning = ConfigHelper::checkConfig('timetable.privacy_status_change_warning')}
 {$hide_disabled_users = ConfigHelper::checkConfig('timetable.hide_disabled_users', ConfigHelper::checkConfig('phpui.timetable_hide_disabled_users'))}
 {$hide_deleted_users = ConfigHelper::checkConfig('timetable.hide_deleted_users', ConfigHelper::checkConfig('phpui.timetable_hide_deleted_users'))}
 	<!--// $Id$ //-->
 	{$xajax}
-	{if empty($event.ticketid)}
-		<H1>{$layout.pagetitle}</H1>
-	{else}
-		<H1>{t a=$event.ticketid}Add new event to request #$a{/t}</H1>
-	{/if}
 	<style>
 
 		#event.lms-ui-box-container .lms-ui-box-contents .lms-ui-box-panel .lms-ui-box-row .lms-ui-box-row-label {

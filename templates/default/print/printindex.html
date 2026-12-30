@@ -26,7 +26,6 @@
 
 </style>
 
-<H1>{$layout.pagetitle}</H1>
 {$default_printpage = ConfigHelper::getConfig('invoices.default_printpage')}
 {if $printmenu=="customer"}
 <form method="POST" name="printcustomerlist" id="printcustomerlist" action="?m=customerprint&type=customerlist">

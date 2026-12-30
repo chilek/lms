@@ -1,8 +1,8 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
+{block name=pagetitle_text}{$layout.pagetitle|escape}{/block}
 {block name=module_content}
 <!--// $Id$ //-->
-<h1>{$layout.pagetitle|escape}</h1>
 <form method="POST" action="{if $target}{$target}{else}?m=userpasswd&id={$passwd.id}{/if}{if !empty($net)}&net=1{/if}" name="password">
 <input type="submit" class="hiddenbtn">
 <table class="lmsbox">

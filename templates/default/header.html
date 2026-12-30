@@ -55,6 +55,9 @@
 {include file="list.html"}
 
 {if $layout.popup}
+	{if !empty($layoutPagetitle)}
+		{$layoutPagetitle}
+	{/if}
 	{block name=module_content}{/block}
 {else}
 	{block name=pageleftbar}
@@ -193,6 +196,9 @@
 				{include file="toolbar-panel.html"}
 			</div>
 			<div id="lms-ui-module-view">
+				{if !empty($layoutPagetitle)}
+					{$layoutPagetitle}
+				{/if}
 				{block name=module_content}{/block}
 				{/block}
 {/if}

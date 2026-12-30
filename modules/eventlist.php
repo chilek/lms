@@ -156,6 +156,7 @@ if (!isset($filter['year'])) {
 }
 
 $layout['pagetitle'] = trans('Timetable');
+$layout['hide_pagetitle'] = true;
 
 $filter['forward'] = $default_forward_day_limit;
 $eventlist = $LMS->GetEventList($filter);
