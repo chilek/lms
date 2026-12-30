@@ -1612,7 +1612,7 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
                 $jpk_data .= "\t\t<P_106E_3>false</P_106E_3>\n";
                 $jpk_data .= "\t\t<RodzajFaktury>" . (isset($invoice['invoice']) ? 'KOREKTA' : 'VAT') . "</RodzajFaktury>\n";
                 if (isset($invoice['invoice'])) {
-                    $jpk_data .= "\t\t<PrzyczynaKorekty>" . (empty($invoice['reason']) ? 'błędne wystawienie faktury' : $invoice['reason']) . "</PrzyczynaKorekty>\n";
+                    $jpk_data .= "\t\t<PrzyczynaKorekty>" . htmlspecialchars(empty($invoice['reason']) ? 'błędne wystawienie faktury' : $invoice['reason'], ENT_XML1) . "</PrzyczynaKorekty>\n";
                     $invoice['invoice']['fullnumber'] = docnumber(array(
                     'number' => $invoice['invoice']['number'],
                     'template' => $invoice['invoice']['template'],
