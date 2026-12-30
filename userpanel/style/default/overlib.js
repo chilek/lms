@@ -470,41 +470,12 @@ var o3_removecounter = 0;
 var over = null;
 var fnRef;
 
-// Decide browser version
-var ns4 = (navigator.appName == 'Netscape' && parseInt(navigator.appVersion) == 4);
-var ns6 = (document.getElementById)? true:false;
-var ie4 = (document.all)? true:false;
-if (ie4) var docRoot = 'document.body';
+var ns4 = false;
+var ns6 = true;
+var ie4 = false;
 var ie5 = false;
-if (ns4) {
-	var oW = window.innerWidth;
-	var oH = window.innerHeight;
-	window.onresize = function () {if (oW!=window.innerWidth||oH!=window.innerHeight) location.reload();}
-}
 
-
-// Microsoft Stupidity Check(tm).
-if (ie4) {
-	if ((navigator.userAgent.indexOf('MSIE 5') > 0) || (navigator.userAgent.indexOf('MSIE 6') > 0)) {
-		if(document.compatMode && document.compatMode == 'CSS1Compat') docRoot = 'document.documentElement';
-		ie5 = true;
-	}
-	if (ns6) {
-		ns6 = false;
-	}
-}
-
-
-// Capture events, alt. diffuses the overlib function.
-if ( (ns4) || (ie4) || (ns6)) {
-	document.onmousemove = mouseMove
-	if (ns4) document.captureEvents(Event.MOUSEMOVE)
-} else {
-	overlib = no_overlib;
-	nd = no_overlib;
-	ver3fix = true;
-}
-
+document.onmousemove = mouseMove;
 
 // Fake function for 3.0 users.
 function no_overlib() {
@@ -997,7 +968,7 @@ function placeLayer() {
 		// From mouse
 		if (o3_vpos == ABOVE) {
 			if (o3_aboveheight == 0) {
-				var divref = (ie4) ? o3_frame.document.all['overDiv'] : over;
+				var divref = over;
 				o3_aboveheight = (ns4) ? divref.clip.height : divref.offsetHeight;
 			}
 
@@ -1030,9 +1001,8 @@ function placeLayer() {
 
 // Moves the layer
 function mouseMove(e) {
-	if ( (ns4) || (ns6) ) {o3_x=e.pageX; o3_y=e.pageY;}
-	if (ie4) {o3_x=event.x; o3_y=event.y;}
-	if (ie5) {o3_x=eval('event.x+o3_frame.'+docRoot+'.scrollLeft'); o3_y=eval('event.y+o3_frame.'+docRoot+'.scrollTop');}
+	o3_x = e.pageX;
+	o3_y = e.pageY;
 	
 	if (o3_allowmove == 1) {
 		placeLayer();
@@ -1050,15 +1020,7 @@ function cClick() {
 
 // Makes sure target frame has overLIB
 function compatibleframe(frameid) {
-	if (ns4) {
-		if (typeof frameid.document.overDiv =='undefined') return false;
-	} else if (ie4) {
-		if (typeof frameid.document.all["overDiv"] =='undefined') return false;
-	} else if (ns6) {
-		if (frameid.document.getElementById('overDiv') == null) return false;
-	}
-
-	return true;
+	return frameid.document.getElementById('overDiv') != null;
 }
 
 
@@ -1071,22 +1033,13 @@ function compatibleframe(frameid) {
 // Writes to a layer
 function layerWrite(txt) {
 	txt += "\n";
-	
-	if (ns4) {
-		var lyr = o3_frame.document.overDiv.document
-		lyr.write(txt)
-		lyr.close()
-	} else if (ie4) {
-		o3_frame.document.all["overDiv"].innerHTML = txt
-	} else if (ns6) {
-		range = o3_frame.document.createRange();
-		range.setStartBefore(over);
-		domfrag = range.createContextualFragment(txt);
-		while (over.hasChildNodes()) {
-			over.removeChild(over.lastChild);
-		}
-		over.appendChild(domfrag);
+	range = o3_frame.document.createRange();
+	range.setStartBefore(over);
+	domfrag = range.createContextualFragment(txt);
+	while (over.hasChildNodes()) {
+		over.removeChild(over.lastChild);
 	}
+	over.appendChild(domfrag);
 }
 
 // Make an object visible
@@ -1155,8 +1108,8 @@ function opt_FRAME(frm) {
 			l = tFrm.lastIndexOf('['); 
 			if (l) {
 				while(sFrm.substring(0,l) != tFrm.substring(0,l)) l = tFrm.lastIndexOf('[',l-1);
-				tFrm = tFrm.substr(l);
-				sFrm = sFrm.substr(l);
+				tFrm = tFrm.slice(l);
+				sFrm = sFrm.slice(l);
 			}
 		}
 			

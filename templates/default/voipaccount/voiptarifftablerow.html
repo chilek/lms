@@ -15,7 +15,7 @@
 		       name="rule[group][{$row_id}][price]"
 		       min="0"
 		       step="any"
-		       onkeypress="return event.charCode >= 48 && event.charCode <= 57 || event.charCode == 46 || event.charCode == 44" {* 0-9 dot and comma *}
+		       onkeydown="return event.ctrlKey || event.metaKey || event.key.length != 1 || /^[0-9.,]$/.test(event.key)" {* 0-9 dot and comma *}
 		       value="{if isset($group.price)}{$group.price}{elseif isset($default.price)}{$default.price}{/if}"
 		       {tip trigger="price{$row_id}"}>
 	</td>
@@ -23,7 +23,7 @@
 		<input type="number"
 			   name="rule[group][{$row_id}][units]"
 			   min="0"
-		       onkeypress="return event.charCode >= 48 && event.charCode <= 57" {* 0-9 *}
+		       onkeydown="return event.ctrlKey || event.metaKey || event.key.length != 1 || /^[0-9]$/.test(event.key)" {* 0-9 *}
 		       value="{if isset($group.units)}{$group.units}{elseif isset($default.units)}{$default.units}{/if}"
 		       {tip trigger="units{$row_id}"}>
 	</td>
@@ -31,7 +31,7 @@
 	    <input type="number"
 	           name="rule[group][{$row_id}][unit_size]"
 	           min="0"
-	           onkeypress="return event.charCode >= 48 && event.charCode <= 57" {* 0-9 *}
+	           onkeydown="return event.ctrlKey || event.metaKey || event.key.length != 1 || /^[0-9]$/.test(event.key)" {* 0-9 *}
 	           value="{if isset($group.unit_size)}{$group.unit_size}{elseif isset($default.unit_size)}{$default.unit_size}{/if}"
 		       {tip trigger="unit_size{$row_id}"}>
 	</td>

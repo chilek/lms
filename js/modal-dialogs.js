@@ -67,7 +67,7 @@ function modalDialog(title, message, buttons, deferred, context, options) {
 		},
 		open: function() {
 			var that = this;
-			$('.ui-widget-overlay').bind('click', function () {
+			$('.ui-widget-overlay').on('click', function () {
 				$(that).dialog('close');
 			});
 			if (mobile) {

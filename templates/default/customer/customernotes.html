@@ -226,7 +226,7 @@
                 $(this).closest('tr').find('.edit-note-button').click();
             }
         }).on('keydown', '.note-edit-mode.customer-note', function(e) {
-            if (e.keyCode == 27) {
+            if (e.key == 'Escape') {
                 $(this).closest('tr').find('.cancel-note-button').click();
                 e.stopImmediatePropagation();
             }

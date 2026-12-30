@@ -107,7 +107,7 @@ function ClickShowHideMenu(params) {
 				continue;
 			}
 			if (nodes[i].className) {
-				if ("box1" == nodes[i].className.substr(0, 4)) {
+				if ("box1" == nodes[i].className.slice(0, 4)) {
 					nodes[i].id = id + "-" + tree.length;
 					tree[tree.length] = [];
 				}
@@ -116,7 +116,7 @@ function ClickShowHideMenu(params) {
 					nodes[i].id = id + "-section";
 					tree = tree[tree.length - 1];
 				}
-				if ("box2" == nodes[i].className.substr(0, 4)) {
+				if ("box2" == nodes[i].className.slice(0, 4)) {
 					nodes[i].id = id + "-" + tree.length;
 					tree[tree.length] = [];
 				}

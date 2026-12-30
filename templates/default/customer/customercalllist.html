@@ -314,7 +314,7 @@
 			$('#customerid').val('').trigger('change');
 		});
 
-		$('.customer-call-note').keypress(function(e) {
+		$('.customer-call-note').on('keydown', function(e) {
 			switch (e.key) {
 /*
 				case 'Enter':

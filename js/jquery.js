@@ -673,7 +673,7 @@ function init_comboboxes(selector) {
 				}
 			}
 		}, 'lms-ui');
-		$('.scombobox').scombobox('keypress', function(e) {
+		$('.scombobox').scombobox('keydown', function(e) {
 			if ($(this).is('[data-tooltip]')) {
 				$(this).removeAttr('data-tooltip');
 				if ($(this).data('ui-tooltip')) {
@@ -1724,7 +1724,7 @@ function initDocumentViewers(selectors) {
 				$(this).dialog('option', 'position', elem.is('.documentview[data-preview-type="audio"]') ?
 					{my: 'center', at: 'center', of: window} : {my: 'top', at: 'top', of: window})
 					.dialog('option', {width: 'auto'});
-				$('.ui-widget-overlay').bind('click', function () {
+				$('.ui-widget-overlay').on('click', function () {
 					$(this).siblings('.ui-dialog').find('.ui-dialog-content')
 						.dialog('close');
 				});
@@ -1768,7 +1768,7 @@ $(function() {
 	});
 
 	$('.lms-ui-button-submit').one('click', function(e) {
-		$(this).unbind('click');
+		$(this).off('click');
 	});
 
 	$('a.lms-ui-button').click(function(e) {
@@ -1958,7 +1958,7 @@ $(function() {
 			var link = target.closest('a');
 			var ifLink = (link.length && elem.find(link).length > 0);
 			var ifButton = elem.find(target.closest('button')).length > 0;
-			var ifNewWindow = (e.which == 2 || e.ctrlKey);
+			var ifNewWindow = (e.button == 1 || e.ctrlKey);
 			var column = target.closest('td,.lms-ui-tab-table-column');
 
 			if (ifButton || (ifLink && link.attr('href')) ||
@@ -2617,7 +2617,7 @@ $(function() {
 	};
 	$('table.lms-ui-selectable-draggable').selectable(selectable_options);
 
-	$('table.lms-ui-selectable-draggable > tbody > tr').click(selectableClickHandler);
+	$('table.lms-ui-selectable-draggable > tbody > tr').on('click', selectableClickHandler);
 
 	$('table.lms-ui-selectable-draggable:not(.lms-ui-not-droppable)').droppable({
 		accept: function(draggable) {
@@ -2643,7 +2643,7 @@ $(function() {
 					var rows = $(this).find('tbody > tr');
 					rows.draggable(draggable_options);
 					$(this).selectable(selectable_options);
-					rows.unbind('click').click(selectableClickHandler);
+					rows.off('click').on('click', selectableClickHandler);
 					table.removeClass('ui-droppable-active').removeClass('lms-ui-selectable-draggable-active');
 					table.DataTable().rows('.ui-selected').remove().draw();
 				} else {
@@ -3221,7 +3221,7 @@ $(function() {
 			return;
 		}
 		$('.lms-ui-list-suggestion-container input').each(function() {
-			$(this).keypress(function(e) {
+			$(this).on('keydown', function(e) {
 				if (e.key == 'Enter') {
 					e.preventDefault();
 					e.stopPropagation();
@@ -3252,7 +3252,7 @@ $(function() {
 	});
 
 	// disables jquery-ui tooltip after any key press in ui control
-	$(document).on('keypress', "[data-tooltip]:ui-tooltip", function() {
+	$(document).on('keydown', "[data-tooltip]:ui-tooltip", function() {
 		$(this).tooltip('disable');
 	});
 

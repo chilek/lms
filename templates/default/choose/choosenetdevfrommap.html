@@ -60,9 +60,9 @@
 </body>
 <script>
 
-	document.querySelector('#map').onmousewheel = function(e) {
+	document.querySelector('#map').addEventListener('wheel', function(e) {
 		e.preventDefault();
-	}
+	}, { passive: false });
 
 </script>
 {/if}

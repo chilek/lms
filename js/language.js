@@ -40,7 +40,7 @@ $_LANG.trans = function() {
 			} else {
 				replace = arguments[argn];
 			}
-			text = text.replace(text.substr(start, 2), replace);
+			text = text.replace(text.slice(start, start + 2), replace);
 			start += replace === null ? "" : replace.length;
 		} else {
 			start += 2;

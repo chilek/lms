@@ -188,49 +188,17 @@ var over = null;
 var fnRef, hoveringSwitch = false;
 var olHideDelay;
 
-// Decide browser version
 var isMac = (navigator.userAgent.indexOf("Mac") != -1);
-var olOp = (navigator.userAgent.toLowerCase().indexOf('opera') > -1 && document.createTextNode);  // Opera 7
-var olNs4 = (navigator.appName=='Netscape' && parseInt(navigator.appVersion) == 4);
-var olNs6 = (document.getElementById) ? true : false;
-var olKq = (olNs6 && /konqueror/i.test(navigator.userAgent));
-var olIe4 = (document.all) ? true : false;
-var olIe5 = false; 
-var olIe55 = false; // Added additional variable to identify IE5.5+
+var olOp = (navigator.userAgent.toLowerCase().indexOf('opera') > -1 && document.createTextNode);
+var olNs4 = false;
+var olNs6 = true;
+var olKq = /konqueror/i.test(navigator.userAgent);
+var olIe4 = false;
+var olIe5 = false;
+var olIe55 = false;
 var docRoot = 'document.body';
 
-// Resize fix for NS4.x to keep track of layer
-if (olNs4) {
-	var oW = window.innerWidth;
-	var oH = window.innerHeight;
-	window.onresize = function() { if (oW != window.innerWidth || oH != window.innerHeight) location.reload(); }
-}
-
-// Microsoft Stupidity Check(tm).
-if (olIe4) {
-	var agent = navigator.userAgent;
-	if (/MSIE/.test(agent)) {
-		var versNum = parseFloat(agent.match(/MSIE[ ](\d\.\d+)\.*/i)[1]);
-		if (versNum >= 5){
-			olIe5=true;
-			olIe55=(versNum>=5.5&&!olOp) ? true : false;
-			if (olNs6) olNs6=false;
-		}
-	}
-	if (olNs6) olIe4 = false;
-}
-
-// Check for compatability mode.
-if (document.compatMode && document.compatMode == 'CSS1Compat') {
-	docRoot= ((olIe4 && !olOp) ? 'document.documentElement' : docRoot);
-}
-
-// Add window onload handlers to indicate when all modules have been loaded
-// For Netscape 6+ and Mozilla, uses addEventListener method on the window object
-// For IE it uses the attachEvent method of the window object and for Netscape 4.x
-// it sets the window.onload handler to the OLonload_handler function for Bubbling
-if(window.addEventListener) window.addEventListener("load",OLonLoad_handler,false);
-else if (window.attachEvent) window.attachEvent("onload",OLonLoad_handler);
+window.addEventListener("load", OLonLoad_handler);
 
 var capExtent;
 
@@ -241,10 +209,10 @@ var capExtent;
 // overlib(arg0,...,argN)
 // Loads parameters into global runtime variables.
 function overlib() {
-	if (!olLoaded || isExclusive(overlib.arguments)) return true;
+	if (!olLoaded || isExclusive(arguments)) return true;
 	if (olCheckMouseCapture) olMouseCapture();
 	if (over) {
-		over = (typeof over.id != 'string') ? o3_frame.document.all['overDiv'] : over;
+		over = (typeof over.id != 'string') ? o3_frame.document.getElementById('overDiv') : over;
 		cClick();
 	}
 
@@ -318,7 +286,7 @@ function overlib() {
 	
 	if(!(over=createDivContainer())) return false;
 
-	parseTokens('o3_', overlib.arguments);
+	parseTokens('o3_', arguments);
 	if (!postParseChecks()) return false;
 
 	if (o3_delay == 0) {
@@ -360,7 +328,7 @@ function cClick() {
 
 // Method for setting page specific defaults.
 function overlib_pagedefaults() {
-	parseTokens('ol_', overlib_pagedefaults.arguments);
+	parseTokens('ol_', arguments);
 }
 
 
@@ -441,7 +409,7 @@ function olMain() {
 	runHook("disp", FREPLACE, o3_status);
 	runHook("olMain", FAFTER);
 
-	return (olOp && event && event.type == 'mouseover' && !o3_status) ? '' : (o3_status != '');
+	return o3_status != '';
 }
 
 ////////
@@ -588,15 +556,9 @@ function placeLayer() {
 
 // Moves the layer
 function olMouseMove(e) {
-	var e = (e) ? e : event;
 
-	if (e.pageX) {
-		o3_x = e.pageX;
-		o3_y = e.pageY;
-	} else if (e.clientX) {
-		o3_x = eval('e.clientX+o3_frame.'+docRoot+'.scrollLeft');
-		o3_y = eval('e.clientY+o3_frame.'+docRoot+'.scrollTop');
-	}
+	o3_x = e.pageX;
+	o3_y = e.pageY;
 	
 	if (o3_allowmove == 1) runHook("placeLayer", FREPLACE);
 
@@ -651,7 +613,6 @@ function olMouseCapture() {
 	}
 
 	capExtent.onmousemove = mseHandler;
-	if (olNs4) capExtent.captureEvents(Event.MOUSEMOVE);
 }
 
 ////////
@@ -768,25 +729,7 @@ function parseTokens(pf, ar) {
 
 // Writes to a layer
 function layerWrite(txt) {
-	txt += "\n";
-	if (olNs4) {
-		var lyr = o3_frame.document.layers['overDiv'].document
-		lyr.write(txt)
-		lyr.close()
-	} else if (typeof over.innerHTML != 'undefined') {
-		if (olIe5 && isMac) over.innerHTML = '';
-		over.innerHTML = txt;
-	} else {
-		range = o3_frame.document.createRange();
-		range.setStartAfter(over);
-		domfrag = range.createContextualFragment(txt);
-		
-		while (over.hasChildNodes()) {
-			over.removeChild(over.lastChild);
-		}
-		
-		over.appendChild(domfrag);
-	}
+	over.innerHTML = txt + "\n";
 }
 
 // Make an object visible
@@ -816,7 +759,6 @@ function hideObject(obj) {
 	self.status = "";
 
 	if (obj.onmouseout||obj.onmouseover) {
-		if (olNs4) obj.releaseEvents(Event.MOUSEOUT || Event.MOUSEOVER);
 		obj.onmouseout = obj.onmouseover = null;
 	}
 
@@ -858,13 +800,7 @@ function opt_FUNCTION(callme) {
 function opt_NOCLOSE(unused) {
 	if (!unused) o3_close = "";
 
-	if (olNs4) {
-		over.captureEvents(Event.MOUSEOUT || Event.MOUSEOVER);
-		over.onmouseover = function () { if (o3_timerid > 0) { clearTimeout(o3_timerid); o3_timerid = 0; } }
-		over.onmouseout = function (e) { if (olHideDelay) hideDelay(olHideDelay); else cClick(e); }
-	} else {
-		over.onmouseover = function () {hoveringSwitch = true; if (o3_timerid > 0) { clearTimeout(o3_timerid); o3_timerid =0; } }
-	}
+	over.onmouseover = function () {hoveringSwitch = true; if (o3_timerid > 0) { clearTimeout(o3_timerid); o3_timerid =0; } }
 
 	return 0;
 }
@@ -901,29 +837,8 @@ function escSglQuote(str) {
 
 // Onload handler for window onload event
 function OLonLoad_handler(e) {
-	var re = /\w+\(.*\)[;\s]+/g, olre = /overlib\(|nd\(|cClick\(/, fn, l, i;
-
-	if(!olLoaded) olLoaded=1;
-
-  // Remove it for Gecko based browsers
-	if(window.removeEventListener && e.eventPhase == 3) window.removeEventListener("load",OLonLoad_handler,false);
-	else if(window.detachEvent) { // and for IE and Opera 4.x but execute calls to overlib, nd, or cClick()
-		window.detachEvent("onload",OLonLoad_handler);
-		var fN = document.body.getAttribute('onload');
-		if (fN) {
-			fN=fN.toString().match(re);
-			if (fN && fN.length) {
-				for (i=0; i<fN.length; i++) {
-					if (/anonymous/.test(fN[i])) continue;
-					while((l=fN[i].search(/\)[;\s]+/)) != -1) {
-						fn=fN[i].substring(0,l+1);
-						fN[i] = fN[i].substring(l+2);
-						if (olre.test(fn)) eval(fn);
-					}
-				}
-			}
-		}
-	}
+	if (!olLoaded) olLoaded = 1;
+	window.removeEventListener("load", OLonLoad_handler);
 }
 
 // Wraps strings in Layer Generation Functions with the correct tags
@@ -1123,21 +1038,11 @@ function createDivContainer(id,frm,zValue) {
 	var objRef, divContainer = layerReference(id);
 
 	if (divContainer == null) {
-		if (olNs4) {
-			divContainer = frm.document.layers[id] = new Layer(window.innerWidth, frm);
-			objRef = divContainer;
-		} else {
-			var body = (olIe4 ? frm.document.all.tags('BODY')[0] : frm.document.getElementsByTagName("BODY")[0]);
-			if (olIe4&&!document.getElementById) {
-				body.insertAdjacentHTML("beforeEnd",'<div id="'+id+'"></div>');
-				divContainer=layerReference(id);
-			} else {
-				divContainer = frm.document.createElement("DIV");
-				divContainer.id = id;
-				body.appendChild(divContainer);
-			}
-			objRef = divContainer.style;
-		}
+		var body = frm.document.body;
+		divContainer = frm.document.createElement("DIV");
+		divContainer.id = id;
+		body.appendChild(divContainer);
+		objRef = divContainer.style;
 
 		objRef.position = 'absolute';
 		objRef.visibility = 'hidden';
@@ -1151,7 +1056,7 @@ function createDivContainer(id,frm,zValue) {
 
 // get reference to a layer with ID=id
 function layerReference(id) {
-	return (olNs4 ? o3_frame.document.layers[id] : (document.all ? o3_frame.document.all[id] : o3_frame.document.getElementById(id)));
+	return o3_frame.document.getElementById(id);
 }
 ////////
 //  UTILITY FUNCTIONS
@@ -1394,7 +1299,7 @@ function registerPostParseFunction(fn){
 
 // Runs any hooks registered.
 function runHook(fnHookTo, hookType) {
-	var l = hookPts[fnHookTo], k, rtnVal = null, optPm, arS, ar = runHook.arguments;
+	var l = hookPts[fnHookTo], k, rtnVal = null, optPm, arS, ar = arguments;
 
 	if (hookType == FREPLACE) {
 		arS = argToString(ar, 2);

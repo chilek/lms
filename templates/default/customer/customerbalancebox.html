@@ -870,7 +870,7 @@
 	}
 
 	$(function() {
-		$('[name="newtransferformcustomvalue"]').on('change keypress', function() {
+		$('[name="newtransferformcustomvalue"]').on('change input', function() {
 			setTimeout(function() {
 				$('#newtransferformanchor').attr('href', '?m=customertransferform&id={$balancelist.customerid}&type=' +
 					$('[name="newtransferform"]').val() + '&value=' + $('[name="newtransferformcustomvalue"]').val());

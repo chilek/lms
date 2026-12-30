@@ -56,7 +56,7 @@
                     duration: 350
                 },
                 open: function(){
-                    $('.ui-widget-overlay').bind('click', function() {
+                    $('.ui-widget-overlay').on('click', function() {
                         $("#urgent-notice-dialog").dialog('close');
                     })
                 },

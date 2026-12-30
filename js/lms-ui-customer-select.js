@@ -200,7 +200,7 @@ function initCustomerList(selector)
             });
 
             $('a[rel="external"]')
-                .on('click keypress', function() {
+                .on('click', function() {
                     window.open(this.href);
                     return false;
                 });
