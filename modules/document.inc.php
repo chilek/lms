@@ -427,6 +427,8 @@ function CustomerChanged($doctype, $doctemplate, $customerid)
 {
     $JSResponse = new XajaxResponse();
 
+    $customerid = LMS::getInstance()->checkUserCustomerPermission(intval($customerid)) ? intval($customerid) : 0;
+
     GetPlugin($doctemplate, $customerid, false, $JSResponse);
     GetTemplates($doctype, $doctemplate, $JSResponse);
     GetReferenceDocuments($doctemplate, $customerid, $JSResponse);
@@ -438,6 +440,8 @@ function CustomerChanged($doctype, $doctemplate, $customerid)
 function DocTypeChanged($doctype, $customerid)
 {
     $JSResponse = new XajaxResponse();
+
+    $customerid = LMS::getInstance()->checkUserCustomerPermission(intval($customerid)) ? intval($customerid) : 0;
 
     GetTemplates($doctype, null, $JSResponse);
     GetReferenceDocuments(null, $customerid, $JSResponse);
@@ -454,6 +458,8 @@ function DocTypeChanged($doctype, $customerid)
 function DocTemplateChanged($doctype, $doctemplate, $customerid, $consents)
 {
     $JSResponse = new XajaxResponse();
+
+    $customerid = LMS::getInstance()->checkUserCustomerPermission(intval($customerid)) ? intval($customerid) : 0;
 
     GetPlugin($doctemplate, $customerid, true, $JSResponse);
     GetReferenceDocuments($doctemplate, $customerid, $JSResponse);

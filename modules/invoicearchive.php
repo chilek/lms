@@ -38,7 +38,9 @@ if (empty($ids)) {
 }
 
 foreach ($ids as $id) {
-    $LMS->ArchiveTradeDocument($id);
+    if ($LMS->checkUserDocumentPermission($id)) {
+        $LMS->ArchiveTradeDocument($id);
+    }
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);

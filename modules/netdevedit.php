@@ -73,7 +73,10 @@ if (in_array($action, ['editip', 'formeditip', 'ipdel', 'authtype'])
 
 switch ($action) {
     case 'updatenodefield':
-        $LMS->updateNodeField($_POST['nodeid'], $_POST['field'], $_POST['val']);
+        $nodeId = intval($_POST['nodeid'] ?? 0);
+        if ($DB->GetOne('SELECT id FROM nodes WHERE id = ? AND netdev = ? AND ownerid IS NULL', [$nodeId, $id])) {
+            $LMS->updateNodeField($nodeId, $_POST['field'], $_POST['val']);
+        }
         die();
     break;
 

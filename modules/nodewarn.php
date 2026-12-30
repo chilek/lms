@@ -49,7 +49,7 @@ if (isset($setwarnings['mnodeid'])) {
         }
     }
 
-    $nodes = array_filter($setwarnings['mnodeid'], 'is_natural');
+    $nodes = array_filter(array_filter($setwarnings['mnodeid'], 'is_natural'), [$LMS, 'NodeExists']);
 
     if (!empty($nodes)) {
         $LMS->NodeSetWarn($nodes, $warnon ? 1 : 0);
@@ -83,7 +83,7 @@ if (isset($setwarnings['mnodeid'])) {
 $warning = isset($_GET['warning']) ? 1 : 0;
 
 if (!empty($_POST['marks'])) {
-    $nodes = array_filter($_POST['marks'], 'is_natural');
+    $nodes = array_filter(array_filter($_POST['marks'], 'is_natural'), [$LMS, 'NodeExists']);
 
     if (!empty($nodes)) {
         $LMS->NodeSetWarn($nodes, $warning);
@@ -98,7 +98,7 @@ if (!empty($_POST['marks'])) {
 
 $backid = intval($_GET['ownerid'] ?? 0);
 
-if ($backid && $LMS->CustomerExists($backid)) {
+if ($backid && $LMS->checkUserCustomerPermission($backid)) {
     $res = $LMS->NodeSetWarnU($backid, $warning);
 
     if ($res) {

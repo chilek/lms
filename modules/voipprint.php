@@ -74,9 +74,9 @@ switch ($type) {
                 SUM(CASE WHEN c2.type = ? AND r.caller NOT ?LIKE? ? THEN r.price ELSE NULL END) AS incoming_international_business_cost
             FROM voip_cdr r
             LEFT JOIN voipaccounts va1 ON va1.id = r.callervoipaccountid
-            LEFT JOIN customers c1 ON c1.id = va1.ownerid
+            LEFT JOIN customers c1 ON c1.id = va1.ownerid AND EXISTS (SELECT 1 FROM customerview cv WHERE cv.id = c1.id)
             LEFT JOIN voipaccounts va2 ON va2.id = r.calleevoipaccountid
-            LEFT JOIN customers c2 ON c2.id = va2.ownerid
+            LEFT JOIN customers c2 ON c2.id = va2.ownerid AND EXISTS (SELECT 1 FROM customerview cv WHERE cv.id = c2.id)
             WHERE r.call_start_time >= ?
                 AND r.call_start_time <= ?',
             array(
