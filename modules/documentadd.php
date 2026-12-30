@@ -173,6 +173,18 @@ if (isset($_POST['document'])) {
         $error['confirmdate'] = trans('Incorrect date format! Enter date in YYYY/MM/DD format!');
     }
 
+    $location_addresses = getDocumentLocationAddresses($document['customerid']);
+    $selected_location_ids = (array) ($document['location_ids'] ?? []);
+    if (!empty($document['assignment']['location_address_id'])) {
+        $assignmentLocation = (int) $document['assignment']['location_address_id'];
+        if (!isset($location_addresses[$assignmentLocation])) {
+            $document['assignment']['location_address_id'] = null;
+        } elseif (!empty($document['assignment']['schemaid'])) {
+            $selected_location_ids[] = $assignmentLocation;
+        }
+    }
+    $document['location_ids'] = array_intersect(array_keys($location_addresses), $selected_location_ids);
+
     // validate tariff selection list when promotions are active only
     if (isset($document['assignment']) && !empty($document['assignment']['schemaid'])) {
         // validate selected promotion schema properties
@@ -566,6 +578,7 @@ if (isset($_POST['document'])) {
         );
 
         $docid = $DB->GetLastInsertID('documents');
+        $LMS->addDocumentAddresses($docid, ['location_ids' => $document['location_ids']]);
 
         $args[SYSLOG::RES_DOC] = $docid;
 
@@ -1073,5 +1086,7 @@ $document = $hook_data['document'];
 $SMARTY->assign('error', $error);
 $SMARTY->assign('docrights', $rights);
 $SMARTY->assign('docengines', $docengines);
+$SMARTY->assign('location_addresses', $location_addresses ?? getDocumentLocationAddresses($document['customerid']));
+$SMARTY->assign('selected_location_ids', $document['location_ids'] ?? []);
 $SMARTY->assign('document', $document);
 $SMARTY->display('document/documentadd.html');

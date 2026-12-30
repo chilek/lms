@@ -1883,30 +1883,6 @@ foreach ($assigns as $assign) {
                     'customerid' => $cid,
                 ));
 
-                if ($assign['recipient_address_id']) {
-                    $addr = $DB->GetRow('SELECT * FROM addresses WHERE id = ?', array($assign['recipient_address_id']));
-                    unset($addr['id']);
-
-                    $copy_address_query = "INSERT INTO addresses (" . implode(",", array_keys($addr)) . ") VALUES (" . implode(",", array_fill(0, count($addr), '?'))  . ")";
-                    $DB->Execute($copy_address_query, $addr);
-
-                    $recipient_address_id = $DB->GetLastInsertID('addresses');
-                } else {
-                    $recipient_address_id = null;
-                }
-
-                if ($assign['recipient_address_id2']) {
-                    $addr = $DB->GetRow('SELECT * FROM addresses WHERE id = ?', array($assign['recipient_address_id2']));
-                    unset($addr['id']);
-
-                    $copy_address_query = "INSERT INTO addresses (" . implode(",", array_keys($addr)) . ") VALUES (" . implode(",", array_fill(0, count($addr), '?'))  . ")";
-                    $DB->Execute($copy_address_query, $addr);
-
-                    $recipient_address_id2 = $DB->GetLastInsertID('addresses');
-                } else {
-                    $recipient_address_id2 = null;
-                }
-
                 $exported_telecom_service = !empty($customer['countryid']) && !empty($division['countryid']) && $customer['countryid'] != $division['countryid'];
                 $telecom_service = $force_telecom_service_flag && $assign['tarifftype'] != SERVICE_OTHER
                     && $assign['customertype'] == CTYPES_PRIVATE && $issuetime < mktime(0, 0, 0, 7, 1, 2021)
@@ -1917,10 +1893,8 @@ foreach ($assigns as $assign) {
 					customerid, name, address, zip, city, ten, ssn, cdate, sdate, paytime, paytype,
 					div_name, div_shortname, div_address, div_city, div_zip, div_countryid, div_ten, div_regon,
 					div_bank, div_account, div_inv_header, div_inv_footer, div_inv_author, div_inv_cplace, fullnumber,
-                    recipient_address_id, recipient_ten, recipient_type,
-                    recipient_address_id2, recipient_ten2, recipient_type2,
                     post_address_id, currency, currencyvalue, memo, flags)
-					VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+					VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     array(
                         $newnumber,
                         $plan ?: null,
@@ -1954,12 +1928,6 @@ foreach ($assigns as $assign) {
                         ($division['inv_author'] ?: ''),
                         ($division['inv_cplace'] ?: ''),
                         $fullnumber,
-                        $recipient_address_id,
-                        $assign['recipient_ten'],
-                        $assign['recipient_type'],
-                        $recipient_address_id2,
-                        $assign['recipient_ten2'],
-                        $assign['recipient_type2'],
                         empty($assign['post_address_id']) ? null : $LMS->CopyAddress($assign['post_address_id']),
                         $currency,
                         $currencyvalues[$currency],
@@ -1971,6 +1939,7 @@ foreach ($assigns as $assign) {
                 );
 
                 $invoices[$cid] = $DB->GetLastInsertID("documents");
+                $LMS->addDocumentAddresses($invoices[$cid], $assign, $assign);
                 if (!empty($telecom_service)) {
                     $telecom_services[$invoices[$cid]] = $telecom_service;
                 }

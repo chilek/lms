@@ -2501,26 +2501,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         $location_manager = new LMSLocationManager($this->db, $this->auth, $this->cache, $this->syslog);
 
-        if (!empty($invoice['invoice']['recipient_address_id']) && $invoice['invoice']['recipient_address_id'] > 0) {
-            $invoice['invoice']['recipient_ten'] = $location_manager->getRecipientTen($invoice['invoice']['recipient_address_id']);
-            $invoice['invoice']['recipient_type'] = $location_manager->getEntityType($invoice['invoice']['recipient_address_id']);
-            $invoice['invoice']['recipient_address_id'] = $location_manager->CopyAddress($invoice['invoice']['recipient_address_id']);
-        } else {
-            $invoice['invoice']['recipient_ten'] = null;
-            $invoice['invoice']['recipient_type'] = null;
-            $invoice['invoice']['recipient_address_id'] = null;
-        }
-
-        if (!empty($invoice['invoice']['recipient_address_id2']) && $invoice['invoice']['recipient_address_id2'] > 0) {
-            $invoice['invoice']['recipient_ten2'] = $location_manager->getRecipientTen($invoice['invoice']['recipient_address_id2']);
-            $invoice['invoice']['recipient_type2'] = $location_manager->getEntityType($invoice['invoice']['recipient_address_id2']);
-            $invoice['invoice']['recipient_address_id2'] = $location_manager->CopyAddress($invoice['invoice']['recipient_address_id2']);
-        } else {
-            $invoice['invoice']['recipient_ten2'] = null;
-            $invoice['invoice']['recipient_type2'] = null;
-            $invoice['invoice']['recipient_address_id2'] = null;
-        }
-
         $post_address_id = $location_manager->GetCustomerAddress($invoice['customer']['id'], POSTAL_ADDRESS);
 
         if (empty($post_address_id)) {
@@ -2587,12 +2567,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             'div_inv_cplace' => ($division['inv_cplace'] ?: ''),
             'fullnumber' => $fullnumber,
             'comment' => $comment,
-            'recipient_address_id' => empty($invoice['invoice']['recipient_address_id']) ? null : $invoice['invoice']['recipient_address_id'],
-            'recipient_ten' => empty($invoice['invoice']['recipient_ten']) ? null : $invoice['invoice']['recipient_ten'],
-            'recipient_type' => empty($invoice['invoice']['recipient_ten']) ? null : $invoice['invoice']['recipient_type'],
-            'recipient_address_id2' => empty($invoice['invoice']['recipient_address_id2']) ? null : $invoice['invoice']['recipient_address_id2'],
-            'recipient_ten2' => empty($invoice['invoice']['recipient_ten2']) ? null : $invoice['invoice']['recipient_ten2'],
-            'recipient_type2' => empty($invoice['invoice']['recipient_ten2']) ? null : $invoice['invoice']['recipient_type2'],
             'post_address_id' => empty($invoice['invoice']['post_address_id']) ? null : $invoice['invoice']['post_address_id'],
             'currency' => $invoice['invoice']['currency'] ?? Localisation::getCurrentCurrency(),
             'currencyvalue' => $invoice['invoice']['currencyvalue'] ?? 1.0,
@@ -2607,11 +2581,14 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 			div_name, div_shortname, div_address, div_city, div_zip, div_countryid, div_ten, div_regon,
 			div_bank, div_account, div_inv_header, div_inv_footer, div_inv_author, div_inv_cplace, fullnumber,
 			comment,
-            recipient_address_id, recipient_ten, recipient_type,
-            recipient_address_id2, recipient_ten2, recipient_type2,
             post_address_id, currency, currencyvalue, memo, reference)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_values($args));
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_values($args));
         $iid = $this->db->GetLastInsertID('documents');
+        $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+        $document_manager->addDocumentAddresses(
+            $iid,
+            Utils::filterArrayByKeys($invoice['invoice'], ['recipient_address_id', 'recipient_address_id2'])
+        );
         if ($this->syslog) {
             unset($args[SYSLOG::RES_USER]);
             $args[SYSLOG::RES_DOC] = $iid;
@@ -2726,7 +2703,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-        $document_manager->DeleteDocumentAddresses($invoiceid);
+        $document_manager->deleteDocumentAddresses($invoiceid);
 
         $this->db->Execute(
             'DELETE FROM ksefdocuments
@@ -2806,25 +2783,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				d.div_bank AS division_bank, d.div_account AS division_account,
 				d.div_inv_header AS division_header, d.div_inv_footer AS division_footer,
 				d.div_inv_author AS division_author, d.div_inv_cplace AS division_cplace,
-				d.recipient_address_id,
-				d.recipient_ten,
-				d.recipient_type,
-				d.recipient_address_id2,
-				d.recipient_ten2,
-				d.recipient_type2,
 				d.post_address_id,
-				a.state AS rec_state, a.state_id AS rec_state_id,
-				a.city as rec_city, a.city_id AS rec_city_id,
-				a.street AS rec_street, a.street_id AS rec_street_id,
-				a.zip as rec_zip, a.postoffice AS rec_postoffice,
-				a.name as rec_name, a.address AS rec_address,
-				a.house AS rec_house, a.flat AS rec_flat, a.country_id AS rec_country_id,
-				a2.state AS rec_state2, a2.state_id AS rec_state_id2,
-				a2.city as rec_city2, a2.city_id AS rec_city_id2,
-				a2.street AS rec_street2, a2.street_id AS rec_street_id2,
-				a2.zip as rec_zip2, a2.postoffice AS rec_postoffice2,
-				a2.name as rec_name2, a2.address AS rec_address2,
-				a2.house AS rec_house2, a2.flat AS rec_flat2, a2.country_id AS rec_country_id2,
 				d.currency, d.currencyvalue, d.memo,
 				d.extid,
                 c.type AS customertype,
@@ -2846,8 +2805,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				LEFT JOIN vusers u ON u.id = d.userid
 				LEFT JOIN customerconsents cc ON cc.customerid = d.customerid AND cc.type = ?
 				LEFT JOIN customerconsents cc2 ON cc2.customerid = d.customerid AND cc2.type = ?
-				LEFT JOIN vaddresses a ON d.recipient_address_id = a.id
-				LEFT JOIN vaddresses a2 ON d.recipient_address_id2 = a2.id
 				LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
 				LEFT JOIN ksefdocuments kd ON kd.docid = d.id AND kd.status IN ?
 				LEFT JOIN ksefbatchsessions kbs ON kbs.id = kd.batchsessionid
@@ -2885,24 +2842,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				d.div_bank AS division_bank, d.div_account AS division_account,
 				d.div_inv_header AS division_header, d.div_inv_footer AS division_footer,
 				d.div_inv_author AS division_author, d.div_inv_cplace AS division_cplace,
-				d.recipient_address_id,
-				d.recipient_ten,
-				d.recipient_type,
-				a.state AS rec_state, a.state_id AS rec_state_id,
-				a.city as rec_city, a.city_id AS rec_city_id,
-				a.street AS rec_street, a.street_id AS rec_street_id,
-				a.zip as rec_zip, a.postoffice AS rec_postoffice,
-				a.name as rec_name, a.address AS rec_address,
-				a.house AS rec_house, a.flat AS rec_flat, a.country_id AS rec_country_id,
-				d.recipient_address_id2,
-				d.recipient_ten2,
-				d.recipient_type2,
-				a2.state AS rec_state2, a2.state_id AS rec_state_id2,
-				a2.city as rec_city2, a2.city_id AS rec_city_id2,
-				a2.street AS rec_street2, a2.street_id AS rec_street_id2,
-				a2.zip as rec_zip2, a2.postoffice AS rec_postoffice2,
-				a2.name as rec_name2, a2.address AS rec_address2,
-				a2.house AS rec_house2, a2.flat AS rec_flat2, a2.country_id AS rec_country_id2,
 				d.post_address_id,
 				c.pin AS customerpin, c.divisionid AS current_divisionid,
 				c.street, c.building, c.apartment, c.type AS customertype,
@@ -2945,8 +2884,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 				LEFT JOIN countries cn ON (cn.id = d.countryid)
 				LEFT JOIN countries cdv ON cdv.id = d.div_countryid
 				LEFT JOIN numberplans n ON (d.numberplanid = n.id)
-				LEFT JOIN vaddresses a ON d.recipient_address_id = a.id
-				LEFT JOIN vaddresses a2 ON d.recipient_address_id2 = a2.id
 				LEFT JOIN vaddresses a3 ON d.post_address_id = a3.id
 				LEFT JOIN countries cp ON (d.post_address_id IS NOT NULL AND cp.id = a3.country_id) OR (d.post_address_id IS NULL AND cp.id = c.post_countryid)
 				LEFT JOIN ksefconfig kc ON kc.divisionid = d.divisionid
@@ -2981,77 +2918,56 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
             $result['name'] = trim($result['name']);
 
-            if ($detail_level == self::INVOICE_CONTENT_DETAIL_ALL) {
-                if (!empty($result['recipient_address_id'])) {
-                    $result['recipient_address'] = array(
-                        'address_id' => $result['recipient_address_id'],
-                        'location_name' => $result['rec_name'],
-                        'location_state_name' => $result['rec_state'],
-                        'location_state' => $result['rec_state_id'],
-                        'location_city_name' => $result['rec_city'],
-                        'location_city' => $result['rec_city_id'],
-                        'location_street_name' => $result['rec_street'],
-                        'location_street' => $result['rec_street_id'],
-                        'location_house' => $result['rec_house'],
-                        'location_zip' => $result['rec_zip'],
-                        'location_postoffice' => $result['rec_postoffice'],
-                        'location_country_id' => $result['rec_country_id'],
-                        'location_flat' => $result['rec_flat'],
-                        'location_ten' => $result['recipient_ten'],
-                        'location_entity_type' => $result['recipient_type'],
-                        'location_address_type' => RECIPIENT_ADDRESS,
-                    );
-                    // generate address as single string
-                    $recipient_location = location_str(array(
-                        'city_name' => $result['recipient_address']['location_city_name'],
-                        'postoffice' => $result['recipient_address']['location_postoffice'],
-                        'street_name' => $result['recipient_address']['location_street_name'],
-                        'location_house' => $result['recipient_address']['location_house'],
-                        'location_flat' => $result['recipient_address']['location_flat']
-                    ));
+            $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+            $result['recipient_addresses'] = [];
+            foreach ($document_manager->getDocumentAddresses($invoiceid) as $address) {
+                if ($address['recipient_no'] !== null) {
+                    $result['recipient_addresses'][$address['recipient_no']] = $address;
+                }
+            }
+            ksort($result['recipient_addresses']);
 
-                    if (strlen($recipient_location)) {
-                        $result['recipient_address']['location'] = (empty($result['recipient_address']['location_name']) ? '' : $result['recipient_address']['location_name'] . ', ')
-                            . (empty($result['recipient_address']['location_zip']) ? '' : $result['recipient_address']['location_zip'] . ' ') . $recipient_location;
-                    } else {
-                        $result['recipient_address']['location'] = trans('undefined');
-                    }
+            foreach (DOCUMENT_RECIPIENT_SUFFIXES as $recipientNo => $suffix) {
+                $recipient = $result['recipient_addresses'][$recipientNo] ?? [];
+                $result['recipient_address_id' . $suffix] = $recipient['id'] ?? null;
+                $result['recipient_ten' . $suffix] = $recipient['ten'] ?? null;
+                $result['recipient_type' . $suffix] = $recipient['type'] ?? null;
+                foreach (['state', 'state_id', 'city', 'city_id', 'street', 'street_id', 'zip', 'postoffice',
+                    'name', 'address', 'house', 'flat', 'country_id'] as $field) {
+                    $result['rec_' . $field . $suffix] = $recipient[$field] ?? null;
                 }
 
-                if (!empty($result['recipient_address_id2'])) {
-                    $result['recipient_address2'] = array(
-                        'address_id' => $result['recipient_address_id2'],
-                        'location_name' => $result['rec_name2'],
-                        'location_state_name' => $result['rec_state2'],
-                        'location_state' => $result['rec_state_id2'],
-                        'location_city_name' => $result['rec_city2'],
-                        'location_city' => $result['rec_city_id2'],
-                        'location_street_name' => $result['rec_street2'],
-                        'location_street' => $result['rec_street_id2'],
-                        'location_house' => $result['rec_house2'],
-                        'location_zip' => $result['rec_zip2'],
-                        'location_postoffice' => $result['rec_postoffice2'],
-                        'location_country_id' => $result['rec_country_id2'],
-                        'location_flat' => $result['rec_flat2'],
-                        'location_ten' => $result['recipient_ten2'],
-                        'location_entity_type' => $result['recipient_type2'],
+                if ($detail_level == self::INVOICE_CONTENT_DETAIL_ALL && !empty($recipient['id'])) {
+                    $recipient_address = [
+                        'address_id' => $recipient['id'],
+                        'location_name' => $recipient['name'],
+                        'location_state_name' => $recipient['state'],
+                        'location_state' => $recipient['state_id'],
+                        'location_city_name' => $recipient['city'],
+                        'location_city' => $recipient['city_id'],
+                        'location_street_name' => $recipient['street'],
+                        'location_street' => $recipient['street_id'],
+                        'location_house' => $recipient['house'],
+                        'location_zip' => $recipient['zip'],
+                        'location_postoffice' => $recipient['postoffice'],
+                        'location_country_id' => $recipient['country_id'],
+                        'location_flat' => $recipient['flat'],
+                        'location_ten' => $recipient['ten'],
+                        'location_entity_type' => $recipient['type'],
                         'location_address_type' => RECIPIENT_ADDRESS,
-                    );
-                    // generate address as single string
-                    $recipient_location2 = location_str(array(
-                        'city_name' => $result['recipient_address2']['location_city_name'],
-                        'postoffice' => $result['recipient_address2']['location_postoffice'],
-                        'street_name' => $result['recipient_address2']['location_street_name'],
-                        'location_house' => $result['recipient_address2']['location_house'],
-                        'location_flat' => $result['recipient_address2']['location_flat']
-                    ));
-
-                    if (strlen($recipient_location2)) {
-                        $result['recipient_address2']['location'] = (empty($result['recipient_address2']['location_name']) ? '' : $result['recipient_address2']['location_name'] . ', ')
-                            . (empty($result['recipient_address2']['location_zip']) ? '' : $result['recipient_address2']['location_zip'] . ' ') . $recipient_location2;
-                    } else {
-                        $result['recipient_address2']['location'] = trans('undefined');
-                    }
+                    ];
+                    $recipient_location = location_str([
+                        'city_name' => $recipient['city'],
+                        'postoffice' => $recipient['postoffice'],
+                        'street_name' => $recipient['street'],
+                        'location_house' => $recipient['house'],
+                        'location_flat' => $recipient['flat'],
+                    ]);
+                    $recipient_address['location'] = strlen($recipient_location)
+                        ? (empty($recipient['name']) ? '' : $recipient['name'] . ', ')
+                            . (empty($recipient['zip']) ? '' : $recipient['zip'] . ' ') . $recipient_location
+                        : trans('undefined');
+                    $result['recipient_address' . $suffix] = $recipient_address;
                 }
             }
 
@@ -4090,7 +4006,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-        $document_manager->DeleteDocumentAddresses($noteid);
+        $document_manager->deleteDocumentAddresses($noteid);
 
         $this->db->Execute('DELETE FROM documents WHERE id = ?', array($noteid));
     }
@@ -5714,16 +5630,11 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
     public function transformProformaInvoice($docid)
     {
         static $document_manager = null;
-        static $location_manager = null;
         static $currencyvalues = array();
         static $numplans = array();
 
         if (!isset($document_manager)) {
             $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-        }
-
-        if (!isset($location_manager)) {
-            $location_manager = new LMSLocationManager($this->db, $this->auth, $this->cache, $this->syslog);
         }
 
         $proforma = $this->GetInvoiceContent($docid);
@@ -5826,36 +5737,23 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         ));
         $args[SYSLOG::RES_NUMPLAN] = $numplanid;
 
-        $args['recipient_address_id'] = empty($proforma['recipient_address_id']) ? null :
-            $location_manager->CopyAddress($proforma['recipient_address_id']);
-        $args['recipient_ten'] = $proforma['recipient_address_ten'];
-        $args['recipient_type'] = $proforma['recipient_address_type'];
-
-        $args['recipient_address_id2'] = empty($proforma['recipient_address_id2']) ? null :
-            $location_manager->CopyAddress($proforma['recipient_address_id2']);
-        $args['recipient_ten2'] = $proforma['recipient_address_ten2'];
-        $args['recipient_type2'] = $proforma['recipient_address_type2'];
-
         $this->db->Execute(
             'INSERT INTO documents (cdate, sdate, paytime, paytype, flags, customerid,
                 name, address, ten, ssn, zip, city, countryid, divisionid,
                 div_name, div_shortname, div_address, div_city, div_zip, div_countryid,
                 div_ten, div_regon, div_bank, div_account, div_inv_header, div_inv_footer,
                 div_inv_author, div_inv_cplace, comment, currency, currencyvalue, memo,
-                type, number, fullnumber, numberplanid,
-                recipient_address_id, recipient_ten, recipient_type,
-                recipient_address_id2, recipient_ten2, recipient_type2)
+                type, number, fullnumber, numberplanid)
                 VALUES (?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?,
                     ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?,
-                    ?, ?, ?)',
+                    ?, ?, ?, ?)',
             array_values($args)
         );
         $invoiceid = $args[SYSLOG::RES_DOC] = $this->db->GetLastInsertID('documents');
+        $document_manager->addDocumentAddresses($invoiceid, $proforma, $proforma);
         if ($this->syslog) {
             $this->syslog->AddMessage(
                 SYSLOG::RES_DOC,

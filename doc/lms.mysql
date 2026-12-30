@@ -166,6 +166,7 @@ DROP TABLE IF EXISTS receiptcontents;
 DROP TABLE IF EXISTS cashregs;
 DROP TABLE IF EXISTS cashsources;
 DROP TABLE IF EXISTS documentattachments;
+DROP TABLE IF EXISTS documentaddresses;
 DROP TABLE IF EXISTS documentcontents;
 DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS customer_addresses;
@@ -757,12 +758,6 @@ CREATE TABLE documents (
 	published tinyint(1) NOT NULL DEFAULT 0,
 	comment text DEFAULT NULL,
 	cuserid int(11) DEFAULT NULL,
-	recipient_address_id int(11),
-	recipient_ten varchar(50) DEFAULT NULL,
-	recipient_type smallint DEFAULT NULL,
-	recipient_address_id2 int(11) DEFAULT NULL,
-	recipient_ten2 varchar(50) DEFAULT NULL,
-	recipient_type2 smallint DEFAULT NULL,
 	post_address_id int(11),
 	template varchar(255) DEFAULT NULL,
 	commitflags tinyint(1) NOT NULL DEFAULT 0,
@@ -784,10 +779,6 @@ CREATE TABLE documents (
 	INDEX closed (closed),
 	INDEX reference (reference),
 	KEY documents_type_idx (type),
-	CONSTRAINT documents_recipient_address_id_fkey
-	FOREIGN KEY (recipient_address_id) REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
-	CONSTRAINT documents_recipient_address_id2_fkey
-		FOREIGN KEY (recipient_address_id2) REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	CONSTRAINT documents_post_address_id_fkey
 		FOREIGN KEY (post_address_id) REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	CONSTRAINT documents_customerid_fkey
@@ -808,6 +799,26 @@ CREATE TABLE documents (
 	FOREIGN KEY (reference) REFERENCES documents (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	CONSTRAINT documents_div_countryid_fkey
 	FOREIGN KEY (div_countryid) REFERENCES countries (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+# --------------------------------------------------------
+#
+# Structure of table documentaddresses
+#
+CREATE TABLE documentaddresses (
+	id int(11) NOT NULL AUTO_INCREMENT,
+	docid int(11) NOT NULL,
+	recipient_no int(11) DEFAULT NULL,
+	address_id int(11) DEFAULT NULL,
+	ten varchar(50) DEFAULT NULL,
+	type smallint DEFAULT NULL,
+	PRIMARY KEY (id),
+	UNIQUE KEY documentaddresses_docid_recipient_no_key (docid, recipient_no),
+	KEY documentaddresses_address_id_idx (address_id),
+	CONSTRAINT documentaddresses_docid_fkey
+		FOREIGN KEY (docid) REFERENCES documents (id) ON DELETE CASCADE ON UPDATE CASCADE,
+	CONSTRAINT documentaddresses_address_id_fkey
+		FOREIGN KEY (address_id) REFERENCES addresses (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 # --------------------------------------------------------
@@ -4884,4 +4895,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123102');

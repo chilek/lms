@@ -1,0 +1,9 @@
+{foreach $location_addresses as $address}
+	<label class="nobr">
+		<input type="checkbox" name="document[location_ids][]" value="{$address.id}"
+			{if in_array($address.id, $selected_location_ids)} checked{/if}>
+		{$address.location|escape}
+	</label><br>
+{foreachelse}
+	—
+{/foreach}

@@ -357,7 +357,8 @@ if (isset($_GET['print']) && $_GET['print'] == 'cached') {
         LEFT JOIN countries cn ON (cn.id = d.countryid)
         LEFT JOIN countries cdv ON cdv.id = d.div_countryid
         LEFT JOIN numberplans n ON (d.numberplanid = n.id)
-        LEFT JOIN vaddresses a ON d.recipient_address_id = a.id
+        LEFT JOIN documentaddresses da ON da.docid = d.id AND da.recipient_no = 1
+        LEFT JOIN vaddresses a ON da.address_id = a.id
         LEFT JOIN vaddresses a2 ON d.post_address_id = a2.id
         LEFT JOIN countries cp ON (d.post_address_id IS NOT NULL AND cp.id = a2.country_id) OR (d.post_address_id IS NULL AND cp.id = c.post_countryid)
         WHERE d.' . $dateType . ' >= ? AND d.' . $dateType . ' <= ? AND (d.type = ? OR d.type = ?) AND d.cancelled = 0
