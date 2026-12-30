@@ -18,7 +18,7 @@
                 <tr>
                     <td width="1%"><b>{trans("Description:")}</b></td>
                     <td width="99%">
-                        <textarea rows="5" cols="50" name="tarifftag[description]" {tip text="Enter additional information (optional)"}>{$tarifftag.description}</textarea>
+                        <textarea rows="5" cols="50" name="tarifftag[description]" {tip text="Enter additional information (optional)"}>{$tarifftag.description|escape}</textarea>
                     </td>
                 </tr>
         </form>

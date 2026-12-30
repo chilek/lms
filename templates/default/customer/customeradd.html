@@ -322,7 +322,7 @@
 													</label>
 													<label class="identity-document-property">
 														<span>{trans("Expires")}</span>
-														<input type="text" value="{if $customeradd.icexpires > 0}{$customeradd.icexpires}{/if}"
+														<input type="text" value="{if $customeradd.icexpires > 0}{$customeradd.icexpires|escape}{/if}"
 															name="customeradd[icexpires]" size="10" id="icexpires"
 															class="lms-ui-date lms-ui-date-unix"
 															{tip trigger="icexpires"}
@@ -352,9 +352,9 @@
 												{$disabled = true}
 											{/if}
 											{if !$disabled}
-												<input type="hidden" name="customeradd[oldssn]" value="{$ssn}">
+												<input type="hidden" name="customeradd[oldssn]" value="{$ssn|escape}">
 											{/if}
-											<input type="text" name="customeradd[ssn]" value="{$ssn}" size="30"
+											<input type="text" name="customeradd[ssn]" value="{$ssn|escape}" size="30"
 												data-type="ssn"
 												{tip trigger="ssn" class="customer-sensitive-data"}
 												{if $disabled} disabled{/if}>
@@ -370,7 +370,7 @@
 								<tr>
 									<td>{trans("TEN")}</td>
 									<td>
-										<input type="text" name="customeradd[ten]" value="{$customeradd.ten}" size="30"
+										<input type="text" name="customeradd[ten]" value="{$customeradd.ten|escape}" size="30"
 												{tip trigger="ten"}>
 										{if $customeradd.tenwarning}
 											<input type="hidden" name="customeradd[tenwarning]" value="1">
@@ -386,7 +386,7 @@
 								<tr>
 									<td>{trans("REGON")}</td>
 									<td>
-										<input type="text" value="{$customeradd.regon}" name="customeradd[regon]" size="30"
+										<input type="text" value="{$customeradd.regon|escape}" name="customeradd[regon]" size="30"
 											{tip trigger="regon"}>
 										{button type="link" icon="division" class="gusapi-button"
 											data_type=Utils::GUS_REGON_API_SEARCH_TYPE_REGON
@@ -423,7 +423,7 @@
 											{hint content="Enter National Court Register / Register of Business Entities Number (optional)"}
 										</span>
 										<span>
-											<input type="text" value="{$customeradd.rbe}" name="customeradd[rbe]" size="30"
+											<input type="text" value="{$customeradd.rbe|escape}" name="customeradd[rbe]" size="30"
 												{tip trigger="rbe"}>
 											{button type="link" icon="division" class="gusapi-button"
 												data_type=Utils::GUS_REGON_API_SEARCH_TYPE_RBE
@@ -564,7 +564,7 @@
 					<td>
 						<div class="valign-middle">
 							<input type="text" required size="{$pin_max_size}"
-								value="{if $customeradd.pin}{$customeradd.pin}{/if}" name="customeradd[pin]"
+								value="{if $customeradd.pin}{$customeradd.pin|escape}{/if}" name="customeradd[pin]"
 								{tip trigger="pin"}>
 							{button type="link" icon="next" id="randomize" tip="Generate random PIN"}
 							{hint text=$pin_tip}
@@ -627,7 +627,7 @@
 									<div class="valign-middle nobr cutoffstop">
 										<input type="text" name="customeradd[cutoffstop]" id="cutoffstop"
 											{if $customeradd.cutoffstopindefinitely} style="display: none;"
-											{elseif $customeradd.cutoffstop} value="{$customeradd.cutoffstop}"
+											{elseif $customeradd.cutoffstop} value="{$customeradd.cutoffstop|escape}"
 											{/if}
 											size="10"
 											{tip class="lms-ui-date" trigger="cutoffstop"}>

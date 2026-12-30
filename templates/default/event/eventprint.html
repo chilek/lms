@@ -80,13 +80,13 @@
 		{else}
 			{if !empty($event.customername)}{$event.customername|trunescape:40}{if !empty($event.customerid)} ({$event.customerid}){/if}<BR>{/if}
 			{if !empty($event.address_id)}
-				{$event.location}
+				{$event.location|escape}
 			{elseif !empty($event.nodeid)}
-				{$event.nodelocation}
+				{$event.nodelocation|escape}
 			{else}
-				{$event.customerlocation}
+				{$event.customerlocation|escape}
 			{/if}
-			<br>{$event.customerphone}
+			<br>{$event.customerphone|escape}
 		{/if}
 		{if $event.netdevid}
 			{icon name='netdevice' label=$event.netdev_name}

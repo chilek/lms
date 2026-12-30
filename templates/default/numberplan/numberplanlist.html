@@ -99,11 +99,11 @@
 	</thead>
 	<tbody>
 		{foreach $numberplanlist as $plan}
-		<tr class="highlight {if (!empty($plan.datefrom) && $plan.datefrom > $smarty.now) || (!empty($plan.dateto) && $plan.dateto < $smarty.now)} blend{/if}" data-name="{$plan.template}">
+		<tr class="highlight {if (!empty($plan.datefrom) && $plan.datefrom > $smarty.now) || (!empty($plan.dateto) && $plan.dateto < $smarty.now)} blend{/if}" data-name="{$plan.template|escape}">
 			<td class="nobr" data-target-url="?m=numberplanedit&id={$plan.id}">
 				<strong>
 					{icon name="id"}
-					{$plan.template}
+					{$plan.template|escape}
 					{if !empty($plan.divisions)}
 						{capture assign="tip"}{foreach $plan.divisions as $division}{if !$division@first}<br>{/if}{$division.shortname|escape|escape}{/foreach}{/capture}
 						{icon name="division" tip=$tip}

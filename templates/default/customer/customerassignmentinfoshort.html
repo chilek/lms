@@ -62,7 +62,7 @@
 				{trans("Attribute:")}
 			</TD>
 			<TD class="nobr">
-				{if $assignment.attribute}{$assignment.attribute}{/if}
+				{if $assignment.attribute}{$assignment.attribute|escape}{/if}
 			</TD>
 		</TR>
 		{/if}

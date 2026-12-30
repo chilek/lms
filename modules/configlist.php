@@ -231,7 +231,7 @@ function GetConfigList()
             }
 
             if (!empty($item['usercomment'])) {
-                $item['usercomment'] = str_replace("\n", '<br>', $item['usercomment']);
+                $item['usercomment'] = str_replace("\n", '<br>', htmlspecialchars($item['usercomment']));
             }
 
             if (!empty($item['divisionid']) && empty($item['userid'])) {

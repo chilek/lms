@@ -1,7 +1,7 @@
 <option value="">... {trans("select template")} ...</option>
 {foreach $docengines as $templatename => $docengine}
-    <option value="{$docengine.name}"
+    <option value="{$docengine.name|escape}"
         {if isset($docengine['reference-document-required']) && !empty($docengine['reference-document-required'])} data-refdoc-required="1"{/if}
         {if $document.templ == $templatename} selected{/if}
-        {if !empty($docengine.default[$document.type])} selected{/if}>{$docengine.title}</option>
+        {if !empty($docengine.default[$document.type])} selected{/if}>{$docengine.title|escape}</option>
 {/foreach}

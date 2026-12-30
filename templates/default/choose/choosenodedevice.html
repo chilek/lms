@@ -26,7 +26,7 @@
                 <tr>
                     <td class="fall dark" align="center" nowrap>
                         <img src="img/node.gif" alt="">
-                        <input type="text" name="searchnodedev" value="{$searchnodedev}" size="20" onkeyup="document.search.submit();">
+                        <input type="text" name="searchnodedev" value="{$searchnodedev|escape}" size="20" onkeyup="document.search.submit();">
                     </td>
                 </tr>
             </table>
@@ -60,10 +60,10 @@
 						{else}
 							<img src="img/node_unk.gif" alt="">
 						{/if}
-						{$netdevice.name} ({$netdevice.ipaddr}) {if $netdevice.ipaddr_pub != 0}({$netdevice.ipaddr_pub}){/if}
+						{$netdevice.name|escape} ({$netdevice.ipaddr}) {if $netdevice.ipaddr_pub != 0}({$netdevice.ipaddr_pub}){/if}
 					</td>
-                    <td>{$netdevice.customername} {$netdevice.lastname}</td>
-					<td>{$netdevice.street} {$netdevice.building}{if $netdevice.apartment}/{$netdevice.apartment}{/if}</td>
+                    <td>{$netdevice.customername|escape} {$netdevice.lastname|escape}</td>
+					<td>{$netdevice.street|escape} {$netdevice.building|escape}{if $netdevice.apartment}/{$netdevice.apartment|escape}{/if}</td>
                 </tr>
             {foreachelse}
                 <tr>

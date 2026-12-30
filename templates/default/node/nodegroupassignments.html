@@ -49,7 +49,7 @@
 			<SELECT SIZE="20" NAME="nodeassignments[gmnodeid][]" multiple>
 				{section name=node loop=$nodegroup.nodes}
 					<OPTION VALUE="{$nodegroup.nodes[node].id}">
-					{$nodegroup.nodes[node].nodename|truncate:40:"&hellip;":true} ({$nodegroup.nodes[node].id|string_format:"%04d"})
+					{$nodegroup.nodes[node].nodename|trunescape:40} ({$nodegroup.nodes[node].id|string_format:"%04d"})
 					</OPTION>
 				{/section}
 			</SELECT>
@@ -99,7 +99,7 @@
 			<SELECT SIZE="20" NAME="nodeassignments[mnodeid][]" multiple>
 				{section name=node loop=$nodes}
 					<OPTION VALUE="{$nodes[node].id}">
-					{$nodes[node].nodename} ({$nodes[node].id|string_format:"%04d"})
+					{$nodes[node].nodename|escape} ({$nodes[node].id|string_format:"%04d"})
 					</OPTION>
 				{/section}
 			</SELECT>

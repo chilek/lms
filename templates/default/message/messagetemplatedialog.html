@@ -90,7 +90,7 @@
 								form="{$operation}-template-form"
 								size="25" multiple>
 								{foreach $queues as $queue}
-									<option value="{$queue.id}">{$queue.name}</option>
+									<option value="{$queue.id}">{$queue.name|escape}</option>
 								{/foreach}
 							</select>
 						</div>

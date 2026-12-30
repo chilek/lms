@@ -14,7 +14,7 @@
             <tbody>
                 <tr>
                     <td style="width: 1%" class="bold">{trans("Description:")}</td>
-                    <td style="width: 99%"><textarea name="tarifftagadd[description]" cols="50" rows="5" {tip text="Enter additional information (optional)"}>{$tarifftagadd.description}</textarea></td>
+                    <td style="width: 99%"><textarea name="tarifftagadd[description]" cols="50" rows="5" {tip text="Enter additional information (optional)"}>{$tarifftagadd.description|escape}</textarea></td>
                 </tr>
                 <tr>
                     <td style="width: 100%" class="text-right" colspan="2">

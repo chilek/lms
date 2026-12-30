@@ -36,7 +36,7 @@
 				<strong>{trans("Network name")}</strong>
 			</td>
 			<td colspan="3">
-				<input type="text" size="23" name="netadd[name]" value="{$netadd.name}" form="netadd"
+				<input type="text" size="23" name="netadd[name]" value="{$netadd.name|escape}" form="netadd"
 					required {tip trigger="name" bold=1}>
 			</td>
 		</tr>
@@ -78,10 +78,10 @@
 				<strong>{trans("DHCP range")}</strong>
 			</td>
 			<td rowspan="2">
-				<input type="text" size="23" name="netadd[dhcpstart]" value="{$netadd.dhcpstart}" form="netadd"
+				<input type="text" size="23" name="netadd[dhcpstart]" value="{$netadd.dhcpstart|escape}" form="netadd"
 					{tip text="Enter beginning of DHCP range (optional)" trigger="dhcpstart"}>
 				<br>
-				<input type="text" size="23" name="netadd[dhcpend]" value="{$netadd.dhcpend}" form="netadd"
+				<input type="text" size="23" name="netadd[dhcpend]" value="{$netadd.dhcpend|escape}" form="netadd"
 					{tip text="Enter end of DHCP range (optional)" trigger="dhcpend"}>
 			</td>
 		</tr>
@@ -91,7 +91,7 @@
 				<strong>{trans("Interface")}</strong>
 			</td>
 			<td colspan="3">
-				<input type="text" size="23" name="netadd[interface]" value="{$netadd.interface}" form="netadd"
+				<input type="text" size="23" name="netadd[interface]" value="{$netadd.interface|escape}" form="netadd"
 					{tip text="Enter network interface (optional)" trigger="interface"}>
 			</td>
 		</tr>
@@ -115,7 +115,7 @@
 				<strong>{trans("Gateway")}</strong>
 			</td>
 			<td>
-				<input type="text" size="23" name="netadd[gateway]" value="{$netadd.gateway}" form="netadd"
+				<input type="text" size="23" name="netadd[gateway]" value="{$netadd.gateway|escape}" form="netadd"
 					{tip text="Enter gateway address (optional)" trigger="gateway"}>
 			</td>
 			<td class="nobr">
@@ -123,10 +123,10 @@
 				<strong>{trans("DNS servers")}</strong>
 			</td>
 			<td>
-				<input type="text" size="23" name="netadd[dns]" value="{$netadd.dns}" form="netadd"
+				<input type="text" size="23" name="netadd[dns]" value="{$netadd.dns|escape}" form="netadd"
 					{tip text="Enter primary DNS address (optional)" trigger="dns"}>
 				<br>
-				<input type="text" size="23" name="netadd[dns2]" value="{$netadd.dns2}" form="netadd"
+				<input type="text" size="23" name="netadd[dns2]" value="{$netadd.dns2|escape}" form="netadd"
 					{tip text="Enter secondary DNS address (optional)" trigger="dns2"}>
 			</td>
 		</tr>
@@ -136,7 +136,7 @@
 				<strong>{trans("WINS server")}</strong>
 			</td>
 			<td>
-				<input type="text" size="23" name="netadd[wins]" value="{$netadd.wins}" form="netadd"
+				<input type="text" size="23" name="netadd[wins]" value="{$netadd.wins|escape}" form="netadd"
 					{tip text="Enter WINS address (optional)" trigger="wins"}>
 			</td>
 			<td class="nobr">
@@ -144,7 +144,7 @@
 				<strong>{trans("Domain")}</strong>
 			</td>
 			<td>
-				<input type="text" size="23" name="netadd[domain]" value="{$netadd.domain}" form="netadd"
+				<input type="text" size="23" name="netadd[domain]" value="{$netadd.domain|escape}" form="netadd"
 					{tip text="Enter network domain (optional)" trigger="domain"}>
 			</td>
 		</tr>
@@ -192,7 +192,7 @@
 					{tip text="Select host" trigger="hostid"}>
 					<option value="0">{trans("— none —")}</option>
 					{foreach $hostlist as $host}
-						<option value="{$host.id}"{if $host.id == $netadd.hostid} selected{/if}>{$host.name}</option>
+						<option value="{$host.id}"{if $host.id == $netadd.hostid} selected{/if}>{$host.name|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -203,7 +203,7 @@
 				<strong>{trans("SNAT IP")}</strong>
 			</td>
 			<td colspan="3">
-				<input type="text" name="netadd[snat]" value="{$netadd.snat}" form="netadd"
+				<input type="text" name="netadd[snat]" value="{$netadd.snat|escape}" form="netadd"
 					{tip text="Enter network snat address(optional)" trigger="snat"}>
 			</td>
 		</tr>
@@ -251,7 +251,7 @@
 							</td>
 							<td>
 								<textarea name="netadd[notes]" cols="50" rows="5" form="netadd"
-									{tip text="Enter notes (optional)"}>{$netadd.notes}</textarea>
+									{tip text="Enter notes (optional)"}>{$netadd.notes|escape}</textarea>
 							</td>
 						</tr>
 					</tbody>

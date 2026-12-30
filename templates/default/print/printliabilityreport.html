@@ -46,9 +46,9 @@
 			{counter}.
 		</TD>
 		<TD>
-			<B>{$report.customername}</B> ({$report.id|string_format:"%04d"})<BR>
-			{$report.address}
-			{if $report.ten}<BR>{$report.ten}{/if}
+			<b>{$report.customername|escape}</b> ({$report.id|string_format:"%04d"})<br>
+			{$report.address|escape}
+			{if $report.ten}<br>{$report.ten|escape}{/if}
 		</TD>
 		<TD ALIGN="RIGHT">
 			{foreach $report.values as $currency => $values}

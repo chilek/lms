@@ -64,9 +64,9 @@
 		<div class="lms-ui-tab-table-wrapper name-azimuth-width-altitude-range-license col-4">
 			<div class="lms-ui-tab-table-column name">
 				<i class="lms-ui-icon-wireless"></i> <span id="name_{$rsid}"{if $edit} style="display: none;"{/if}
-						class="radio-sector-info-field">{$radiosector.name}</span>
+						class="radio-sector-info-field">{$radiosector.name|escape}</span>
 				<input type="text" size="20" name="name_edit_{$rsid}" id="name_edit_{$rsid}"
-						value="{if $edit}{$formdata.name}{else}{$radiosector.name}{/if}"
+						value="{if $edit}{$formdata.name|escape}{else}{$radiosector.name|escape}{/if}"
 						class="radio-sector-edit-field"
 						{tip text="Enter name" trigger="name_edit_{$rsid}"}{if !$edit} style="display: none;"{/if}>
 			</div>
@@ -105,9 +105,9 @@
 				</div>
 				<div class="lms-ui-tab-table-column license">
 					<span id="license_{$rsid}"{if $edit} style="display: none;"{/if}
-							class="radio-sector-info-field">{$radiosector.license|default:"-"}</span>
+							class="radio-sector-info-field">{$radiosector.license|escape|default:"-"}</span>
 					<input type="text" size="18" name="license_edit_{$rsid}" id="license_edit_{$rsid}"
-							value="{if $edit}{$formdata.license}{else}{$radiosector.license}{/if}"
+							value="{if $edit}{$formdata.license|escape}{else}{$radiosector.license|escape}{/if}"
 							class="radio-sector-edit-field"
 							{tip text="Enter radio license number" trigger="license_edit_{$rsid}"}{if !$edit} style="display: none;"{/if}>
 				</div>
@@ -174,19 +174,19 @@
 						{if $radiosector.secret}
 							{if ConfigHelper::checkConfig('phpui.protect_passwords')}
 								<button class="lms-ui-button-clipboard lms-ui-button" title="{trans("Click copies to clipboard")}"
-									data-clipboard-text="{$radiosector.secret}">
+									data-clipboard-text="{$radiosector.secret|escape}">
 									<i class="lms-ui-icon-clipboard"></i>
 									{trans("Copy")}
 								</button>
 							{else}
-								{$radiosector.secret}
+								{$radiosector.secret|escape}
 							{/if}
 						{else}
 							{trans("(no password)")}
 						{/if}
 					</span>
 					<input type="text" size="6" name="secret_edit_{$rsid}" id="secret_edit_{$rsid}"
-							value="{if $edit}{$formdata.secret}{else}{$radiosector.secret}{/if}"
+							value="{if $edit}{$formdata.secret|escape}{else}{$radiosector.secret|escape}{/if}"
 							class="radio-sector-edit-field"
 							{tip text="Enter encryption key" trigger="secret_edit_{$rsid}"}{if !$edit} style="display: none;"{/if}>
 				</div>

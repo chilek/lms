@@ -299,11 +299,11 @@
                             {$item.count_custom_contents}
                         {/if}
                         <input type="text" class="invoice-contents-field-edit" name="invoice-contents[{$posuid}][jm]" size="3"
-                               value="{$row.jm}" data-old-value="{$item.jm}" style="display: none;"
+                               value="{$row.jm|escape}" data-old-value="{$item.jm|escape}" style="display: none;"
                         >
                         <span class="invoice-contents-field-value nobr">{strip}
                             {$item.count}<br>
-                            {$item.jm}
+                            {$item.jm|escape}
                         {/strip}</span>
                     </td>
                     <td class="text-right">
@@ -481,14 +481,14 @@
                                                         data-tariffvalue="{$tariff.value}"
                                                         data-tariffnetvalue="{$tariff.netvalue}"
                                                         data-tariffpricevariants='{json_encode($tariff.price_variants)}'
-                                                >{$tariff.name} ({moneyf($tariff.value, $tariff.currency, 3)})</option>
+                                                >{$tariff.name|escape} ({moneyf($tariff.value, $tariff.currency, 3)})</option>
                                             {/if}
                                         {/foreach}
                                     </select>
                                 {/block}
                                 {*
                                 <input type="text" name="name" size="40" style="width:300px"
-                                       value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name}{/if}"
+                                       value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name|escape}{/if}"
                                        placeholder="{trans('... or enter description')}"
                                 >
                                 *}
@@ -525,7 +525,7 @@
                         </td>
                         <td class="text-right">
                             <input type="text" id="discount_value" name="discount" size="6" {tip text="Enter discount percentage or amount"}
-                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.discount}{/if}"
+                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.discount|escape}{/if}"
                             >
                             <select id="discount_type" name="discount_type">
                                 {foreach from=$_DISCOUNTTYPES item=item key=key}
@@ -535,7 +535,7 @@
                         </td>
                         <td class="text-right nobr">
                             <input type="text" id="netprice" name="valuenetto" size="6" {tip text="Enter unitary value without discount"}
-                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuenetto}{/if}"
+                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuenetto|escape}{/if}"
                                 {if !$invoice.netflag} disabled{/if}
                             >
                         </td>
@@ -557,7 +557,7 @@
                         </td>
                         <td class="text-right nobr">
                             <input type="text" id="grossprice" name="valuebrutto" size="6" {tip text="Enter unitary value without discount"}
-                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuebrutto}{/if}"
+                                value="{if isset($itemdata) && !isset($error.posuid)}{$itemdata.valuebrutto|escape}{/if}"
                                 {if $invoice.netflag} disabled{/if}
                             >
                         </td>
@@ -660,7 +660,7 @@
                 if (index == {$tariff.id}) {
                     let grossPrice = '{$tariff.value}';
                     let netPrice = '{$tariff.netvalue}';
-                    e.name.innerHTML = '{str_replace("'", "\\'", $tariff.name)}';
+                    e.name.innerHTML = '{$tariff.name|escape|escape:'javascript'}';
                     e.taxid.value = '{$tariff.taxid}';
                     e.prodid.value = '{$tariff.prodid}';
                     e.tariffid.value = '{$tariff.id}';

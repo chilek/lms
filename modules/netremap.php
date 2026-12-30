@@ -33,10 +33,10 @@ if (!$error) {
         }
         $SESSION->redirect('?m=netinfo&id=' . $network['dest']['id']);
     } else {
-        $layout['pagetitle'] = trans('Readdressing Network $a', strtoupper($network['source']['name']));
+        $layout['pagetitle'] = trans('Readdressing Network $a', htmlspecialchars(strtoupper($network['source']['name'])));
         $SMARTY->display('header.html');
         echo '<H1>' . $layout['pagetitle'] . '</H1>';
-        echo '<P>' . trans('Are you sure, you want to readdress network $a to network $b ?', strtoupper($network['source']['name']) . ' (' . $network['source']['address'] . '/' . $network['source']['prefix'] . ')', strtoupper($network['dest']['name']) . ' (' . $network['dest']['address'] . '/' . $network['dest']['prefix'] . ')') . '</P>';
+        echo '<p>' . trans('Are you sure, you want to readdress network $a to network $b ?', htmlspecialchars(strtoupper($network['source']['name'])) . ' (' . $network['source']['address'] . '/' . $network['source']['prefix'] . ')', htmlspecialchars(strtoupper($network['dest']['name'])) . ' (' . $network['dest']['address'] . '/' . $network['dest']['prefix'] . ')') . '</p>';
         echo '<a href="?m=netremap&id=' . htmlspecialchars($_GET['id']) . '&mapto=' . htmlspecialchars($_GET['mapto']) . '&is_sure=1">' . trans('Yes, I am sure.') . '</a>';
         $SMARTY->display('footer.html');
     }

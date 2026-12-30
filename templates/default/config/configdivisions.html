@@ -43,13 +43,13 @@
                 <strong>{$relatedoption.shortname|escape}</strong><br>
             </td>
             <td class="nobr valign-top" style="padding-top: 1em;">
-                {$relatedoption.description} <br><br>
+                {$relatedoption.description|escape} <br><br>
                 <div>
                     {include file="config/configdivisionusers.html"}
                 </div>
             </td>
             <td class="nobr valign-top" align="center" style="padding-top: 1em;">
-                {$relatedoption.value}
+                {$relatedoption.value|escape}
             </td>
             <td class="lms-ui-buttons text-right nobr valign-top">
                 {if $relatedoption.disabled}

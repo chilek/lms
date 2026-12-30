@@ -85,10 +85,10 @@
                                                     {if !$number@first},&nbsp{/if}
                                                     {if $number.number_index == 1 && $number@total > 1}
                                                         <strong>
-                                                            {$number.phone}
+                                                            {$number.phone|escape}
                                                         </strong>
                                                     {else}
-                                                        {$number.phone}
+                                                        {$number.phone|escape}
                                                     {/if}
                                                     {if isset($number.info) && strlen($number.info)}
                                                         &nbsp;({$number.info|escape})
@@ -108,7 +108,7 @@
                                         {trans("Customer:")}
                                     </td>
                                     <td class="nobr">
-                                        <a href="?m=customerinfo&id={$voipaccountinfo.ownerid}">{$voipaccountinfo.owner}</a>
+                                        <a href="?m=customerinfo&id={$voipaccountinfo.ownerid}">{$voipaccountinfo.owner|escape}</a>
                                     </td>
                                 </tr>
                                 {/block}
@@ -122,7 +122,7 @@
                                         {trans("Location:")}
                                     </td>
                                     <td class="nobr">
-                                        {$voipaccountinfo.location}{if $voipaccountinfo.borough_name} ({$voipaccountinfo.state_name} / {$voipaccountinfo.district_name} / {$_BOROUGHTYPES[$voipaccountinfo.borough_type]} {$voipaccountinfo.borough_name}){/if}
+                                        {$voipaccountinfo.location|escape}{if $voipaccountinfo.borough_name} ({$voipaccountinfo.state_name} / {$voipaccountinfo.district_name} / {$_BOROUGHTYPES[$voipaccountinfo.borough_type]} {$voipaccountinfo.borough_name}){/if}
                                     </td>
                                 </tr>
                                 {/if}

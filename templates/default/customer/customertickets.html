@@ -64,7 +64,7 @@
 									{$ticket.createtime|date_format:"Y-m-d H:i"}
 								</div>
 								<div class="lms-ui-tab-table-column queue">
-									{$ticket.name}
+									{$ticket.name|escape}
 								</div>
 							</div>
 							<div class="lms-ui-tab-table-wrapper col-2">
@@ -84,7 +84,7 @@
 								<div class="lms-ui-tab-table-column categories">
 									{foreach $ticket.categories as $tc}
 										<a href="?m=rtqueueview&persistent-filter=-1&catid={$tc.categoryid}&o=lastmodified,desc">
-											<span class="lms-ui-category-label" style="{$tc.style}">{$tc.name}</span>
+											<span class="lms-ui-category-label" style="{$tc.style}">{$tc.name|escape}</span>
 										</a>
 									{/foreach}
 								</div>

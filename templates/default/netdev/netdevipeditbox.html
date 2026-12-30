@@ -53,7 +53,7 @@
 				<strong>{trans("Name")}</strong>
 			</td>
 			<td>
-				<input type="text" name="ipadd[name]" value="{$nodeipdata.name}" maxlength="32" size="30"
+				<input type="text" name="ipadd[name]" value="{$nodeipdata.name|escape}" maxlength="32" size="30"
 					required {tip trigger="ipname" bold=1}>
 				<strong>(#{$nodeipdata.id})</strong>
 			</td>

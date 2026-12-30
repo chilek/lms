@@ -55,7 +55,7 @@
 	</thead>
 	<tbody>
 		{foreach $invprojectlist as $invproject}
-			<tr class="highlight" data-name="{$invproject.name}">
+			<tr class="highlight" data-name="{$invproject.name|escape}">
 				<td data-target-url="?m=invprojectedit&id={$invproject.id}">
 					({$invproject.id|string_format:"#%d"})
 				</td>

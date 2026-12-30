@@ -221,10 +221,10 @@
 									{if $a.tariffid}
 										<strong>
 											<A href="?m=tariffinfo&id={$a.tariffid}" {if !$a.commited} class="lms-ui-assignment-not-commited"{/if}>
-												{$a.name} {if count($assignments)>1} ({$a.id}){/if}
+												{$a.name|escape} {if count($assignments)>1} ({$a.id}){/if}
 											</A>
 										</strong>
-										{if $a.note}<span class="green" {tip text="{$a.note|escape}"}>({$a.note|trunescape:20})</span>{/if}
+										{if $a.note}<span class="green" {tip text="{$a.note|escape|escape}"}>({$a.note|trunescape:20})</span>{/if}
 										{if $a.attribute} - {$a.attribute|escape}{/if}
 										{if ($a.flags & $smarty.const.TARIFF_FLAG_ALL_REWARD_PENALTY_FLAGS) > 0}
 											{capture assign="reward_flags"}
@@ -250,16 +250,16 @@
 											{/if}
 										{/if}
 									{else}
-										{$a.name}
-										{if $a.note}<span class="green" {tip text="{$a.note|escape}"}>({$a.note|trunescape:20})</span>{/if}
+										{$a.name|escape}
+										{if $a.note}<span class="green" {tip text="{$a.note|escape|escape}"}>({$a.note|trunescape:20})</span>{/if}
 									{/if}
 
 									{if $a.nodes}
-										({foreach $a.nodes as $v}{$v.name}{if !empty($v.netdev_name) && $v.netdev_ownerid == $customerinfo.id} / {$v.netdev_name}{/if}{if !$v@last}, {/if}{/foreach})
+										({foreach $a.nodes as $v}{$v.name|escape}{if !empty($v.netdev_name) && $v.netdev_ownerid == $customerinfo.id} / {$v.netdev_name|escape}{/if}{if !$v@last}, {/if}{/foreach})
 									{/if}
 
 									{if $a.phones}
-										({foreach $a.phones as $v}{trans("phone:")} {$v.phone}{if !$v@last}, {/if}{/foreach})
+										({foreach $a.phones as $v}{trans("phone:")} {$v.phone|escape}{if !$v@last}, {/if}{/foreach})
 									{/if}
 								{/if}
 								<br>

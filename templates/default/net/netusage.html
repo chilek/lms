@@ -146,7 +146,7 @@
                     <option value="">{trans('all')}</option>
 
                     {foreach $host_list as $h}
-                    <option{if $h.name == $selected_host} selected{/if}>{$h.name}</option>
+                    <option{if $h.name == $selected_host} selected{/if}>{$h.name|escape}</option>
                     {/foreach}
                 </select>
             </td>

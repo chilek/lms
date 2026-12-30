@@ -25,7 +25,7 @@ if (!$channel) {
     $SESSION->redirect('?m=ewxchlist');
 }
 
-$layout['pagetitle'] = trans('Info Channel: $a', $channel['name']);
+$layout['pagetitle'] = trans('Info Channel: $a', htmlspecialchars($channel['name']));
 
 $SESSION->add_history_entry();
 

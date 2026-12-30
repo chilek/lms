@@ -1052,7 +1052,7 @@ function init_attachment_lists(selector) {
 						row.find('.container-view,.container-edit').show();
 						row.find('.container-modify,.container-save,.container-cancel').hide();
 						row.find('.container-view').html(
-							description.val().length ? Autolinker.link(description.val(), { stripPrefix: false }) : '---'
+							description.val().length ? Autolinker.link(escapeHtml(description.val()), { stripPrefix: false }) : '---'
 						);
 					}
 				}

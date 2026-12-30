@@ -92,7 +92,7 @@
         <thead>
             <tr>
                 <td class="bold" colspan="2">
-                    {icon name="money"} {$tariff.name} ({$tariff.id|string_format:"%04d"})
+                    {icon name="money"} {$tariff.name|escape} ({$tariff.id|string_format:"%04d"})
                 </td>
             </tr>
         </thead>
@@ -280,7 +280,7 @@
                                                 {trans("Numbering Plan:")}
                                             </td>
                                             <td>
-                                                {$tariff.numberplan.template} ({$_NUM_PERIODS[$tariff.numberplan.period]})
+                                                {$tariff.numberplan.template|escape} ({$_NUM_PERIODS[$tariff.numberplan.period]})
                                             </td>
                                         </tr>
                                     {/if}
@@ -403,7 +403,7 @@
                                             </td>
                                             <td>
                                                 {foreach from=$tariff.promotions item=promo}
-                                                    <a href="?m=promotioninfo&id={$promo.id}">{$promo.name}</a>&nbsp;
+                                                    <a href="?m=promotioninfo&id={$promo.id}">{$promo.name|escape}</a>&nbsp;
                                                 {/foreach}
                                             </td>
                                         </tr>
@@ -564,7 +564,7 @@
                                 <td>{trans("Tariff rule:")}</td>
                                 <td>
                                     {if $voip_fields.rule_name}
-                                        <a href="?m=voiptariffrules&id={$voip_fields.rule_name_id}">{$voip_fields.rule_name}</a>
+                                        <a href="?m=voiptariffrules&id={$voip_fields.rule_name_id}">{$voip_fields.rule_name|escape}</a>
                                     {else}
                                         {trans("not defined<!voip>")}
                                     {/if}
@@ -620,7 +620,7 @@
                                      {icon name="customer"}
                                     <a href="?m=customerinfo&id={$tariff.customers[l2].id}"{if !$tariff.customers[l2].active} class="blend"{/if}>
                                         ({$tariff.customers[l2].id|string_format:"%04d"})
-                                        {$tariff.customers[l2].customername|truncate:50:"&hellip;"}
+                                        {$tariff.customers[l2].customername|trunescape:50}
                                         {if $tariff.customers[l2].cnt > 1}({$tariff.customers[l2].cnt}){/if}
                                     </a>
                                 </td>
@@ -653,7 +653,7 @@
                                         <select size="1" name="to">
                                             {foreach from=$tariffs item=v}
                                                 {if $v.id != $tariff.id}
-                                                    <option value="{$v.id}">{$v.name} ({Utils::smartFormatMoney($v.value, $v.currency)})</option>
+                                                    <option value="{$v.id}">{$v.name|escape} ({Utils::smartFormatMoney($v.value, $v.currency)})</option>
                                                 {/if}
                                             {/foreach}
                                         </select>

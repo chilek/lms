@@ -106,7 +106,7 @@
 				{/if}
 			</td>
 			<TD data-template-helpdesk-queues="{$template.queues}">
-				{$template.queuenames}
+				{$template.queuenames|escape}
 			</TD>
 			<TD data-template-helpdesk-message-types="{$template.messagetypes}">
 				{if !empty($template.messagetypes)}

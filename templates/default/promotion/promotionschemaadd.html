@@ -17,7 +17,7 @@
 </style>
 
 <h1>{$layout.pagetitle}</h1>
-<h3>{trans("Promotion:")} {$schema.promotionname}</h3>
+<h3>{trans("Promotion:")} {$schema.promotionname|escape}</h3>
 
 <form method="post" name="schemaadd" id="schemaadd" action="?m=promotionschemaadd&id={$schema.promotionid}">
 </form>
@@ -120,7 +120,7 @@
 							{trans("default checked")}
 						</label>
 						<input size="10" type="text" name="fileupload[attachments][{$fileidx}][label]"
-							value="{$file.label}" form="schemaadd" placeholder="{trans("text label")}">
+							value="{$file.label|escape}" form="schemaadd" placeholder="{trans("text label")}">
 					{/strip}{/capture}
 					{$item_custom_contents[] = $item_custom_content}
 				{/foreach}

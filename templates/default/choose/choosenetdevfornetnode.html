@@ -108,23 +108,23 @@
 	{if $netdevlist.total > 0}
 	{section name=netdevlist loop=$netdevlist}
 	{if $netdevlist[netdevlist].id}
-	<tr class="highlight {cycle}"  id="ndsp{$netdevlist[netdevlist].id}" data-netdevname="{$netdevlist[netdevlist].name|strtolower}">
+	<tr class="highlight {cycle}"  id="ndsp{$netdevlist[netdevlist].id}" data-netdevname="{$netdevlist[netdevlist].name|strtolower|escape}">
 		<td>
 			<input type="checkbox" class="box {cycle print=false}{cycle}" name="nd{$netdevlist[netdevlist].id}" id="nd{$netdevlist[netdevlist].id}" value="{$netdevlist[netdevlist].id}">
 		</td>
 		<td class="text-left nobr" onclick="document.getElementById('nd{$netdevlist[netdevlist].id}').checked=!document.getElementById('nd{$netdevlist[netdevlist].id}').checked">
 			<img src="img/netdev.gif" alt="">
-			<span class="bold">{$netdevlist[netdevlist].name}</span>
+			<span class="bold">{$netdevlist[netdevlist].name|escape}</span>
 			{if $netdevlist[netdevlist].location}
 			<br>
 			<img src="img/home.gif" alt="">
-			{$netdevlist[netdevlist].location|truncate:60:"&hellip;":true}
+			{$netdevlist[netdevlist].location|trunescape:60}
 			{/if}
 		</td>
 		<td class="text-right nobr" onclick="document.getElementById('nd{$netdevlist[netdevlist].id}').checked=!document.getElementById('nd{$netdevlist[netdevlist].id}').checked">
 			{if $netdevlist[netdevlist].producer}
 			<img src="img/producer.gif" alt="">
-			{$netdevlist[netdevlist].producer} / {$netdevlist[netdevlist].model}
+			{$netdevlist[netdevlist].producer|escape} / {$netdevlist[netdevlist].model|escape}
 			{/if}
 		</td>
 	</tr>
