@@ -158,22 +158,18 @@ if (isset($options['update-order'])) {
 // force database auto update as we require it here
 $CONFIG['database']['auto_update'] = true;
 
+echo 'DB Type: ' . $CONFIG['database']['type'] . PHP_EOL;
+
 foreach ($facilities as $facility) {
     switch ($facility) {
         case 'core':
-            $schema_version = $DB->UpgradeDb();
-            echo 'DB schema version bumped to ' . $schema_version . PHP_EOL;
+            $DB->UpgradeDb();
+            if ($DB->GetErrors()) {
+                break 2;
+            }
             break;
         case 'plugins':
-            $plugin_manager = LMSPluginManager::getInstance();
-            $plugin_info = $plugin_manager->getAllPluginInfo();
-            if (!empty($plugin_info)) {
-                foreach ($plugin_info as $plugin) {
-                    if (isset($plugin['dbcurrschversion'])) {
-                        echo 'Plugin ' . $plugin['name'] . ' DB schema version bumped to ' . $plugin['dbcurrschversion'] . PHP_EOL;
-                    }
-                }
-            }
+            LMSPluginManager::getInstance();
             break;
     }
 }
@@ -185,4 +181,5 @@ if (!empty($errors)) {
         echo $error['query'] . PHP_EOL;
         echo $error['error'] . PHP_EOL;
     }
+    exit(1);
 }

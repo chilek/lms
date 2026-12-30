@@ -6,15 +6,15 @@
     {if isset($addresses) && !empty($addresses)}
         {foreach $addresses as $address_id => $address}
             {if $address.location_address_type == $smarty.const.POSTAL_ADDRESS}
-                {$icon = "lms-ui-icon-message fa-fw"}
+                {$icon = "lms-ui-icon-message"}
             {elseif $address.location_address_type == $smarty.const.BILLING_ADDRESS}
-                {$icon = "lms-ui-icon-home fa-fw"}
+                {$icon = "lms-ui-icon-home"}
             {elseif $address.location_address_type == $smarty.const.LOCATION_ADDRESS}
-                {$icon = "lms-ui-icon-customer-location fa-fw"}
+                {$icon = "lms-ui-icon-customer-location"}
             {elseif $address.location_address_type == $smarty.const.DEFAULT_LOCATION_ADDRESS}
-                {$icon = "lms-ui-icon-default-customer-location fa-fw"}
+                {$icon = "lms-ui-icon-default-customer-location"}
             {elseif $address.location_address_type == $smarty.const.RECIPIENT_ADDRESS}
-                {$icon = "lms-ui-icon-document fa-fw"}
+                {$icon = "lms-ui-icon-document"}
             {else}
                 {$icon = ""}
             {/if}
