@@ -6,6 +6,10 @@ templates                       /usr/share/lms/
 templates_c                     /var/spool/lms/
 .htaccess                       /usr/share/lms/
 index.php                       /usr/share/lms/
+LICENSE.md                      /usr/share/lms/
+COPYRIGHTS.md                   /usr/share/lms/
+REUSE.toml                      /usr/share/lms/
+doc/AUTHORS                     /usr/share/lms/doc/
 
 lib/locale                      /usr/share/lms/lib/
 lib/plugins                     /usr/share/lms/lib/
