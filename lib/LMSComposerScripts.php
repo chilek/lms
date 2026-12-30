@@ -26,9 +26,15 @@
 
 use Composer\Script\Event;
 use Composer\Util\Filesystem;
+use Composer\Util\Platform;
 
 class LMSComposerScripts
 {
+    public static function setVendorDir(Event $event): void
+    {
+        Platform::putEnv('COMPOSER_VENDOR_DIR', $event->getComposer()->getConfig()->get('vendor-dir'));
+    }
+
     public static function syncVendorAssets(Event $event): void
     {
         $vendorDir = $event->getComposer()->getConfig()->get('vendor-dir');
