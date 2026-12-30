@@ -384,6 +384,11 @@ class SYSLOG
         }
     }
 
+    public static function getTransactionLimit()
+    {
+        return max(1, intval(ConfigHelper::getConfig('logs.transaction_limit', 300)));
+    }
+
     public function GetTransactions($params)
     {
         $key = (!empty($params['key']) ? $params['key'] : '');

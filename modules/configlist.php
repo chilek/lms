@@ -10,6 +10,10 @@
 function GetConfigList()
 {
     $configuration_variables = array(
+        'logs' => [
+            'transaction_limit' => 'Maximum number of transactions displayed in resource history lists. Minimum: 1. Default: 300.',
+            'message_limit' => 'Maximum number of messages per transaction. 0 displays all, negative values omit the last messages. Default: 11.',
+        ],
         'customers' => array(
             'groups_required_on_add' => 'If isset "true" when adding new customer select group is required. Default "false"',
             'list_page_limit' => 'Limit of records displayed on one page in customers list. Default: 100.',

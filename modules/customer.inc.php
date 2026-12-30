@@ -15,7 +15,7 @@ if (isset($_GET['oper']) && $_GET['oper'] == 'loadtransactionlist') {
             array(
                 'key' => SYSLOG::getResourceKey(SYSLOG::RES_CUST),
                 'value' => $customerid,
-                'limit' => 300,
+                'limit' => SYSLOG::getTransactionLimit(),
                 'details' => true,
             )
         );
