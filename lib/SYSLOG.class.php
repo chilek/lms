@@ -7,6 +7,10 @@
  *  See LICENSE.md and COPYRIGHTS.md.
  */
 
+use Lms\SYSLOG\SyslogDatabaseProvider;
+use Lms\SYSLOG\SyslogFileProvider;
+use Lms\SYSLOG\SyslogProviderInterface;
+
 class SYSLOG
 {
     public const RES_USER = 1;
@@ -277,28 +281,111 @@ class SYSLOG
 
     private static $resourceKeyByName = null;
 
-    private $DB;
+    private $DB = null;
+    private bool $hasDatabaseProvider = false;
+    private array $providers = [];
+    private array $activeProviders = [];
     private $userid = null;
-    private $transid = 0;
     private $module = '';
     private $messageLimit = null;
 
+    private static function configuredFileProvider(): ?SyslogFileProvider
+    {
+        static $filename = null;
+        if ($filename === null) {
+            $config = defined('CONFIG_FILE') ? @parse_ini_file(CONFIG_FILE, true, INI_SCANNER_RAW) : [];
+            $value = $config['logs']['file'] ?? '';
+            $filename = is_string($value) ? $value : '';
+        }
+        return $filename !== '' ? new SyslogFileProvider($filename) : null;
+    }
+
+    private static function configuredProviders($force = false): array
+    {
+        $providers = [];
+        if ($force || ConfigHelper::checkConfig('logs.enabled')) {
+            $providers[] = new SyslogDatabaseProvider(LMSDB::getInstance());
+        }
+        $fileProvider = self::configuredFileProvider();
+        if ($fileProvider !== null) {
+            $providers[] = $fileProvider;
+        }
+        return $providers;
+    }
+
     public static function getInstance($force = false)
     {
-        if (self::$syslog == null && ($force || ConfigHelper::checkConfig('logs.enabled'))) {
-            self::$syslog = new SYSLOG();
+        if (self::$syslog === null) {
+            $providers = self::configuredProviders($force);
+            if (!empty($providers)) {
+                self::$syslog = new self($providers);
+            }
+        } elseif ($force && !self::$syslog->hasDatabaseProvider) {
+            self::$syslog->addProvider(new SyslogDatabaseProvider(LMSDB::getInstance()));
+        }
+        return self::$syslog;
+    }
+
+    public function __construct($providers = null)
+    {
+        if (self::$resourceKeyByName === null) {
+            self::$resourceKeyByName = [];
             foreach (self::$resource_keys as $key => $name) {
                 if (isset($name)) {
                     self::$resourceKeyByName[$name] = $key;
                 }
             }
         }
-        return self::$syslog;
+
+        if ($providers instanceof SyslogProviderInterface) {
+            $providers = [$providers];
+        } elseif (!is_array($providers)) {
+            $providers = [new SyslogDatabaseProvider($providers ?? LMSDB::getInstance())];
+        }
+        foreach ($providers as $provider) {
+            $this->addProvider($provider);
+        }
     }
 
-    public function __construct()
+    public function addProvider(SyslogProviderInterface $provider): void
     {
-        $this->DB = LMSDB::getInstance();
+        if (in_array($provider, $this->providers, true)) {
+            return;
+        }
+
+        $this->providers[] = $provider;
+        if ($provider instanceof SyslogDatabaseProvider) {
+            $this->hasDatabaseProvider = true;
+            $this->DB = $provider->DB;
+        }
+        if ($this->module !== '') {
+            $this->startProvider($provider);
+        }
+    }
+
+    private function startProvider(SyslogProviderInterface $provider): void
+    {
+        try {
+            $provider->newTransaction($this->module, $this->userid);
+            $this->activeProviders[] = $provider;
+        } catch (Throwable $e) {
+            $this->reportProviderFailure($provider, 'newTransaction', $e);
+        }
+    }
+
+    private function reportProviderFailure(SyslogProviderInterface $provider, string $method, Throwable $e): void
+    {
+        static $reported = [];
+        $class = get_class($provider);
+        if (isset($reported[$class])) {
+            return;
+        }
+        $reported[$class] = true;
+
+        error_log(
+            LMS::SOFTWARE_NAME . ': SYSLOG provider ' . $class . ' failed in ' . $method
+                . ($e instanceof RuntimeException ? ': ' . $e->getMessage() : '')
+        );
     }
 
     public static function getAllResources()
@@ -341,46 +428,72 @@ class SYSLOG
         }
 
         $this->module = $module;
-        $this->transid = 0;
-        //$this->DB->Execute('INSERT INTO logtransactions (time, userid, module)
-        //  VALUES(?NOW?, ?, ?)', array($this->userid, $this->module));
-        //$this->transid = $this->DB->GetLastInsertID('logtransactions');
+        $this->activeProviders = [];
+        foreach ($this->providers as $provider) {
+            $this->startProvider($provider);
+        }
     }
 
-    public function AddMessage($resource, $operation, $data = null, $keys = null)
+    private const SENSITIVE_FIELDS = [
+        'passwd',
+        'password',
+        'netpasswd',
+        'netpassword',
+        'pin',
+        'twofactorauthsecretkey',
+        'authcode',
+        'otp',
+        'totp',
+        'secret',
+        'secretkey',
+        'privatekey',
+        'passphrase',
+        'token',
+        'apikey',
+        'accesstoken',
+        'refreshtoken',
+        'clientsecret',
+        'sessiontoken',
+        'pintoken',
+        'sharedsecret',
+    ];
+
+    public static function isSensitiveProperty($resource, $name): bool
     {
-        if (empty($this->transid) && empty($this->module)) {
+        $name = strtolower(str_replace(['_', '-'], '', (string) $name));
+        return in_array($name, self::SENSITIVE_FIELDS, true) || ($resource == self::RES_UICONF && $name === 'value');
+    }
+
+    public function AddMessage(int $resource, int $operation, $data = null, $keys = null, ?array $sensitiveData = null)
+    {
+        if (empty($this->module)) {
             return;
         }
-        if (empty($this->transid)) {
-            $this->DB->Execute('INSERT INTO logtransactions (time, userid, module)
-				VALUES(?NOW?, ?, ?)', array($this->userid, $this->module));
-            $this->transid = $this->DB->GetLastInsertID('logtransactions');
-        }
 
-        $this->DB->Execute('INSERT INTO logmessages (transactionid, resource, operation)
-			VALUES(?, ?, ?)', array($this->transid, $resource, $operation));
-        $id = $this->DB->GetLastInsertID('logmessages');
-        if (!empty($data) && is_array($data)) {
+        $messageKeys = [];
+        $messageData = [];
+        if (is_array($data)) {
             foreach ($data as $resourcetype => $val) {
-                if (((is_int($resourcetype) && isset(self::$resource_keys[$resourcetype]))
-                || (!is_int($resourcetype) && is_array($keys) && in_array($resourcetype, $keys)))
-                && (is_int($val) || !isset($val) || preg_match('/^[0-9]+$/', $val))) {
-                    if (!isset($val)) {
-                        $val = 0;
-                    }
-                    $this->DB->Execute(
-                        'INSERT INTO logmessagekeys (logmessageid, name, value)
-						VALUES(?, ?, ?)',
-                        array($id, is_int($resourcetype) ? self::$resource_keys[$resourcetype] : $resourcetype, $val)
-                    );
+                $sensitive = self::isSensitiveProperty($resource, $resourcetype)
+                    || in_array($resourcetype, $sensitiveData ?? [], true);
+                if (!$sensitive && ((is_int($resourcetype) && isset(self::$resource_keys[$resourcetype]))
+                    || (!is_int($resourcetype) && is_array($keys) && in_array($resourcetype, $keys)))
+                    && (is_int($val) || !isset($val) || (is_scalar($val) && preg_match('/^[0-9]+$/', $val)))
+                ) {
+                    $messageKeys[] = [
+                        'name' => is_int($resourcetype) ? self::$resource_keys[$resourcetype] : $resourcetype,
+                        'value' => $val ?? 0,
+                    ];
                 } else {
-                    $this->DB->Execute(
-                        'INSERT INTO logmessagedata (logmessageid, name, value)
-						VALUES(?, ?, ?)',
-                        array($id, $resourcetype, $val)
-                    );
+                    $messageData[] = ['name' => $resourcetype, 'value' => $val, 'sensitive' => $sensitive];
                 }
+            }
+        }
+        foreach ($this->activeProviders as $provider) {
+            try {
+                $provider->addMessage($resource, $operation, $messageData, $messageKeys);
+            } catch (Throwable $e) {
+                $this->reportProviderFailure($provider, 'addMessage', $e);
             }
         }
     }
@@ -400,6 +513,10 @@ class SYSLOG
 
     public function GetTransactions($params)
     {
+        if (!$this->hasDatabaseProvider) {
+            return [];
+        }
+
         $key = (!empty($params['key']) ? $params['key'] : '');
         $value = (isset($params['value']) && preg_match('/^[0-9]+$/', $params['value']) ? $params['value'] : '');
         $propname = (!empty($params['propname']) ? $params['propname'] : '');
@@ -425,7 +542,7 @@ class SYSLOG
         }
         if ($propname != '' && $propvalue != '') {
             $joins[] = 'JOIN logmessagedata lmd ON lmd.logmessageid = lm.id';
-            $where[] = 'lmd.name = ? AND lmd.value ?LIKE? ?';
+            $where[] = 'lmd.name = ? AND lmd.sensitive = 0 AND lmd.value ?LIKE? ?';
             $args[] = $propname;
             $args[] = '%' . $propvalue . '%';
         }
@@ -495,7 +612,7 @@ class SYSLOG
             }
 
             $data = empty($messageids) ? null : $this->DB->GetAll(
-                'SELECT m.transactionid, m.id, d.name, d.value FROM logmessagedata d
+                'SELECT m.transactionid, m.id, d.name, d.value, d.sensitive FROM logmessagedata d
                 JOIN logmessages m ON m.id = d.logmessageid
                 WHERE m.id IN ?
                 ORDER BY m.transactionid, m.id, d.name',
@@ -573,6 +690,11 @@ class SYSLOG
     {
         global $PERIODS, $PAYTYPES, $LINKTYPES, $LINKSPEEDS, $CSTATUSES;
 
+        if (!empty($data['sensitive'])) {
+            $data['value'] = '***************';
+            return;
+        }
+
         if (!isset($data['name'])) {
             $data['name'] = '';
         }
@@ -635,7 +757,7 @@ class SYSLOG
                 }
                 break;
             case 'twofactorauthsecretkey':
-                $data['value'] = '***';
+                $data['value'] = '***************';
                 break;
             default:
                 if (isset($data['name']) && strpos($data['name'], 'chkconsent') === 0) {
@@ -682,6 +804,7 @@ class SYSLOG
                 }
                 $transaction['messages'][$messageid]['data'][$d['name']] = array(
                     'value' => $d['value'],
+                    'sensitive' => $d['sensitive'],
                 );
             }
         }
@@ -713,8 +836,12 @@ class SYSLOG
 
     public function DecodeTransaction(&$transaction)
     {
+        if (!$this->hasDatabaseProvider) {
+            return;
+        }
+
         $messages = $this->DB->GetAllByKey(
-            'SELECT id, resource, operation FROM logmessages lm
+            'SELECT lm.transactionid, lm.id, resource, operation FROM logmessages lm
             WHERE lm.transactionid = ?
             ORDER BY lm.id' . ($this->getMessageLimit() > 0 ? ' LIMIT ' . $this->getMessageLimit() : ''),
             'id',
@@ -731,7 +858,7 @@ class SYSLOG
         );
 
         $data = empty($messageids) ? null : $this->DB->GetAll(
-            'SELECT m.id, d.name, d.value FROM logmessagedata d
+            'SELECT m.id, d.name, d.value, d.sensitive FROM logmessagedata d
             JOIN logmessages m ON m.id = d.logmessageid
             WHERE m.id IN ?
             ORDER BY m.id, d.name',
@@ -743,6 +870,10 @@ class SYSLOG
 
     public function GetResourcePropertyNames($type)
     {
+        if (!$this->hasDatabaseProvider) {
+            return [];
+        }
+
         $names = $this->DB->GetCol('SELECT DISTINCT name FROM logmessagedata lmd
 			JOIN logmessages lm ON lm.id = lmd.logmessageid
 			WHERE lm.resource = ? ORDER BY name', array($type));
@@ -751,10 +882,14 @@ class SYSLOG
 
     public function GetResourcePropertyValues($type, $name)
     {
+        if (!$this->hasDatabaseProvider) {
+            return [];
+        }
+
         $values = $this->DB->GetCol(
             'SELECT DISTINCT value FROM logmessagedata lmd
 			JOIN logmessages lm ON lm.id = lmd.logmessageid
-			WHERE lm.resource = ? AND lmd.name = ? AND lmd.value <> ? ORDER BY value LIMIT 20',
+			WHERE lm.resource = ? AND lmd.name = ? AND lmd.sensitive = 0 AND lmd.value <> ? ORDER BY value LIMIT 20',
             array($type, $name, '')
         );
         return $values;
@@ -762,6 +897,10 @@ class SYSLOG
 
     public function GetResourceProperties($resource)
     {
+        if (!$this->hasDatabaseProvider) {
+            return null;
+        }
+
         $type = $resource['type'];
         $id = $resource['id'];
         $date = empty($resource['date']) ? time() : intval($resource['date']);
@@ -789,8 +928,8 @@ class SYSLOG
         }
         // get all resource property values
         foreach ($names as $name) {
-            $value = $this->DB->GetCol(
-                'SELECT lmd.value FROM logmessagedata lmd
+            $data = $this->DB->GetRow(
+                'SELECT lmd.value, lmd.sensitive FROM logmessagedata lmd
 				JOIN logmessages lm ON lm.id = lmd.logmessageid
 				JOIN logmessagekeys lmk ON lmk.logmessageid = lm.id
 				JOIN logtransactions lt ON lt.id = lm.transactionid
@@ -803,9 +942,9 @@ class SYSLOG
                 self::OPER_UPDATE,
                 $type)
             );
-            if (!empty($value)) {
-                $value = $value[0];
-                $data = array('name' => $name, 'value' => $value, 'resource' => $type);
+            if (!empty($data)) {
+                $data['name'] = $name;
+                $data['resource'] = $type;
                 $this->DecodeMessageData($data);
                 $result[$name] = $data['value'];
             }

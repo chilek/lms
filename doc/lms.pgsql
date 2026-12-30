@@ -2994,7 +2994,8 @@ CREATE TABLE logmessagedata (
 	logmessageid integer	NOT NULL
 		REFERENCES logmessages (id) ON DELETE CASCADE ON UPDATE CASCADE,
 	name varchar(32)	NOT NULL,
-	value text		DEFAULT ''
+	value text		DEFAULT '',
+	sensitive smallint	NOT NULL DEFAULT 0
 );
 CREATE INDEX logmessagedata_logmessageid_idx ON logmessagedata (logmessageid);
 CREATE INDEX logmessagedata_name_idx ON logmessagedata (name);
@@ -5088,6 +5089,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123101');
 
 COMMIT;

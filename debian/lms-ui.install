@@ -41,6 +41,7 @@ lib/menu.php                    /usr/share/lms/lib/
 lib/Session.class.php           /usr/share/lms/lib/
 lib/Sysinfo.class.php           /usr/share/lms/lib/
 lib/SYSLOG.class.php            /usr/share/lms/lib/
+lib/syslog                      /usr/share/lms/lib/
 lib/tcpdf.php                   /usr/share/lms/lib/
 lib/unstrip.php                 /usr/share/lms/lib/
 lib/ethercodes.txt              /usr/share/lms/lib/
