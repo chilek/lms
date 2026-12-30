@@ -60,7 +60,9 @@ class LMSVoipAccountManager extends LMSManager implements LMSVoipAccountManagerI
                             break;
 
                         case 'password':
-                            $searchargs[] = 'v.passwd ?LIKE? ' . $this->db->Escape("%$value%");
+                            if (!ConfigHelper::checkPrivilege('hide_voip_passwords', false)) {
+                                $searchargs[] = 'v.passwd ?LIKE? ' . $this->db->Escape("%$value%");
+                            }
                             break;
 
                         case 'ownerid':
