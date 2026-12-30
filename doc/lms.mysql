@@ -3059,6 +3059,7 @@ CREATE TABLE logmessages (
 	operation int(11)	DEFAULT '0' NOT NULL,
 	PRIMARY KEY (id),
 	INDEX transactionid (transactionid),
+	INDEX logmessages_transactionid_id_idx (transactionid, id),
 	INDEX resource (resource),
 	INDEX operation (operation),
 	FOREIGN KEY (transactionid) REFERENCES logtransactions (id) ON DELETE CASCADE ON UPDATE CASCADE
@@ -4883,4 +4884,4 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122901');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
