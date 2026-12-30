@@ -109,6 +109,7 @@ if (isset($_GET['id']) && $action == 'edit') {
     $cnote['oldnumber'] = $cnote['number'];
     $cnote['oldnumberplanid'] = $cnote['numberplanid'];
     $cnote['oldcustomerid'] = $cnote['customerid'];
+    $cnote['oldpaytype'] = $cnote['paytype'];
     $cnote['oldflags'] = $cnote['flags'];
     $cnote['oldcurrency'] = $cnote['currency'];
     $cnote['oldcurrencyvalue'] = $cnote['currencyvalue'];
@@ -182,6 +183,7 @@ switch ($action) {
         $oldnumber = $cnote['oldnumber'];
         $oldnumberplanid = $cnote['oldnumberplanid'];
         $oldcustomerid = $cnote['oldcustomerid'];
+        $oldPayType = $cnote['oldpaytype'];
         $oldflags = $cnote['oldflags'];
         $oldcurrency = $cnote['oldcurrency'];
         $oldcurrencyvalue = $cnote['oldcurrencyvalue'];
@@ -215,6 +217,7 @@ switch ($action) {
         $cnote['oldnumberplanid'] = $oldnumberplanid;
         $cnote['oldcustomerid'] = $oldcustomerid;
         $cnote['customerid'] = $oldcnote['customerid'];
+        $cnote['oldpaytype'] = $oldPayType;
         $cnote['oldflags'] = $oldflags;
         $cnote['oldcurrency'] = $oldcurrency;
         $cnote['oldcurrencyvalue'] = $oldcurrencyvalue;

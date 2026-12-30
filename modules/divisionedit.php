@@ -260,6 +260,8 @@ if (!empty($_POST['division'])) {
     }
 
     $division['office_address']['prefix'] = 'division[office_address]';
+
+    $division['old_inv_paytype'] = $olddiv['inv_paytype'];
 } else {
     if ($olddiv['location_city'] || $olddiv['location_street']) {
         $olddiv['teryt'] = true;
@@ -308,6 +310,8 @@ if (!empty($_POST['division'])) {
             $olddiv['office_address']['address'] = $m['address'];
         }
     }
+
+    $olddiv['old_inv_paytype'] = $olddiv['inv_paytype'];
 }
 
 $layout['pagetitle'] = trans('Edit Division: $a', $olddiv['shortname']);

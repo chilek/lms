@@ -57,6 +57,7 @@ if (isset($_GET['id']) && $action=='edit') {
     $note['oldnumber'] = $note['number'];
     $note['oldnumberplanid'] = empty($note['numberplanid']) ? 0 : $note['numberplanid'];
     $note['oldcustomerid'] = $note['customerid'];
+    $note['oldpaytype'] = $note['paytype'];
 
     $SESSION->save('notecustomer', $LMS->GetCustomer($note['customerid'], true));
     $SESSION->save('note', $note);
@@ -107,6 +108,7 @@ switch ($action) {
         $oldnumber = $note['oldnumber'];
         $oldnumberplanid = $note['oldnumberplanid'];
         $oldcustomerid = $note['oldcustomerid'];
+        $oldPayType = $note['oldpaytype'];
 
         unset($note);
         unset($customer);
@@ -123,6 +125,7 @@ switch ($action) {
         $note['oldnumber'] = $oldnumber;
         $note['oldnumberplanid'] = $oldnumberplanid;
         $note['oldcustomerid'] = $oldcustomerid;
+        $note['oldpaytype'] = $oldPayType;
 
         $note['paytime'] = sprintf('%d', $note['paytime']);
 

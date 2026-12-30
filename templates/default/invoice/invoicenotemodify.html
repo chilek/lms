@@ -213,10 +213,10 @@
 			</tr>
 			<tr>
 				<td class="bold nobr">
-					{trans("Payment type (cash/transfer/etc):")}
+					{trans("Payment type")}
 				</td>
 				<td class="nobr">
-					{paytypes elemname="cnote[paytype]" selected=$cnote.paytype}
+					{paytypes elemname="cnote[paytype]" selected=$cnote.paytype supported=$cnote.oldpaytype}
 				</td>
 			</tr>
 			<tr>

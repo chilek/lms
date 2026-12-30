@@ -118,14 +118,10 @@
 			</tr>
 			<tr>
 				<td class="bold nobr">
-					{trans("Payment type (cash/transfer/etc):")}
+					{trans("Payment type")}
 				</td>
 				<td class="nobr">
-					<select name="invoice[paytype]" {tip text="Select payment type" trigger="paytype"}>
-						{foreach Localisation::arraySort(Utils::array_column($_PAYTYPES, 'label')) as $key => $item}
-							<option value="{$key}"{if $invoice.paytype == $key} selected{/if}>{trans($item)}</option>
-						{/foreach}
-					</select>
+					{paytypes elemname="invoice[paytype]" selected=$invoice.paytype supported=$invoice.oldpaytype}
 				</td>
 			</tr>
 			<tr>

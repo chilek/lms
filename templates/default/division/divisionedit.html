@@ -409,10 +409,10 @@
 				{icon name="paytype"}
 			</td>
 			<td>
-				<strong>{trans("Payment type:")}</strong>
+				<strong>{trans("Payment type")}</strong>
 			</td>
 			<td>
-				{paytypes elemname="division[inv_paytype]" selected=$division.inv_paytype
+				{paytypes elemname="division[inv_paytype]" selected=$division.inv_paytype supported=$division.old_inv_paytype
 					tip="Select default invoices payment type"}
 			</td>
 		</tr>

@@ -589,7 +589,7 @@
 									</TD>
 									<TD>
 										<div class="valign-middle">
-											{paytypes elemname="customerdata[paytype]" selected=$customerinfo.paytype
+											{paytypes elemname="customerdata[paytype]" selected=$customerinfo.paytype supported=$customerinfo.oldpaytype
 												trigger="paytype"}
 											{hint content="Select default invoices payment type"}
 										</div>

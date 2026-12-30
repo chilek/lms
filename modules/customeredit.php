@@ -518,6 +518,7 @@ if (!isset($_POST['xjxfun'])) {
                 $olddata = $LMS->GetCustomer($_GET['id']);
 
                 $customerinfo = $customerdata;
+                $customerinfo['oldpaytype'] = $olddata['paytype'];
                 $customerinfo['createdby'] = $olddata['createdby'];
                 $customerinfo['modifiedby'] = $olddata['modifiedby'];
                 $customerinfo['creationdateh'] = $olddata['creationdateh'];
@@ -574,6 +575,8 @@ if (!isset($_POST['xjxfun'])) {
                 )
                 );
             }
+
+            $customerinfo['oldpaytype'] = $customerinfo['paytype'];
 
             if ($customerinfo['icexpires'] === '0') {
                 $customerinfo['icexpires'] = -1;

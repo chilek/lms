@@ -1308,6 +1308,7 @@ $PAYTYPES = array(
     ),
     PAYTYPE_CASH_ON_DELIVERY  => array(
         'label' => 'cash on delivery',
+        'alias' => 'cash_on_delivery',
         'features' => INVOICE_FEATURE_DEADLINE | INVOICE_FEATURE_TO_PAY | INVOICE_FEATURE_TRANSFER_FORM,
     ),
     PAYTYPE_INSTALMENTS => array(
@@ -1316,6 +1317,7 @@ $PAYTYPES = array(
     ),
     PAYTYPE_BANK_LOAN => array(
         'label' => 'bank loan',
+        'alias' => 'bank_loan',
         'features' => INVOICE_FEATURE_DEADLINE | INVOICE_FEATURE_TO_PAY | INVOICE_FEATURE_TRANSFER_FORM,
     ),
 );

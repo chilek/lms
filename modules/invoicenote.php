@@ -106,7 +106,7 @@ if (isset($_GET['id']) && $action == 'init') {
     }
     $cnote['customerid'] = $invoice['customerid'];
     $cnote['reason'] = '';
-    $cnote['paytype'] = $invoice['paytype'];
+    $cnote['paytype'] = $cnote['oldpaytype'] = $invoice['paytype'];
     $cnote['splitpayment'] = $invoice['splitpayment'];
     $cnote['flags'] = array(
         DOC_FLAG_RECEIPT => empty($invoice['flags'][DOC_FLAG_RECEIPT]) ? 0 : 1,
@@ -217,6 +217,7 @@ switch ($action) {
         break;
 
     case 'setheader':
+        $oldPayType = $cnote['oldpaytype'];
         $oldcurrency = $cnote['oldcurrency'];
         $oldcurrencyvalue = $cnote['oldcurrencyvalue'];
         $oldHeader = $cnote['oldheader'];
@@ -306,6 +307,7 @@ switch ($action) {
             $error['reason'] = trans('Maximum reason length is 255 characters!');
         }
 
+        $cnote['oldpaytype'] = $oldPayType;
         $cnote['currency'] = $oldcurrency;
         $cnote['oldcurrency'] = $oldcurrency;
         $cnote['oldcurrencyvalue'] = $oldcurrencyvalue;

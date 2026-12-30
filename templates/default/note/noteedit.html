@@ -86,10 +86,10 @@
 		</tr>
 		<tr>
 			<td class="nobr">
-				<strong>{trans("Payment type:")}</strong>
+				<strong>{trans("Payment type")}</strong>
 			</td>
 			<td class="nobr">
-				{paytypes elemname="note[paytype]" selected=$note.paytype form="setcustomer"}
+				{paytypes elemname="note[paytype]" selected=$note.paytype supported=$note.oldpaytype form="setcustomer"}
 			</td>
 		</tr>
 		<tr>

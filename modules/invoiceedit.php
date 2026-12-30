@@ -99,6 +99,7 @@ if (isset($_GET['id']) && ($action == 'edit' || $action == 'init')) {
     $invoice['oldnumber'] = $invoice['number'];
     $invoice['oldnumberplanid'] = $invoice['numberplanid'];
     $invoice['oldcustomerid'] = $invoice['customerid'];
+    $invoice['oldpaytype'] = $invoice['paytype'];
     $invoice['oldflags'] = $invoice['flags'];
     $invoice['oldcomment'] = $invoice['comment'];
     $invoice['oldmemo'] = $invoice['memo'];
@@ -333,6 +334,7 @@ switch ($action) {
         $oldnumber = $invoice['oldnumber'];
         $oldnumberplanid = $invoice['oldnumberplanid'];
         $oldcustomerid = $invoice['oldcustomerid'];
+        $oldPayType = $invoice['oldpaytype'];
         $oldflags = $invoice['oldflags'];
         $oldcomment = $invoice['oldcomment'];
         $oldmemo = $invoice['oldmemo'];
@@ -365,6 +367,7 @@ switch ($action) {
         $invoice['oldnumber'] = $oldnumber;
         $invoice['oldnumberplanid'] = $oldnumberplanid;
         $invoice['oldcustomerid'] = $oldcustomerid;
+        $invoice['oldpaytype'] = $oldPayType;
         $invoice['oldflags'] = $oldflags;
         $invoice['oldcomment'] = $oldcomment;
         $invoice['oldmemo'] = $invoice['memo'] = $oldmemo;
