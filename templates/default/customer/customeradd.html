@@ -23,7 +23,7 @@
 	{/if}
 {/if}
 <H1>{$layout.pagetitle}</H1>
-<script type="text/javascript" src="js/location_box_expandable.js"></script>
+<script src="js/location_box_expandable.js"></script>
 <style>
 	@media screen and (max-width: 470px) {
 		.lms-ui-address-box tr {
@@ -467,7 +467,7 @@
 							{$tmp = array()}
 						{/if}
 					</td>
-					<script type="text/javascript">
+					<script>
 /*
 						var formid = $('form[name="customeradd"]').get(0);
 						new AutoSuggest(formid, $('input[name="customeradd[addresses][0][location_street_name]"]').get(0),
@@ -502,7 +502,7 @@
 							{location_box_expandable data=$tmp}
 						{/if}
 					</td>
-					<script type="text/javascript">
+					<script>
 /*
 						new AutoSuggest(formid, $('input[name="customeradd[addresses][1][location_street_name]"]').get(0),
 							'?m=customeradd&ajax=1&mode=street&what=', 0);
@@ -535,7 +535,7 @@
 						{$addr_counter = $addr_counter + 1}
 						{location_box_expandable data=$v}
 					</td>
-					<script type="text/javascript">
+					<script>
 /*
 						new AutoSuggest(formid, $('input[name="customeradd[addresses][{$address_idx}][location_street_name]"]').get(0),
 							'?m=customeradd&ajax=1&mode=street&what=', 0);

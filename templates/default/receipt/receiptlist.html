@@ -4,12 +4,12 @@
 <!--// $Id$ //-->
 <H1>{$layout.pagetitle}</H1>
 {if $receipt.receipt}
-<SCRIPT type="text/javascript">window.open('?m=receipt&id={$receipt.receipt}&which={$receipt.which}');</SCRIPT>
+<script>window.open('?m=receipt&id={$receipt.receipt}&which={$receipt.which}');</script>
 {/if}
 {if $receipt.receipt2}
-<SCRIPT type="text/javascript">window.open('?m=receipt&id={$receipt.receipt2}&which={$receipt.which}');</SCRIPT>
+<script>window.open('?m=receipt&id={$receipt.receipt2}&which={$receipt.which}');</script>
 {/if}
-<SCRIPT type="text/javascript">
+<script>
 <!--
 	function prints()
 	{

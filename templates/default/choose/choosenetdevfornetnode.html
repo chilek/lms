@@ -6,8 +6,8 @@
 <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
 {include file="jquery.html" language=Localisation::getCurrentHtmlLanguage() lms_language=Localisation::getCurrentUiLanguage()}
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<script type="text/javascript" src="js/common.js"></SCRIPT>
-{if $js}<script type="text/javascript">
+<script src="js/common.js"></script>
+{if $js}<script>
 <!--
 	{$js}
 //-->
@@ -33,7 +33,7 @@
 {/if}
 {if $part == 'bottom'}
 <body class="lms-ui-popup">
-<script type="text/javascript">
+<script>
 <!--
 	function SaveForm() {
 		var result = '';

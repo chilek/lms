@@ -5,9 +5,9 @@
         {include file="language.html"}
         <title>LMS – {if $layout.pagetitle neq ""}{$layout.pagetitle}{/if}</title>
         <link href="css/style.css" rel="stylesheet" type="text/css">
-        <script type="text/javascript" src="js/common.js"></script>
+        <script src="js/common.js"></script>
         {if $js}
-        <script type="text/javascript">
+        <script>
             {$js}
         </script>
         {/if}
@@ -31,7 +31,7 @@
                 </tr>
             </table>
         </form>
-        <script type="text/javascript">
+        <script>
             document.search.searchnodedev.focus();
         </script>
     </body>

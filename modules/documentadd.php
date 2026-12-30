@@ -773,7 +773,7 @@ if (isset($_POST['document'])) {
 
                     echo '<span class="red">' . implode('<br>', $errors) . '</span><br>';
 
-                    echo '<script type="text/javascript">';
+                    echo '<script>';
                     echo "history.replaceState({}, '', location.href.replace(/&(is_sure|sent)=1/gi, '') + '&sent=1');";
                     echo '</script>';
 

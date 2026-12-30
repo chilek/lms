@@ -50,7 +50,7 @@
 		        {trans("IP address of master NS:")}
 			<input type="text" name="domain[master]" value="{$domain.master}" {tip text="Enter IP address of master NS" trigger="master" bold="1"}>
 			</div>
-			<script type="text/javascript">
+			<script>
 			if (document.getElementById('domain[type]').value=='SLAVE')
 				document.getElementById('ipmaster').style.display='block';
 			</script>
@@ -87,7 +87,7 @@
     </TBODY>
 </TABLE>
 </P>
-<SCRIPT type="text/javascript">
+<script>
 <!--
 $(function() {
 	$('form[name="domain"] [name="domain[name]"]').focus();

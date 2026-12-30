@@ -14,7 +14,7 @@
 		<script src="js/common.js"></script>
 {$hint_mode = ConfigHelper::getConfig('userpanel.hint')}
 {if $hint_mode != 'classic' && $hint_mode != 'none'}
-        <script type="text/javascript" src="style/default/avatar.js"></script>
+        <script src="style/default/avatar.js"></script>
     </head>
     <body onload="draginit();start_login_timeout({ConfigHelper::getConfig('userpanel.timeout')})">
         <div id="drag" class="drag" style="width:150px; position:absolute; left:350px; top:150px; visibility:hidden;">
@@ -33,7 +33,7 @@
 {elseif $hint_mode == 'classic'}
     </head>
     <div id="overDiv" style="position:absolute; visibility:hidden; z-index:2000; border: 1px black solid; background: #BBDEFB;"></div>
-    <script type="text/javascript" src="style/default/overlib.js"></script>
+    <script src="style/default/overlib.js"></script>
     <body onload="start_login_timeout({ConfigHelper::getConfig('userpanel.timeout')})">
 {/if}
     </head>

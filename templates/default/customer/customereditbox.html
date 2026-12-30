@@ -27,7 +27,7 @@
 		<strong>{trans("If you leave this field empty, then PIN will not change!")}</strong>
 	{/strip}{/capture}
 {/if}
-<script type="text/javascript" src="js/location_box_expandable.js"></script>
+<script src="js/location_box_expandable.js"></script>
 <style>
 
 	.cell-flex {
@@ -297,7 +297,7 @@
 								{/if}
 							{/foreach}
 						</td>
-						<script type="text/javascript">
+						<script>
 				/*
 							var formid = $('form[name="customeredit"]').get(0);
 							new AutoSuggest(formid, $('input[name="customerdata[addresses][0][location_street_name]"]').get(0),
@@ -331,7 +331,7 @@
 								{location_box_expandable data=$tmp}
 							{/if}
 						</td>
-						<script type="text/javascript">
+						<script>
 				/*
 							new AutoSuggest(formid, $('input[name="customerdata[addresses][1][location_street_name]"]').get(0),
 								'?m=customeradd&ajax=1&mode=street&what=', 0);
@@ -363,7 +363,7 @@
 								{$addr_counter = $addr_counter + 1}
 								{location_box_expandable data=$v}
 							</td>
-							<script type="text/javascript">
+							<script>
 				/*
 								new AutoSuggest(formid, $('input[name="customerdata[addresses][{$address_idx}][location_street_name]"]').get(0),
 									'?m=customeradd&ajax=1&mode=street&what=', 0);
