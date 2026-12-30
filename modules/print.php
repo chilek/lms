@@ -426,11 +426,15 @@ switch ($type) {
 			FROM cash c
 			WHERE value>0 AND time>=? AND time<=? AND docid IS NULL
 				AND NOT EXISTS (
-			        	SELECT 1 FROM vcustomerassignments a
-					JOIN excludedgroups e ON (a.customergroupid = e.customergroupid)
+					SELECT 1 FROM vcustomerassignments a
+					JOIN excludedgroups e ON a.customergroupid = e.customergroupid
 					WHERE e.userid = lms_current_user() AND a.customerid = c.customerid)
+				AND (c.customerid IS NULL OR lms_current_user() = 0 OR EXISTS (
+					SELECT 1 FROM customers cu
+					JOIN userdivisions ud ON ud.divisionid = cu.divisionid
+					WHERE cu.id = c.customerid AND ud.userid = lms_current_user()))
 			GROUP BY date ORDER BY date ASC',
-            array($date['from'], $date['to'])
+            [$date['from'], $date['to']]
         );
 
         $SMARTY->assign('incomelist', $incomelist);
