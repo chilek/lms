@@ -198,7 +198,7 @@ class LMSLocationManager extends LMSManager implements LMSLocationManagerInterfa
                 $addr_id,
                 $args['location_address_type'],
                 empty($args['location_ten']) ? null : $args['location_ten'],
-                empty($args['location_entity_type']) || empty($args['location_ten']) ? null : $args['location_entity_type'],
+                empty($args['location_entity_type']) || (empty($args['location_ten']) && $args['location_entity_type'] != 4) ? null : $args['location_entity_type'],
             )
         );
 
@@ -341,7 +341,7 @@ class LMSLocationManager extends LMSManager implements LMSLocationManagerInterfa
             array(
                 $args['location_address_type'],
                 empty($args['location_ten']) ? null : $args['location_ten'],
-                empty($args['location_entity_type']) || empty($args['location_ten']) ? null : $args['location_entity_type'],
+                empty($args['location_entity_type']) || (empty($args['location_ten']) && $args['location_entity_type'] != 4) ? null : $args['location_entity_type'],
                 $customer_id,
                 $args['address_id'],
             )

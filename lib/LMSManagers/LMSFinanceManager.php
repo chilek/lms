@@ -2589,10 +2589,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             'comment' => $comment,
             'recipient_address_id' => empty($invoice['invoice']['recipient_address_id']) ? null : $invoice['invoice']['recipient_address_id'],
             'recipient_ten' => empty($invoice['invoice']['recipient_ten']) ? null : $invoice['invoice']['recipient_ten'],
-            'recipient_type' => empty($invoice['invoice']['recipient_ten']) ? null : $invoice['invoice']['recipient_type'],
+            'recipient_type' => empty($invoice['invoice']['recipient_ten']) && $invoice['invoice']['recipient_type'] != 4 ? null : $invoice['invoice']['recipient_type'],
             'recipient_address_id2' => empty($invoice['invoice']['recipient_address_id2']) ? null : $invoice['invoice']['recipient_address_id2'],
             'recipient_ten2' => empty($invoice['invoice']['recipient_ten2']) ? null : $invoice['invoice']['recipient_ten2'],
-            'recipient_type2' => empty($invoice['invoice']['recipient_ten2']) ? null : $invoice['invoice']['recipient_type2'],
+            'recipient_type2' => empty($invoice['invoice']['recipient_ten2']) && $invoice['invoice']['recipient_type2'] != 4 ? null : $invoice['invoice']['recipient_type2'],
             'post_address_id' => empty($invoice['invoice']['post_address_id']) ? null : $invoice['invoice']['post_address_id'],
             'currency' => $invoice['invoice']['currency'] ?? Localisation::getCurrentCurrency(),
             'currencyvalue' => $invoice['invoice']['currencyvalue'] ?? 1.0,
@@ -5828,13 +5828,13 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
 
         $args['recipient_address_id'] = empty($proforma['recipient_address_id']) ? null :
             $location_manager->CopyAddress($proforma['recipient_address_id']);
-        $args['recipient_ten'] = $proforma['recipient_address_ten'];
-        $args['recipient_type'] = $proforma['recipient_address_type'];
+        $args['recipient_ten'] = $proforma['recipient_ten'];
+        $args['recipient_type'] = $proforma['recipient_type'];
 
         $args['recipient_address_id2'] = empty($proforma['recipient_address_id2']) ? null :
             $location_manager->CopyAddress($proforma['recipient_address_id2']);
-        $args['recipient_ten2'] = $proforma['recipient_address_ten2'];
-        $args['recipient_type2'] = $proforma['recipient_address_type2'];
+        $args['recipient_ten2'] = $proforma['recipient_ten2'];
+        $args['recipient_type2'] = $proforma['recipient_type2'];
 
         $this->db->Execute(
             'INSERT INTO documents (cdate, sdate, paytime, paytype, flags, customerid,

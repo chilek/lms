@@ -655,7 +655,15 @@ class LMSTcpdfInvoice extends LMSInvoice
 
             $this->backend->SetFont(null, '', 8);
 
-            $this->backend->writeHTMLCell(80, '', $x, '', '<b>' . (!empty($this->data['recipient_address_id']) && $this->data['recipient_type'] == 4 ? trans('Recipient:') : trans('Recipient (additional):')) . '</b>', 0, 1, 0, true, 'L');
+            if (($this->data['recipient_type2'] ?? null) == 4) {
+                $recipientLabel = trans('Purchaser (additional):');
+            } elseif (empty($this->data['recipient_address_id']) || $this->data['recipient_type'] == 4) {
+                $recipientLabel = trans('Recipient:');
+            } else {
+                $recipientLabel = trans('Recipient (additional):');
+            }
+
+            $this->backend->writeHTMLCell(80, '', $x, '', '<b>' . $recipientLabel . '</b>', 0, 1, 0, true, 'L');
 
             $rec_lines = document_address(array(
                 'name' => $this->data['rec_name2'],

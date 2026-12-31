@@ -247,7 +247,9 @@
 				{if !empty($invoice.recipient_address_id2)}
 					<br>
 					<div class="address-header">
-						{if !empty($invoice.recipient_address_id) && $invoice.recipient_type == 4}
+						{if ($invoice.recipient_type2|default:0) == 4}
+							{trans("Purchaser (additional):")}
+						{elseif empty($invoice.recipient_address_id) || $invoice.recipient_type == 4}
 							{trans("Recipient:")}
 						{else}
 							{trans("Recipient (additional):")}

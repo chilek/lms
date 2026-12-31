@@ -535,7 +535,7 @@ class KSeF
 
         if (!empty($invoice['recipient_address_id'])) {
             $recipientUe = $recipientForeign = false;
-            $recipientTen = preg_replace('/[\s\-]/', '', $invoice['recipient_ten']);
+            $recipientTen = preg_replace('/[\s\-]/', '', $invoice['recipient_ten'] ?? '');
             if (!empty($recipientTen)) {
                 if (preg_match('/^(?<country>[A-Z]{2})(?<ten>[A-Z0-9]+)$/', $recipientTen, $recipientM)) {
                     if (strpos($recipientTen, 'GB') === false) {
@@ -622,7 +622,7 @@ class KSeF
 
         if (!empty($invoice['recipient_address_id2'])) {
             $recipientUe2 = $recipientForeign2 = false;
-            $recipientTen2 = preg_replace('/[\s\-]/', '', $invoice['recipient_ten2']);
+            $recipientTen2 = preg_replace('/[\s\-]/', '', $invoice['recipient_ten2'] ?? '');
             if (!empty($recipientTen2)) {
                 if (preg_match('/^(?<country>[A-Z]{2})(?<ten>[A-Z0-9]+)$/', $recipientTen2, $recipientM2)) {
                     if (strpos($recipientTen2, 'GB') === false) {
@@ -1097,7 +1097,7 @@ class KSeF
             }
 
             if (!empty($invoice['invoice']['recipient_address_id'])) {
-                $correctedRecipientTen = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten']);
+                $correctedRecipientTen = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten'] ?? '');
                 $correctedRecipientName = trim($invoice['invoice']['rec_name']);
 
                 if (empty($invoice['recipient_address_id'])
@@ -1175,7 +1175,7 @@ class KSeF
             }
 
             if (!empty($invoice['invoice']['recipient_address_id2'])) {
-                $correctedRecipientTen2 = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten2']);
+                $correctedRecipientTen2 = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten2'] ?? '');
                 $correctedRecipientName2 = trim($invoice['invoice']['rec_name2']);
 
                 if (empty($invoice['recipient_address_id2'])
