@@ -416,7 +416,7 @@
 						{$item.name|escape|nl2br}
 					{else}
 						<textarea class="lms-ui-autogrow" name="name[{$itemid}]"
-							cols="40" rows="1" style="width: 300px;"
+							cols="40" rows="1" style="width: 100%; box-sizing: border-box;"
 						>{$item.name|escape}</textarea>
 					{/if}
 					{if isset($item.name_custom_contents)}
@@ -648,7 +648,7 @@
 									   placeholder="{trans('... or enter description')}"
 								>
 								*}
-								<textarea name="name" cols="40" rows="1" class="lms-ui-autogrow lms-ui-autocomplete" style="width:300px"
+								<textarea name="name" cols="40" rows="1" class="lms-ui-autogrow lms-ui-autocomplete" style="width: 100%; box-sizing: border-box;"
 										  placeholder="{trans('... or enter description')}"
 								>{if isset($itemdata) && !isset($error.posuid)}{$itemdata.name|escape}{/if}</textarea>
 								<span id="tariff-price-variants"></span>
