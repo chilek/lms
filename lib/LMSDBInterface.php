@@ -85,6 +85,8 @@ interface LMSDBInterface
 
     public function LockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
 
+    public function tryLockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
+
     public function UnLockByHandle(string|int $handle): bool;
 
     public function GetDBVersion();

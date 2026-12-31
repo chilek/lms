@@ -649,6 +649,12 @@ abstract class LMSDB_common implements LMSDBInterface
         return $this->_driver_lockbyhandle($handle, $type);
     }
 
+    public function tryLockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    {
+        return $this->_driver_trylockbyhandle($handle, $type);
+    }
+
+
     public function UnLockByHandle(string|int $handle): bool
     {
         return $this->_driver_unlockbyhandle($handle);

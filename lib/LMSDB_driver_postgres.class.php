@@ -387,23 +387,37 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         return $key;
     }
 
-    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    private function lockByHandleHelper(string|int $handle, int $type, bool $try = false): bool
     {
         $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
-        $this->locks[$type][$handle] = $lockHandle;
-
         if (is_array($lockHandle)) {
-            return (bool) $this->Execute(
-                'SELECT pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)',
+            $lockAcquired = (bool) $this->Execute(
+                'SELECT pg' . ($try ? '_try' : '') . '_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)',
                 $lockHandle
             );
         } else {
-            return (bool) $this->Execute(
-                'SELECT pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)',
+            $lockAcquired = (bool) $this->Execute(
+                'SELECT pg' . ($try ? '_try' : '') . '_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)',
                 $lockHandle
             );
         }
+
+        if ($lockAcquired && !isset($this->locks[$type][$handle])) {
+            $this->locks[$type][$handle] = $lockHandle;
+        }
+
+        return $lockAcquired;
+    }
+
+    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    {
+        return $this->lockByHandleHelper($handle, $type);
+    }
+
+    public function _driver_trylockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    {
+        return $this->lockByHandleHelper($handle, $type, true);
     }
 
     public function _driver_unlockbyhandle(string|int $handle): bool

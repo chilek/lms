@@ -61,6 +61,8 @@ interface LMSDBDriverInterface extends LMSDBInterface
 
     public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
 
+    public function _driver_trylockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
+
     public function _driver_unlockbyhandle(string|int $handle): bool;
 
     public function _driver_lastinsertid($table = null);

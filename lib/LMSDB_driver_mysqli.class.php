@@ -334,13 +334,33 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
         return hash('sha256', $this->_dbname . ':' . $name);
     }
 
-    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    private function lockByHandleHelper(string|int $handle, int $type, bool $try = false): bool
     {
         $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
-        $this->locks[$type][$handle] = $lockHandle;
+        $acquiredLock = $this->GetOne(
+            'SELECT GET_LOCK(?, ?)',
+            [
+                $lockHandle,
+                $try ? 0 : 5,
+            ]
+        ) === '1';
 
-        return $this->GetOne('SELECT GET_LOCK(?, 5)', [$lockHandle]) === '1';
+        if ($acquiredLock && !isset($this->locks[$type][$handle])) {
+            $this->locks[$type][$handle] = $lockHandle;
+        }
+
+        return $acquiredLock;
+    }
+
+    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    {
+        return $this->lockByHandleHelper($handle, $type);
+    }
+
+    public function _driver_trylockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
+    {
+        return $this->lockByHandleHelper($handle, $type, true);
     }
 
     public function _driver_unlockbyhandle(string|int $handle): bool
