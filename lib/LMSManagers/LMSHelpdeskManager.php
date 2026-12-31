@@ -220,6 +220,12 @@ class LMSHelpdeskManager extends LMSManager implements LMSHelpdeskManagerInterfa
         if (!empty($nodeids)) {
             $nodeids = array_map('intval', Utils::filterIntegers(array_filter((array) $nodeids, 'is_scalar')));
             $nodeidsfilter = ' AND t.nodeid IN ' . $this->db->Escape($nodeids ?: [null]);
+            if ($rights) {
+                // Explicit queue rights take precedence over assignment-based access.
+                $nodeidsfilter .= ' AND NOT EXISTS (SELECT 1 FROM rtrights r
+                    WHERE r.queueid = t.queueid AND r.userid = ' . $this->db->Escape($userid)
+                    . ' AND (r.rights & ' . $this->db->Escape($rights) . ') <> ' . $this->db->Escape($rights) . ')';
+            }
         }
 
         if (isset($cause)) {
