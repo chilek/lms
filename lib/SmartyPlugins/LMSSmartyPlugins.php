@@ -1167,37 +1167,35 @@ class LMSSmartyPlugins
 
     public static function paytypesFunction(array $params, $template)
     {
-        static $paytypes = array();
+        static $supportedPayTypes = null;
 
         $elemname = $params['elemname'];
         $id = !empty($params['id']) ? $params['id'] : null;
         $selected = !empty($params['selected']) ? $params['selected'] : 0;
         $supported = !empty($params['supported']) ? $params['supported'] : 0;
-        $default = !empty($params['default']) ? $params['default'] : 0;
+        $default = $GLOBALS['PAYTYPES'][$params['default'] ?? 0]['label'] ?? null;
         $tip = $params['tip'] ?? trans('Select payment type');
         $trigger = $params['trigger'] ?? 'paytype';
         $form = $params['form'] ?? null;
 
-        if (empty($paytypes)) {
+        $paytypes = $GLOBALS['PAYTYPES'];
+        if (!isset($supportedPayTypes)) {
             $supportedPayTypes = ConfigHelper::getConfig('finances.supported_paytypes', '', true);
-            if (!empty($supportedPayTypes)) {
-                $supportedPayTypes = array_flip(preg_split('/(\r?\n|\s*[;,]\s*|\s+)/', $supportedPayTypes, 0, PREG_SPLIT_NO_EMPTY));
-                if (!empty($supportedPayTypes)) {
-                    $GLOBALS['PAYTYPES'] = array_filter(
-                        $GLOBALS['PAYTYPES'],
-                        function ($payType, $payTypeId) use ($supportedPayTypes, $selected, $supported) {
-                            return isset($payType['alias'], $supportedPayTypes[$payType['alias']])
-                                || isset($supportedPayTypes[$payType['label']])
-                                || $selected == $payTypeId
-                                || $supported == $payTypeId;
-                        },
-                        ARRAY_FILTER_USE_BOTH
-                    );
-                    $template->assign('_PAYTYPES', $GLOBALS['PAYTYPES']);
-                }
-            }
-            $paytypes = Localisation::arraySort(Utils::array_column($GLOBALS['PAYTYPES'], 'label'));
+            $supportedPayTypes = empty($supportedPayTypes) ? [] : array_flip(preg_split('/(\r?\n|\s*[;,]\s*|\s+)/', $supportedPayTypes, 0, PREG_SPLIT_NO_EMPTY));
         }
+        if (!empty($supportedPayTypes)) {
+            $paytypes = array_filter(
+                $paytypes,
+                function ($payType, $payTypeId) use ($supportedPayTypes, $selected, $supported) {
+                    return isset($payType['alias'], $supportedPayTypes[$payType['alias']])
+                        || isset($supportedPayTypes[$payType['label']])
+                        || $selected == $payTypeId
+                        || $supported == $payTypeId;
+                },
+                ARRAY_FILTER_USE_BOTH
+            );
+        }
+        $paytypes = Localisation::arraySort(Utils::array_column($paytypes, 'label'));
 
         $options = '';
         foreach ($paytypes as $key => $item) {
@@ -1207,7 +1205,7 @@ class LMSSmartyPlugins
         return '<select' . (isset($id) ? ' id="' . $id . '"' : '')
             . ' name="' . $elemname . '" ' . self::tipFunction(array('text' => $tip, 'trigger' => $trigger), $template)
             . (isset($form) ? ' form="' . $form . '"' : '') . '>
-            <option value=""' . (!$selected ? ' selected' : '') . '>' . (empty($default) ? trans('<!paytype>— default —') : trans('<!paytype>— default ($a) —', $paytypes[$default])) . '</option>'
+            <option value=""' . (!$selected ? ' selected' : '') . '>' . (empty($default) ? trans('<!paytype>— default —') : trans('<!paytype>— default ($a) —', $default)) . '</option>'
             . $options
             . '</select>';
     }
