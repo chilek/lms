@@ -1316,7 +1316,7 @@ function initMultiChecks(selector) {
 
 			row.click(function(e) {
 				if ($(e.target).closest('.lms-ui-button-clipboard').length ||
-					$(e.target).closest('.lms-ui-multi-check-ignore').length) {
+					$(e.target).closest('.lms-ui-multi-check-ignore,[data-confirmation-text]').length) {
 					return;
 				}
 				if (e.shiftKey) {
