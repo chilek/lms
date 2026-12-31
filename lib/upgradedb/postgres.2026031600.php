@@ -23,8 +23,7 @@
 
 const KSEF_INVOICE_DIR_2026031600 = STORAGE_DIR . DIRECTORY_SEPARATOR . 'ksef' . DIRECTORY_SEPARATOR . 'invoice';
 
-function loadInvoiceFile_20260316($ten, $ksefNumber)
-{
+$loadInvoiceFile = function ($ten, $ksefNumber) {
     static $invoiceStorage;
 
     if (!isset($invoiceStorage)) {
@@ -62,7 +61,7 @@ function loadInvoiceFile_20260316($ten, $ksefNumber)
     }
 
     return $xml;
-}
+};
 
 $this->BeginTrans();
 
@@ -87,7 +86,7 @@ if (!$this->ResourceExists('ksefinvoicesummaries', LMSDB::RESOURCE_TYPE_TABLE)) 
     );
     if (!empty($purchaseInvoices)) {
         foreach ($purchaseInvoices as $purchaseInvoice) {
-            $xml = loadInvoiceFile_20260316($purchaseInvoice['buyer_identifier_value'], $purchaseInvoice['ksef_number']);
+            $xml = $loadInvoiceFile($purchaseInvoice['buyer_identifier_value'], $purchaseInvoice['ksef_number']);
 
             if (empty($xml)) {
                 die('Fatal error: could not load invoice XML file!');

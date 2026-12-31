@@ -23,8 +23,7 @@
 
 const KSEF_INVOICE_DIR_2026061700 = STORAGE_DIR . DIRECTORY_SEPARATOR . 'ksef' . DIRECTORY_SEPARATOR . 'invoice';
 
-function loadInvoiceFile_2026061700($ten, $ksefNumber)
-{
+$loadInvoiceFile = function ($ten, $ksefNumber) {
     static $invoiceStorage;
 
     if (!isset($invoiceStorage)) {
@@ -62,7 +61,7 @@ function loadInvoiceFile_2026061700($ten, $ksefNumber)
     }
 
     return $xml;
-}
+};
 
 $this->BeginTrans();
 
@@ -91,7 +90,7 @@ if ($purchaseInvoiceUpdateRequired_2026061700) {
             $invoiceId = $purchaseInvoice['id'];
             $ksefNumber = $purchaseInvoice['ksef_number'];
 
-            $xml = loadInvoiceFile_2026061700($purchaseInvoice['buyer_identifier_value'], $ksefNumber);
+            $xml = $loadInvoiceFile($purchaseInvoice['buyer_identifier_value'], $ksefNumber);
 
             if (empty($xml)) {
                 continue;

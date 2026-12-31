@@ -23,8 +23,7 @@
 
 const KSEF_INVOICE_DIR_2026060100 = STORAGE_DIR . DIRECTORY_SEPARATOR . 'ksef' . DIRECTORY_SEPARATOR . 'invoice';
 
-function ksefTaxProperties_2026060100(string $ksefTaxRateName): ?array
-{
+$ksefTaxProperties = function (string $ksefTaxRateName): ?array {
     static $ksefTaxProperties;
 
     if (empty($ksefTaxProperties)) {
@@ -131,10 +130,9 @@ function ksefTaxProperties_2026060100(string $ksefTaxRateName): ?array
     }
 
     return $ksefTaxProperties[$ksefTaxRateName] ?? null;
-}
+};
 
-function loadInvoiceFile_2026060100($ten, $ksefNumber)
-{
+$loadInvoiceFile = function ($ten, $ksefNumber) {
     static $invoiceStorage;
 
     if (!isset($invoiceStorage)) {
@@ -172,7 +170,7 @@ function loadInvoiceFile_2026060100($ten, $ksefNumber)
     }
 
     return $xml;
-}
+};
 
 $this->BeginTrans();
 
@@ -215,7 +213,7 @@ if ($purchaseInvoiceUpdateRequired_2026060100) {
             $beforeState = empty($purchaseInvoiceItem['before_state']) ? 0 : 1;
 
             if (!isset($loadedPurchaseInvoices[$ksefNumber])) {
-                $xml = loadInvoiceFile_2026060100($purchaseInvoiceItem['buyer_identifier_value'], $ksefNumber);
+                $xml = $loadInvoiceFile($purchaseInvoiceItem['buyer_identifier_value'], $ksefNumber);
 
                 if (empty($xml)) {
                     $loadedPurchaseInvoices[$ksefNumber] = false;
@@ -243,7 +241,7 @@ if ($purchaseInvoiceUpdateRequired_2026060100) {
                                 $netValue = (float)($item->P_11NettoZ ?? 0);
 
                                 if (isset($item->P_12Z)) {
-                                    $taxProperties = ksefTaxProperties_2026060100((string)trim($item->P_12Z));
+                                    $taxProperties = $ksefTaxProperties((string)trim($item->P_12Z));
                                     $taxRate = $taxProperties['rate'];
                                 } else {
                                     $taxRate = 0.0;
@@ -271,7 +269,7 @@ if ($purchaseInvoiceUpdateRequired_2026060100) {
                             $count = empty($item->P_8B) || empty((float)$item->P_8B) ? 1 : (float)$item->P_8B;
 
                             if (isset($item->P_12)) {
-                                $taxProperties = ksefTaxProperties_2026060100((string)trim($item->P_12));
+                                $taxProperties = $ksefTaxProperties((string)trim($item->P_12));
                                 $taxRate = $taxProperties['rate'];
                             } else {
                                 $taxRate = 0.0;
