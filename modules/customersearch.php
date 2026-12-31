@@ -306,15 +306,16 @@ if (isset($_GET['search'])) {
         ));
 
         // default location address goes first
-        $location_addresses = $DB->GetAll(
+        $customerIds = array_column($customerlist, 'id');
+        $location_addresses = empty($customerIds) ? [] : $DB->GetAll(
             'SELECT ca.customer_id, a.location
             FROM customer_addresses ca
             JOIN vaddresses a ON a.id = ca.address_id
-            WHERE ca.type IN ?
+            WHERE ca.customer_id IN ? AND ca.type IN ?
             ORDER BY ca.customer_id, ca.type DESC, ca.id',
-            array(array(LOCATION_ADDRESS, DEFAULT_LOCATION_ADDRESS))
+            [$customerIds, [LOCATION_ADDRESS, DEFAULT_LOCATION_ADDRESS]]
         );
-        $locationlist = array();
+        $locationlist = [];
         if (!empty($location_addresses)) {
             foreach ($location_addresses as $location_address) {
                 if (strlen($location_address['location'] ?? '')) {
