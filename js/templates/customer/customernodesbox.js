@@ -22,27 +22,24 @@
  *  $Id$
  */
 
-function setstatus(access) {
-	if(access)
-		document.custnodeslist.action = '?m=nodeset&access=1';
-	else
-		document.custnodeslist.action = '?m=nodeset';
+function submitCustomerNodes(action) {
+	var contents = $('#customernodesbox .lms-ui-tab-contents')[0];
+	if (contents.updateCheckAll()) {
+		document.custnodeslist.action = action;
+		document.custnodeslist.submit();
+	}
+}
 
-	document.custnodeslist.submit();
+function setstatus(access) {
+	submitCustomerNodes(access ? '?m=nodeset&access=1' : '?m=nodeset');
 }
 
 function setwarning(warning) {
-	if(warning)
-		document.custnodeslist.action = '?m=nodewarn&warning=1';
-	else
-		document.custnodeslist.action = '?m=nodewarn';
-
-	document.custnodeslist.submit();
+	submitCustomerNodes(warning ? '?m=nodewarn&warning=1' : '?m=nodewarn');
 }
 
 function setgroup(act) {
-	document.custnodeslist.action = '?m=nodegroup&action=' + act + '&groupid=' + $('#groupselect').val();
-	document.custnodeslist.submit();
+	submitCustomerNodes('?m=nodegroup&action=' + act + '&groupid=' + $('#groupselect').val());
 }
 
 $(function() {
