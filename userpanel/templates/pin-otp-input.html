@@ -1,0 +1,3 @@
+<input id="{$otp_id|escape}" name="{$otp_name|escape}" type="text"
+       inputmode="numeric" autocomplete="one-time-code" pattern="{literal}[0-9]{6}{/literal}" maxlength="6" required
+       {if $otp_bootstrap|default:false}class="form-control"{/if}>

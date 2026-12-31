@@ -7,6 +7,8 @@
  *  See LICENSE.md and COPYRIGHTS.md.
  */
 
+use Lms\Userpanel\PinRecoveryKeys;
+
 function userpanel_style_change()
 {
     if (!ConfigHelper::checkPrivilege('userpanel_management')) {
@@ -24,10 +26,14 @@ function userpanel_style_change()
 function userpanelRecoverySettings()
 {
     return [
+        'pin_recovery_require_https' => [
+            'default' => 1, 'checkbox' => true, 'max' => 1,
+            'label' => trans('Require HTTPS for PIN recovery'),
+        ],
         'url' => ['default' => '', 'label' => trans('Fallback HTTPS address for PIN recovery')],
         'pin_reset_link_validity' => [
-            'default' => 600, 'max' => 3600,
-            'label' => trans('PIN reset link validity without an authenticator (seconds)'),
+            'default' => 600, 'max' => PinRecoveryKeys::MAX_LINK_VALIDITY,
+            'label' => trans('PIN reset link validity (seconds)'),
         ],
         'sms_limit_window' => ['default' => 3600, 'label' => trans('SMS limit window (seconds)')],
         'sms_limit_per_customer' => ['default' => 5, 'label' => trans('SMS limit per customer in the window')],

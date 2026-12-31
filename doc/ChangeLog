@@ -1413,6 +1413,13 @@ version 28-git (????-??-??):
   - enhancement: 'finances.supported_paytypes' with empty default value controls what payment types
     are supported [chilan]
   - enhancement: KSeF: added 'additional buyer (role 4)' support form 'Podmiot3' element [chilan]
+  - security: reset a userpanel PIN using a time-based link or a one-time authenticator code.
+    The link uses the division URL or userpanel.url. HTTPS is required by default. The placeholders
+    %pin and %code insert the same link as %link. The validity is controlled by userpanel.pin_reset_link_validity
+    (600 seconds by default, maximum 3600). A successful reset invalidates existing sessions.
+    Migration 2026123103 retires up_pin_tokens and previous links, adds per-customer and per-IP attempt
+    limits. Set userpanel.pin_recovery_key in lms.ini to enable authenticator codes and protect reset links
+    with a key stored outside the database; app enrollment is created only on request [interduo]
 
 version 27.0 (2021-08-20):
 

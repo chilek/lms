@@ -145,6 +145,9 @@
                         {trans('SMS sending limit has been reached. Try again in $a seconds.', '<span class="sms-wait"></span>')}
                     </div>
                     {if empty($authcode_required)}
+                        {if !empty($pin_app_recovery)}
+                            <a href="?pinreset=app">{trans("Reset PIN with a code")}</a>
+                        {/if}
                         {$auth_type=ConfigHelper::getConfig('userpanel.auth_type', $smarty.const.USERPANEL_AUTH_TYPE_ID_PIN)}
                         <form id="login" class="form-signin" method="post" action="{$target|escape}">
                             <input type="submit" hidden>

@@ -2866,10 +2866,6 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
         );
 
         if ($res) {
-            if ($pin !== $customer['pin'] || $pinlastchange != $customer['pinlastchange']) {
-                $this->db->Execute('DELETE FROM up_pin_tokens WHERE customerid = ?', [$customerdata['id']]);
-            }
-
             if ($this->syslog) {
                 unset($args[SYSLOG::RES_USER]);
                 $args['deleted'] = 0;

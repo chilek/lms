@@ -259,7 +259,7 @@ if (isset($_GET['ticketview'])) {
     exit;
 }
 
-if ($SESSION->islogged) {
+if ($SESSION->islogged && !isset($_GET['pinreset'])) {
     $SMARTY->assign('csrf_token', $SESSION->getPostToken());
     $module = isset($_GET['m']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['m']) : '';
     $function = preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['f'] ?? '');
@@ -340,9 +340,39 @@ if ($SESSION->islogged) {
 } elseif (isset($_GET['pinreset'])) {
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
-    $SMARTY->assign('pinreset', $SESSION->resetPin($_GET['pinreset'], $_POST['pinreset'] ?? null));
+    $pinData = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['pinreset'] ?? null) : null;
+    $appReset = $_GET['pinreset'] === 'app';
+    if (!Session::pinRecoveryTransportAllowed()) {
+        $pinReset = ['unavailable' => trans('PIN recovery requires a secure HTTPS connection.')];
+    } elseif ($appReset && $SESSION->islogged) {
+        $pinReset = ['unavailable' => trans('Log out of the userpanel and open the PIN reset link again.')];
+    } elseif ($appReset) {
+        $pinReset = Session::pinAppEnabled()
+            ? $SESSION->resetPinWithApp($pinData)
+            : ['unavailable' => trans('PIN recovery with an app is not available. Use a PIN reminder or contact support.')];
+    } elseif ($SESSION->islogged) {
+        // Read the account from the link without spending a reset attempt.
+        $pinReset = $SESSION->resetPin($_GET['pinreset'], null);
+        if (!empty($pinReset['customerid'])) {
+            if ((int) $SESSION->id !== $pinReset['customerid']) {
+                $pinReset = ['unavailable' => trans('Log out of the userpanel and open the PIN reset link again.')];
+            } elseif (is_array($pinData)) {
+                $pinReset = $SESSION->resetPin($_GET['pinreset'], $pinData);
+            }
+        }
+    } else {
+        $pinReset = $SESSION->resetPin($_GET['pinreset'], $pinData);
+    }
+    if (!empty($pinReset['done'])) {
+        if ($SESSION->islogged) {
+            $SESSION->LogOut();
+        }
+        header('Refresh: 10; url=?');
+    }
+    $SMARTY->assign('pinreset', $pinReset);
     $SMARTY->display('pinreset.html');
 } else {
+    $SMARTY->assign('pin_app_recovery', !$SESSION->authCodeRequired() && Session::pinAppEnabled());
     $SMARTY->assign('error', $SESSION->error);
     $SMARTY->assign('info', $SESSION->info);
     $SMARTY->assign('sms_wait', $SESSION->getSmsWait());

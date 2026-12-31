@@ -72,6 +72,9 @@
 				<br />&nbsp;
 			</div>
 			<form id="login" method="post" action="{$target|escape}">
+			{if !empty($pin_app_recovery)}
+			    <p class="text-center"><a href="?pinreset=app">{trans("Reset PIN with a code")}</a></p>
+			{/if}
 			{$auth_type=ConfigHelper::getConfig('userpanel.auth_type', $smarty.const.USERPANEL_AUTH_TYPE_ID_PIN)}
 			<table id="logindata" style="height: 100%; width: 100%;">
 				{if empty($authcode_required)}

@@ -104,6 +104,16 @@ $_LANG['Enter Google reCAPTCHA site key'] = 'Podaj klucz witryny Google reCAPTCH
 $_LANG['Google reCAPTCHA secret:'] = 'Podaj tajne hasło Google reCAPTCHA:';
 $_LANG['Enter Google reCAPTCHA secret'] = 'Podaj tajne hasło Google reCAPTCHA:';
 
+$_LANG['Require HTTPS for PIN recovery'] = 'Wymagaj HTTPS do odzyskiwania PIN-u';
+$_LANG['Reset PIN with a code'] = 'Zresetuj PIN kodem jednorazowym';
+$_LANG['Invalid or expired code, or too many attempts. Please try again later.'] = 'Kod jest nieprawidłowy lub wygasł albo przekroczono limit prób. Spróbuj ponownie później.';
+$_LANG['Log out of the userpanel and open the PIN reset link again.'] = 'Wyloguj się z panelu abonenta i otwórz ponownie link do zmiany PIN-u.';
+$_LANG['PIN has been changed. You will return to the login form in 10 seconds.'] = 'PIN został zmieniony. Za 10 sekund wrócisz do formularza logowania.';
+$_LANG['Enter the six-digit code from your authenticator app.'] = 'Wpisz sześciocyfrowy kod z aplikacji uwierzytelniającej.';
+$_LANG['PIN reset link validity (seconds)'] = 'Ważność linku do zmiany PIN-u (sekundy)';
+$_LANG['Legacy placeholders: insert the same PIN recovery link as %link.'] = 'Starsze symbole: wstawiają ten sam link do ustawienia nowego PIN-u co %link.';
+$_LANG['The app shows a new code every 30 seconds. Each recovery code is valid for up to 120 seconds. If it has expired, use the next code from the app.'] = 'Aplikacja pokazuje nowy kod co 30 sekund. Każdy kod odzyskiwania jest ważny do 120 sekund. Jeśli wygasł, wpisz kolejny kod z aplikacji.';
+
 $_LANG['Web browser icon'] = 'Ikona w przeglądarce WWW';
 $_LANG['Enter full or relative URL address of web browser icon'] = 'Podaj pełny lub względny adres URL ikony widocznej w przeglądarce WWW';
 $_LANG['Extra style sheet'] = 'Dodatkowy arkusz stylów';
@@ -144,8 +154,8 @@ $_LANG['Information'] = 'Informacja';
 $_LANG['SMS sending service is not configured!'] = 'Usługa wysyłki SMS-ów nie jest skonfigurowana!';
 $_LANG['You dont\'t have any phone numbers assigned to your account!'] = 'Nie masz przypisanych żadnych numerów telefonów do swojego konta!';
 
-$_LANG['One-time code for setting up the eBOK PIN recovery app: $a'] = 'Jednorazowy kod do dodania aplikacji odzyskiwania PIN-u eBOK: $a';
-$_LANG['eBOK PIN recovery app setup'] = 'Dodawanie aplikacji do odzyskiwania PIN-u eBOK';
+$_LANG['One-time code for setting up the userpanel PIN recovery app: $a'] = 'Jednorazowy kod konfiguracji aplikacji do odzyskiwania PIN-u panelu abonenta: $a';
+$_LANG['Userpanel PIN recovery app setup'] = 'Konfiguracja aplikacji do odzyskiwania PIN-u panelu abonenta';
 $_LANG['The setup code could not be sent.'] = 'Nie udało się wysłać kodu aktywacyjnego.';
 $_LANG['Enter the one-time setup code sent to your saved email address or phone number.'] = 'Wpisz jednorazowy kod wysłany na zapisany adres e-mail lub numer telefonu.';
 $_LANG['Verify code'] = 'Sprawdź kod';

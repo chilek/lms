@@ -3476,6 +3476,33 @@ CREATE TABLE up_sessions (
 	PRIMARY KEY (id)
 );
 
+-- PIN recovery settings and attempts
+DROP TABLE IF EXISTS up_pin_tokens CASCADE;
+DROP SEQUENCE IF EXISTS up_pin_tokens_id_seq;
+DROP TABLE IF EXISTS up_pin_app_attempts;
+DROP TABLE IF EXISTS up_pin_apps;
+DROP TABLE IF EXISTS up_pin_app_keys;
+CREATE TABLE up_pin_apps (
+    customerid integer NOT NULL PRIMARY KEY REFERENCES customers (id) ON DELETE CASCADE,
+    nonce varchar(64) NOT NULL,
+    enabled smallint NOT NULL DEFAULT 1,
+    key_fingerprint varchar(32) DEFAULT NULL,
+    last_used_step bigint NOT NULL
+);
+
+CREATE TABLE up_pin_app_attempts (
+    customerid integer NOT NULL,
+    ip varchar(45) NOT NULL,
+    dt bigint NOT NULL,
+    purpose smallint NOT NULL DEFAULT 0
+);
+
+CREATE INDEX up_pin_app_attempts_customer_idx ON up_pin_app_attempts (customerid, dt);
+
+CREATE INDEX up_pin_app_attempts_ip_idx ON up_pin_app_attempts (ip, dt);
+
+CREATE INDEX up_pin_app_attempts_dt_idx ON up_pin_app_attempts (dt);
+
 /* ---------------------------------------------------
  Structure of table "up_sms_attempts"
 ------------------------------------------------------*/
@@ -3496,22 +3523,8 @@ CREATE INDEX up_sms_attempts_ip_idx ON up_sms_attempts (ip);
 CREATE INDEX up_sms_attempts_dt_idx ON up_sms_attempts (dt);
 
 /* ---------------------------------------------------
- Structure of table "up_pin_tokens"
+ Structure of table "up_ticket_preview_tokens"
 ------------------------------------------------------*/
-DROP SEQUENCE IF EXISTS up_pin_tokens_id_seq;
-CREATE SEQUENCE up_pin_tokens_id_seq;
-DROP TABLE IF EXISTS up_pin_tokens CASCADE;
-CREATE TABLE up_pin_tokens (
-	id integer DEFAULT nextval('up_pin_tokens_id_seq'::text) NOT NULL,
-	customerid integer NOT NULL
-		CONSTRAINT up_pin_tokens_customerid_fkey REFERENCES customers (id) ON DELETE CASCADE ON UPDATE CASCADE,
-	token varchar(64) NOT NULL,
-	expires bigint NOT NULL,
-	PRIMARY KEY (id),
-	CONSTRAINT up_pin_tokens_token_ukey UNIQUE (token)
-);
-CREATE INDEX up_pin_tokens_customerid_idx ON up_pin_tokens (customerid);
-
 DROP TABLE IF EXISTS up_ticket_preview_tokens CASCADE;
 CREATE TABLE up_ticket_preview_tokens (
     token varchar(64) NOT NULL,
@@ -5088,6 +5101,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123103');
 
 COMMIT;
