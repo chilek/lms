@@ -17,7 +17,7 @@ if (isset($_GET['oper'])) {
                     array(
                         'key' => SYSLOG::getResourceKey(SYSLOG::RES_NETDEV),
                         'value' => $id,
-                        'limit' => 300,
+                        'limit' => SYSLOG::getTransactionLimit(),
                         'details' => true,
                     )
                 );

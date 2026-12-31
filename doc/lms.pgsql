@@ -2968,6 +2968,7 @@ CREATE TABLE logmessages (
 	PRIMARY KEY (id)
 );
 CREATE INDEX logmessages_transactionid_idx ON logmessages (transactionid);
+CREATE INDEX logmessages_transactionid_id_idx ON logmessages (transactionid, id);
 CREATE INDEX logmessages_resource_idx ON logmessages (resource);
 CREATE INDEX logmessages_operation_idx ON logmessages (operation);
 
@@ -5087,6 +5088,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026122901');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
 
 COMMIT;
