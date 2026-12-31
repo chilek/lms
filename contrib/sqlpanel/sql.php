@@ -34,11 +34,12 @@ if ($query = $_POST['query']) {
     $start = ($page - 1) * $pagelimit;
     $words = array('SELECT','EXPLAIN','SHOW','DESCRIBE','ANALYZE','CHECK','OPTIMIZE','REPAIR','VACUUM');
 
+    $errorCount = $DB->GetErrorCount();
     $t = getmicrotime();
-    $rows = $LMS->DB->Execute($query);
+    $rows = $DB->Execute($query);
     $duration = getmicrotime() - $t;
 
-    if (sizeof($DB->GetErrors())) {
+    if ($rows === false || $DB->GetErrorCount() !== $errorCount) {
         $error['query'] = trans('Query is not correct!');
         $SMARTY->assign('error', $error);
         $SMARTY->assign('query', $query);
