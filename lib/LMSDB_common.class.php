@@ -75,8 +75,17 @@ abstract class LMSDB_common implements LMSDBInterface
     protected $sqlQueryTime = 0;
 
     private $transactionActive = false;
-    private $namedLocks = [];
-    private $commitCallbacks = [];
+    protected $locks;
+
+    public function __construct()
+    {
+        $this->locks = [
+            LMSDB::LOCK_TRANSACTION => [
+            ],
+            LMSDB::LOCK_SESSION => [
+            ],
+        ];
+    }
 
     /**
      * Connects to database.
@@ -433,10 +442,12 @@ abstract class LMSDB_common implements LMSDBInterface
         if ($this->_upgrade_transaction === true) {
             return true;
         }
+
         $result = $this->_driver_committrans();
+
         if ($result !== false) {
             $this->transactionActive = false;
-            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
+            $this->UnLockAllByHandle();
         }
 
         return $result;
@@ -460,7 +471,7 @@ abstract class LMSDB_common implements LMSDBInterface
         if ($result !== false) {
             $this->transactionActive = false;
             $this->commitCallbacks = [];
-            $this->ReleaseNamedLocks(array_keys($this->namedLocks));
+            $this->UnLockAllByHandle();
         }
 
         return $result;
@@ -502,18 +513,6 @@ abstract class LMSDB_common implements LMSDBInterface
         return false;
     }
 
-    private function namedLockKey($name): array
-    {
-        $digest = md5($name);
-        $key = [];
-        foreach ([0, 8] as $offset) {
-            $value = hexdec(substr($digest, $offset, 8));
-            $key[] = $value > 2147483647 ? $value - 4294967296 : $value;
-        }
-
-        return $key;
-    }
-
     protected function unlockNamedResource($name)
     {
         if ($this->_dbtype == LMSDB::MYSQLI) {
@@ -547,7 +546,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 // In an aborted PostgreSQL transaction, unlock must wait
                 // for rollback. Keep track of all acquired session locks.
                 if (!$this->transactionActive) {
-                    $this->ReleaseNamedLocks($acquired);
+                    $this->UnLockAllByHandle();
                 }
                 return false;
             }
@@ -559,18 +558,22 @@ abstract class LMSDB_common implements LMSDBInterface
         return true;
     }
 
-    public function ReleaseNamedLocks(array $names)
+    public function UnLockAllByHandle(): void
     {
         if ($this->transactionActive) {
             return;
         }
 
-        foreach ($names as $name) {
-            if (isset($this->namedLocks[$name])) {
-                $this->unlockNamedResource($name);
-                unset($this->namedLocks[$name]);
+        foreach ($this->locks as &$locks) {
+            if (empty($locks)) {
+                continue;
+            }
+
+            foreach (array_keys($locks) as $handle) {
+                $this->UnLockByHandle($handle);
             }
         }
+        unset($locks);
 
         $this->runCommitCallbacks();
     }
@@ -641,12 +644,12 @@ abstract class LMSDB_common implements LMSDBInterface
      * @return string
      */
 
-    public function LockByHandle($handle): mixed
+    public function LockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        return $this->_driver_lockbyhandle($handle);
+        return $this->_driver_lockbyhandle($handle, $type);
     }
 
-    public function UnLockByHandle($handle): mixed
+    public function UnLockByHandle(string|int $handle): bool
     {
         return $this->_driver_unlockbyhandle($handle);
     }
@@ -1157,9 +1160,7 @@ abstract class LMSDB_common implements LMSDBInterface
             // The lock must survive commits between migration files.
             $postgres = $this->_dbtype == LMSDB::POSTGRESQL;
             $handle = 'lms.upgrade.' . md5($this->_dbname);
-            $locked = $postgres
-                ? $this->Execute("SELECT pg_advisory_lock(hashtext('lms.upgrade'))")
-                : $this->LockByHandle($handle);
+            $locked = $this->LockByHandle($handle, LMSDB::LOCK_SESSION);
             if (!$locked) {
                 throw new RuntimeException('Could not acquire database upgrade lock');
             }
@@ -1167,11 +1168,7 @@ abstract class LMSDB_common implements LMSDBInterface
             try {
                 return $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir);
             } finally {
-                if ($postgres) {
-                    $this->Execute("SELECT pg_advisory_unlock(hashtext('lms.upgrade'))");
-                } else {
-                    $this->UnLockByHandle($handle);
-                }
+                $this->UnLockByHandle($handle);
             }
         } finally {
             $this->_warnings = $warnings;

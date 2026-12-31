@@ -59,9 +59,9 @@ interface LMSDBDriverInterface extends LMSDBInterface
 
     public function _driver_unlocktables();
 
-    public function _driver_lockbyhandle($handle): mixed;
+    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
 
-    public function _driver_unlockbyhandle($handle): mixed;
+    public function _driver_unlockbyhandle(string|int $handle): bool;
 
     public function _driver_lastinsertid($table = null);
 

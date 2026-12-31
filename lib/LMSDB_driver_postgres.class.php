@@ -375,14 +375,54 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         return true;
     }
 
-    public function _driver_lockbyhandle($handle): mixed
+    private function getLockKey(string $name): array
     {
-        return $this->Execute('SELECT pg_advisory_xact_lock(' . $handle . ')');
+        $digest = md5($name);
+        $key = [];
+        foreach ([0, 8] as $offset) {
+            $value = hexdec(substr($digest, $offset, 8));
+            $key[] = $value > 2147483647 ? $value - 4294967296 : $value;
+        }
+
+        return $key;
     }
 
-    public function _driver_unlockbyhandle($handle): mixed
+    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        return true;
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
+
+        $this->locks[$type][$handle] = $lockHandle;
+
+        if (is_array($lockHandle)) {
+            return (bool) $this->Execute(
+                'SELECT pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)',
+                $lockHandle
+            );
+        } else {
+            return (bool) $this->Execute(
+                'SELECT pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)',
+                $lockHandle
+            );
+        }
+    }
+
+    public function _driver_unlockbyhandle(string|int $handle): bool
+    {
+        if (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
+            $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
+            unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
+
+            return (bool) $this->GetOne(
+                'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')',
+                $lockHandle
+            );
+        } elseif (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
+            unset($this->locks[LMSDB::LOCK_TRANSACTION][$handle]);
+
+            return true;
+        } else {
+            throw new RuntimeException('Unable to release lock which is not acquired earlier.');
+        }
     }
 
     /**

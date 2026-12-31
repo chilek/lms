@@ -69,7 +69,7 @@ interface LMSDBInterface
 
     public function AcquireNamedLocks(array $names): bool;
 
-    public function ReleaseNamedLocks(array $names);
+    public function UnLockAllByHandle(): void;
 
     public function AfterCommit(callable $callback, ?string $key = null);
 
@@ -83,9 +83,9 @@ interface LMSDBInterface
 
     public function UnLockTables();
 
-    public function LockByHandle($handle): mixed;
+    public function LockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
 
-    public function UnLockByHandle($handle): mixed;
+    public function UnLockByHandle(string|int $handle): bool;
 
     public function GetDBVersion();
 

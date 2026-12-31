@@ -28,11 +28,14 @@ class LMSDB
     public const RESOURCE_TYPE_COLUMN_TYPE = 6;
     public const RESOURCE_TYPE_TRIGGER = 7;
 
+    public const LOCK_TRANSACTION = 1;
+    public const LOCK_SESSION = 2;
+
     const DEBUG_DETAILS = 1;
     const DEBUG_TIME = 2;
 
     private static $db;
-    
+
     /**
      * Returns singleton database handler.
      *
@@ -62,7 +65,7 @@ class LMSDB
             }
             self::$db = self::getDB($_DBTYPE, $_DBHOST, $_DBUSER, $_DBPASS, $_DBNAME, $_DBDEBUG);
         }
-        
+
         return self::$db;
     }
 
@@ -118,7 +121,7 @@ class LMSDB
 
         return $db;
     }
-    
+
     /**
      * Destroys database handler and singleton instance.
      *
@@ -133,7 +136,7 @@ class LMSDB
         }
         return self::$db;
     }
-    
+
     /**
      * Checks if database connection exists
      *

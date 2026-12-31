@@ -329,14 +329,30 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
         }
     }
 
-    public function _driver_lockbyhandle($handle): mixed
+    private function getLockKey(string $name): array
     {
-        return $this->GetOne('SELECT GET_LOCK(\'' . $handle . '\', ' . ((1 << 32) - 1) . ')');
+        return hash('sha256', $this->_dbname . ':' . $name);
     }
 
-    public function _driver_unlockbyhandle($handle): mixed
+    public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        return $this->GetOne('SELECT RELEASE_LOCK(\'' . $handle . '\')');
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
+
+        $this->locks[$type][$handle] = $lockHandle;
+
+        return $this->GetOne('SELECT GET_LOCK(?, 5)', [$lockHandle]) === '1';
+    }
+
+    public function _driver_unlockbyhandle(string|int $handle): bool
+    {
+        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
+            $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
+            unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
+
+            return $this->GetOne('SELECT RELEASE_LOCK(?)', $lockHandle);
+        } else {
+            throw new RuntimeException('Unable to release lock which is not acquired earlier.');
+        }
     }
 
     /**
