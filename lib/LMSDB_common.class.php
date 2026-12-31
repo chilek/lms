@@ -8,7 +8,7 @@
  */
 
 // here should be always the newest version of database!
-define('DBVERSION', '2026123100');
+define('DBVERSION', '2026123101');
 
 /**
  *
