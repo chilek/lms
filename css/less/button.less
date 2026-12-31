@@ -171,7 +171,13 @@ a.lms-ui-link-button + button.lms-ui-button {
     display: none !important;
     cursor: pointer;
     &.secondary {
-      display: inline !important;
+      display: inline-flex !important;
+    }
+    &:not(:has(> .lms-ui-label)) {
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
     }
     @media screen and (max-width: @mobile-max-width) {
       font-size: @fa-icon-size-mobile;
