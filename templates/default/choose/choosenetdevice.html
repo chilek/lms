@@ -13,18 +13,18 @@
         {/if}
     </head>
     {if ! $part}
-        <frameset name="all" frameborder="0" framespacing="0" ROWS="36,*">
-            <frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="top" noresize src="?m=choosenetdevice{if isset($netdevid)}&netdevid={$netdevid}{/if}&p=top">
-            <frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="main" noresize src="?m=choosenetdevice{if isset($netdevid)}&netdevid={$netdevid}{/if}&p=main">
-        </frameset>
+        <body class="lms-ui-popup" style="display: grid; grid-template-rows: 36px minmax(0, 1fr); height: 100vh; overflow: hidden;">
+            <iframe name="top" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenetdevice{if isset($netdevid)}&netdevid={$netdevid}{/if}&p=top"></iframe>
+            <iframe name="main" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenetdevice{if isset($netdevid)}&netdevid={$netdevid}{/if}&p=main"></iframe>
+        </body>
     {/if}
     {if $part eq "top"}
     <body class="lms-ui-popup">
         <form name="search" method="post" action="?m=choosenetdevice&netdevid={$netdevid}&p=main" target="main">
             <input type="submit" class="hiddenbtn">
-            <table cellpadding="5" width="100%">
+            <table class="lms-ui-detail-grid">
                 <tr>
-                    <td class="fall dark" align="center" nowrap>
+                    <td class="lms-ui-nowrap lms-ui-align-center fall dark">
                         <img src="img/netdev.gif" alt="">
                         <input type="text" name="searchnetdev" value="{$searchnetdev}" size="20" onkeyup="document.search.submit();">
                     </td>

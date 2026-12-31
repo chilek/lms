@@ -566,7 +566,7 @@ if (!isset($_GET['sent']) && isset($_SERVER['HTTP_REFERER']) && !preg_match('/m=
         }
     }
 
-    echo '<script type="text/javascript">';
+    echo '<script>';
     echo "history.replaceState({}, '', location.href.replace(/&(is_sure=1|sent=[01])/gi, '') + '&sent="
         . ($invoiceSendHasEligibleDocs ? '1' : '0') . "');";
     echo '</script>';

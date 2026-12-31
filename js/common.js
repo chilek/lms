@@ -587,7 +587,7 @@ function popup(content, frame, sticky, offset_x, offset_y)
 		return 0;
 
 	if (frame)
-		content = '<iframe id="autoiframe" width=100 height=10 frameborder=0 scrolling=no ' +
+		content = '<iframe id="autoiframe" width=100 height=10 style="border: 0;" onload="if (this.contentDocument) this.contentDocument.documentElement.style.overflow = &quot;hidden&quot;;" ' +
 			'src="'+content+'&popup=1"></iframe>';
 
 	if (!offset_x) offset_x = 15;
@@ -1088,11 +1088,11 @@ function autoiframe_correct_size() {
 	$('#autoiframe', window.parent.document).on('load', function() {
 		var width = 0;
 		var scrollBarWidth = 0;
-		$('frame', this.contentDocument).each(function(key, elem) {
+		$('iframe', this.contentDocument).each(function(key, elem) {
 			if (elem.contentDocument.body.scrollWidth > width) {
 				width = elem.contentDocument.body.scrollWidth;
 			}
-			if ($(elem).is('[scrolling="always"]')) {
+			if (elem.name == 'm') {
 				scrollBarWidth = elem.clientWidth - elem.contentDocument.body.clientWidth;
 			}
 		});

@@ -1,5 +1,5 @@
 {if $rtstats}
-<table width="100%" id="lms-ui-welcome-box-rtstats">
+<table class="lms-ui-fill" id="lms-ui-welcome-box-rtstats">
     {if $rtstats|@count >= 3}
     {assign var="hboxesinrow" value="3"}
     {else}
@@ -9,11 +9,11 @@
     {foreach from=$rtstats item=rtcategorystats}
     {if $rtstatscounter mod 3 == 0}
     <tr>
-        <td width="{(100 / $hboxesinrow)|round}%" style="padding: 0px 2px 0px 0px;">
+        <td class="lms-ui-rtstats-item" style="--lms-ui-rtstats-item-width: {(100 / $hboxesinrow)|round}%; padding: 0px 2px 0px 0px;">
             {elseif $rtstatscounter mod 3 == 2 || $rtstatscounter + 1 == $rtstats|@count}
-        <td width="{(100 / $hboxesinrow)|round}%" style="padding: 0px 0px 0px 2px;">
+        <td class="lms-ui-rtstats-item" style="--lms-ui-rtstats-item-width: {(100 / $hboxesinrow)|round}%; padding: 0px 0px 0px 2px;">
             {else}
-        <td width="{(100 / $hboxesinrow)|round}%" style="padding: 0px 2px 0px 2px;">
+        <td class="lms-ui-rtstats-item" style="--lms-ui-rtstats-item-width: {(100 / $hboxesinrow)|round}%; padding: 0px 2px 0px 2px;">
             {/if}
             <table class="lmsbox">
                 <colgroup>

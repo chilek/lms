@@ -60,10 +60,10 @@
 			</thead>
 			<tbody>
 				<tr>
-					<td width="100%" colspan="3" class="container">
-						<table width="100%" cellpadding="0">
+					<td colspan="3" class="lms-ui-fill container">
+						<table class="lms-ui-layout-body">
 							<tr>
-								<td width="50%" class="valign-top">
+								<td class="lms-ui-split-pane valign-top">
 									<table class="tariff_tab bold-second">
 										<colgroup>
 											<col style="width: 1%;">
@@ -119,7 +119,7 @@
 											<td>
 												<table class="tariff_innertab inner-bold-second">
 													<tr>
-														<td align="right">
+														<td class="lms-ui-align-right">
 															<label>{trans('Net')}
 																<input type="text" size="8" id="netprice" name="tariff[netvalue]" value="{$tariff.netvalue}" {if !$tariff.netflag} disabled{/if}>
 															</label>
@@ -133,7 +133,7 @@
 														</td>
 													</tr>
 													<tr>
-														<td align="right">
+														<td class="lms-ui-align-right">
 															<label>{trans('Gross')}
 																<input type="text" size="8" id="grossprice" name="tariff[value]" value="{$tariff.value}" {if $tariff.netflag} disabled{/if} {tip trigger="value"}>
 															</label>
@@ -362,7 +362,7 @@
 										</tr>
 									</table>
 								</td>
-								<td width="50%" class="valign-top" id="tariff-capacity-settings">
+								<td class="lms-ui-split-pane valign-top" id="tariff-capacity-settings">
 									<table class="tariff_tab bold-second">
 										<colgroup>
 											<col style="width: 1%;">
@@ -518,8 +518,8 @@
 								</td>
 							</tr>
 							<tr id="tariff-account-settings">
-								<td width="100%" colspan="2">
-									<table width="100%" cellpadding="3" class="tariff_tab bold-first">
+								<td class="lms-ui-fill" colspan="2">
+									<table class="lms-ui-form-grid tariff_tab bold-first">
 										<colgroup>
 											<col style="width: 1%;">
 											<col style="width: 1%;">
@@ -533,7 +533,7 @@
 												{trans("Hosting:")}
 											</td>
 											<td>
-												<table width="100%" cellpadding="3">
+												<table class="lms-ui-form-grid">
 													<colgroup>
 														<col style="width: 1%;">
 														<col style="width: 99%;">

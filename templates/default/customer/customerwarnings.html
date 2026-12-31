@@ -3,7 +3,7 @@
 {block name=module_content}
 <!--// $Id$ //-->
 {$xajax}
-<SCRIPT type="text/javascript">
+<script>
 <!--
 	function SelectAllCustomers()
 	{
@@ -65,7 +65,7 @@
 <p style="display: none;">
 <INPUT type="submit" class="hiddenbtn">
 </p>
-<TABLE width="100%" cellpadding="3">
+<table class="lms-ui-form-grid">
 	<TR>
 		<TD style="width: 1%;" class="valign-top">
 			<TABLE class="lmsbox">
@@ -89,7 +89,7 @@
 						</SELECT>
 					</TD>
 					<TD colspan="2">
-						<TABLE cellpadding="3">
+						<table class="lms-ui-form-table">
 							<TR>
 								<TD colspan="3">
 									<label>
@@ -137,7 +137,7 @@
 	</TR>
 </TABLE>
 </FORM>
-<SCRIPT type="text/javascript">
+<script>
 <!--
 	$(function() {
 		$('form[name="setwarnings"] [name="setwarnings[message]"]').focus();

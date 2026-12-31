@@ -1,35 +1,35 @@
 {include file="header.html"}
 <!--// $Id$ //-->
 <h1>{$layout.pagetitle}</h1>
-<TABLE width="100%">
+<table class="lms-ui-fill">
     <TR class="dark">
-        <TD width="100%" class="fall">
+        <td class="lms-ui-fill fall">
             <strong>{trans("Add new item")}</strong>
         </TD>
     </TR>
     <TR class="light">
-        <TD width="100%" class="fall">
+        <td class="lms-ui-fill fall">
             <form name="helpcenter" action="?m=userpanel&module=help&f=postadd" method="post">
                 <input name="refid" value="{$solution.refid}" type="hidden">
-                <TABLE WIDTH="100%">
+                <table class="lms-ui-fill">
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             {trans("Title:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <input type="text" name="title" value="{$solution.title}" style="width:99%" {tip text="Enter title" trigger="title" bold=1}><br/>
                         </TD>
                     </TR>
                     <TR>
-                        <TD WIDTH="1%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-fit">
                             {trans("Body:")}
                         </TD>
-                        <TD WIDTH="99%" NOWRAP>
+                        <td class="lms-ui-nowrap lms-ui-cell-main">
                             <textarea name="body" style="width:99%" {tip text="Enter body" trigger="body"}>{$solution.body}</textarea>
                     </TR>
                 </TABLE>
             </form>
-            <p align="right">
+            <p class="lms-ui-align-right">
                 <A HREF="?m=userpanel&module=help">{trans("Cancel")} <IMG SRC="img/cancel.gif" ALT=""></A>
                 <A HREF="javascript:document.helpcenter.submit();" ACCESSKEY="S">{trans("Add")} <IMG SRC="img/save.gif" ALT=""></A>
             </p>

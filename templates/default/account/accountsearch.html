@@ -15,26 +15,26 @@
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/account.gif" alt=""> <B>{trans("Login:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[login]" {tip text="Enter login or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt=""> <B>{trans("Domain:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[domain]" {tip text="Enter domain name or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/account.gif" alt=""> <B>{trans("Type:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="search[type]" {tip text="Select account type"}>
 				<OPTION VALUE="0">{trans("— all types —")}</OPTION>
 				{foreach $_ACCOUNTTYPES as $typeidx => $type}
@@ -44,10 +44,10 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/customer.gif" alt=""> <B>{trans("Owner:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="search[ownerid]" {tip text="Select owner"}>
     				<OPTION VALUE="">{trans("— all owners —")}</OPTION>
 				<OPTION VALUE="0">{trans("SYSTEM ACCOUNT")}</OPTION>
@@ -58,26 +58,26 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/name.gif" alt=""> <B>{trans("First/last or Company name:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT type="text" name="search[realname]" {tip text="Enter optional account name"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/info.gif" width="16" alt=""> <B>{trans("Description:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[description]" {tip text="Enter additional information"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/wait.gif" alt=""> <B>{trans("Status:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<SELECT size="1" name="search[kind]">
                         	<OPTION value="0">{trans("— all —")}</OPTION>
 			        <OPTION value="1">{trans("expired")}</OPTION>
@@ -86,14 +86,14 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A href="javascript:document.accountsearch.submit()" accesskey="s">{trans("Search")} <IMG SRC="img/search.gif" alt=""></A>
 		</TD>
 	</TR>
     </TBODY>
 </TABLE>
 </FORM>
-<SCRIPT type="text/javascript">
+<script>
 <!--
 $(function() {
 	$('forms[name="accountsearch"] [name="search[login]"]').focus();
@@ -113,26 +113,26 @@ $(function() {
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/alias.gif" alt=""> <B>{trans("Login:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[login]" {tip text="Enter login or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt=""> <B>{trans("Domain:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[domain]" {tip text="Enter domain name or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/customer.gif" alt=""> <B>{trans("Domain's owner:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="search[ownerid]" {tip text="Select owner"}>
     				<OPTION VALUE="">{trans("— all owners —")}</OPTION>
 				<OPTION VALUE="0">{trans("SYSTEM DOMAIN")}</OPTION>
@@ -143,7 +143,7 @@ $(function() {
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A href="javascript:document.aliassearch.submit()" accesskey="s">{trans("Search")} <IMG SRC="img/search.gif" alt=""></A>
 		</TD>
 	</TR>
@@ -163,26 +163,26 @@ $(function() {
     </THEAD>
     <TBODY>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt=""> <B>{trans("Name:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[domain]" {tip text="Enter domain name or it's fragment"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/info.gif" width="16" alt=""> <B>{trans("Description:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<INPUT TYPE="text" NAME="search[description]" {tip text="Enter additional information"}>
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<IMG src="img/customer.gif" alt=""> <B>{trans("Owner:")}</B>
 		</TD>
-		<TD WIDTH="99%">
+		<td class="lms-ui-cell-main">
 			<SELECT SIZE="1" NAME="search[ownerid]" {tip text="Select owner"}>
     				<OPTION VALUE="">{trans("— all owners —")}</OPTION>
 				<OPTION VALUE="0">{trans("SYSTEM ACCOUNT")}</OPTION>
@@ -193,7 +193,7 @@ $(function() {
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
 			<A href="javascript:document.domainsearch.submit()" accesskey="s">{trans("Search")} <IMG SRC="img/search.gif" alt=""></A>
 		</TD>
 	</TR>

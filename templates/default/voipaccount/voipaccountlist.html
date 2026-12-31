@@ -19,7 +19,7 @@
     <thead>
         {block name="voipaccountlist-list-header"}
         <tr {tip text="Click on column name to change sorting order"}>
-            <th nowrap>
+            <th class="lms-ui-nowrap">
                 <img src="img/voip.gif" alt="">
                 <a href="?m=voipaccountlist&amp;o=login{if $listdata.direction == "asc" && $listdata.order == "login"},desc{/if}">{trans("Login:")}</a>
                 {if $listdata.order == "login"}
@@ -33,19 +33,19 @@
                 <img src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">
                 {/if}
             </th>
-            <th nowrap>
+            <th class="lms-ui-nowrap">
                 <a href="?m=voipaccountlist&amp;o=id{if $listdata.direction == "asc" && $listdata.order == "id"},desc{/if}">{trans("ID:")}</a>
                 {if $listdata.order == "id"}
                 <img src="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">
                 {/if}
             </th>
-            <th nowrap>
+            <th class="lms-ui-nowrap">
                 {trans("Phone number:")}&nbsp;
             </th>
-            <th nowrap>
+            <th class="lms-ui-nowrap">
                 {trans("Password:")}
             </th>
-            <th align="right" class="nobr">
+            <th class="lms-ui-align-right nobr">
                 {button icon="add" label="New Account" href="?m=voipaccountadd"}
             </th>
         </tr>
@@ -82,7 +82,7 @@
         {section name=voipaccountlist loop=$voipaccountlist start=$start max=$pagelimit}
         {block name="voipaccountlist-list-row"}
         <tr class="highlight" data-name="{$voipaccountlist[voipaccountlist].login}">
-            <td onClick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';" nowrap>
+            <td class="lms-ui-nowrap" onclick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';">
                 <img src="img/voip.gif" alt="">
                 <strong>{$voipaccountlist[voipaccountlist].login}</strong>
 		{if $voipaccountlist[voipaccountlist].location} / {$voipaccountlist[voipaccountlist].location}{if $voipaccountlist[voipaccountlist].borough_name} ({$voipaccountlist[voipaccountlist].state_name} / {$voipaccountlist[voipaccountlist].district_name} / {$_BOROUGHTYPES[$voipaccountlist[voipaccountlist].borough_type]} {$voipaccountlist[voipaccountlist].borough_name}){/if}{/if}
@@ -95,18 +95,18 @@
                     ({$voipaccountlist[voipaccountlist].ownerid|string_format:"%04d"})
                 </a>
             </td>
-            <td onClick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';" valign="top" nowrap>
+            <td class="lms-ui-valign-top lms-ui-nowrap" onclick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';">
                 ({$voipaccountlist[voipaccountlist].id|string_format:"%04d"})
             </td>
-            <td onClick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';" valign="top" nowrap>
+            <td class="lms-ui-valign-top lms-ui-nowrap" onclick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';">
                 {foreach from=$voipaccountlist[voipaccountlist].phone item=$v name=account_phones}
                     {$v}{if not $smarty.foreach.account_phones.last}<br>{/if}
                 {/foreach}
             </td>
-            <td onClick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';" valign="top" nowrap>
+            <td class="lms-ui-valign-top lms-ui-nowrap" onclick="return self.location.href = '?m=voipaccountinfo&amp;id={$voipaccountlist[voipaccountlist].id}';">
                 {if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}{'*'|str_repeat:8}{else}{$voipaccountlist[voipaccountlist].passwd}{/if}
             </td>
-            <td align="right" class="nobr">
+            <td class="lms-ui-align-right nobr">
 					<a href="?m=voipaccountbillinglist&amp;id={$voipaccountlist[voipaccountlist].id}">
 						<img src="img/sms.gif" alt="{trans("Edit")}" title="{trans("Billings")}">
 					</a>

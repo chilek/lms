@@ -36,11 +36,11 @@ $.widget("ui.dragslider", $.ui.slider, {
 		var that = this;
 		$.ui.slider.prototype._mouseInit.apply(this,arguments);
 		$(document).on('keydown', function(e) {
-			if (e.which == 17) {
+			if (e.key == 'Control') {
 				that.ctrlPressed = true;
 			}
 		}).on('keyup', function(e) {
-			if (e.which == 17) {
+			if (e.key == 'Control') {
 				that.ctrlPressed = false;
 			}
 		});

@@ -1563,13 +1563,7 @@ function createMap(deviceArray, devlinkArray, nodeArray, nodelinkArray, rangeArr
 
 	map.addControl(new OpenLayers.Control.ScaleLine());
 	//map.addControl(new OpenLayers.Control.NavToolbar());
-	/* in MSIE LayerSwitcher display rounded corners is broken */
-	var layerSwitcher;
-	if (navigator.appName == "Microsoft Internet Explorer") {
-		layerSwitcher = new OpenLayers.Control.LayerSwitcher({ roundedCorner: false });
-	} else {
-		layerSwitcher = new OpenLayers.Control.LayerSwitcher({ roundedCornerColor: '#CEBD9B' });
-	}
+	var layerSwitcher = new OpenLayers.Control.LayerSwitcher({ roundedCornerColor: '#CEBD9B' });
 	map.addControl(layerSwitcher);
 	map.addControl(new OpenLayers.Control.MousePosition({ displayProjection: lmsProjection }));
 

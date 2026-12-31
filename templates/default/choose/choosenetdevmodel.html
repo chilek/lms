@@ -7,18 +7,18 @@
         <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
         {include file="jquery.html" language=Localisation::getCurrentHtmlLanguage() lms_language=Localisation::getCurrentUiLanguage()}
         <link href="css/style.css" rel="stylesheet" type="text/css">
-        <script type="text/javascript" src="js/common.js"></script>
-        <script type="text/javascript" src="js/autosuggest.js"></script>
+        <script src="js/common.js"></script>
+        <script src="js/autosuggest.js"></script>
     </head>
     <body class="light lms-ui-popup">
         {$xajax}
         <div id="overDiv" style="position:absolute; visibility:hidden; z-index:100;"></div>
-        <script type="text/javascript" src="js/overlib.js"></script>
+        <script src="js/overlib.js"></script>
         {if !empty($producers)}
         <div id="autosuggest"><ul></ul></div>
         <form name="search" id="search" method="post" action="?m=choosenetdevmodel">
             <input type="submit" class="hiddenbtn">
-            <table id="searchtable" cellpadding="5" width="100%">
+            <table class="lms-ui-detail-grid" id="searchtable">
                 <tr class="dark">
                     <td class="fleftu nobr">
                         <img src="img/producer.gif" alt="">
@@ -27,14 +27,14 @@
                 </tr>
             </table>
         </form>
-        <script type="text/javascript">
+        <script>
 		<!--
 			var AUTOSUGGEST_MAX_LENGTH = {ConfigHelper::getConfig('phpui.autosuggest_max_length', 40)};
 			new AutoSuggest(document.forms['search'], document.forms['search'].elements['search_producer'], '?m=choosenetdevmodel&ajax=1&what=', 1);
 		//-->
         </script>
         {/if}
-        <table id="modeltable" width="100%" cellpadding="3">
+        <table class="lms-ui-form-grid" id="modeltable">
             {if empty($producers)}
             <tr colspan="2">
                 <td class="empty-table">
@@ -43,8 +43,8 @@
             </tr>
             {else}
             <tr class="light" id="producer">
-                <td width="1%">{trans("Producer")}:</td>
-                <td width="99%">
+                <td class="lms-ui-cell-fit">{trans("Producer")}:</td>
+                <td class="lms-ui-cell-main">
                     <select id="producer_sel" name="producerid" onchange="change_producer(this)" {tip text="Select producer"} style="width: 100%">
                         <option value="0">{trans('None')}</option>
                         {foreach from=$producers item=item}
@@ -64,13 +64,13 @@
                 </td>
             </tr>
             <tr class="light">
-                <td colspan="2" align="right" nowrap>
+                <td class="lms-ui-nowrap lms-ui-align-right" colspan="2">
                     <a href="javascript:submit_model()" accesskey="s">{trans("Submit")} <img src="img/save.gif" alt=""></a>
                 </td>
             </tr>
             {/if}
         </table>
-        <script type="text/javascript">
+        <script>
             <!--
 
             function change_producer(elem)

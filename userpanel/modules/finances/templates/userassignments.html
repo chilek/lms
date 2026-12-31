@@ -8,23 +8,23 @@
 {$show_all_assignments = ConfigHelper::checkConfig('userpanel.show_all_assignments')}
 {$speed_unit_type = ConfigHelper::getConfig('userpanel.speed_unit_type')}
 {$speed_unit_aggregation_threshold = ConfigHelper::getConfig('userpanel.speed_unit_aggregation_threshold')}
-<table style="width: 100%;" cellpadding="3">
+<table class="lms-ui-form-table" style="width: 100%;">
 	<tr class="darkest">
-		<td width="93%" class="nobr"><strong>{trans("Subscription:")}</strong></td>
-		<td width="1%" class="nobr" align="right">{trans("Value:")}</td>
+		<td class="lms-ui-subscription-name nobr"><strong>{trans("Subscription:")}</strong></td>
+		<td class="lms-ui-align-right lms-ui-cell-fit nobr">{trans("Value:")}</td>
 		{if $show_discount}
-			<td width="1%" class="nobr" align="right">{trans("Discount:")}</td>
+			<td class="lms-ui-align-right lms-ui-cell-fit nobr">{trans("Discount:")}</td>
 		{/if}
-		<td width="1%" class="nobr">{trans("Accounting day:")}</td>
+		<td class="lms-ui-cell-fit nobr">{trans("Accounting day:")}</td>
 		{if $show_speeds}
-			<td width="1%" class="nobr" align="right">{trans("Downrate (ceil):")}</td>
-			<td width="1%" class="nobr" align="right">{trans("Uprate (ceil):")}</td>
+			<td class="lms-ui-align-right lms-ui-cell-fit nobr">{trans("Downrate (ceil):")}</td>
+			<td class="lms-ui-align-right lms-ui-cell-fit nobr">{trans("Uprate (ceil):")}</td>
 		{/if}
 		{if $show_invoice_flag}
-			<td width="1%" class="nobr">{trans("Invoice:")}</td>
+			<td class="lms-ui-cell-fit nobr">{trans("Invoice:")}</td>
 		{/if}
 		{if $show_period}
-			<td width="1%" class="nobr">{trans("Period:")}</td>
+			<td class="lms-ui-cell-fit nobr">{trans("Period:")}</td>
 		{/if}
 	</tr>
 	{$total_real_value = array()}
@@ -39,7 +39,7 @@
 	<tr class="dark">
 		<td><strong>{if ConfigHelper::checkConfig('userpanel.show_tariffname')}{$assignment.name}{/if}</strong></td>
 		{if $show_discounted_value}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{moneyf($assignment.discounted_value, $assignment.currency)}
 				{if !isset($total_real_value[$assignment.currency])}
 					{$total_real_value[$assignment.currency] = 0}
@@ -49,7 +49,7 @@
 				{/if}
 			</td>
 		{else}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{moneyf($assignment.real_value, $assignment.currency)}
 				{if !isset($total_real_value[$assignment.currency])}
 					{$total_real_value[$assignment.currency] = 0}
@@ -60,7 +60,7 @@
 			</td>
 		{/if}
 		{if $show_discount}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{if $assignment.pdiscount > 0}
 					{$assignment.pdiscount}%
 				{else}
@@ -80,7 +80,7 @@
 		{/if}
 		<td class="nobr">{$assignment.payday}</td>
 		{if $show_speeds}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{if empty($assignment.downrate)}
 					-
 				{else}
@@ -98,7 +98,7 @@
 					{/if}
 				{/if})
 			</td>
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{if empty($assignment.uprate)}
 					-
 				{else}
@@ -130,7 +130,7 @@
 	{/if}
 	{foreachelse}
 	<tr>
-		<td class="text-wrap" width="100%" colspan="{if $show_speeds}{if $show_period}8{else}7{/if}{else}{if $show_period}6{else}5{/if}{/if}">
+		<td class="lms-ui-fill text-wrap" colspan="{if $show_speeds}{if $show_period}8{else}7{/if}{else}{if $show_period}6{else}5{/if}{/if}">
 			<p>&nbsp;</p>
 			<p><strong>{trans("You haven't got any assigned subscriptions.")}</strong></p>
 			<p>&nbsp;</p>
@@ -138,21 +138,21 @@
 	</tr>
 	{/foreach}
 	<tr class="darkest">
-		<td align="right"><strong>{trans("Total:")}</strong></td>
-		<td class="nobr" align="right">
+		<td class="lms-ui-align-right"><strong>{trans("Total:")}</strong></td>
+		<td class="lms-ui-align-right nobr">
 			{foreach $total_real_value as $currency => $total_value}
 				{if !$total_value@first}<br>{/if}
 				{moneyf($total_value, $currency)}
 			{/foreach}
 		</td>
 		{if $show_discount}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				({foreach $total_real_disc_value as $currency => $total_disc_value}{if !$total_disc_value@first}<br>{/if}{moneyf($total_disc_value, $currency)}{foreachelse}-{/foreach})
 			</td>
 		{/if}
 		<td>&nbsp;</td>
 		{if $show_speeds}
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{if $total_real_downrate}
 					{convert_to_units($total_real_downrate * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}/s
 				{else}
@@ -164,7 +164,7 @@
 					-
 				{/if})
 			</td>
-			<td class="nobr" align="right">
+			<td class="lms-ui-align-right nobr">
 				{if $total_real_uprate}
 					{convert_to_units($total_real_uprate * $speed_unit_type, $speed_unit_aggregation_threshold, $speed_unit_type)}/s
 				{else}
@@ -181,7 +181,7 @@
 			<td>&nbsp;</td>
 		{/if}
 		{if $show_period}
-			<td class="nobr" align="right">&nbsp;</td>
+			<td class="lms-ui-align-right nobr">&nbsp;</td>
 		{/if}
 	</tr>
 </table>

@@ -6,8 +6,8 @@
 <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
 {include file="jquery.html" language=Localisation::getCurrentHtmlLanguage() lms_language=Localisation::getCurrentUiLanguage()}
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<script type="text/javascript" src="js/common.js"></script>
-{if $js}<script type="text/javascript">
+<script src="js/common.js"></script>
+{if $js}<script>
 {$js}
 </script>{/if}
 </head>
@@ -15,15 +15,15 @@
 <script>
 	autoiframe_correct_size();
 </script>
-<frameset name="all" frameborder="0" framespacing="0" ROWS="65,*,27">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="cal" noresize src="?m=chooseip&p=top&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=chooseip&p=main&netid={$netid}{if $ip}&ip={$ip}{/if}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="down" noresize src="?m=chooseip&p=down&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 65px minmax(0, 1fr) 27px; height: 100vh; overflow: hidden;">
+	<iframe name="cal" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=top&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=main&netid={$netid}{if $ip}&ip={$ip}{/if}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+	<iframe name="down" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=chooseip&p=down&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}"></iframe>
+</body>
 {/if}
 {if $part == "main"}
-<body class="lms-ui-popup">
-	<script type="text/javascript">
+<body style="overflow: scroll;" class="lms-ui-popup">
+	<script>
 	<!--
 	function send_address_settings(ipaddr) {
 		sendvalue(targetfield1, ipaddr);
@@ -32,10 +32,10 @@
 	}
 	//-->
 	</script>
-	<table width="100%" cellpadding="1">
+	<table class="lms-ui-selection-table lms-ui-fill">
 	{section name=iplist loop=$network.nodes.address}
 	{if $smarty.section.iplist.index is even}<TR>{/if}
-		<TD width="50%" align="center" class="highlight" {if $network.nodes.name[iplist] == ""} onClick="send_address_settings('{$network.nodes.address[iplist]}');"{/if}>
+		<td class="lms-ui-align-center lms-ui-split-pane highlight" {if $network.nodes.name[iplist] == ""} onclick="send_address_settings('{$network.nodes.address[iplist]}');"{/if}>
 			{if $network.nodes.name[iplist] != ""}
 				{if $device && $network.nodes.name[iplist] == "<b>GATEWAY</b>"}
 					<A href="javascript: void(0);" onClick="send_address_settings('{$network.nodes.address[iplist]}');">{$network.nodes.name[iplist]}</A>
@@ -49,9 +49,9 @@
 	{if $smarty.section.iplist.index is not even}</TR>{/if}
 	{sectionelse}
 	</table>
-	<TABLE width="100%" height="100%">
+	<table class="lms-ui-picker-layout lms-ui-fill">
 	<TR title="{trans("Click to close window")}" onclick="parent.window.close();">
-		<TD width="100%" align="center">
+		<td class="lms-ui-align-center lms-ui-fill">
 			<P><B>{trans("You don't have any IP network.")}<BR><BR>{t}To add a new network see "IP Networks" menu.{/t}</B></P>
 		</TD>
 	</TR>
@@ -60,17 +60,17 @@
 </body>
 {/if}
 {if $part == "top"}
-<body class="lms-ui-popup">
-<table cellpadding="5" width="100%">
+<body style="overflow: hidden;" class="lms-ui-popup">
+<table class="lms-ui-detail-grid">
 	<tr>
-		<td class="fall dark" align="center">
+		<td class="lms-ui-align-center fall dark">
 			<B>{trans("Select IP address:")}</B>
 		</td>
 	</tr>
 	<form target="m" name="selectnet" method="post" action="?m=chooseip&p=main&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}">
 	<INPUT type="submit" class="hiddenbtn">
 	<tr>
-		<td class="fall light" align="center">
+		<td class="lms-ui-align-center fall light">
 			<SELECT SIZE="1" onchange="parent.location.href='?m=chooseip{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&netid='+document.selectnet.elements['netid'].value" NAME="netid">
 				{foreach $networks as $net}
 				<OPTION VALUE="{$net.id}"{if $net.id == $netid} selected{/if}{if $net.disabled == 1} class="lms-ui-alert"{/if}>{$net.name|truncate:20:"":true}: {$net.address}/{$net.prefix}</OPTION>
@@ -85,10 +85,10 @@
 </body>
 {/if}
 {if $part == "down"}
-<body class="lms-ui-popup">
-<table cellpadding="5" width="100%">
+<body style="overflow: hidden;" class="lms-ui-popup">
+<table class="lms-ui-detail-grid">
 	<tr>
-		<td class="fall light" align="center">
+		<td class="lms-ui-align-center fall light">
 			<B>
 			{if $network.page > 1}<A HREF="javascript:void(0);" onclick="parent.location.href='?m=chooseip&netid={$netid}{if $privnetid}&privnetid={$privnetid}{/if}{if $device}&device={$device}{/if}&page=1'; return false;">&#9668;</A>{elseif $network.pages > 1}<span CLASS="blend">&#9668;</span>{/if}
 

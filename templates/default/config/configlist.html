@@ -84,14 +84,14 @@
 
 <form name="configform" id="configform" method="POST" action="?m=config"></form>
 
-<table id="configlist-datatable" class="lmsbox lms-ui-multi-check lms-ui-datatable lms-ui-datatable-column-search"
+<table id="configlist-datatable" class="lms-ui-fill lmsbox lms-ui-multi-check lms-ui-datatable lms-ui-datatable-column-search"
 		data-state-duration='-1'
 		data-order='[[ 1, "asc" ]]'
 		data-page-length="{$pagelimit}"
 		data-state-save="true"
 		data-search-columns='[ {if !empty($section)}{ "search": "{$section}" }{else}null{/if}, {if !empty($name)}{ "search": "{$name}" }{else}null{/if}, null, null, {if !empty($scope)}{ "search": "{$scope}" }{else}null{/if}, {if !empty($user)}{ "search": "{$user}" }{else}null{/if}, {if !empty($division)}{ "search": "{$division}" }{else}null{/if}, null ]'
 		data-empty-table-message='{t a="?m=configload"}No configuration options in database.<br>Click <A href="$a">here</A> to import them from lms.ini.{/t}'
-		style="display: none;" width="100%">
+		style="display: none;">
     <colgroup>
 		<col style="width: 1%;">
 		<col style="width: 1%;">

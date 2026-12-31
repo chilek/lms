@@ -23,19 +23,19 @@
 </style>
 
 {if $warning}
-<table width="100%" cellpadding="10">
+<table class="lms-ui-panel-body">
     <tr>
        <td>
 						{box title="Warning to you"}
 
-						<table width="100%">
+						<table class="lms-ui-fill">
 						 <tr>
-				      <td align="center">
+				      <td class="lms-ui-align-center">
 									{$warning}
 				      </td>
 						 </tr>
 						 <tr>
-						   <td align="right">
+						   <td class="lms-ui-align-right">
 										<form method="post" action="?m=notices">
 					<input type="hidden" name="csrf_token" value="{$csrf_token}">
 					<button type="submit" name="confirm_old" value="1">{trans("I confirm reading")} {img src="save.gif" alt=""}</button>
@@ -48,25 +48,25 @@
     </tr>
 </table>
 {/if}
-<table width="100%" cellpadding="10">
+<table class="lms-ui-panel-body">
     <tr>
        <td>
 						{box title="Notice to you"}
 						{if $notices}
-						<table style="width: 100%;" cellpadding="3" class="light">
+						<table style="width: 100%;" class="lms-ui-form-table light">
 								<tr class="darkest bold">
-									<td width="2%">{trans("Date:")}</td>
-									<td width="8%">{trans("Status:")}</td>
-									<td width="80%">{trans("Subject:")}</td>
-									<td width="10%">{trans("Read status:")}</td>
+									<td class="lms-ui-notice-date">{trans("Date:")}</td>
+									<td class="lms-ui-notice-status">{trans("Status:")}</td>
+									<td class="lms-ui-notice-subject">{trans("Subject:")}</td>
+									<td class="lms-ui-notice-read-status">{trans("Read status:")}</td>
 								</tr>
 								{cycle values="light,lucid" print=false name=messages}
 								{foreach $notices as $items}
 								<tr class="dark hand {cycle name=messages}{if $items.status == $smarty.const.MSG_ERROR} alert{elseif $items.status == $smarty.const.MSG_SENT} blend{elseif $items.status == $smarty.const.MSG_DELIVERED} green{/if}" onCLick="ReadNotice('{$items.id}');">
-									<td width="2%" class="nobr">{$items.cdate|date_format:"Y-m-d H:i"}</td>
-									<td width="8%" >{if $items.type == $smarty.const.MSG_USERPANEL_URGENT}<strong>{trans("Urgent")}</strong>{else}{trans("Casual")}{/if}</td>
-									<td width="80%" style="word-break:break-all;">{$items.subject|escape}</td>
-									<td width="10%" style="border: 0px solid;">
+									<td class="lms-ui-notice-date nobr">{$items.cdate|date_format:"Y-m-d H:i"}</td>
+									<td class="lms-ui-notice-status" >{if $items.type == $smarty.const.MSG_USERPANEL_URGENT}<strong>{trans("Urgent")}</strong>{else}{trans("Casual")}{/if}</td>
+									<td class="lms-ui-notice-subject" style="word-break:break-all;">{$items.subject|escape}</td>
+									<td class="lms-ui-notice-read-status" style="border: 0px solid;">
 										{if $items.type == $smarty.const.MSG_USERPANEL_URGENT || $items.type == $smarty.const.MSG_USERPANEL}
 											{if $items.status == $smarty.const.MSG_SENT && !$items.lastreaddate}
 												{trans("Unread")}
@@ -78,7 +78,7 @@
 									</td>
 								</tr>
 								<tr id="{$items.id}"  style="display:none;">
-									<td width="10%" align="center" colspan="4" >
+									<td class="lms-ui-align-center lms-ui-notice-read-status" colspan="4" >
 										<h3>{trans("Body")}</h3>
 										<div class="notice-body">
 											{$items.body}
@@ -114,7 +114,7 @@
 										{/if}
 									</td>
 								</tr>
-								<SCRIPT type="text/javascript">
+								<script>
 								<!--
 								function ReadNotice(elem){
 									xajax_setNoticeRead(elem);
@@ -128,7 +128,7 @@
 						</table>
 						{else}
 			       <p>&nbsp;</p>
-			       <p align="center"><strong>{trans("We don't have any notices to you.")}</strong></p>
+			       <p class="lms-ui-align-center"><strong>{trans("We don't have any notices to you.")}</strong></p>
 			       <p>&nbsp;</p>
 						{/if}
 						{/box}

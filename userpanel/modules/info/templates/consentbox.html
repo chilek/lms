@@ -1,7 +1,7 @@
 <!--// $Id$ //-->
 {box title="Personal data processing agreement"}
-<table width="100%" cellpadding="3" class="light">
-	<tr><td width="100%">{ConfigHelper::getConfig('userpanel.data_consent_text')|replace:"\n":"<br />"}</td></tr>
-	<tr><td width="100%" align="right"><form method="post" action="?m=info"><input type="hidden" name="csrf_token" value="{$csrf_token}"><button type="submit" name="consent" value="1">{trans("Confirm")}</button></form> {img src="edit.gif" alt=""}</td></tr>
+<table class="lms-ui-form-grid light">
+	<tr><td class="lms-ui-fill">{ConfigHelper::getConfig('userpanel.data_consent_text')|replace:"\n":"<br />"}</td></tr>
+	<tr><td class="lms-ui-align-right lms-ui-fill"><form method="post" action="?m=info"><input type="hidden" name="csrf_token" value="{$csrf_token}"><button type="submit" name="consent" value="1">{trans("Confirm")}</button></form> {img src="edit.gif"}</td></tr>
 </table>
 {/box}

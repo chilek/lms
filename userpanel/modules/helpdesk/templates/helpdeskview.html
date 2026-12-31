@@ -3,21 +3,21 @@
 {$allow_reopen_tickets_newer_than = intval(ConfigHelper::getConfig('userpanel.allow_reopen_tickets_newer_than', 0))}
 {$allow_message_add_to_closed_tickets = intval(ConfigHelper::getConfig('userpanel.allow_message_add_to_closed_tickets', 1))}
 
-<table style="width: 100%;" cellpadding="10">
+<table class="lms-ui-panel-content" style="width: 100%;">
     <tr>
 	<td>
 {box title=$title|escape}
 
-<table class="width: 100%;" cellpadding="3">
+<table class="lms-ui-form-table width: 100%;">
 	{foreach from=$ticket.messages item=message}
         <tr class="darkest">
-		<td width="1%" align="right">
+		<td class="lms-ui-align-right lms-ui-cell-fit">
 			<strong>{$message.createtime|date_format:"Y-m-d<br/>H:i"}</strong>
 		</td>
-		<td width="1%" align="right">
+		<td class="lms-ui-align-right lms-ui-cell-fit">
 			<strong>{trans("From:")}<br/>{trans("Subject:")}</strong>
 		</td>
-		<td width="96%" class="nobr">
+		<td class="lms-ui-ticket-message nobr">
 			    {if $message.customerid}
 				    {$message.customername|escape}
 			    {elseif $message.userid}
@@ -33,14 +33,14 @@
 			    <br />
 			    {$message.subject|escape}
 		</td>
-		<td width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			{if $message.attachments}
 			{foreach $message.attachments as $attachment}
 			{if !$attachment@first}<br>{/if}<a href="?m=helpdesk&f=attachment&msgid={$message.id}&file={$attachment.filename|escape:'url'}">{$attachment.filename|escape} {img src="attach.gif" alt=""}</a>
 			{/foreach}
 			{/if}
 		</td>
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			{if ($ticket.state != $smarty.const.RT_RESOLVED || $allow_message_add_to_closed_tickets)
 				&& (!$allow_reopen_tickets_newer_than || $smarty.now - $allow_reopen_tickets_newer_than <= $ticket.lastmod)}
 				<a href="?m=helpdesk&op=message&id={$ticket.id}&msgid={$message.id}">{trans("Reply")}</a>

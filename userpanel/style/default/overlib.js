@@ -470,41 +470,12 @@ var o3_removecounter = 0;
 var over = null;
 var fnRef;
 
-// Decide browser version
-var ns4 = (navigator.appName == 'Netscape' && parseInt(navigator.appVersion) == 4);
-var ns6 = (document.getElementById)? true:false;
-var ie4 = (document.all)? true:false;
-if (ie4) var docRoot = 'document.body';
+var ns4 = false;
+var ns6 = true;
+var ie4 = false;
 var ie5 = false;
-if (ns4) {
-	var oW = window.innerWidth;
-	var oH = window.innerHeight;
-	window.onresize = function () {if (oW!=window.innerWidth||oH!=window.innerHeight) location.reload();}
-}
 
-
-// Microsoft Stupidity Check(tm).
-if (ie4) {
-	if ((navigator.userAgent.indexOf('MSIE 5') > 0) || (navigator.userAgent.indexOf('MSIE 6') > 0)) {
-		if(document.compatMode && document.compatMode == 'CSS1Compat') docRoot = 'document.documentElement';
-		ie5 = true;
-	}
-	if (ns6) {
-		ns6 = false;
-	}
-}
-
-
-// Capture events, alt. diffuses the overlib function.
-if ( (ns4) || (ie4) || (ns6)) {
-	document.onmousemove = mouseMove
-	if (ns4) document.captureEvents(Event.MOUSEMOVE)
-} else {
-	overlib = no_overlib;
-	nd = no_overlib;
-	ver3fix = true;
-}
-
+document.onmousemove = mouseMove;
 
 // Fake function for 3.0 users.
 function no_overlib() {
@@ -742,28 +713,7 @@ function overlib351() {
 	} else {
 		// They want a popup box.
 
-		// Prepare popup background
-		if (o3_fgbackground != "" && o3_css == CSSOFF) {
-			o3_fgbackground = "BACKGROUND=\""+o3_fgbackground+"\"";
-		}
-		if (o3_bgbackground != "" && o3_css == CSSOFF) {
-			o3_bgbackground = "BACKGROUND=\""+o3_bgbackground+"\"";
-		}
-
-		// Prepare popup colors
-		if (o3_fgcolor != "" && o3_css == CSSOFF) {
-			o3_fgcolor = "BGCOLOR=\""+o3_fgcolor+"\"";
-		}
-		if (o3_bgcolor != "" && o3_css == CSSOFF) {
-			o3_bgcolor = "BGCOLOR=\""+o3_bgcolor+"\"";
-		}
-
-		// Prepare popup height
-		if (o3_height > 0 && o3_css == CSSOFF) {
-			o3_height = "HEIGHT=" + o3_height;
-		} else {
-			o3_height = "";
-		}
+		if (!(o3_height > 0 && o3_css == CSSOFF)) o3_height = "";
 
 		// Decide which kinda box.
 		if (o3_cap == "") {
@@ -826,11 +776,57 @@ function overlib351() {
 // LAYER GENERATION FUNCTIONS
 ////////////////////////////////////////////////////////////////////////////////////
 
+function olLegacyFontSize(size) {
+	var match = /^\s*([+-]?)([0-9]+)/.exec(size);
+	if (!match) return '';
+	var value = parseInt(match[2], 10);
+	if (match[1]) value = 3 + (match[1] == '-' ? -value : value);
+	return ['x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', 'xxx-large'][Math.max(1, Math.min(7, value)) - 1];
+}
+
+
+function olLayoutAttrs(width, height, padding, className, style, color, background) {
+	var classes = className ? [className] : [];
+	var styles = [];
+	function dimension(value, property, ignoreZero) {
+		var match = /^\s*([0-9]+(?:\.[0-9]+)?)(%)?/.exec(value);
+		if (!match || (ignoreZero && Number(match[1]) === 0)) return;
+		classes.push('lms-ui-tooltip-' + property);
+		styles.push('--lms-ui-tooltip-' + property + ': ' + match[1] + (match[2] || 'px') + ';');
+	}
+	function escapeAttribute(value) {
+		return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+	}
+
+	dimension(width, 'width', true);
+	dimension(height, 'height', false);
+	if (padding !== null && padding !== undefined) {
+		classes.push('lms-ui-tooltip-table');
+		var match = /^\s*([0-9]+)/.exec(padding);
+		if (match) {
+			classes.push('lms-ui-tooltip-cellpadding');
+			styles.push('--lms-ui-tooltip-cellpadding: ' + match[1] + 'px;');
+		}
+	}
+	if (color) {
+		classes.push('lms-ui-tooltip-bgcolor');
+		styles.push('--lms-ui-tooltip-bgcolor: ' + color + ';');
+	}
+	if (background) {
+		classes.push('lms-ui-tooltip-background');
+		styles.push('--lms-ui-tooltip-background: url(' + JSON.stringify(background) + ');');
+	}
+	if (style) styles.push(style);
+
+	return (classes.length ? ' class="' + escapeAttribute(classes.join(' ')) + '"' : '')
+		+ (styles.length ? ' style="' + escapeAttribute(styles.join(' ')) + '"' : '');
+}
+
 // Makes simple table without caption
 function ol_content_simple(text) {
-	if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 class=\""+o3_bgclass+"\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 class=\""+o3_fgclass+"\"><TR><TD VALIGN=TOP><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 style=\"background-color: "+o3_bgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 style=\"color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD VALIGN=TOP><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 "+o3_bgcolor+" "+o3_height+"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 "+o3_fgcolor+" "+o3_fgbackground+" "+o3_height+"><TR><TD VALIGN=TOP><FONT FACE=\""+o3_textfont+"\" COLOR=\""+o3_textcolor+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
+	if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, o3_bgclass)+"><tr><td><table"+olLayoutAttrs("100%", null, 2, o3_fgclass)+"><tr><td class=\"lms-ui-valign-top\"><span class=\""+o3_textfontclass+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, "", "background-color: "+o3_bgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td><table"+olLayoutAttrs("100%", null, 2, "", "color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, o3_border, "", "", o3_bgcolor)+"><tr><td><table"+olLayoutAttrs("100%", o3_height, 2, "", "", o3_fgcolor, o3_fgbackground)+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td></tr></table></td></tr></table>";
 
 	set_background("");
 	return txt;
@@ -848,14 +844,14 @@ function ol_content_caption(text, title, close) {
 	if (o3_capicon != "") o3_capicon = "<IMG SRC=\""+o3_capicon+"\"> ";
 
 	if (close != "") {
-		if (o3_css == CSSCLASS) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" class=\""+o3_closefontclass+"\">"+close+"</A></TD>";
-		if (o3_css == CSSSTYLE) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" style=\"color: "+o3_closecolor+"; font-family: "+o3_closefont+"; font-size: "+o3_closesize+o3_closesizeunit+"; text-decoration: "+o3_closedecoration+"; font-weight: "+o3_closeweight+"; font-style:"+o3_closestyle+";\">"+close+"</A></TD>";
-		if (o3_css == CSSOFF) closing = "<TD ALIGN=RIGHT><A HREF=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\"><FONT COLOR=\""+o3_closecolor+"\" FACE=\""+o3_closefont+"\" SIZE=\""+o3_closesize+"\">"+close+"</FONT></A></TD>";
+		if (o3_css == CSSCLASS) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" class=\""+o3_closefontclass+"\">"+close+"</a></td>";
+		if (o3_css == CSSSTYLE) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\" style=\"color: "+o3_closecolor+"; font-family: "+o3_closefont+"; font-size: "+o3_closesize+o3_closesizeunit+"; text-decoration: "+o3_closedecoration+"; font-weight: "+o3_closeweight+"; font-style:"+o3_closestyle+";\">"+close+"</a></td>";
+		if (o3_css == CSSOFF) closing = "<td class=\"lms-ui-align-right\"><a href=\"javascript:return "+fnRef+"cClick();\" "+closeevent+"=\"return " + fnRef + "cClick();\"><span style=\"font-family: "+o3_closefont+"; color: "+o3_closecolor+"; font-size: "+olLegacyFontSize(o3_closesize)+";\">"+close+"</span></a></td>";
 	}
 
-	if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 class=\""+o3_bgclass+"\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><FONT class=\""+o3_captionfontclass+"\">"+o3_capicon+title+"</FONT></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 class=\""+o3_fgclass+"\"><TR><TD VALIGN=TOP><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 style=\"background-color: "+o3_bgcolor+"; background-image: url("+o3_bgbackground+"); height: "+o3_height+o3_heightunit+";\"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><FONT style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+o3_captionsize+o3_captionsizeunit+"; font-weight: "+o3_captionweight+"; font-style: "+o3_captionstyle+"; text-decoration: " + o3_captiondecoration + ";\">"+o3_capicon+title+"</FONT></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 style=\"color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";\"><TR><TD VALIGN=TOP><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
-	if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING="+o3_border+" CELLSPACING=0 "+o3_bgcolor+" "+o3_bgbackground+" "+o3_height+"><TR><TD><TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0><TR><TD><B><FONT COLOR=\""+o3_capcolor+"\" FACE=\""+o3_captionfont+"\" SIZE=\""+o3_captionsize+"\">"+o3_capicon+title+"</FONT></B></TD>"+closing+"</TR></TABLE><TABLE WIDTH=100% BORDER=0 CELLPADDING=2 CELLSPACING=0 "+o3_fgcolor+" "+o3_fgbackground+" "+o3_height+"><TR><TD VALIGN=TOP><FONT COLOR=\""+o3_textcolor+"\" FACE=\""+o3_textfont+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD></TR></TABLE></TD></TR></TABLE>";
+	if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, o3_bgclass)+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><span class=\""+o3_captionfontclass+"\">"+o3_capicon+title+"</span></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", null, 2, o3_fgclass)+"><tr><td class=\"lms-ui-valign-top\"><span class=\""+o3_textfontclass+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width, null, o3_border, "", "background-color: "+o3_bgcolor+"; background-image: url("+o3_bgbackground+"); height: "+o3_height+o3_heightunit+";")+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><span style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+o3_captionsize+o3_captionsizeunit+"; font-weight: "+o3_captionweight+"; font-style: "+o3_captionstyle+"; text-decoration: " + o3_captiondecoration + ";\">"+o3_capicon+title+"</span></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", null, 2, "", "color: "+o3_fgcolor+"; background-color: "+o3_fgcolor+"; height: "+o3_height+o3_heightunit+";")+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+"; text-decoration: "+o3_textdecoration+"; font-weight: "+o3_textweight+"; font-style:"+o3_textstyle+"\">"+text+"</span></td></tr></table></td></tr></table>";
+	if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, o3_border, "", "", o3_bgcolor, o3_bgbackground)+"><tr><td><table"+olLayoutAttrs("100%", null, 0)+"><tr><td><b><span style=\"font-family: "+o3_captionfont+"; color: "+o3_capcolor+"; font-size: "+olLegacyFontSize(o3_captionsize)+";\">"+o3_capicon+title+"</span></b></td>"+closing+"</tr></table><table"+olLayoutAttrs("100%", o3_height, 2, "", "", o3_fgcolor, o3_fgbackground)+"><tr><td class=\"lms-ui-valign-top\"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td></tr></table></td></tr></table>";
 
 	set_background("");
 	return txt;
@@ -872,9 +868,9 @@ function ol_content_background(text, picture, hasfullhtml) {
 		hU = (o3_heightunit == '%' ? '%' : '');
 		wU = (o3_widthunit == '%' ? '%' : '');
 
-		if (o3_css == CSSCLASS) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+"></TD></TR><TR><TD WIDTH="+o3_padxl+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+"><FONT class=\""+o3_textfontclass+"\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+"></TD></TR></TABLE>";
-		if (o3_css == CSSSTYLE) txt = "<TABLE WIDTH="+o3_width+wU+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+hU+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+pU+"></TD></TR><TR><TD WIDTH="+o3_padxl+pU+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+pU+"><FONT style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+";\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+pU+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+pU+"></TD></TR></TABLE>";
-		if (o3_css == CSSOFF) txt = "<TABLE WIDTH="+o3_width+" BORDER=0 CELLPADDING=0 CELLSPACING=0 HEIGHT="+o3_height+"><TR><TD COLSPAN=3 HEIGHT="+o3_padyt+"></TD></TR><TR><TD WIDTH="+o3_padxl+"></TD><TD VALIGN=TOP WIDTH="+(o3_width-o3_padxl-o3_padxr)+"><FONT FACE=\""+o3_textfont+"\" COLOR=\""+o3_textcolor+"\" SIZE=\""+o3_textsize+"\">"+text+"</FONT></TD><TD WIDTH="+o3_padxr+"></TD></TR><TR><TD COLSPAN=3 HEIGHT="+o3_padyb+"></TD></TR></TABLE>";
+		if (o3_css == CSSCLASS) txt = "<table"+olLayoutAttrs(o3_width, o3_height, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl)+"></td><td"+olLayoutAttrs(o3_width-o3_padxl-o3_padxr, null, null, "lms-ui-valign-top")+"><span class=\""+o3_textfontclass+"\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb)+"></td></tr></table>";
+		if (o3_css == CSSSTYLE) txt = "<table"+olLayoutAttrs(o3_width+wU, o3_height+hU, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt+pU)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl+pU)+"></td><td"+olLayoutAttrs((o3_width-o3_padxl-o3_padxr)+pU, null, null, "lms-ui-valign-top")+"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+o3_textsize+o3_textsizeunit+";\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr+pU)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb+pU)+"></td></tr></table>";
+		if (o3_css == CSSOFF) txt = "<table"+olLayoutAttrs(o3_width, o3_height, 0)+"><tr><td colspan=3"+olLayoutAttrs(null, o3_padyt)+"></td></tr><tr><td"+olLayoutAttrs(o3_padxl)+"></td><td"+olLayoutAttrs(o3_width-o3_padxl-o3_padxr, null, null, "lms-ui-valign-top")+"><span style=\"font-family: "+o3_textfont+"; color: "+o3_textcolor+"; font-size: "+olLegacyFontSize(o3_textsize)+";\">"+text+"</span></td><td"+olLayoutAttrs(o3_padxr)+"></td></tr><tr><td colspan=3"+olLayoutAttrs(null, o3_padyb)+"></td></tr></table>";
 	}
 	set_background(picture);
 	return txt;
@@ -997,7 +993,7 @@ function placeLayer() {
 		// From mouse
 		if (o3_vpos == ABOVE) {
 			if (o3_aboveheight == 0) {
-				var divref = (ie4) ? o3_frame.document.all['overDiv'] : over;
+				var divref = over;
 				o3_aboveheight = (ns4) ? divref.clip.height : divref.offsetHeight;
 			}
 
@@ -1030,9 +1026,8 @@ function placeLayer() {
 
 // Moves the layer
 function mouseMove(e) {
-	if ( (ns4) || (ns6) ) {o3_x=e.pageX; o3_y=e.pageY;}
-	if (ie4) {o3_x=event.x; o3_y=event.y;}
-	if (ie5) {o3_x=eval('event.x+o3_frame.'+docRoot+'.scrollLeft'); o3_y=eval('event.y+o3_frame.'+docRoot+'.scrollTop');}
+	o3_x = e.pageX;
+	o3_y = e.pageY;
 	
 	if (o3_allowmove == 1) {
 		placeLayer();
@@ -1050,15 +1045,7 @@ function cClick() {
 
 // Makes sure target frame has overLIB
 function compatibleframe(frameid) {
-	if (ns4) {
-		if (typeof frameid.document.overDiv =='undefined') return false;
-	} else if (ie4) {
-		if (typeof frameid.document.all["overDiv"] =='undefined') return false;
-	} else if (ns6) {
-		if (frameid.document.getElementById('overDiv') == null) return false;
-	}
-
-	return true;
+	return frameid.document.getElementById('overDiv') != null;
 }
 
 
@@ -1071,22 +1058,13 @@ function compatibleframe(frameid) {
 // Writes to a layer
 function layerWrite(txt) {
 	txt += "\n";
-	
-	if (ns4) {
-		var lyr = o3_frame.document.overDiv.document
-		lyr.write(txt)
-		lyr.close()
-	} else if (ie4) {
-		o3_frame.document.all["overDiv"].innerHTML = txt
-	} else if (ns6) {
-		range = o3_frame.document.createRange();
-		range.setStartBefore(over);
-		domfrag = range.createContextualFragment(txt);
-		while (over.hasChildNodes()) {
-			over.removeChild(over.lastChild);
-		}
-		over.appendChild(domfrag);
+	range = o3_frame.document.createRange();
+	range.setStartBefore(over);
+	domfrag = range.createContextualFragment(txt);
+	while (over.hasChildNodes()) {
+		over.removeChild(over.lastChild);
 	}
+	over.appendChild(domfrag);
 }
 
 // Make an object visible
@@ -1155,8 +1133,8 @@ function opt_FRAME(frm) {
 			l = tFrm.lastIndexOf('['); 
 			if (l) {
 				while(sFrm.substring(0,l) != tFrm.substring(0,l)) l = tFrm.lastIndexOf('[',l-1);
-				tFrm = tFrm.substr(l);
-				sFrm = sFrm.substr(l);
+				tFrm = tFrm.slice(l);
+				sFrm = sFrm.slice(l);
 			}
 		}
 			

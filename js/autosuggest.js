@@ -86,15 +86,6 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 	//A div to use to create the dropdown.
 	this.div = $(this.suggestionContainer)[0];
 
-	//Do you want to remember what keycode means what? Me neither.
-	var ENT = 3;
-	var RET = 13;
-	var TAB = 9;
-	var ESC = 27;
-	var KEYLEFT = 37;
-	var KEYUP = 38;
-	var KEYRIGHT = 39;
-	var KEYDN = 40;
 
 	//The browsers' own autocomplete feature can be problematic, since it will
 	//be making suggestions from the users' past input.
@@ -116,7 +107,7 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 	Up/down arrows = Move the highlight up and down in the suggestions.
 	********************************************************/
 	this.elem.onkeydown = function(ev) {
-		var key = ev.keyCode;
+		var key = ev.key;
 		var suggest;
 
 		if (/autosuggest-(left|top|right|bottom)/i.exec(me.elem.className) !== null)
@@ -125,8 +116,7 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 			suggest = 'bottom';
 
 		switch (key) {
-			case ENT:
-			case RET:
+			case 'Enter':
 				clearTimeout(me.timer);
 				me.useSuggestion();
 				if (!me.autoSubmitForm) {
@@ -134,21 +124,21 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 				}
 			break;
 
-			case TAB:
+			case 'Tab':
 				if (me.highlighted == -1)
 					me.hideDiv();
 				else
 					me.useSuggestion();
 			break;
 
-			case ESC:
+			case 'Escape':
 				if ($(me.div).is(':visible')) {
 					me.hideDiv();
 					ev.stopPropagation();
 				}
 			break;
 
-			case KEYUP:
+			case 'ArrowUp':
 				if ((suggest == 'top' || suggest == 'bottom') && me.highlighted == -1)
 					me.highlighted = me.suggestions.length - 1;
 				else if (me.highlighted > 0)
@@ -159,7 +149,7 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 				me.changeHighlight(key);
 			break;
 
-			case KEYDN:
+			case 'ArrowDown':
 				if ((suggest == 'top' || suggest == 'bottom') && me.highlighted < (me.suggestions.length - 1))
 					++me.highlighted;
 				else if (me.highlighted != -1 && me.highlighted < (me.suggestions.length - 1))
@@ -170,7 +160,7 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 				me.changeHighlight(key);
 			break;
 
-			case KEYLEFT:
+			case 'ArrowLeft':
 				if (suggest == 'left' && me.highlighted == -1 && me.highlighted < (me.suggestions.length - 1)) {
 					me.highlighted++;
 					me.changeHighlight(key);
@@ -181,7 +171,7 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 				}
 			break;
 
-			case KEYRIGHT:
+			case 'ArrowRight':
 				if (suggest == 'right' && me.highlighted == -1 && me.highlighted < (me.suggestions.length - 1)) {
 					me.highlighted++;
 					me.changeHighlight(key);
@@ -203,15 +193,14 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 	then display a list of eligible suggestions.
 	********************************************************/
 	this.elem.onkeyup = function(ev) {
-		var key = ev.keyCode;
+		var key = ev.key;
 		switch (key) {
 			//The control keys were already handled by onkeydown, so do nothing.
-			case ENT:
-			case RET:
-			case TAB:
-			case ESC:
-			case KEYUP:
-			case KEYDN:
+			case 'Enter':
+			case 'Tab':
+			case 'Escape':
+			case 'ArrowUp':
+			case 'ArrowDown':
 				return;
 
 		default:
@@ -300,13 +289,13 @@ function AutoSuggest(form, elem, uri, autosubmit, onSubmit, onLoad) {
 				var container_top = meDiv.offset().top;
 				var elem_height = $(elem).outerHeight();
 				var elem_top = $(elem).offset().top;
-				if (key == KEYDN) {
+				if (key == 'ArrowDown') {
 					if (!i) {
 						me.div.scrollTop = 0;
 					} else if (elem_top - container_top > container_height - elem_height) {
 						me.div.scrollTop += elem_height;
 					}
-				} else if (key == KEYUP) {
+				} else if (key == 'ArrowUp') {
 					if (i == items.length - 1) {
 						me.div.scrollTop = elem_height * items.length;
 					} else {

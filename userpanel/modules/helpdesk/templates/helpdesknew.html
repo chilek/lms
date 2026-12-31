@@ -2,18 +2,18 @@
 <form method="post" action="?m=helpdesk" name="helpdesk" enctype="multipart/form-data">
 	<input type="hidden" name="csrf_token" value="{$csrf_token}">
 {box title="New Request"}
-<table id="newrequest" width="100%" cellpadding="3" class="light">
+<table id="newrequest" class="lms-ui-form-grid light">
 	{if $queues|size == 1}
 	<input type="hidden" name="helpdesk[queue]" value="{$queues[0].id}">
 	{else}
 	<tr class="light">
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			{img src="queue.gif" alt=""}
 		</td>
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			<strong>{trans("Queue:")}</strong>
 		</td>
-		<td width="98%">
+		<td class="lms-ui-field-value">
 			<SELECT name="helpdesk[queue]" {userpaneltip text="Select queue" trigger="queue"}>
 				{foreach $queues as $queue}
 				<OPTION value="{$queue.id}"{if $helpdesk.queue == $queue.id} selected{/if}>{$queue.name|escape}</OPTION>
@@ -23,26 +23,26 @@
 	</tr>
 	{/if}
 	<tr class="light">
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			{img src="helpdesk.gif" alt=""}
 		</td>
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			<strong>{trans("Subject:")}</strong>
 		</td>
-		<td width="98%">
+		<td class="lms-ui-field-value">
 			<input style="width:99%;" type="text" name="helpdesk[subject]" value="{$helpdesk.subject|escape}"
 					maxlength="{ConfigHelper::getConfig('rt.subject_max_length', 50)}"
 					{userpaneltip text="Enter request subject" trigger="subject"} />
 		</td>
 	</tr>
 	<tr class="light">
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			{img src="help.gif" alt=""}
 		</td>
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			<strong>{trans("Body:")}</strong>
 		</td>
-		<td width="98%">
+		<td class="lms-ui-field-value">
 			<textarea style="width:99%;" name="helpdesk[body]" rows="5" {userpaneltip text="Enter request contents" trigger="body"} rows="5" cols="40">{$helpdesk.body|escape}</textarea>
 		</td>
 	</tr>
@@ -65,7 +65,7 @@
 		</td>
 	</tr>
 	<tr class="light">
-		<td width="100%" colspan="3" align="right">
+		<td class="lms-ui-align-right lms-ui-fill" colspan="3">
 			<a class="submit-button" accesskey="S">{trans("<!helpdesk>Submit")} {img src="save.gif" alt="<!helpdesk>Submit"}</a>
 		</td>
 	</tr>

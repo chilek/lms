@@ -1,0 +1,151 @@
+/*
+ * LMS version 1.11-git
+ *
+ *  (C) Copyright 2001-2020 LMS Developers
+ *
+ *  Please, see the doc/AUTHORS for more information about authors!
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License Version 2 as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307,
+ *  USA.
+ *
+ *  $Id$
+ */
+
+@layout-pdf: false;
+@layout-selector-start: if(@layout-pdf, ~"", ~":where(");
+@layout-selector-end: if(@layout-pdf, ~"", ~")");
+@layout-table-border: if(@layout-pdf, solid, outset);
+@layout-cell-border: if(@layout-pdf, solid, inset);
+@layout-flat-cell-padding: 0;
+@layout-selection-cell-padding: 1px;
+@layout-summary-cell-padding: 2px;
+@layout-form-cell-padding: 3px;
+@layout-detail-cell-padding: 5px;
+@layout-panel-cell-padding: 10px;
+
+.layout-cell-property(@table; @property; @value) when not (@layout-pdf) {
+	@selector: ~":where(@{table} > tr > :is(td, th), @{table} > :is(thead, tbody, tfoot) > tr > :is(td, th))";
+	@{selector} {
+		@{property}: @value;
+	}
+}
+
+.layout-cell-property(@table; @property; @value) when (@layout-pdf) {
+	@{table} td, @{table} th {
+		@{property}: @value;
+	}
+}
+
+.layout-center-object() when not (@layout-pdf) {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.layout-center-object() when (@layout-pdf) {
+	margin: auto;
+}
+
+.layout-report-table() {
+	@{layout-selector-start}.lms-ui-report-table@{layout-selector-end} {
+		width: 100%;
+		.layout-center-object();
+		border-width: 1px;
+		border-style: @layout-table-border;
+	}
+	.layout-cell-property(~".lms-ui-report-table"; padding; @layout-form-cell-padding);
+	.layout-cell-property(~".lms-ui-report-table"; border-width; 1px);
+	.layout-cell-property(~".lms-ui-report-table"; border-style; @layout-cell-border);
+}
+
+@{layout-selector-start}.lms-ui-cell-fit@{layout-selector-end} { width: 1%; }
+
+@{layout-selector-start}.lms-ui-cell-main@{layout-selector-end} { width: 99%; }
+
+@{layout-selector-start}.lms-ui-detail-grid@{layout-selector-end} { width: 100%; }
+
+@{layout-selector-start}.lms-ui-fill@{layout-selector-end} { width: 100%; }
+
+@{layout-selector-start}.lms-ui-form-grid@{layout-selector-end} { width: 100%; }
+
+@{layout-selector-start}.lms-ui-layout-body@{layout-selector-end} { width: 100%; }
+
+@{layout-selector-start}.lms-ui-field-value@{layout-selector-end} { width: 98%; }
+
+@{layout-selector-start}.lms-ui-layout-grid@{layout-selector-end} { border-spacing: 0; }
+
+@{layout-selector-start}.lms-ui-paired-pane@{layout-selector-end} { width: 49%; }
+
+@{layout-selector-start}.lms-ui-pane-divider@{layout-selector-end} { width: 2%; }
+
+@{layout-selector-start}.lms-ui-split-pane@{layout-selector-end} { width: 50%; }
+.layout-cell-property(~".lms-ui-layout-body"; padding; @layout-flat-cell-padding);
+.layout-cell-property(~".lms-ui-layout-grid"; padding; @layout-flat-cell-padding);
+.layout-cell-property(~".lms-ui-layout-table"; padding; @layout-flat-cell-padding);
+.layout-cell-property(~".lms-ui-form-grid"; padding; @layout-form-cell-padding);
+.layout-cell-property(~".lms-ui-form-table"; padding; @layout-form-cell-padding);
+.layout-cell-property(~".lms-ui-detail-grid"; padding; @layout-detail-cell-padding);
+.layout-cell-property(~".lms-ui-detail-table"; padding; @layout-detail-cell-padding);
+
+@{layout-selector-start}.lms-ui-list-summary@{layout-selector-end} { width: 95%; }
+
+.layout-alignment() {
+	@{layout-selector-start}.lms-ui-align-center@{layout-selector-end} {
+		.text-center();
+	}
+
+	& when not (@layout-pdf) {
+		@center-selector: ~":where(.lms-ui-align-center > :is(table, div, form), .lms-ui-align-center > form > table)";
+		@{center-selector} {
+			.layout-center-object();
+		}
+	}
+
+	@{layout-selector-start}.lms-ui-table-align-center@{layout-selector-end} {
+		.layout-center-object();
+	}
+
+	@{layout-selector-start}.lms-ui-align-left@{layout-selector-end} {
+		.text-left();
+	}
+
+	@{layout-selector-start}.lms-ui-align-right@{layout-selector-end} {
+		.text-right();
+	}
+
+	& when not (@layout-pdf) {
+		@right-selector: ~":where(.lms-ui-align-right > :is(table, div, form), .lms-ui-align-right > form > table)";
+		@{right-selector} {
+			margin-left: auto;
+			margin-right: 0;
+		}
+	}
+
+	@{layout-selector-start}.lms-ui-align-justify@{layout-selector-end} {
+		text-align: justify;
+	}
+
+	& when not (@layout-pdf) {
+		:where(.lms-ui-align-center table, .lms-ui-align-left table, .lms-ui-align-right table) {
+			text-align: start;
+		}
+	}
+
+	@{layout-selector-start}.lms-ui-nowrap@{layout-selector-end} {
+		.nobr();
+	}
+
+	@{layout-selector-start}.lms-ui-valign-top@{layout-selector-end} {
+		.valign-top();
+	}
+}

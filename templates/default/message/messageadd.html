@@ -330,7 +330,7 @@
 					<strong>{trans("Recipients")}</strong>
 				</td>
 				<td>
-					<table width="100%">
+					<table class="lms-ui-fill">
 						<colgroup>
 							<col style="width: 1%;">
 							<col style="width: 1%;">
@@ -645,7 +645,7 @@
 			<td>
 				<input type="number" name="message[attempts]" id="attempts"
 					value="{if isset($message.attempts)}{$message.attempts}{else}{$default_send_attempts}{/if}"
-					size="10" maxlength="5" min="1" max="10">
+					 min="1" max="10">
 			</td>
 		</tr>
 		<tr id="mailsender"{if $message.type > $smarty.const.MSG_MAIL} style="display: none;"{/if}>

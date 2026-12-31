@@ -21,7 +21,7 @@
 
 </style>
 
-<table width="100%" cellpadding="10">
+<table class="lms-ui-panel-body">
 	<tr>
 		<td>
 
@@ -29,7 +29,7 @@
 	{box title="Authorization"}
 		<form id="authcode-dialog" method="post" action="?m=documents&smsauth=1&check=1" name="authcode">
 			<input type="hidden" name="csrf_token" value="{$csrf_token}">
-		<table width="100%" cellpadding="3" class="light">
+		<table class="lms-ui-form-grid light">
 			<colgroup>
 				<col style="width: 1%;">
 				<col style="width: 1%;">
@@ -52,7 +52,7 @@
 					</td>
 				</tr>
 				<tr class="light">
-					<td colspan="3" align="right">
+					<td class="lms-ui-align-right" colspan="3">
 						<a class="submit-button" href="#" accesskey="S">{trans("<!helpdesk>Submit")} {img src="save.gif" alt="<!helpdesk>Submit"}</a>
 						<a href="?m=documents">{trans("Cancel")} {img src="cancel.gif" alt=""}</a>
 					</td>
@@ -141,7 +141,7 @@
 	{box title="Document submission"}
 		<form id="newscan-dialog" method="post" action="?m=documents&op=scans" name="newscan" enctype="multipart/form-data">
 			<input type="hidden" name="csrf_token" value="{$csrf_token}">
-		<table width="100%" cellpadding="3" class="light">
+		<table class="lms-ui-form-grid light">
 			<colgroup>
 				<col style="width: 1%;">
 				<col style="width: 1%;">
@@ -176,7 +176,7 @@
 						</td>
 					</tr>
 					<tr class="light">
-						<td colspan="3" align="right">
+						<td class="lms-ui-align-right" colspan="3">
 							<a class="submit-button" accesskey="S">{trans("<!helpdesk>Submit")} {img src="save.gif" alt="<!helpdesk>Submit"}</a>
 							<a href="?m=documents">{trans("Cancel")} {img src="cancel.gif" alt=""}</a>
 						</td>
@@ -243,15 +243,15 @@
 
 </style>
 
-<table style="width: 100%;" cellpadding="3">
+<table class="lms-ui-form-table" style="width: 100%;">
 	{if $documents}
 	<tr class="darkest">
-		<td width="25%" class="nobr"><strong>{trans("Number:")}</strong></td>
-		<td width="15%" class="nobr"><strong>{trans("Type:")}</strong></td>
-		<td width="15%" class="nobr"><strong>{trans("Created:")}</strong></td>
-		<td width="15%" class="nobr"><strong>{trans("Period:")}</strong></td>
-		<td width="15%" class="nobr"><strong>{trans("Confirmation")}</strong></td>
-		<td width="15%" class="nobr">&nbsp;</td>
+		<td class="lms-ui-document-number-label nobr"><strong>{trans("Number:")}</strong></td>
+		<td class="lms-ui-document-label nobr"><strong>{trans("Type:")}</strong></td>
+		<td class="lms-ui-document-label nobr"><strong>{trans("Created:")}</strong></td>
+		<td class="lms-ui-document-label nobr"><strong>{trans("Period:")}</strong></td>
+		<td class="lms-ui-document-label nobr"><strong>{trans("Confirmation")}</strong></td>
+		<td class="lms-ui-document-label nobr">&nbsp;</td>
 	</tr>
 	{/if}
 	{cycle values="light,lucid" print=false name=doc}
@@ -276,7 +276,7 @@
 				{$doc.confirm_date|date_format:'Y/m/d H:i:s'}
 			{/if}
 		</td>
-		<td class="nobr" align="right">
+		<td class="lms-ui-align-right nobr">
 		{if $doc.closed
 			|| ConfigHelper::checkConfig('userpanel.show_unapproved_document_attachments')
 			|| ($doc.confirmdate > 0 && $doc.confirmdate >= $smarty.now) || $doc.confirmdate == -1}
@@ -322,7 +322,7 @@
 	</tr>
 	{foreachelse}
 	<tr>
-		<td align="center" width="100%" colspan="6">
+		<td class="lms-ui-align-center lms-ui-fill" colspan="6">
 			<p>&nbsp;</p>
 			<p><strong>{trans("No such documents on your account.")}</strong></p>
 			<p>&nbsp;</p>

@@ -10,35 +10,35 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-	    <TD width="1%">
+	    <td class="lms-ui-cell-fit">
 		<IMG src="img/queue.gif" ALT="">
 	    </TD>
-	    <TD width="99%" colspan="2"><B>{$registry.name} ({$registry.id|string_format:"%04d"})</B></TD>
+	    <td class="lms-ui-cell-main" colspan="2"><b>{$registry.name} ({$registry.id|string_format:"%04d"})</b></td>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-	    <TD width="1%">
+	    <td class="lms-ui-cell-fit">
 		<IMG src="img/id.gif" ALT="">
 	    </TD>
-	    <TD width="1%" nowrap><B>{trans("Cash-in receipt numbering plan:")}</B></TD>
-	    <TD width="98%">{$registry.in_template|default:"%N/LMS/%Y"}</TD>
+	    <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("Cash-in receipt numbering plan:")}</b></td>
+	    <td class="lms-ui-field-value">{$registry.in_template|default:"%N/LMS/%Y"}</td>
 	</TR>
 	<TR>
-	    <TD width="1%">
+	    <td class="lms-ui-cell-fit">
 		<IMG src="img/id.gif" ALT="">
 	    </TD>
-	    <TD width="1%" nowrap><B>{trans("Cash-out receipt numbering plan:")}</B></TD>
-	    <TD width="98%">{$registry.out_template|default:"%N/LMS/%Y"}</TD>
+	    <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("Cash-out receipt numbering plan:")}</b></td>
+	    <td class="lms-ui-field-value">{$registry.out_template|default:"%N/LMS/%Y"}</td>
 	</TR>
 	{if $registry.description}
 	<TR>
-	    <TD width="1%">
+	    <td class="lms-ui-cell-fit">
 		<IMG src="img/info1.gif" ALT="">
 	    </TD>
-	    <TD width="1%"><B>{trans("Description:")}</B></TD>
-	    <TD width="98%">
-		<TABLE width="100%" cellpadding="5">
+	    <td class="lms-ui-cell-fit"><b>{trans("Description:")}</b></td>
+	    <td class="lms-ui-field-value">
+		<table class="lms-ui-detail-grid">
 		    <TR>
 			<TD class="fall superlight">
 			    {$registry.description|replace:"\n":"<BR>"}
@@ -101,11 +101,11 @@
 		</tr>
 	{/if}
 	<TR>
-	    <TD width="1%">
+	    <td class="lms-ui-cell-fit">
 		<IMG src="img/users.gif" ALT="">
 	    </TD>
-	    <TD width="1%"><B>{trans("Privileges:")}</B></TD>
-	    <TD width="98%">
+	    <td class="lms-ui-cell-fit"><b>{trans("Privileges:")}</b></td>
+	    <td class="lms-ui-field-value">
 			<table class="lmsbox lms-ui-background-cycle">
 				<colgroup>
 					<col style="width: 93%;">
@@ -203,7 +203,7 @@
 	    </TD>
 	</TR>
 	<TR>
-	    <TD width="100%" COLSPAN="3" ALIGN="RIGHT">
+	    <td class="lms-ui-align-right lms-ui-fill" colspan="3">
 	        <A HREF="?m=receiptlist&regid={$registry.id}">{trans("Browse")} <IMG src="img/view.gif" alt=""></A>
 	    	<A HREF="?m=cashregedit&id={$registry.id}">{trans("Edit")} <IMG src="img/save.gif" alt=""></A>
 	    </TD>

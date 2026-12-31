@@ -2,11 +2,11 @@
 {if !$receipt.last}<div style="page-break-after: always;">{/if}
 {if ($type & $smarty.const.DOC_ENTITY_ORIGINAL)}
 <div>
-<table width="100%">
+<table class="lms-ui-fill">
 	<tr><td>
-<table align="center" width="580" cellpadding="3">
+<table class="lms-ui-receipt-form">
 	<tr>
-		<td width="34%" colspan="2" class="ftopu" valign="top">
+		<td colspan="2" class="lms-ui-valign-top lms-ui-receipt-heading ftopu">
 			{$receipt.d_name}<br>
 			{$receipt.d_address}<br>
 			{$receipt.d_zip} {$receipt.d_city}
@@ -15,7 +15,7 @@
 			<br>{$receipt.d_country}
 			{/if}
 		</td>
-		<td colspan="2" width="34%" class="headgrey hdf" align="center" nowrap>
+		<td colspan="2" class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-heading headgrey hdf">
 			{if $receipt.type == "out"}
 			{trans("Proof of Pay-out")}
 			{else}
@@ -23,27 +23,27 @@
 			{/if}
 			<br><span class="sdr">{trans("Receipt")}</span>
 		</td>
-		<td colspan="2" width="32%" class="ftopu shdf" align="center">
+		<td colspan="2" class="lms-ui-align-center lms-ui-receipt-reference ftopu shdf">
 			{if $receipt.type == "out"}{trans("CR-out")}{else}{trans("CR-in")}{/if}
 		</td>
 	</tr>
 	<tr>
-		<td width="34%" colspan="2" class="fleft"></td>
-		<td width="34%" colspan="2" class="flr sdr" align="center" nowrap>
+		<td colspan="2" class="lms-ui-receipt-heading fleft"></td>
+		<td colspan="2" class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-heading flr sdr">
 			{trans("Date:")} {$receipt.cdate|date_format:"Y-m-d"}
 		</td>
-		<td width="32%" colspan="2" class="flr sdr" align="center">
+		<td colspan="2" class="lms-ui-align-center lms-ui-receipt-reference flr sdr">
 			<b>{t a=$receipt.number}No. $a{/t}</b>
 		</td>
 	</tr>
 	<tr>
-		<td width="68%" colspan="4" class="fall">
-			<table width="100%">
+		<td colspan="4" class="lms-ui-receipt-details fall">
+			<table class="lms-ui-fill">
 			    <tr>
-				<td width="1%" valign="top" nowrap>
+				<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-cell-fit">
 					{if $receipt.type == "out"}{trans("To whom:")}{else}{trans("From who:")}{/if}
 				</td>
-				<td width="99%" class="sdr">
+				<td class="lms-ui-cell-main sdr">
 					<b>
 						{$receipt.name}
 						{if $receipt.address}
@@ -58,42 +58,42 @@
 			    </tr>
 			</table>
 		</td>
-		<td width="16%" align="center" class="fall headgrey hdf" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-amount fall headgrey hdf">
 			{if $receipt.type == "out"}{trans("Has")}{else}{trans("Owing")}{/if}
 			<br><span class="sdr">{trans("Cash")}</span>
 		</td>
-		<td width="16%" align="center" class="fall headgrey hdf" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-amount fall headgrey hdf">
 			{if $receipt.type == "out"}{trans("Owing")}{else}{trans("Has")}{/if}
 			<br><span class="sdr">{trans("Account<!singular:noun>")}</span>
 		</td>
 	</tr>
 	<tr class="grey">
-		<td align="center" class="fall" colspan="4" nowrap>{trans("For what")}</td>
-		<td align="center" class="fall" nowrap>{trans("Value")}</td>
-		<td align="center" class="fall" nowrap>{trans("Number")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall" colspan="4">{trans("For what")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Value")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Number")}</td>
 	</tr>
 	{cycle values="grey,white" print=false name=one}
 	{foreach item="row" from=$receipt.contents}
 	<tr class="{cycle name=one}">
-		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=one}.</b> {$row.description|replace:"\n":"<BR>"}</td>
-		<td class="flr sdr" align="right" valign="top" nowrap>
+		<td class="lms-ui-valign-top flr sdr" colspan="4"><b>{counter name=one}.</b> {$row.description|replace:"\n":"<br>"}</td>
+		<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-right flr sdr">
 			{moneyf($row.value, $receipt.currency)}
 		</td>
 		<td class="flr"></td>
 	</tr>
 	{/foreach}
 	<tr>
-		<td width="51%" class="fleftu" colspan="3"></td>
-		<td width="17%" class="fbt sdr" align="right" nowrap><b>{trans("Total:")}</b></td>
-		<td class="fall sdr" align="right" nowrap><b>{moneyf($receipt.total, $receipt.currency)}</b></td>
-		<td class="fall" align="center">Symbole<br>PL. KAS. Nr</td>
+		<td class="lms-ui-receipt-total-spacer fleftu" colspan="3"></td>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-receipt-total-label fbt sdr"><b>{trans("Total:")}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-right fall sdr"><b>{moneyf($receipt.total, $receipt.currency)}</b></td>
+		<td class="lms-ui-align-center fall">Symbole<br>PL. KAS. Nr</td>
 	</tr>
 	<tr>
 		<td class="fall" colspan="5">
-			<table width="100%">
+			<table class="lms-ui-fill">
 			    <tr>
-				<td width="1%" valign="top" nowrap>{trans("In words:")}</td>
-				<td width="99%" class="sdr">
+				<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-cell-fit">{trans("In words:")}</td>
+				<td class="lms-ui-cell-main sdr">
 					<b>
 						{moneyf_in_words($receipt.total, $receipt.currency)}
 					</b>
@@ -104,11 +104,11 @@
 		<td class="fall"><br><br>&nbsp;</td>
 	</tr>
 	<tr class="grey">
-		<td width="17%" class="fall" align="center" nowrap>{trans("Exposed By")}</td>
-		<td width="17%" class="fall" align="center" nowrap>{trans("Checked By")}</td>
-		<td align="center" class="fall" nowrap>{trans("Approved By")}</td>
-		<td align="center" class="fall" nowrap>{trans("Cash Report")}</td>
-		<td align="center" class="fall" colspan="2" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Exposed By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Checked By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Approved By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Cash Report")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall" colspan="2">
 			{if $receipt.type == "out"}
 			{trans("Above amount")}
 			{else}
@@ -121,33 +121,33 @@
 		<td class="fall"></td>
 		<td class="fall"></td>
 		<td class="fall">
-			<table width="90%" cellpadding="5" align="center">
+			<table class="lms-ui-receipt-signature">
 			    <tr>
-				<td width="100%" class="fbottom">{trans("no.")}</td>
+				<td class="lms-ui-fill fbottom">{trans("no.")}</td>
 			    </tr>
 			    <tr>
-				<td width="100%" class="fbottom">{trans("item")}</td>
+				<td class="lms-ui-fill fbottom">{trans("item")}</td>
 			    </tr>
 			</table>
 		</td>
 		{if $receipt.type == "out"}
-		<td class="fall" align="center" valign="top">{trans("paid out")}</td>
-		<td class="fall" align="center" valign="top">{trans("received")}</td>
+		<td class="lms-ui-valign-top lms-ui-align-center fall">{trans("paid out")}</td>
+		<td class="lms-ui-valign-top lms-ui-align-center fall">{trans("received")}</td>
 		{else}
 		<td colspan="2" class="fall">
-			<table width="90%" cellpadding="5" align="center">
+			<table class="lms-ui-receipt-signature">
 			    <tr>
-				<td width="100%">&nbsp;<br>&nbsp;</td>
+				<td class="lms-ui-fill">&nbsp;<br>&nbsp;</td>
 			    </tr>
 			    <tr>
-				<td width="100%" align="center" class="ftop">{trans("Signature of cashier")}</td>
+				<td class="lms-ui-align-center lms-ui-fill ftop">{trans("Signature of cashier")}</td>
 			    </tr>
 			</table>
 		</td>
 		{/if}
 	</tr>
 	<tr>
-		<td colspan="6" align="right">
+		<td class="lms-ui-align-right" colspan="6">
 			<span class="small">Copyright &copy; 2001-{$smarty.now|date_format:"Y"} LMS Developers</span>
 		</td>
 	</tr>
@@ -160,11 +160,11 @@
 {/if}
 {if ($type & $smarty.const.DOC_ENTITY_COPY)}
 <div>
-<table width="100%">
+<table class="lms-ui-fill">
 	<tr><td>
-<table align="center" width="580" cellpadding="3">
+<table class="lms-ui-receipt-form">
 	<tr>
-		<td width="34%" colspan="2" class="ftopu" valign="top">
+		<td colspan="2" class="lms-ui-valign-top lms-ui-receipt-heading ftopu">
 			{$receipt.d_name}<br>
 			{$receipt.d_address}<br>
 			{$receipt.d_zip} {$receipt.d_city}
@@ -173,7 +173,7 @@
 			<br>{$receipt.d_country}
 			{/if}
 		</td>
-		<td colspan="2" width="34%" class="headgrey hdf" align="center" nowrap>
+		<td colspan="2" class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-heading headgrey hdf">
 			{if $receipt.type == "out"}
 			{trans("Proof of Pay-out")}
 			{else}
@@ -181,27 +181,27 @@
 			{/if}
 			<br><span class="sdr">{trans("Receipt")}</span>
 		</td>
-		<td colspan="2" width="32%" class="ftopu shdf" align="center">
+		<td colspan="2" class="lms-ui-align-center lms-ui-receipt-reference ftopu shdf">
 			{if $receipt.type == "out"}{trans("CR-out")}{else}{trans("CR-in")}{/if}
 		</td>
 	</tr>
 	<tr>
-		<td width="34%" colspan="2" class="fleft"></td>
-		<td width="34%" colspan="2" class="flr sdr" align="center" nowrap>
+		<td colspan="2" class="lms-ui-receipt-heading fleft"></td>
+		<td colspan="2" class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-heading flr sdr">
 			{trans("Date:")} {$receipt.cdate|date_format:"Y-m-d"}
 		</td>
-		<td width="32%" colspan="2" class="flr sdr" align="center">
+		<td colspan="2" class="lms-ui-align-center lms-ui-receipt-reference flr sdr">
 			<b>{t a=$receipt.number}No. $a{/t}</b>
 		</td>
 	</tr>
 	<tr>
-		<td width="68%" colspan="4" class="fall">
-			<table width="100%">
+		<td colspan="4" class="lms-ui-receipt-details fall">
+			<table class="lms-ui-fill">
 			    <tr>
-				<td width="1%" valign="top" nowrap>
+				<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-cell-fit">
 					{if $receipt.type == "out"}{trans("To whom:")}{else}{trans("From who:")}{/if}
 				</td>
-				<td width="99%" class="sdr">
+				<td class="lms-ui-cell-main sdr">
 					<b>
 						{$receipt.name}
 						{if $receipt.address}
@@ -216,40 +216,40 @@
 			    </tr>
 			</table>
 		</td>
-		<td width="16%" align="center" class="fall headgrey hdf" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-amount fall headgrey hdf">
 			{if $receipt.type == "out"}{trans("Has")}{else}{trans("Owing")}{/if}
 			<br><span class="sdr">{trans("Cash")}</span>
 		</td>
-		<td width="16%" align="center" class="fall headgrey hdf" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-amount fall headgrey hdf">
 			{if $receipt.type == "out"}{trans("Owing")}{else}{trans("Has")}{/if}
 			<br><span class="sdr">{trans("Account<!singular:noun>")}</span>
 		</td>
 	</tr>
 	<tr class="grey">
-		<td align="center" class="fall" colspan="4" nowrap>{trans("For what")}</td>
-		<td align="center" class="fall" nowrap>{trans("Value")}</td>
-		<td align="center" class="fall" nowrap>{trans("Number")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall" colspan="4">{trans("For what")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Value")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall">{trans("Number")}</td>
 	</tr>
 	{cycle values="grey,white" print=false name=two}
 	{foreach item="row" from=$receipt.contents}
 	<tr class="{cycle name=two}">
-		<td class="flr sdr" colspan="4" valign="top"><b>{counter name=two}.</b> {$row.description|replace:"\n":"<BR>"}</td>
-		<td class="flr sdr" align="right" valign="top" nowrap>{moneyf($row.value, $receipt.currency)}</td>
+		<td class="lms-ui-valign-top flr sdr" colspan="4"><b>{counter name=two}.</b> {$row.description|replace:"\n":"<br>"}</td>
+		<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-right flr sdr">{moneyf($row.value, $receipt.currency)}</td>
 		<td class="flr"></td>
 	</tr>
 	{/foreach}
 	<tr>
-		<td width="51%" class="fleftu" colspan="3"></td>
-		<td width="17%" class="fbt sdr" align="right" nowrap><b>{trans("Total:")}</b></td>
-		<td class="fall sdr" align="right" nowrap><b>{moneyf($receipt.total, $receipt.currency)}</b></td>
-		<td class="fall" align="center">Symbole<br>PL. KAS. Nr</td>
+		<td class="lms-ui-receipt-total-spacer fleftu" colspan="3"></td>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-receipt-total-label fbt sdr"><b>{trans("Total:")}</b></td>
+		<td class="lms-ui-nowrap lms-ui-align-right fall sdr"><b>{moneyf($receipt.total, $receipt.currency)}</b></td>
+		<td class="lms-ui-align-center fall">Symbole<br>PL. KAS. Nr</td>
 	</tr>
 	<tr>
 		<td class="fall" colspan="5">
-			<table width="100%">
+			<table class="lms-ui-fill">
 			    <tr>
-				<td width="1%" valign="top" nowrap>{trans("In words:")}</td>
-				<td width="99%" class="sdr">
+				<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-cell-fit">{trans("In words:")}</td>
+				<td class="lms-ui-cell-main sdr">
 					<b>
 						{moneyf_in_words($receipt.total, $receipt.currency)}
 					</b>
@@ -260,11 +260,11 @@
 		<td class="fall"><br><br>&nbsp;</td>
 	</tr>
 	<tr class="grey">
-		<td width="17%" class="fall" align="center" nowrap>{trans("Exposed By")}</td>
-		<td width="17%" class="fall" align="center" nowrap>{trans("Checked By")}</td>
-		<td width="17%" align="center" class="fall" nowrap>{trans("Approved By")}</td>
-		<td width="17%" align="center" class="fall" nowrap>{trans("Cash Report")}</td>
-		<td align="center" class="fall" colspan="2" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Exposed By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Checked By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Approved By")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-receipt-approval fall">{trans("Cash Report")}</td>
+		<td class="lms-ui-nowrap lms-ui-align-center fall" colspan="2">
 			{if $receipt.type == "out"}
 			{trans("Above amount")}
 			{else}
@@ -277,33 +277,33 @@
 		<td class="fall"></td>
 		<td class="fall"></td>
 		<td class="fall">
-			<table width="90%" cellpadding="5" align="center">
+			<table class="lms-ui-receipt-signature">
 			    <tr>
-				<td width="100%" class="fbottom">{trans("no.")}</td>
+				<td class="lms-ui-fill fbottom">{trans("no.")}</td>
 			    </tr>
 			    <tr>
-				<td width="100%" class="fbottom">{trans("item")}</td>
+				<td class="lms-ui-fill fbottom">{trans("item")}</td>
 			    </tr>
 			</table>
 		</td>
 		{if $receipt.type == "out"}
-		<td class="fall" align="center" valign="top">{trans("paid out")}</td>
-		<td class="fall" align="center" valign="top">{trans("received")}</td>
+		<td class="lms-ui-valign-top lms-ui-align-center fall">{trans("paid out")}</td>
+		<td class="lms-ui-valign-top lms-ui-align-center fall">{trans("received")}</td>
 		{else}
 		<td colspan="2" class="fall">
-			<table width="90%" cellpadding="5" align="center">
+			<table class="lms-ui-receipt-signature">
 			    <tr>
-				<td width="100%">&nbsp;<br>&nbsp;</td>
+				<td class="lms-ui-fill">&nbsp;<br>&nbsp;</td>
 			    </tr>
 			    <tr>
-				<td width="100%" align="center" class="ftop">{trans("Signature of cashier")}</td>
+				<td class="lms-ui-align-center lms-ui-fill ftop">{trans("Signature of cashier")}</td>
 			    </tr>
 			</table>
 		</td>
 		{/if}
 	</tr>
 	<tr>
-		<td colspan="6" align="right">
+		<td class="lms-ui-align-right" colspan="6">
 			<span class="small">Copyright &copy; 2001-{$smarty.now|date_format:"Y"} LMS Developers</span>
 		</td>
 	</tr>

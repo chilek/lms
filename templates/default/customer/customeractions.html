@@ -23,7 +23,7 @@
 			<TABLE class="lmsbox-inner">
 				<tbody>
 				<TR>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 					    <i class="lms-ui-icon-money"></i>
 					</TD>
 					<TD style="width: 98%;">
@@ -49,7 +49,7 @@
 							{hint content="Select date of cutoff suspending (optional)"}
 						</div>
 					</TD>
-					<TD width="1%" class="nobr text-right">
+					<td class="lms-ui-cell-fit nobr text-right">
 						<A href="javascript:document.cutoffstopaction.submit()">{trans("Submit")} <i class="lms-ui-icon-save"></i></a>
 					</TD>
 				</TR>
@@ -61,16 +61,16 @@
 			<TABLE class="lmsbox-inner">
                             <TBODY>
 				<TR>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 					    <i class="lms-ui-icon-warning"></i>
 					</TD>
-					<TD width="98%" class="nobr">
+					<td class="lms-ui-field-value nobr">
 					    {trans("Notice content:")}
 					    <TEXTAREA name="setwarnings[message]" cols="60" rows="5" {tip text="Enter notice contents"}>{$customerinfo.message|escape}</TEXTAREA>
 					    <INPUT TYPE="checkbox" NAME="setwarnings[warnon]" ID="warnon" onchange="switchbox('warnon');"><label for="warnon">{trans("Enable")}</label>
 					    <INPUT TYPE="checkbox" NAME="setwarnings[warnoff]" ID="warnoff" onchange="switchbox('warnoff');"><label for="warnoff">{trans("Disable")}</label>
 					</TD>
-					<TD width="1%" class="nobr text-right">
+					<td class="lms-ui-cell-fit nobr text-right">
 						<A href="javascript:document.warningaction.submit()">{trans("Submit")} <i class="lms-ui-icon-save"></i></a>
 					</TD>
 				</TR>

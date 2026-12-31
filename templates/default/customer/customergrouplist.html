@@ -12,22 +12,22 @@
 	</COLGROUP>
 	<THEAD>
 	<TR>
-		<TD scope="col" class="nobr">
+		<th scope="col" class="lms-ui-column-header nobr">
 			{icon name="customergroup"}&nbsp;{trans("Name:")}
 			<br>
 			<span class="lighter">{icon name="optional-info"}&nbsp;{trans("Description:")}</span>
-		</TD>
-		<TD scope="col" class="text-right lighter">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right lighter">
 			{trans("ID:")}
-		</TD>
-		<TD scope="col" class="text-right lighter">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right lighter">
 			{trans("Members:")}
-		</TD>
-		<TD scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
 			{button icon="customergroup" label="Add group" href="?m=customergroupadd"}
 			<br>
 			{t a=$listdata.total|default:"0"}Total: $a{/t}
-		</TD>
+		</th>
 	</TR>
 	</THEAD>
 	<TFOOT>

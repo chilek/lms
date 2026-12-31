@@ -1,4 +1,4 @@
-<script type="text/javascript">
+<script>
     function removeTariffs() {
         document.tariffassignments.oper.value = "0";
         document.tariffassignments.submit();
@@ -8,7 +8,7 @@
 <form name="tariffassignments" method="POST" action="?m=tarifftag&amp;id={$tarifftag.id}">
     <input type="submit" class="hiddenbtn">
     <input type="hidden" name="oper" value="1">
-    <table width="100%" cellpadding="0">
+    <table class="lms-ui-layout-body">
         <tr>
             <td style="width: 49%;" class="valign-top">
                 <table class="lmsbox">

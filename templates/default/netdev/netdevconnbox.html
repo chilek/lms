@@ -87,7 +87,7 @@
 						<div class="lms-ui-tab-table-wrapper name-netnode-location col-3">
 							<div class="lms-ui-tab-table-column name" data-target-url="?m=netdevinfo&id={$netdevice.id}">
 								{icon name="netdev"}
-								<a name="{$netdevice.id}">
+								<a id="netdev-{$netdevice.id}-{$netdevice@iteration}">
 									<strong>
 										{$netdevice.name|escape}
 										{if $netdevice.producer}
@@ -111,7 +111,7 @@
 							<div class="lms-ui-tab-table-column netnode" data-target-url="?m=netnodeinfo&id={$netdevice.netnodeid}">
 								{if $netdevice.netnodename|size > 0}
 									{icon name="netnode"}
-									<a name="{$netdevice.netnodeid}">
+									<a id="netnode-{$netdevice.netnodeid}-{$netdevice@iteration}">
 										<strong>
 											{$netdevice.netnodename}
 										</strong>

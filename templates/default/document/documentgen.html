@@ -263,13 +263,13 @@
 				<strong>{trans("Customers")}</strong>
 			</td>
 			<td>
-				<table width="100%">
+				<table class="lms-ui-fill">
 					<colgroup>
 						<col style="width: 1%;">
 					</colgroup>
 					<tbody>
 						<tr>
-							<td width="1%" {tip text="Select customer's group"}>
+							<td class="lms-ui-cell-fit" {tip text="Select customer's group"}>
 								{foreach $_CSTATUSES as $statusidx => $status}
 									<label class="nobr">
 										<input type="radio" name="filter" value="{$statusidx}"

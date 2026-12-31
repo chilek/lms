@@ -6,23 +6,23 @@
 <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
 {include file="jquery.html" language=Localisation::getCurrentHtmlLanguage() lms_language=Localisation::getCurrentUiLanguage()}
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<script type="text/javascript" src="js/common.js"></SCRIPT>
-{if $js}<script type="text/javascript">
+<script src="js/common.js"></script>
+{if $js}<script>
 <!--
 	{$js}
 //-->
 </script>{/if}
 </head>
 {if !$part}
-<frameset frameborder="0" framespacing="0" ROWS="30,*,30">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="cal" noresize src="?m=choosenetdevfornetnode&id={$objectid}&p=top">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=choosenetdevfornetnode&id={$objectid}&p=main">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="down" noresize src="?m=choosenetdevfornetnode&id={$objectid}&p=bottom">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 30px minmax(0, 1fr) 30px; height: 100vh; overflow: hidden;">
+	<iframe name="cal" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenetdevfornetnode&id={$objectid}&p=top"></iframe>
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenetdevfornetnode&id={$objectid}&p=main"></iframe>
+	<iframe name="down" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenetdevfornetnode&id={$objectid}&p=bottom"></iframe>
+</body>
 {/if}
 {if $part == 'top'}
 <body class="lms-ui-popup">
-<table cellpadding="5" width="100%">
+<table class="lms-ui-detail-grid">
 	<tr>
 		<td class="fall dark bold text-center">
 			{trans("Select net devices to add")}
@@ -33,7 +33,7 @@
 {/if}
 {if $part == 'bottom'}
 <body class="lms-ui-popup">
-<script type="text/javascript">
+<script>
 <!--
 	function SaveForm() {
 		var result = '';
@@ -80,7 +80,7 @@
 //-->
 </script>
 
-<table cellpadding="5" width="100%">
+<table class="lms-ui-detail-grid">
 	<tr>
 		<td class="fall dark text-center nobr">
 			<img src="img/cancel.gif" alt=""> <a href="javascript:CloseForm()">{trans("Cancel")}</a>
@@ -98,7 +98,7 @@
 {if $part == 'main'}
 <body class="lms-ui-popup">
 <form name="netdevlist">
-<table cellpadding="5" width="100%">
+<table class="lms-ui-detail-grid">
 	<COLGROUP>
 		<COL style="width: 1%;">
 		<COL style="width: 1%;">

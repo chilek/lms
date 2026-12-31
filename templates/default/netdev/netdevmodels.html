@@ -9,7 +9,7 @@
 <div id="div_produceredit" style="display:none">
     <form name="produceredit" id="produceredit" method="POST">
     <input type="hidden" name="produceredit[id]" value="{$produceredit.id}" id="id_producer">
-	<table width="100%" cellpadding="3" class="lmsbox">
+	<table class="lms-ui-form-grid lmsbox">
 		<colgroup>
 			<col style="width: 1%;">
 			<col style="width: 99%;">
@@ -66,7 +66,7 @@
 <input type="submit" class="hiddenbtn">
 <input type="hidden" name="m" value="netdevmodels">
 <input type="hidden" name="page" value="1">
-	<table width="100%" cellpadding="3" class="lmsbox">
+	<table class="lms-ui-form-grid lmsbox">
 		<colgroup>
 			<col style="width: 99%;">
 			<col style="width: 1%;">
@@ -114,14 +114,14 @@
     <form name="modeledit" id="modeledit" method="POST">
     <input type="hidden" name="modeledit[id]" value="{$modeledit.id}" id="id_model">
     <input type="hidden" name="modeledit[pid]" value="{$listdata.pid}" id="id_pid">
-	<table width="100%" cellpadding="3" class="lmsbox">
+	<table class="lms-ui-form-grid lmsbox">
 		<colgroup>
 			<col style="width: 1%;">
 			<col style="width: 1%;">
 			<col style="width: 98%;">
 		</colgroup>
 		<tr>
-			<td width="100%" class="bold" colspan="3">
+			<td class="lms-ui-fill bold" colspan="3">
 				<span id="id_model_action_name">{trans("New model")}</span>
 			</td>
 		</tr>
@@ -165,7 +165,7 @@
 
 
 {if $modellist}
-<table width="100%" cellpadding="3" class="lmsbox lms-ui-background-cycle" cellspacing="3px">
+<table class="lms-ui-device-models lms-ui-form-grid lmsbox lms-ui-background-cycle">
 	<colgroup>
 		<col style="width: 1%;">
 		<col style="width: 96%;">
@@ -256,9 +256,9 @@
 {/if}
 
 {if !$modellist && $listdata.pid}
-<table width="100%">
+<table class="lms-ui-fill">
 	<tr class="light">
-		<td width="100%" class="fall text-center bold">
+		<td class="lms-ui-fill fall text-center bold">
 			<br>
 			<p>
 			{trans("There are no models matching to defined filter or model list is empty")}

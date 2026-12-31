@@ -445,7 +445,7 @@
 
 	function addAdditionalListener(type, callback, namespace) {
 		var action = type + (typeof namespace == 'string' ? '.' + namespace : '');
-		this.bind(action, callback);
+		this.on(action, callback);
 	}
 
 	function getValues() { // for checkbox mode
@@ -552,29 +552,29 @@
 		var typingTimer = null;
 		this.on('keyup', cp + cdisplay + ', ' + cp + cdiv, function (e) { // filter
 			// Ignore keys that can't alter input field value on their own
-			if ([38, //Up arrow
-				40, //Down arrow
-				13, //Enter
-				27, //Escape
-				9, //Tab
-				37, //Left arrow
-				39, //Right arrow
-				17, //Ctrl
-				18, //Alt
-				16, //Shift
-				20, //Caps lock
-				33, //Page up
-				34, //Page down
-				35, //End
-				36 //Home
-			].indexOf(e.which) >= 0) {
+			if (['ArrowUp', //Up arrow
+				'ArrowDown', //Down arrow
+				'Enter', //Enter
+				'Escape', //Escape
+				'Tab', //Tab
+				'ArrowLeft', //Left arrow
+				'ArrowRight', //Right arrow
+				'Control', //Ctrl
+				'Alt', //Alt
+				'Shift', //Shift
+				'CapsLock', //Caps lock
+				'PageUp', //Page up
+				'PageDown', //Page down
+				'End', //End
+				'Home' //Home
+			].indexOf(e.key) >= 0) {
 				return;
 			}
 
 			var doneTyping = function (e) {
 				// Some extra cases
-				if (!e.ctrlKey && !e.shiftKey && e.which == 45) return; //Insert without modifier
-				if (e.ctrlKey && e.which == 65) return; //Ctrl+A; imperfect because sometimes we release the A *after* the Ctrl
+				if (!e.ctrlKey && !e.shiftKey && e.key == 'Insert') return; //Insert without modifier
+				if (e.ctrlKey && e.key.toLowerCase() == 'a') return; //Ctrl+A; imperfect because sometimes we release the A *after* the Ctrl
 
 				var fullMatch = O.fullMatch,
 					highlight = O.highlight;
@@ -643,8 +643,8 @@
 			}
 		});
 		this.on('keydown', cp + cdisplay, function (e) {
-			if ([38, 40, 13, 27, 9].indexOf(e.which) >= 0) {
-				if (e.which != 9) {
+			if (['ArrowUp', 'ArrowDown', 'Enter', 'Escape', 'Tab'].indexOf(e.key) >= 0) {
+				if (e.key != 'Tab') {
 					e.preventDefault();
 				}
 				var $combobox = $(this).closest(cp);
@@ -664,7 +664,7 @@
 			var v = this.value.trim();
 			v = (O.filterIgnoreCase) ? v.toLowerCase() : v;
 			var scrollTop = $div.scrollTop();
-			if (e.which == 40) { // arrdown
+			if (e.key == 'ArrowDown') { // arrdown
 				if ($div.is(':hidden')) {
 					slide.call($div, 'down');
 					return;
@@ -708,7 +708,7 @@
 					this.value = $curr.find(cp + cmainspan).text();
 					$combobox.children(cp + cdisplay).data('fillonarrow', true);
 				}
-			} else if (e.which == 38) { // arrup
+			} else if (e.key == 'ArrowUp') { // arrup
 				if ($div.is(':visible')) {
 					if (!cycle && !$hovered.prevAll(':visible' + notHeaderSelector).first().length) {
 						return;
@@ -729,7 +729,7 @@
 						$combobox.children(cp + cdisplay).data('fillonarrow', true);
 					}
 				}
-			} else if (e.which == 13) { // enter
+			} else if (e.key == 'Enter') { // enter
 				if (O.fillOnBlur) {
 					getFirstP($div).click();
 					return;
@@ -738,14 +738,14 @@
 				if (O.mode == 'default') {
 					slide.call($div, 'up');
 				}
-			} else if (e.which == 27) { // escape
+			} else if (e.key == 'Escape') { // escape
 				var $t = O.blurOnEscape ? $(this).blur() : $(this);
 				// If list is down, escape slides it up and doesn't propagate outward
 				if ($div.is(':visible')) {
 					slide.call($div, 'up');
 					e.stopPropagation();
 				}
-			} else if (e.which == 9) { // tab
+			} else if (e.key == 'Tab') { // tab
 				if (O.fillOnTab) {
 					if (v) {
 						// Used to pick the first visible item in the dropdown
@@ -976,7 +976,7 @@
 		}
 
 
-		$(document).bind('click.' + pname, {thisIs: this}, function (e) {
+		$(document).on('click.' + pname, {thisIs: this}, function (e) {
 			slide.call($(e.data.thisIs).children(cp + clist), 'up');
 		});
 

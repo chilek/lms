@@ -1,6 +1,6 @@
 <!--// $Id$ //-->
 <DIV{if !$note.last} STYLE="page-break-after: always"{/if}>
-<DIV align="right" class="sdr">
+<div class="lms-ui-align-right sdr">
 {trans("Draw-up date:")} {$note.cdate|date_format:"Y-m-d"}{if $note.division_cplace != ""}, {$note.division_cplace}{/if}
 <BR>
 {trans("Deadline:")} {$note.pdate|date_format:"Y-m-d"}
@@ -21,7 +21,7 @@
 {/if}
 </DIV>
 
-<H2 align="center" class="hdf">
+<h2 class="lms-ui-align-center hdf">
 {number number=$note.number template=$note.template time=$note.cdate assign=number}
 <B>{t a=$number}Debit Note No. $a{/t}</B>
 {if $note.dontpublish}
@@ -30,9 +30,9 @@
 </H2>
 <BR>
 
-<TABLE WIDTH="100%" CELLSPACING="3" class="sdr">
+<table class="lms-ui-document-sections lms-ui-fill sdr">
 	<TR>
-		<TD WIDTH="54%" class="sdr valign-top">
+		<td class="lms-ui-note-issuer sdr valign-top">
 			<B>{trans("Note drawer:")}</B><BR>
 			{if !ConfigHelper::checkConfig('invoices.show_only_alternative_accounts')
 				|| empty($note.bankaccounts)}
@@ -105,7 +105,7 @@
 				{/if}
 			{/if}
 		</TD>
-		<TD WIDTH="46%" class="mdf bold valign-top">
+		<td class="lms-ui-note-recipient mdf bold valign-top">
 			{if ConfigHelper::checkConfig('invoices.post_address', true)}
 				<BR>
 				<BR>
@@ -123,15 +123,15 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3">
+<table class="lms-ui-form-grid">
     <TR CLASS="fall">
-	<TD WIDTH="1%" CLASS="head" ALIGN="CENTER">
+	<td class="lms-ui-align-center lms-ui-cell-fit head">
 		<B>{trans("No.")}</B>
 	</TD>
-	<TD WIDTH="80%" CLASS="head" ALIGN="CENTER">
+	<td class="lms-ui-align-center lms-ui-note-title head">
 		<B>{trans("Title:")}</B>
 	</TD>
-	<TD WIDTH="19%" CLASS="head" ALIGN="CENTER">
+	<td class="lms-ui-align-center lms-ui-note-value head">
 		<B>{trans("Value:")}</B>
 	</TD>
     </TR>
@@ -139,44 +139,44 @@
 {counter start=0 print=false}
 {foreach from=$note.content item=item}
     <TR class="{cycle name=cycle2}">
-	<TD CLASS="flr" ALIGN="RIGHT">{counter}.</TD>
+	<td class="lms-ui-align-right flr">{counter}.</td>
 	<TD CLASS="flr">
 		{$item.description}
 	</TD>
-	<TD CLASS="flr" ALIGN="RIGHT" NOWRAP>
+	<td class="lms-ui-nowrap lms-ui-align-right flr">
 		{$item.value|string_format:"%01.2f"}
 	</TD>
     </TR>
     {/foreach}
     <TR>
-	<TD COLSPAN="2" ALIGN="RIGHT" CLASS="ftop">
-		<P ALIGN="RIGHT"><B>{trans("Total:")}</B></P>
+	<td colspan="2" class="lms-ui-align-right ftop">
+		<p class="lms-ui-align-right"><b>{trans("Total:")}</b></p>
 	</TD>
-	<TD CLASS="fall" ALIGN="RIGHT" NOWRAP>
+	<td class="lms-ui-nowrap lms-ui-align-right fall">
 		{$note.value|string_format:"%01.2f"}
 	</TD>
     </TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3">
+<table class="lms-ui-form-grid">
 	<TR>
-		<TD WIDTH="50%" ALIGN="RIGHT" CLASS="hdf">
+		<td class="lms-ui-align-right lms-ui-split-pane hdf">
 			{t a=moneyf($note.value, $note.currency)}To pay: $a{/t}
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="50%" ALIGN="RIGHT" CLASS="sdr">
+		<td class="lms-ui-align-right lms-ui-split-pane sdr">
 			{trans("In words:")}
 			{moneyf_in_words($note.value, $note.currency)}
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" COLSPAN="2">
+		<td class="lms-ui-fill" colspan="2">
 			&nbsp;
 		</TD>
 	</TR>
 	<TR>
-		<TD WIDTH="100%" ALIGN="center">
+		<td class="lms-ui-align-center lms-ui-fill">
 			{$note.division_footer}
 		</TD>
 	</TR>
@@ -189,14 +189,14 @@ customer's balance: {$note.customerbalancelist.balance}
 *}
 
 {if $note.customerbalancelist.list}
-<TABLE cellpadding="5" cellspacing="0" width="100%">
+<table class="lms-ui-joined-cells lms-ui-detail-grid">
 	<TR>
-    		<TD width="1%" class="fleftu">{trans("Date:")}</TD>
-	        <TD width="1%" class="fbt" align="right">{trans("Value:")}</TD>
-    		<TD width="1%" class="fbt" align="right">{trans("Tax:")}</TD>
-	        <TD width="1%" class="fbt" align="center">&raquo;</TD>
-	        <TD width="1%" class="fbt" align="right">{trans("After:")}</TD>
-	        <TD width="93%" class="frightu">{trans("Description:")}</TD>
+		<td class="lms-ui-cell-fit fleftu">{trans("Date:")}</td>
+	        <td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("Value:")}</td>
+		<td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("Tax:")}</td>
+	        <td class="lms-ui-align-center lms-ui-cell-fit fbt">&raquo;</td>
+	        <td class="lms-ui-align-right lms-ui-cell-fit fbt">{trans("After:")}</td>
+	        <td class="lms-ui-item-description frightu">{trans("Description:")}</td>
 	</TR>
 	{if $note.customerbalancelistlimit >= $note.customerbalancelist.total}
 		{assign var="startloop" value="0"}
@@ -207,31 +207,31 @@ customer's balance: {$note.customerbalancelist.balance}
 	{* section name=balancelist loop=$note.customerbalancelist.list start=$note.customerbalancelistlimit step=-1 *}
 	{$item=$note.customerbalancelist.list[balancelist]}
 	<TR>
-		<TD width="1%" class="nobr">{$item.date}</TD>
-		<TD width="1%" align="right" class="nobr">{if $item.value > 0}+{/if}{moneyf($item.value, $item.currency)}</TD>
-		<TD width="1%" align="right" class="nobr">{$item.tax}</TD>
-		<TD width="1%" align="center">&raquo;</TD>
-		<TD width="1%" align="right" class="nobr">
+		<td class="lms-ui-cell-fit nobr">{$item.date}</td>
+		<td class="lms-ui-align-right lms-ui-cell-fit nobr">{if $item.value > 0}+{/if}{moneyf($item.value, $item.currency)}</td>
+		<td class="lms-ui-align-right lms-ui-cell-fit nobr">{$item.tax}</td>
+		<td class="lms-ui-align-center lms-ui-cell-fit">&raquo;</td>
+		<td class="lms-ui-align-right lms-ui-cell-fit nobr">
 			{if $item.after < 0}<STRONG>{/if}
 			    {moneyf($item.after)}
 			{if $item.after < 0}</STRONG>{/if}
 		</TD>
-		<TD width="93%">{$item.comment}</TD>
+		<td class="lms-ui-item-description">{$item.comment}</td>
         </TR>
 	{/section}
 </TABLE>
 {/if}
 
 {if !ConfigHelper::checkConfig('notes.issuer_signature')}
-<table width="100%" style="margin-top:12em;">
+<table class="lms-ui-fill" style="margin-top:12em;">
 	<tbody>
 		<tr>
-			<td width="50%"></td>
-			<td width="27%" align="center" style="border-bottom:1px dotted #000;"></td>
+			<td class="lms-ui-split-pane"></td>
+			<td class="lms-ui-align-center lms-ui-note-signature" style="border-bottom:1px dotted #000;"></td>
 		</tr>
 		<tr>
-			<td width="50%"></td>
-			<td width="27%" align="center" class="sdr">{trans("issuer's signature")}</td>
+			<td class="lms-ui-split-pane"></td>
+			<td class="lms-ui-align-center lms-ui-note-signature sdr">{trans("issuer's signature")}</td>
 		</tr>
 	</tbody>
 </table>

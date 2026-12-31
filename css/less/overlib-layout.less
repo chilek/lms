@@ -1,0 +1,45 @@
+/*
+ * LMS version 1.11-git
+ *
+ *  (C) Copyright 2001-2020 LMS Developers
+ *
+ *  Please, see the doc/AUTHORS for more information about authors!
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License Version 2 as
+ *  published by the Free Software Foundation.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307,
+ *  USA.
+ *
+ *  $Id$
+ */
+
+:where(.lms-ui-tooltip-grip) {
+	margin-left: 5px;
+	margin-right: 5px;
+}
+
+:where(.lms-ui-tooltip-table) {
+	border-spacing: 0;
+	border-width: 0;
+	border-style: none;
+}
+
+:where(.lms-ui-image-align-middle) { vertical-align: middle; }
+
+:where(.lms-ui-tooltip-width) { width: var(--lms-ui-tooltip-width); }
+
+:where(.lms-ui-tooltip-height) { height: var(--lms-ui-tooltip-height); }
+
+:where(.lms-ui-tooltip-bgcolor) { background-color: var(--lms-ui-tooltip-bgcolor); }
+
+:where(.lms-ui-tooltip-background) { background-image: var(--lms-ui-tooltip-background); }
+.layout-cell-property(~".lms-ui-tooltip-cellpadding"; padding; var(--lms-ui-tooltip-cellpadding));

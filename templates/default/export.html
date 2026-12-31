@@ -117,26 +117,26 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/money.gif" alt="">
 		</TD>
-		<TD width="99%">
+		<td class="lms-ui-cell-main">
 			<B>{trans("Cash Report")}</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD width="100%" colspan="2">
-			<TABLE width="100%">
+		<td class="lms-ui-fill" colspan="2">
+			<table class="lms-ui-fill">
 				<TR>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 						<IMG src="img/queue.gif" alt="">
 					</TD>
-					<TD width="1%" nowrap>
+					<td class="lms-ui-nowrap lms-ui-cell-fit">
 						<B>{trans("Registry:")}</B>
 					</TD>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 						<SELECT SIZE="1" NAME="registry" {tip text="Select cash registry"}>
 					    		<OPTION VALUE="0">{trans("— select registry —")}</OPTION>
 						        {foreach from=$cashreglist item=c}
@@ -144,10 +144,10 @@
 						        {/foreach}
 						</SELECT>
 					</TD>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 						<IMG src="img/calendar.gif" alt="">
 					</TD>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 						<span class="lms-ui-date-period-container">
 							<strong>{trans("Period:")}</strong>
 							{date_period_preset from="#receiptlist [name=\"from\"]" to="#receiptlist [name=\"to\"]"}
@@ -161,13 +161,13 @@
 								{tip class="lms-ui-date" text="Enter date in 'yyyy/mm/dd' format (empty field means current date) or click to choose it from calendar"}>
 						</span>
 					</TD>
-					<TD width="1%">
+					<td class="lms-ui-cell-fit">
 						<IMG src="img/users.gif" alt="">
 					</TD>
-					<TD width="1%" nowrap>
+					<td class="lms-ui-nowrap lms-ui-cell-fit">
 						<B>{trans("User:")}</B>
 					</TD>
-					<TD width="93%">
+					<td class="lms-ui-export-user">
 						<SELECT size="1" name="user" {tip text="You can select user to limit results"}>
 							<OPTION value="">{trans("— all users —")}</OPTION>
 							{section name="users" loop=$users}
@@ -180,8 +180,8 @@
 		</TD>
 	</TR>
 	<TR>
-		<TD width="100%" colspan="2" align="right">
-			<A href="javascript:document.receiptlist.submit();">{trans("Save")} <IMG src="img/save.gif" alt="" hspace="2"></A>
+		<td class="lms-ui-align-right lms-ui-fill" colspan="2">
+			<a href="javascript:document.receiptlist.submit();">{trans("Save")} <img class="lms-ui-action-icon" src="img/save.gif" alt=""></a>
 		</TD>
 	</TR>
     </TBODY>

@@ -50,7 +50,7 @@ function LmsUiDialog(id, options) {
                 duration: 150
             },
             open: function () {
-                jQuery('.ui-widget-overlay').bind('click', function () {
+                jQuery('.ui-widget-overlay').on('click', function () {
                     $("#" + id).dialog('close');
                 })
                 $($(this).dialog('option', 'buttons')).each(function(index, button) {

@@ -337,7 +337,7 @@
 
 		$(document).keydown(function(e) {
 			var new_field;
-			if (e.keyCode != 9)
+			if (e.key != 'Tab')
 				return;
 			var qs_field = $(e.target).closest('.lms-ui-quick-search-field');
 			if (qsFields.index(qs_field) == -1)

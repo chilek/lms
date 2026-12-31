@@ -98,10 +98,10 @@
         </thead>
         <tbody>
             <tr>
-                <td width="100%" class="flr container" colspan="2">
-                    <table width="100%" cellpadding="0">
+                <td class="lms-ui-fill flr container" colspan="2">
+                    <table class="lms-ui-layout-body">
                         <tr>
-                            <td width="50%" class="valign-top">
+                            <td class="lms-ui-split-pane valign-top">
                                 <table class="tariff_tab bold-second">
                                     <colgroup>
                                         <col style="width: 1%;">
@@ -134,10 +134,10 @@
                                         <td>
                                             <table>
                                                 <tr>
-                                                    <td align="right">
+                                                    <td class="lms-ui-align-right">
                                                         {trans("Net")}
                                                     </td>
-                                                    <td align="right">
+                                                    <td class="lms-ui-align-right">
                                                         {if $tariff.currency}
                                                             {Utils::smartFormatMoney($tariff.netvalue, $tariff.currency)}
                                                         {else}
@@ -153,10 +153,10 @@
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td align="right">
+                                                    <td class="lms-ui-align-right">
                                                         {trans("Gross")}
                                                     </td>
-                                                    <td align="right">
+                                                    <td class="lms-ui-align-right">
                                                         {if $tariff.currency}
                                                             {Utils::smartFormatMoney($tariff.value, $tariff.currency)}
                                                         {else}
@@ -411,7 +411,7 @@
                                 </table>
                             </td>
                             {*if $tariff.type != $smarty.const.SERVICE_PHONE*}
-                                <td width="50%" class="valign-top">
+                                <td class="lms-ui-split-pane valign-top">
                                     <table class="tariff_tab bold-second">
                                         <tr>
                                             <td>
@@ -508,7 +508,7 @@
                                     {trans("Hosting:")}
                                 </td>
                                 <td>
-                                    <table width="100%" cellpadding="3">
+                                    <table class="lms-ui-form-grid">
                                         <colgroup>
                                             <col style="width: 1%;">
                                             <col style="width: 99%;">
@@ -585,7 +585,7 @@
                 </td>
             </tr>
             <tr>
-                <td width="100%" colspan="2">
+                <td class="lms-ui-fill" colspan="2">
                     <table class="lmsbox-innerbox">
                         <thead>
                             <tr>
@@ -616,7 +616,7 @@
                             {section name=l1 loop=$tariff.customers max=$tariff.rows}
                             <tr>
                                 {section name=l2 loop=$tariff.customers start=$smarty.section.l1.index step=$tariff.rows}
-                                 <td width="33%" class="highlight {cycle}" {cycle print=false} onclick="return self.location.href='?m=customerinfo&id={$tariff.customers[l2].id}'">
+                                 <td class="lms-ui-tariff-customer highlight {cycle}" {cycle print=false} onclick="return self.location.href='?m=customerinfo&id={$tariff.customers[l2].id}'">
                                      {icon name="customer"}
                                     <a href="?m=customerinfo&id={$tariff.customers[l2].id}"{if !$tariff.customers[l2].active} class="blend"{/if}>
                                         ({$tariff.customers[l2].id|string_format:"%04d"})
@@ -636,7 +636,7 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td width="100%" colspan="2">
+                                <td class="lms-ui-fill" colspan="2">
                                     <form name="tmove" method="GET" action="?m=tariffmove">
                                         <input type="submit" class="hiddenbtn">
                                         <input type="hidden" value="tariffmove" name="m">

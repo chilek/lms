@@ -6,26 +6,26 @@
 <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
 {include file="jquery.html" language=Localisation::getCurrentHtmlLanguage() lms_language=Localisation::getCurrentUiLanguage()}
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<script type="text/javascript" src="js/common.js"></script>
-{if $js}<script type="text/javascript">
+<script src="js/common.js"></script>
+{if $js}<script>
 <!--
 	{$js}
 //-->
 </script>{/if}
 </head>
 {if ! $part}
-<frameset name="all" frameborder="0" framespacing="0" ROWS="36,*">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="top" noresize src="?m=choosecustomer&p=top">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="main" noresize src="?m=choosecustomer&p=main">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 36px minmax(0, 1fr); height: 100vh; overflow: hidden;">
+	<iframe name="top" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosecustomer&p=top"></iframe>
+	<iframe name="main" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosecustomer&p=main"></iframe>
+</body>
 {/if}
 {if $part == "top"}
-<body class="lms-ui-popup">
+<body style="overflow: hidden;" class="lms-ui-popup">
 <form name="search" method="post" action="?m=choosecustomer&p=main" target="main">
 <input type="submit" class="hiddenbtn">
-<table cellpadding="5" width="100%">
+<table class="lms-ui-detail-grid">
 	<tr>
-		<td class="fall dark" align="center" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-center fall dark">
 			<img src="img/customer.gif" alt="">
 			<input type="text" class="lms-ui-deferred-submit" name="searchcustomer" value="{$searchcustomer}" size="20">
 			<img src="img/node.gif" alt="">
@@ -34,7 +34,7 @@
 	</tr>
 </table>
 </form>
-<script type="text/javascript">
+<script>
 <!--
 document.search.searchcustomer.focus();
 //-->
@@ -42,8 +42,8 @@ document.search.searchcustomer.focus();
 </body>
 {/if}
 {if $part == "main"}
-<body class="lms-ui-popup">
-<table cellpadding="3" width="100%">
+<body style="overflow: scroll;" class="lms-ui-popup">
+<table class="lms-ui-form-grid">
 	{cycle values="light,lucid" print=false}
 	{section name=customerlist loop=$customerlist}
 	<tr class="highlight {cycle}"  >
@@ -57,7 +57,7 @@ document.search.searchcustomer.focus();
 			{$node.name}
 			{/foreach}
 		</td>
-		<td align="right" nowrap style="vertical-align: top;" onClick="sendvalue(targetfield,'{$customerlist[customerlist].id}');">
+		<td class="lms-ui-nowrap lms-ui-align-right" style="vertical-align: top;" onclick="sendvalue(targetfield,'{$customerlist[customerlist].id}');">
 			{if $customerlist[customerlist].balance < 0}<span class="lms-ui-alert">{/if}{$customerlist[customerlist].balance|money_format}{if $customerlist[customerlist].balance < 0}</span>{/if}
 		</td>
 	</tr>

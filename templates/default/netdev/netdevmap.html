@@ -4,24 +4,9 @@
 <!--// $Id$ //-->
 <H1>{$layout.pagetitle}</H1>
 {if $emptydb}
-    <TABLE WIDTH="100%"><TR><TD WIDTH="100%" ALIGN="Center">
+    <table class="lms-ui-fill"><tr><td class="lms-ui-align-center lms-ui-fill">
 	<BR><BR><span class="lms-ui-alert">{trans("No such devices in database.")}</span>
     </TD></TR></TABLE>
-{elseif !$ming && $type == 'flash'}
-    <TABLE WIDTH="100%"><TR><TD WIDTH="100%" ALIGN="Center">
-	<BR><BR><span class="lms-ui-alert">{trans("Your PHP does not support Ming library required for map generation!")}</span>
-    </TD></TR></TABLE>
-{elseif $ming && (!$type || $type=='flash')}
-<P ALIGN="CENTER">
-<OBJECT classid="clsid:D27CDB6E-AE6D-11cf-96B8-444553540000" codebase="http://download.macromedia.com/pub/shockwave/cabs/flash/swflash.cab#version=6,0,0,0" WIDTH="100%" HEIGHT="400" id="intro">
-<PARAM NAME="movie" VALUE="?m=netdevmap&amp;graph=flash&amp;start={$start}{if $mini}&mini=1{/if}">
-<PARAM NAME="loop" VALUE="false">
-<PARAM NAME="quality" VALUE="high">
-<PARAM NAME="bgcolor" VALUE="#EBE4D6">
-<EMBED src="?m=netdevmap&amp;graph=flash&amp;start={$start}{if $mini}&mini=1{/if}" loop="false" quality="high" bgcolor="#EBE4D6" WIDTH="100%" HEIGHT="400" NAME="map"
-  TYPE="application/x-shockwave-flash" PLUGINSPAGE="http://www.macromedia.com/go/getflashplayer"></EMBED>
-</OBJECT>
-</P>
 {elseif $type=='openlayers'}
 {include file="openlayers.html"}
 <div id="map" class="map"></div>
@@ -45,8 +30,8 @@
 	setTimeout("netdevmap_refresh()", lastonline_limit * 1000);
 
 </script>
-{elseif $gd} {* default if $type is not set or not 'flash' *}
-<P ALIGN="CENTER">
+{elseif $gd}
+<p class="lms-ui-align-center">
 <IMG SRC="?m=netdevmap&amp;graph=true&amp;start={$start}{if $mini}&mini=1{/if}" ALT="" USEMAP="#devices">
 <MAP NAME="devices">
 {section name=devicemap loop=$devicemap}
@@ -58,12 +43,12 @@
 </MAP>
 </P>
 {else}
-    <TABLE WIDTH="100%"><TR><TD WIDTH="100%" ALIGN="Center">
+    <table class="lms-ui-fill"><tr><td class="lms-ui-align-center lms-ui-fill">
 	<BR><BR><span class="lms-ui-alert">{trans("Your PHP does not support GD library required for map generation!")}</span>
     </TD></TR></TABLE>
 {/if}
 {if !$emptydb && $type != 'openlayers'}
-<P ALIGN="CENTER">
+<p class="lms-ui-align-center">
 <FORM METHOD="GET" ACTION="?m=netdevmap" NAME="x">
 	<INPUT type="submit" class="hiddenbtn">
 	{trans("Start map from:")}

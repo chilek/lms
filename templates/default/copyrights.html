@@ -23,11 +23,11 @@
 <a href="http://github.com/phine/lib-observer">phine/lib-observer</a><br>
 {t}Piotr Kleban's number-to-words conversion procedures<BR>and code examples from <a href="http://www.php.net/manual">PHP Manual</A>{/t}</P>
 <p class="text-center bold">{trans("LMS developers (in alphabetical order):")}</P>
-<TABLE width="100%" cellpadding="5">
+<table class="lms-ui-detail-grid">
 	{foreach from=$authors item=author name=authors key=nick}
 	{if $smarty.foreach.authors.iteration is odd}<TR>{/if}
 		<TD style="width: 50%;" class="valign-top">
-			<TABLE width="100%" cellpadding="5">
+			<table class="lms-ui-detail-grid">
 				<TR class="superlight">
 					<TD class="fleftu" style="width: 1%;">
 						<IMG src="img/{$nick|lower}.icon.gif" style="border: 1px solid black;" alt="">

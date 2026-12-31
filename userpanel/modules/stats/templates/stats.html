@@ -1,7 +1,7 @@
 {include file="header.html"}
-<table width="100%" cellpadding="10" align="center">
+<table class="lms-ui-panel-content lms-ui-table-align-center lms-ui-fill">
     <tr>
-        <td align="center">
+        <td class="lms-ui-align-center">
 	    {box title="Filter"}
 	    <p style="white-space: nowrap; text-align: center;">
 		<a href="?m=stats&amp;bar=hour">{if $bar=='hour'}<strong>{/if}{trans("Last hour")}{if $bar=='hour'}</strong>{/if}</a> /
@@ -14,47 +14,47 @@
 	</td>
     </tr>
     <tr>
-	<td align="center">
+	<td class="lms-ui-align-center">
 {if $download || $upload}
-<table width="100%" align="center" cellpadding="0" cellspacing="0">
+<table class="lms-ui-layout-grid lms-ui-table-align-center lms-ui-fill">
 	<tr>
-		<td width="49%">
+		<td class="lms-ui-paired-pane">
 			{box title="Download"}
-			<table width="100%" cellpadding="0">
+			<table class="lms-ui-layout-body">
 				{section name=download loop=$download.name}
 				<tr>
-					<td class="nobr" width="1%" align="left">
+					<td class="lms-ui-align-left lms-ui-cell-fit nobr">
 						<strong>{$download.name[download]|truncate:32:"..."}</strong>
 					</td>
-					<td class="nobr" width="99%" align="left">
+					<td class="lms-ui-align-left lms-ui-cell-main nobr">
 						{img src="redpx.gif" height="16" width=$download.bar[download] style="border-width: 1pt; border-color: #000000;"} {$download.data[download]|string_format:"%.2f"} {$download.unit[download]} ({$download.avg[download]|string_format:"%.2f"} kbit/s) 
 					</td>
 				</tr>
 				{/section}
 				<tr>
-					<td align="center" colspan="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<p><strong>{trans("Total:")} {$download.sum.data|string_format:"%.2f "}{$download.sum.unit} ({$download.avgsum|string_format:"%.2f"}&nbsp;kbit/s)</strong></p>
 					</td>
 				</tr>
 			</table>
 			{/box}
 		</td>
-		<td width="2%">&nbsp;</td>
-		<td width="49%">
+		<td class="lms-ui-pane-divider">&nbsp;</td>
+		<td class="lms-ui-paired-pane">
 			{box title="Upload"}
-			<table width="100%" cellpadding="0">
+			<table class="lms-ui-layout-body">
 				{section name=upload loop=$upload.name}
 				<tr>
-					<td class="nobr" width="1%" align="left">
+					<td class="lms-ui-align-left lms-ui-cell-fit nobr">
 						<strong>{$upload.name[upload]|truncate:32:"..."}</strong>
 					</td>
-					<td class="nobr" width="99%" align="left">
+					<td class="lms-ui-align-left lms-ui-cell-main nobr">
 						{img src="bluepx.gif" height="16" width=$upload.bar[upload] border="1"} {$upload.data[upload]|string_format:"%.2f"}&nbsp;{$upload.unit[upload]}&nbsp;({$upload.avg[upload]|string_format:"%.2f"}&nbsp;kbit/s) 
 					</td>
 				</tr>
 				{/section}
 				<tr>
-					<td align="center" colspan="2">
+					<td class="lms-ui-align-center" colspan="2">
 						<p><strong>{trans("Total:")} {$upload.sum.data|string_format:"%.2f "}{$upload.sum.unit} ({$upload.avgsum|string_format:"%.2f"}&nbsp;kbit/s)</strong></p>
 					</td>
 				</tr>

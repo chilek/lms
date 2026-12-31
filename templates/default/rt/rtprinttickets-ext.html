@@ -61,12 +61,12 @@
 	}
 
 </style>
-<TABLE WIDTH="100%">
+<table class="lms-ui-fill">
 	<TR>
-		<TD WIDTH="99%" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-cell-main">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="1%" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -75,18 +75,18 @@
 	</TR>
 </TABLE>
 {foreach $list as $ticket}
-<TABLE class="auto-width" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-form-table lms-ui-table-align-center auto-width">
 	<TR>
-		<TD CLASS="grey bb fleftu" ALIGN="CENTER" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-cell-fit grey bb fleftu">
 			{icon name="helpdesk"}
 		</TD>
-		<TD CLASS="grey bb fbt" ALIGN="CENTER" WIDTH="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center lms-ui-cell-fit grey bb fbt">
 			<B>{$ticket.id|string_format:"%08d"}:</B>
 		</TD>
-		<TD CLASS="grey bb fbt" WIDTH="97%">
+		<td class="lms-ui-ticket-print-heading grey bb fbt">
 			<B>{$ticket.subject|escape}</B>
 		</TD>
-		<TD CLASS="grey bb frightu" ALIGN="CENTER" WIDTH="1%">
+		<td class="lms-ui-align-center lms-ui-cell-fit grey bb frightu">
 			#{counter}
 		</TD>
 	</TR>
@@ -160,7 +160,7 @@
 	</tr>
 	<tr>
 		<td colspan="4" class="fbottomu bb">
-			<table style="width: 100%;" cellpadding="3" class="no-page-break">
+			<table style="width: 100%;" class="lms-ui-form-table no-page-break">
 				<colgroup>
 					<col style="width: 100%;">
 				</colgroup>
@@ -239,7 +239,7 @@
 	</tr>
 </TABLE><BR>
 {foreachelse}
-<TABLE class="auto-width" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-grid lms-ui-form-table lms-ui-table-align-center auto-width">
 	<tr>
     	<td class="empty-table">
 			{trans("No such requests in database.")}

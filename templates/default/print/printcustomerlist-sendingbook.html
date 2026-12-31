@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 
-<TABLE WIDTH="850">
+<table class="lms-ui-dispatch-register">
 	<TR>
-		<TD WIDTH="500">
+		<td class="lms-ui-dispatch-title">
 			<H1>{trans("Sending register")}</H1>
 		</TD>
-		<TD WIDTH="350" class="text-right">
+		<td class="lms-ui-dispatch-meta text-right">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -13,22 +13,22 @@
 		</TD>
 	</TR>
 </TABLE>
-<TABLE WIDTH="850">
+<table class="lms-ui-dispatch-register">
 	<THEAD style="border: 1px black solid">
 		<TR>
 			<TD class="head" colspan="10">Imię i nazwisko (nazwa) nadawcy: {$division.name} {$division.address}</TD>
 		</TR>
 		<TR class="text-center head">
-			<TD class="head text-center" width="50">{trans("No.")}</TD>
-			<TD class="head text-center" width="150">{trans("First/last name")}<BR>{trans("Name")}</TD>
-			<TD class="head text-center" width="250">{trans("Address")}</TD>
-			<TD class="head text-center" width="50">{trans("Value")}</TD>
-			<TD class="head text-center" width="50">{trans("Mass")}</TD>
-			<TD class="head text-center" width="100">{trans("Sending number")}</TD>
-			<TD class="head text-center" width="50">{trans("Note")}</TD>
-			<TD class="head text-center" width="50">{trans("Charge")}</TD>
-			<TD class="head text-center" width="50">{trans("Cash on delivery")}</TD>
-			<TD class="head text-center" width="50">{trans("Cash on delivery fee")}</TD>
+			<td class="lms-ui-dispatch-field head text-center">{trans("No.")}</td>
+			<td class="lms-ui-dispatch-recipient head text-center">{trans("First/last name")}<br>{trans("Name")}</td>
+			<td class="lms-ui-dispatch-address head text-center">{trans("Address")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Value")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Mass")}</td>
+			<td class="lms-ui-dispatch-number head text-center">{trans("Sending number")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Note")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Charge")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Cash on delivery")}</td>
+			<td class="lms-ui-dispatch-field head text-center">{trans("Cash on delivery fee")}</td>
 		</TR>
 		<TR>
 			<TD class="head text-center">1</TD>
@@ -46,7 +46,7 @@
 	<TBODY>
 	{section name=customerlist loop=$customerlist}
 	{if $customerlist[customerlist].id}
-	<TR class="text-center" height="50">{assign var=cid value=$customerlist[customerlist].id}
+	<tr class="lms-ui-dispatch-entry text-center">{assign var=cid value=$customerlist[customerlist].id}
 		<TD style="border: 1px black solid">{counter}.</TD>
 		<TD style="border: 1px black solid"><B>{$customerlist[customerlist].customername}</B></TD>
 		<TD style="border: 1px black solid">

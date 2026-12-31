@@ -12,10 +12,10 @@
 			display: flex;
 			flex-direction: column;
 		}
-		thead td.text-right {
+		thead :is(td, th.lms-ui-column-header).text-right {
 			text-align: left;
 		}
-		thead td:last-child {
+		thead :is(td, th.lms-ui-column-header):last-child {
 			text-align: right;
 		}
 		thead img {
@@ -79,7 +79,7 @@
 	<THEAD>
 	{block name="nodelist-list-header"}
 	<TR {tip text="Click on column name to change sorting order"}>
-		<td scope="col">
+		<th class="lms-ui-column-header" scope="col">
 			<span class="nobr">
 				{icon name="node"}
 				<A href="?m=nodelist&o=name{if $filter.direction == "asc" && $filter.order == "name"},desc{/if}">{trans("Name:")}</A>{if $filter.order == "name"} <IMG SRC="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
@@ -89,15 +89,15 @@
 				{icon name="customer"}
 				<A href="?m=nodelist&o=owner{if $filter.direction == "asc" && $filter.order == "owner"},desc{/if}">{trans("Customer:")}</A>{if $filter.order == "owner"} <IMG SRC="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 			</span>
-		</td>
-		<td scope="col">
+		</th>
+		<th class="lms-ui-column-header" scope="col">
 		<SPAN class="nobr"><A href="?m=nodelist&amp;o=location{if $filter.direction == "asc" && $filter.order == "location"},desc{/if}">{trans("Location:")}</A>{if $filter.order == "location"} <IMG SRC="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}</SPAN>
-		</td>
-		<td scope="col" class="text-right lighter nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right lighter nobr">
 			<img src="img/empty.gif" alt="" width="1" height="16"><A href="?m=nodelist&amp;o=id{if $filter.direction == "asc" && $filter.order == "id"},desc{/if}">{trans("Node ID:")}</A>{if $filter.order == "id"} <IMG SRC="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<img src="img/empty.gif" alt="" width="1" height="16"><A href="?m=nodelist&amp;o=ownerid{if $filter.direction == "asc" && $filter.order == "ownerid"},desc{/if}">{trans("Customer ID:")}</A>{if $filter.order == "ownerid"} <IMG SRC="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
-		</td>
-		<td scope="col" class="lighter nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header lighter nobr">
 			{icon name="ipnetwork"}
 			{trans("Network:")} /
 			<a href="?m=nodelist&o=ip{if $filter.direction == "asc" && $filter.order == "ip"},desc{/if}">{trans("IP address:")}</a>
@@ -108,10 +108,10 @@
 			{icon name="mac"}
 			<a href="?m=nodelist&o=mac{if $filter.direction == "asc" && $filter.order == "mac"},desc{/if}">{trans("MAC address:")}</a>
 			{if $filter.order == "mac"} <img src="img/{if $filter.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
-		</td>
-		<td scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
 			{t a=$pagination->getTotal()}Total: $a{/t}
-		</td>
+		</th>
 	</TR>
 	<TR>
 		<TD colspan="5">
@@ -232,7 +232,7 @@
 	<TR class="highlight {if ! $node.access} blend{/if}" data-target-url="?m=nodeinfo&id={$node.id}" data-name="{$node.name}">
 		<TD class="nobr">
 			<span class="bold">
-			<A name="{$node.id}">
+			<a id="{$node.id}">
 			{if $node.lastonline}
 				{if ($smarty.now-$node.lastonline) > $lastonline_limit}
 					{capture assign="lastonline"}{t a=$node.lastonlinedate}Last online: $a{/t}{/capture}

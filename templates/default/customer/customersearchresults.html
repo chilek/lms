@@ -27,7 +27,7 @@
 <TABLE class="lmsbox lms-ui-background-cycle">
     <THEAD>
 	<TR {tip text="Click on column name to change sorting order"}>
-		<TD width="97%">
+		<td class="lms-ui-customer-name">
 			{icon name="customer"}
 			<a href="?m=customersearch&search=1&o=customername{if $listdata.direction == "asc" && $listdata.order == "customername"},desc{/if}">
 				{trans("First/last or Company name:")}
@@ -45,15 +45,15 @@
 			</A>
 			{if $listdata.order == "address"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}
 		</TD>
-		<TD align="right" width="1%" valign="top">
+		<td class="lms-ui-valign-top lms-ui-align-right lms-ui-cell-fit">
 			<a href="?m=customersearch&search=1&o=id{if $listdata.direction == "asc" && $listdata.order == "id"},desc{/if}">{trans("ID:")}</A> {if $listdata.order == "id"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			{trans("Services:")}
 		</TD>
-		<TD width="1%" ALIGN="right" valign="top">
+		<td class="lms-ui-valign-top lms-ui-align-right lms-ui-cell-fit">
 			{if ConfigHelper::checkConfig('privileges.superuser') || !ConfigHelper::checkConfig('privileges.hide_finances')}<a href="?m=customersearch&search=1&o=balance{if $listdata.direction == "asc" && $listdata.order == "balance"},desc{/if}">{trans("Balance:")}</A>&nbsp;{if $listdata.order == "balance"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}<BR>
 			<a href="?m=customersearch&search=1&o=tariff{if $listdata.direction == "asc" && $listdata.order == "tariff"},desc{/if}">{trans("Subscription:")}</A>&nbsp;{if $listdata.order == "tariff"}<IMG SRC="img/{if $listdata.direction == "desc"}asc{else}desc{/if}_order.gif" alt="">{/if}{/if}
 		</TD>
-		<TD width="1%" align="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-cell-fit">
 			<B>{t a=$listdata.total|default:"0"}Total: $a{/t}</B>&nbsp;
 		</TD>
 	</TR>
@@ -73,12 +73,12 @@
 	{/foreach}
 	{section name=customerlist loop=$customerlist start=$start max=$pagelimit}
 	<TR class="highlight {if $customerlist[customerlist].deleted} lms-ui-resource-deleted{/if} {if $customerlist[customerlist].account && !$customerlist[customerlist].nodeac} blend{/if}" data-name="{$customerlist[customerlist].customername|escape:"javascript"|escape:"html"}">
-		<TD onClick="return self.location.href='?m=customerinfo&id={$customerlist[customerlist].id}';" valign="top">
+		<td class="lms-ui-valign-top" onclick="return self.location.href='?m=customerinfo&id={$customerlist[customerlist].id}';">
 			{icon name="customer-status-{$_CSTATUSES[$customerlist[customerlist].status].alias}"}
 			{if $customerlist[customerlist].info}
 				<i class="lms-ui-icon-optional-info" title="{nl2br(htmlspecialchars($customerlist[customerlist].info))}"></i>
 			{/if}
-			<a name="{$customerlist[customerlist].id}" class="lms-ui-hint-rollover"
+			<a id="{$customerlist[customerlist].id}" class="lms-ui-hint-rollover"
 				data-url="?m=customerinfoshort&id={$customerlist[customerlist].id}">
 					<strong>{$customerlist[customerlist].customername|escape}</strong>
 			</a>
@@ -89,7 +89,7 @@
 			<br>
 			{icon name="home"}&nbsp;{$customerlist[customerlist].full_address}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
 		</TD>
-		<TD valign="top" align="right" NOWRAP>
+		<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-right">
 			({$customerlist[customerlist].id|string_format:"%04d"})
 			<br>
 			{if $customerlist[customerlist].account}
@@ -293,22 +293,22 @@
 	</TR>
 	{/if}
 	<TR class="ftop">
-		<TD align="right">
+		<td class="lms-ui-align-right">
 			&nbsp;
 		</TD>
-		<TD align="right">
+		<td class="lms-ui-align-right">
 			{if ConfigHelper::checkConfig('privileges.superuser') || (!ConfigHelper::checkConfig('privileges.hide_finances') && !ConfigHelper::checkConfig('privileges.hide_summaries'))}
 			<B>{trans("Outstandings")}:<BR>
 			{trans("Overcharges")}:</B>
 			{/if}
 		</TD>
-		<TD align="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if ConfigHelper::checkConfig('privileges.superuser') || (!ConfigHelper::checkConfig('privileges.hide_finances') && !ConfigHelper::checkConfig('privileges.hide_summaries'))}
 			<B>{$listdata.below|money_format}<BR>
 			{$listdata.over|money_format}</B>
 			{/if}
 		</TD>
-		<TD align="right" valign="top" nowrap>
+		<td class="lms-ui-valign-top lms-ui-nowrap lms-ui-align-right">
 			<B>{trans("Total:")} {$listdata.total|default:"0"}</B>&nbsp;
 		</TD>
 	</TR>

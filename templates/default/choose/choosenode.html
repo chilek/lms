@@ -5,22 +5,22 @@
 {include file="language.html"}
 <title>LMS – {if $layout.pagetitle != ""}{$layout.pagetitle}{/if}</title>
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<script type="text/javascript" src="js/common.js"></script>
-{if $js}<script type="text/javascript">
+<script src="js/common.js"></script>
+{if $js}<script>
 <!--
 	{$js}
 //-->
 </script>{/if}
 </head>
 {if ! $part}
-<frameset frameborder="0" framespacing="0" ROWS="30,*">
-	<frame scrolling="no" frameborder="0" marginheight="0" marginwidth="0" name="cal" noresize src="?m=choosenode&id={$customerid}&p=top">
-	<frame scrolling="always" frameborder="0" marginheight="0" marginwidth="0" name="m" noresize src="?m=choosenode&id={$customerid}&p=main">
-</frameset>
+<body class="lms-ui-popup" style="display: grid; grid-template-rows: 30px minmax(0, 1fr); height: 100vh; overflow: hidden;">
+	<iframe name="cal" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenode&id={$customerid}&p=top"></iframe>
+	<iframe name="m" style="border: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;" src="?m=choosenode&id={$customerid}&p=main"></iframe>
+</body>
 {/if}
 {if $part == "main"}
-<body class="lms-ui-popup">
-<script type="text/javascript">
+<body style="overflow: scroll;" class="lms-ui-popup">
+<script>
 <!--
 	var targetfield = window.opener.targetfield;
 
@@ -41,29 +41,29 @@
 //-->
 </script>
 <form name="nodelist">
-<table width="100%" cellpadding="3" id="table">
+<table class="lms-ui-form-grid" id="table">
 	{cycle values="light,lucid" print=false}
 	{if count($nodelist) > 0}
 	{section name=nodelist loop=$nodelist}
 	{if $nodelist[nodelist].id}
 	<tr class="highlight {cycle}{if ! $nodelist[nodelist].access} blend{/if}"  >
-		<td width="1%">
+		<td class="lms-ui-cell-fit">
 			<input type="checkbox" class="box {cycle print=false}{cycle}" name="nodes" value="{$nodelist[nodelist].id}">
 		</td>
-		<td width="99%" style="vertical-align: top;">
-			<table width="100%">
+		<td class="lms-ui-cell-main" style="vertical-align: top;">
+			<table class="lms-ui-fill">
 			    <tr>
-				<td width="1%"><img src="img/node.gif" alt=""></td>
-				<td width="99%"><b>{$nodelist[nodelist].name}</b></td>
+				<td class="lms-ui-cell-fit"><img src="img/node.gif" alt=""></td>
+				<td class="lms-ui-cell-main"><b>{$nodelist[nodelist].name}</b></td>
 			    </tr>
 			    <tr>
-				<td width="1%"><img src="img/ip.gif" alt=""></td>
-				<td width="99%" class="nobr">{$nodelist[nodelist].ip} {if $nodelist[nodelist].ip_pub!="0.0.0.0"} ({$nodelist[nodelist].ip_pub}) {/if} / {$nodelist[nodelist].mac}</td>
+				<td class="lms-ui-cell-fit"><img src="img/ip.gif" alt=""></td>
+				<td class="lms-ui-cell-main nobr">{$nodelist[nodelist].ip} {if $nodelist[nodelist].ip_pub!="0.0.0.0"} ({$nodelist[nodelist].ip_pub}) {/if} / {$nodelist[nodelist].mac}</td>
 			    </tr>
 			    {if $nodelist[nodelist].location}
 			    <tr>
-				<td width="1%"><img src="img/home.gif" alt=""></td>
-				<td width="99%" class="nobr">{$nodelist[nodelist].location|truncate:60:"&hellip;":true}</td>
+				<td class="lms-ui-cell-fit"><img src="img/home.gif" alt=""></td>
+				<td class="lms-ui-cell-main nobr">{$nodelist[nodelist].location|truncate:60:"&hellip;":true}</td>
 			    </tr>
 			    {/if}
 			</table>
@@ -79,15 +79,15 @@
 	</tr>
 	{/if}
 	<tr>
-		<td width="100%" colspan="3" align="center">
-		    <table width="100%" cellpadding="3" id="table">
+		<td class="lms-ui-align-center lms-ui-fill" colspan="3">
+		    <table class="lms-ui-form-grid" id="table">
 			<tr>
-			    <td align="left" class="nobr">
+			    <td class="lms-ui-align-left nobr">
 			        {if count($nodelist) > 1}
 				<input class="box" type="checkbox" name="allbox" id="allbox" onchange="CheckAll('nodelist', this)" value="1"><label for="allbox">{trans("Check All")}</label>
 				{/if}
 			    </td>
-			    <td align="right" class="nobr">
+			    <td class="lms-ui-align-right nobr">
 				<a href="javascript:SaveForm();">{trans("Close")} <img src="img/save.gif" alt=""></a>
 			    </td>
 			</tr>

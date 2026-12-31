@@ -1,10 +1,10 @@
 <TABLE class="lmsbox-inner" id="table">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/netdev.gif" alt="">
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 		    {if $layout.module == 'ewxdevlist'}
 		    <B>{t a=$devices|@count|default:"0"}Channel Devices ($a):{/t}</B>
 		    {else}
@@ -21,7 +21,7 @@
             <IMG src="img/netdev.gif" ALT=""><BR>
             <IMG src="img/producer.gif" ALT="">
 	    </TD>
-		<TD onClick="parent.location.href='?m=netdevinfo&id={$devices[devices].id}';" NOWRAP>
+		<td class="lms-ui-nowrap" onclick="parent.location.href='?m=netdevinfo&id={$devices[devices].id}';">
             <B>{$devices[devices].name}</B><BR>
             {$devices[devices].producer} {if $devices[devices].model}/ {$devices[devices].model}{/if}{if $devices[devices].location} / {$devices[devices].location}{/if}
 		</TD>

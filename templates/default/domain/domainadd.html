@@ -8,26 +8,26 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt="">
 		</TD>
-		<TD width="150" align="left" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-left lms-ui-domain-label">
 			<B>{trans("Domain:")}</b>
 		</TD>
-		<TD width="98%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-field-value">
 			<INPUT type="text" name="domainadd[name]" value="{$domainadd.name}" required {tip text="Enter domain name" trigger="name"} size="20">
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-    		<TD width="1%">
+		<td class="lms-ui-cell-fit">
             		<img src="img/customer.gif" alt="">
 	        </TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Owner:")}</B>
 		</TD>
-		<TD width="98%"class="fright">
+		<td class="lms-ui-field-value fright">
 			<SELECT SIZE="1" NAME="domainadd[ownerid]" {tip text="Select owner or 'SYSTEM DOMAIN' if you don't want to assign it to any customer" trigger="ownerid"}>
 				<OPTION VALUE="0"{if !$domainadd.ownerid} SELECTED{/if}>{trans("SYSTEM DOMAIN")}</OPTION>
 				{foreach from=$customers item=customer}
@@ -37,11 +37,11 @@
 		</TD>
 	</TR>
 	<TR>
-                <TD width="1%">
+                <td class="lms-ui-cell-fit">
                         <img src="img/dns.gif" alt="">
                 </TD>
-                <TD width="1%" nowrap><B>{trans("Type:")}</B></TD>
-                <TD width="98%">
+                <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("Type:")}</b></td>
+                <td class="lms-ui-field-value">
                 <SELECT  SIZE="1" NAME="domainadd[type]" {tip text="Select domain type" trigger="type"} id="domainadd[type]" style="float:left;" onchange=" if (this.value=='SLAVE') showslave(); else hideslave();" >
                                 <OPTION VALUE="NATIVE" {if $domainadd.type == NATIVE} SELECTED{/if}>NATIVE</OPTION>
                                 <OPTION VALUE="MASTER" {if $domainadd.type == MASTER} SELECTED{/if}>MASTER</OPTION>
@@ -54,49 +54,49 @@
                 </TD>
         </TR>
 	<TR id="ipwebserver">
-                <TD width="1%">
+                <td class="lms-ui-cell-fit">
                         <img src="img/dns.gif" alt="">
                 </TD>
-                <TD width="1%" nowrap><B>{trans("IP address of webserver")}:</B></TD>
-                <TD width="98%">
+                <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("IP address of webserver")}:</b></td>
+                <td class="lms-ui-field-value">
 		<INPUT type="text"   name="domainadd[ipwebserver]" value="{$domainadd.ipwebserver}" {tip text="Enter IP address of webserver" trigger="ipwebserwer"} size="20">
 
                 </TD>
         </TR>
 	<TR id="ipmailserver">
-                <TD width="1%">
+                <td class="lms-ui-cell-fit">
                         <img src="img/dns.gif" alt="">
                 </TD>
-                <TD width="1%" nowrap><B>{trans("IP address of mailserver")}:</B></TD>
-                <TD width="98%">
+                <td class="lms-ui-nowrap lms-ui-cell-fit"><b>{trans("IP address of mailserver")}:</b></td>
+                <td class="lms-ui-field-value">
 		<INPUT type="text"   name="domainadd[ipmailserver]" value="{$domainadd.ipmailserver}" {tip text="Enter IP address of mailserver" trigger="ipmailserwer"} size="20">
 
                 </TD>
         </TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<img src="img/mail.gif" alt="">
 		</TD>
-		<TD width="1%" nowrap>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Backup MX support:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<INPUT type="checkbox" name="domainadd[mxbackup]" value="1"{if $domainadd.mxbackup} checked{/if}>
 		</TD>
 	</TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/info.gif" alt="">
 		</TD>
-		<TD width="1%" align="left">
+		<td class="lms-ui-align-left lms-ui-cell-fit">
 			<b>{trans("Description:")}</b>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<TEXTAREA name="domainadd[description]" rows="5" cols="50" {tip text="Enter additional information (optional)"}>{$domainadd.description}</TEXTAREA>
 		</TD>
 	</TR>
 	<TR>
-		<TD colspan="3" align="right" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right" colspan="3">
 			<A href="javascript: document.domainadd.submit();">{trans("Submit")} <IMG SRC="img/save.gif" alt=""></A>
 			<A href="?m=domainlist">{trans("Cancel")} <IMG SRC="img/cancel.gif" alt=""></A><BR>
 			<INPUT type="checkbox" name="domainadd[reuse]" id="reuse" value="ON" {if $domainadd.reuse}checked{/if}> <label for="reuse">{trans("Display this form again, when this domain is saved")}</label>
@@ -105,7 +105,7 @@
     </TBODY>
 </TABLE>
 </FORM>
-<script type="text/javascript">
+<script>
 <!--
 function showslave() {
 	document.getElementById('ipmaster').style.display = "block";

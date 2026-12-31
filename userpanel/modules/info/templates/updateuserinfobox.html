@@ -2,10 +2,10 @@
 {box title="Information about you"}
 <FORM NAME="useredit" METHOD="POST" ACTION="?m=info&f=updateusersave">
 	<input type="hidden" name="csrf_token" value="{$csrf_token}">
-<table width="100%" CELLPADDING="3" class="light">
+<table class="lms-ui-form-grid light">
 {if $error}
 	<tr>
-		<td width="100%" COLSPAN="3">
+		<td class="lms-ui-fill" colspan="3">
 {/if}
 {if $error.ssn}
 			<span class="text-center bold" style="color: red;">{trans("Incorrect Social Security Number!")}</span>
@@ -18,12 +18,12 @@
 	</tr>
 {/if}
 	<tr class="dark">
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{img src="person.gif" alt=""}
 		</td>
 {if $rights.info.edit_addr || $rights.info.edit_addr_ack}
-		<td width="99%">
-			<TABLE cellpadding="0" cellspacing="2">
+		<td class="lms-ui-cell-main">
+			<table class="lms-ui-profile-fields">
 			    <TR>
 				<TD><INPUT TYPE="TEXT" NAME="userdata[lastname]" VALUE="{$userinfo.lastname|escape}" SIZE="50" {userpaneltip text="Enter lastname"}></TD>
 			    </TR>
@@ -32,18 +32,18 @@
 			    </TR>
 			</TABLE>
 {else}
-		<td width="99%" colspan="2">
+		<td class="lms-ui-cell-main" colspan="2">
 			<strong>{$userinfo.customername} ({$userinfo.id|string_format:"%04d"})</strong>
 {/if}
 		</td>
 	</tr>
 	<tr>
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{img src="mail.gif" alt=""}
 		</td>
-		<td width="99%">
+		<td class="lms-ui-cell-main">
 {if $rights.info.edit_contact || $rights.info.edit_contact_ack}
-			<TABLE cellpadding="0" cellspacing="2">
+			<table class="lms-ui-profile-fields">
 			{foreach $userinfo.emails as $email}
 				<TR><TD><INPUT type="email" NAME="userdata[email][{$email.id}]" VALUE="{$email.email|escape:'html':'UTF-8':false}" SIZE="50" {userpaneltip text="Enter email address"}></TD></TR>
 			{foreachelse}
@@ -59,49 +59,49 @@
 	</tr>
 	<tr class="dark">
 {if $rights.info.edit_addr || $rights.info.edit_addr_ack}
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{img src="address.gif" alt=""}
 		</td>
-		<td width="99%">
-			<TABLE cellpadding="0" cellspacing="2">
+		<td class="lms-ui-cell-main">
+			<table class="lms-ui-profile-fields">
 				<TR>
-					<TD width="1%">{trans("Street:")}</TD>
-					<TD width="99%"><INPUT TYPE="TEXT" NAME="userdata[street]" VALUE="{$userinfo.street|escape:'html':'UTF-8':false}" SIZE=40 {userpaneltip text="Enter street name"}></TD>
+					<td class="lms-ui-cell-fit">{trans("Street:")}</td>
+					<td class="lms-ui-cell-main"><input type="TEXT" name="userdata[street]" value="{$userinfo.street|escape:'html':'UTF-8':false}" size=40 {userpaneltip text="Enter street name"}></td>
 				</TR>
 				<TR>
-					<TD width="1%">{trans("Building:")}</TD>
-					<TD width="99%">
+					<td class="lms-ui-cell-fit">{trans("Building:")}</td>
+					<td class="lms-ui-cell-main">
 						<INPUT TYPE="TEXT" NAME="userdata[building]" VALUE="{$userinfo.building|escape:'html':'UTF-8':false}" SIZE=8 {userpaneltip text="Enter building number"}>
 						{trans("Apartment:")}
 						<INPUT TYPE="TEXT" NAME="userdata[apartment]" VALUE="{$userinfo.apartment|escape:'html':'UTF-8':false}" SIZE=8 {userpaneltip text="Enter apartment number"}>
 					</TD>
 				</TR>
 			    <TR>
-				<TD width="1%">{trans("Zip:")}</TD>
-				<TD width="99%"><INPUT TYPE="TEXT" NAME="userdata[zip]" VALUE="{$userinfo.zip|escape:'html':'UTF-8':false}" SIZE=40 {userpaneltip text="Enter zip code"}></TD>
+				<td class="lms-ui-cell-fit">{trans("Zip:")}</td>
+				<td class="lms-ui-cell-main"><input type="TEXT" name="userdata[zip]" value="{$userinfo.zip|escape:'html':'UTF-8':false}" size=40 {userpaneltip text="Enter zip code"}></td>
 			    </TR>
 			    <TR>
-				<TD width="1%">{trans("City:")}</TD>
-				<TD width="99%"><INPUT TYPE="TEXT" NAME="userdata[city]" VALUE="{$userinfo.city|escape:'html':'UTF-8':false}" SIZE=40 {userpaneltip text="Enter city name"}></TD>
+				<td class="lms-ui-cell-fit">{trans("City:")}</td>
+				<td class="lms-ui-cell-main"><input type="TEXT" name="userdata[city]" value="{$userinfo.city|escape:'html':'UTF-8':false}" size=40 {userpaneltip text="Enter city name"}></td>
 			    </TR>
 			</TABLE>
 {else}
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{img src="address.gif" alt=""}
 		</td>
-		<td width="99%">
+		<td class="lms-ui-cell-main">
 			{$userinfo.address}<br/>
 			{$userinfo.zip|escape:'html':'UTF-8':false} {$userinfo.city|escape:'html':'UTF-8':false}
 {/if}
 		</td>
 	</tr>
 	<tr>
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{img src="phone.gif" alt=""}
 		</td>
-		<td width="99%">
+		<td class="lms-ui-cell-main">
 {if $rights.info.edit_contact || $rights.info.edit_contact_ack}
-			<TABLE cellpadding="0" cellspacing="2">
+			<table class="lms-ui-profile-fields">
 			    {foreach from=$userinfo.contacts item=item}
 			    <TR><TD><INPUT TYPE="TEXT" NAME="userdata[phone][{$item.id}]" VALUE="{$item.phone|escape:'html':'UTF-8':false}" {userpaneltip text="Enter phone number"}></TD></TR>
 			{foreachelse}
@@ -117,7 +117,7 @@
 	</tr>
 {foreach $userinfo.ims as $item}
 	<tr class="dark">
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			{if $item.type & $smarty.const.CONTACT_IM_GG}
 			{img src="gg.gif" alt=""}
 			{elseif $item.type & $smarty.const.CONTACT_IM_YAHOO}
@@ -126,7 +126,7 @@
 			{img src="skype.gif" alt=""}
 			{/if}
 		</td>
-		<td width="99%">
+		<td class="lms-ui-cell-main">
 {if $rights.info.edit_contact || $rights.info.edit_contact_ack}
 			<INPUT TYPE="TEXT" NAME="userdata[im][{$item.id}]" VALUE="{$item.uid|escape:'html':'UTF-8':false}" {userpaneltip text="Enter IM number"}>
 {else}
@@ -136,10 +136,10 @@
 	</tr>
 {/foreach}
 	<tr>
-		<td width="1%" align="center">
+		<td class="lms-ui-align-center lms-ui-cell-fit">
 			<strong>{trans("TEN")}</strong>
 		</td>
-		<td width="99%">
+		<td class="lms-ui-cell-main">
 {if $rights.info.edit_addr || $rights.info.edit_addr_ack}
 			<INPUT TYPE="TEXT" NAME="userdata[ten]" VALUE="{$userinfo.ten|escape:'html':'UTF-8':false}" {userpaneltip text="Enter tax exempt number"}>
 {else}
@@ -149,10 +149,10 @@
 	</tr>
 	{if ConfigHelper::checkConfig('userpanel.show_customer_sensitive_data') || ($rights.info.edit_addr || $rights.info.edit_addr_ack)}
 		<tr class="dark">
-			<td width="1%" align="center">
+			<td class="lms-ui-align-center lms-ui-cell-fit">
 				<strong>{trans("SSN")}</strong>
 			</td>
-			<td width="99%">
+			<td class="lms-ui-cell-main">
 				{if $rights.info.edit_addr || $rights.info.edit_addr_ack}
 					<INPUT TYPE="TEXT" NAME="userdata[ssn]" VALUE="{$userinfo.ssn|escape:'html':'UTF-8':false}"  {userpaneltip text="Enter social security number"}>
 				{else}
@@ -169,7 +169,7 @@
     $rights.info.edit_contact_ack
 }
 	<tr>
-		<td width="99%" colspan="2" align="right">
+		<td class="lms-ui-align-right lms-ui-cell-main" colspan="2">
 			<a href="#" id="updateuserbtn" accesskey="A">{trans("Save")} {img src="edit.gif" alt=""}</a>
 		</td>
 	</tr>

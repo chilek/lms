@@ -6,57 +6,57 @@
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/alias.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Login:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<B>{if $alias.login ne ""}{$alias.login}{else}{trans("(domain alias)")}{/if}</B>
 		</TD>
 	</TR>
     </THEAD>
     <TBODY>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Domain:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<a href="?m=domaininfo&id={$alias.domainid}">{$alias.domain}</a>
 		</TD>
 	</TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/account.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Destination:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			{foreach from=$alias.accounts item=account}
 			<A href="?m=accountinfo&id={$account.id}">{$account.login}@{$account.domain}</A><BR>
 			{/foreach}
 		</TD>
 	</TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/forward.gif" alt="">
 		</TD>
-		<TD width="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Forward e-mail:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			{foreach from=$alias.mailforwards item=mailforward}
 			{$mailforward}<BR>
 			{/foreach}
 		</TD>
 	</TR>
 	<TR>
-		<TD colspan="3" align="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right" colspan="3">
 			<A href="?m=aliasedit&id={$alias.id}" accesskey="e">{trans("Edit")} <IMG SRC="img/save.gif" ALT=""></A>
 			<A id="delete-alias" href="?m=aliasdel&id={$alias.id}">{trans("Delete")} <IMG SRC="img/delete.gif" ALT=""></A>
 		</TD>

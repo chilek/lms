@@ -2,7 +2,7 @@
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
 {block name=module_content}
 <!--// $Id$ //-->
-<SCRIPT type="text/javascript">
+<script>
 <!--
 function addaccount()
 {
@@ -41,13 +41,13 @@ function togglelogin()
 <TABLE class="lmsbox">
     <THEAD>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/alias.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Login:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<INPUT type="text" name="alias[login]" id="login" value="{$alias.login}" required {tip text="Enter alias name" trigger="login"} size="20" {if $alias.domainalias}disabled{/if}>
 			<INPUT type="checkbox" name="alias[domainalias]" id="domainalias" value="1" onchange="togglelogin()" {if $alias.domainalias}checked{/if}><label for="domainalias">{trans("domain alias")}</label>
 		</TD>
@@ -55,13 +55,13 @@ function togglelogin()
     </THEAD>
     <TBODY>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/domain.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Domain:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			<select name="alias[domainid]" {tip text="Select domain name" trigger="domainid"}>
 				<option value="0" {if !$alias.domainid}SELECTED{/if}>{trans("— select domain —")}</option>
     				{foreach from=$domainlist item=item}
@@ -71,13 +71,13 @@ function togglelogin()
 		</TD>
 	</TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/account.gif" alt="">
 		</TD>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<B>{trans("Destination:")}</B>
 		</TD>
-		<TD width="98%">
+		<td class="lms-ui-field-value">
 			{foreach from=$alias.accounts item=account}
 			{$account.login}@{$account.domain}
 			<A href="javascript:delaccount({$account.id})"><IMG src="img/delete.gif" alt="" {tip text="Delete"}></A><BR>
@@ -92,13 +92,13 @@ function togglelogin()
 		</TD>
 	</TR>
 	<TR>
-		<TD width="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/forward.gif" alt="">
 		</TD>
-		<TD width="1%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-fit">
 			<B>{trans("Forward e-mail:")}</B>
 		</TD>
-		<TD WIDTH="98%">
+		<td class="lms-ui-field-value">
 			{foreach from=$alias.mailforwards item=mailforward}
 			{$mailforward}
 			<A href="javascript:delmailforward('{$mailforward}')"><IMG src="img/delete.gif" alt="" {tip text="Delete"}></A><BR>
@@ -108,7 +108,7 @@ function togglelogin()
 		</TD>
 	</TR>
 	<TR>
-		<TD colspan="3" align="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right" colspan="3">
 			<A href="javascript: document.aliasedit.submit();" accesskey="s">{trans("Submit")} <IMG SRC="img/save.gif" ALT=""></A>
 			<A href="?m=aliaslist">{trans("Cancel")} <IMG SRC="img/cancel.gif" ALT=""></A>
 		</TD>
@@ -116,7 +116,7 @@ function togglelogin()
     </TBODY>
 </TABLE>
 </FORM>
-<SCRIPT type="text/javascript">
+<script>
 <!--//
 $(function() {
 	$('form[name="aliasedit"] [name="alias[login]"]').focus();

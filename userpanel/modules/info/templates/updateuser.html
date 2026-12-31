@@ -1,18 +1,18 @@
 {include file="header.html"}
 <!--// $Id$ //-->
-<table width="100%" cellpadding="10">
+<table class="lms-ui-panel-body">
 {if !$usernodes.total && ConfigHelper::checkConfig('userpanel.hide_nodesbox')}
 	<tr>
-		<td valign="top" width="100%">
+		<td class="lms-ui-valign-top lms-ui-fill">
 			{include file="module:updateuserinfobox.html"}
 		</td>
 	</tr>
 {else}
 	<tr>
-		<td valign="top" width="50%">
+		<td class="lms-ui-valign-top lms-ui-split-pane">
 			{include file="module:updateuserinfobox.html"}
 		</td>
-		<td valign="top" width="50%">
+		<td class="lms-ui-valign-top lms-ui-split-pane">
 			{include file="module:usernodesbox.html"}
 		</td>
 	</tr>

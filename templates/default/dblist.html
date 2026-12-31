@@ -3,7 +3,7 @@
 {block name=module_content}
 <!--// $Id$ //-->
 <H1>{$layout.pagetitle}</H1>
-<script type="text/javascript">
+<script>
 	<!--
 	function createBackup(gzip)
 	{
@@ -32,15 +32,15 @@
 	</COLGROUP>
 	<THEAD>
 	<TR>
-		<TD scope="col" class="nobr">
+		<th scope="col" class="lms-ui-column-header nobr">
 			<IMG src="img/time.gif" alt=""> {trans("Creation time:")}
-		</TD>
-		<TD scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
 			<IMG src="img/plain.gif" alt=""> {trans("Size:")}
-		</TD>
-		<TD scope="col" class="text-right nobr">
+		</th>
+		<th scope="col" class="lms-ui-column-header text-right nobr">
 			<IMG src="img/empty.gif" alt="" height="16" width="1"> {t a=$dblist.total}Total: $a{/t}
-		</TD>
+		</th>
 	</TR>
 	</THEAD>
 	<TBODY>

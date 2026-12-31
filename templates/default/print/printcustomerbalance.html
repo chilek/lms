@@ -1,11 +1,11 @@
 {include file="clearheader.html"}
 <!--// $Id$ //-->
-<TABLE WIDTH="100%" CELLPADDING="3" ALIGN="CENTER">
+<table class="lms-ui-report-header">
 	<TR>
-		<TD WIDTH="535" VALIGN="TOP">
+		<td class="lms-ui-valign-top lms-ui-report-title">
 			<H1>{$layout.pagetitle}</H1>
 		</TD>
-		<TD WIDTH="180" ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right lms-ui-report-meta">
 			LMS {$layout.lmsv} @ {$layout.hostname}<BR>
 			{t a=trans($smarty.now|date_format:"l") b=$smarty.now|date_format:"Y-m-d"}<!date-format>$a, $b{/t}
 			<br>
@@ -14,58 +14,58 @@
 	</TR>
 </TABLE>
 <BR>
-<TABLE WIDTH="100%" CELLPADDING="3" BORDER="1" ALIGN="CENTER">
+<table class="lms-ui-report-table">
 	<TR>
-		<TD WIDTH="15" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-sequence HEAD">
 			{trans("No.")}
 		</TD>
-		<TD WIDTH="45" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-reference HEAD">
 			{trans("Date")}
 		</TD>
-		<TD WIDTH="45" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-reference HEAD">
 			{trans("Invoice No.")}
 		</TD>
-		<TD WIDTH="60" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-liability HEAD">
 			{trans("Liability")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Income")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("Expense")}
 		</TD>
-		<TD WIDTH="50" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-report-amount HEAD">
 			{trans("After")}
 		</TD>
-		<TD WIDTH="280" CLASS="HEAD" ALIGN="CENTER">
+		<td class="lms-ui-align-center lms-ui-balance-details HEAD">
 			{trans("Description")}
 		</TD>
 	</TR>
 	{cycle values="white,grey" print=false}
 	{section name=balancelist loop=$balancelist.id}
 	<TR class="{cycle}">
-		<TD ALIGN="CENTER">
+		<td class="lms-ui-align-center">
 			{counter}.
 		</TD>
-		<TD ALIGN="CENTER" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center">
 			{$balancelist.date[balancelist]}
 		</TD>
-		<TD ALIGN="CENTER" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-center">
 			{$balancelist.fullnumber[balancelist]}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if !$balancelist.type[balancelist]}{moneyf($balancelist.value[balancelist]*-1, $balancelist.currency[balancelist])}{else}-{/if}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if $balancelist.type[balancelist] && $balancelist.value[balancelist] > 0}{moneyf($balancelist.value[balancelist], $balancelist.currency[balancelist])}{else}-{/if}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{if $balancelist.type[balancelist] && $balancelist.value[balancelist] < 0}{moneyf($balancelist.value[balancelist]*-1, $balancelist.currency[balancelist])}{else}-{/if}
 		</TD>
-		<TD ALIGN="RIGHT" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-align-right">
 			{$balancelist.after[balancelist]|money_format}
 		</TD>
-		<TD ALIGN="LEFT">
+		<td class="lms-ui-align-left">
 			{$balancelist.comment[balancelist]|wordwrap:60:"<br />\n"}
 		</TD>
 	</TR>
@@ -77,19 +77,19 @@
 	</tr>
 	{/section}
 	<TR>
-		<TD CLASS="HEADGREY" ALIGN="right" COLSPAN="3">
+		<td class="lms-ui-align-right HEADGREY" colspan="3">
 			<B>{trans("Total:")}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY">
 			<B>{$balancelist.liability|money_format}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY">
 			<B>{$balancelist.income|money_format}</B>
 		</TD>
-		<TD CLASS="HEADGREY" ALIGN="right" nowrap>
+		<td class="lms-ui-nowrap lms-ui-align-right HEADGREY">
 			<B>{$balancelist.expense|money_format}</B>
 		</TD>
-		<TD CLASS="HEADGREY" COLSPAN="2" ALIGN="right">
+		<td class="lms-ui-align-right HEADGREY" colspan="2">
 			<B>{trans("Balance:")} {$balancelist.summary|money_format}</B>
 		</TD>
 	</TR>

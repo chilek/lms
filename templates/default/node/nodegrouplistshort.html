@@ -5,17 +5,17 @@
 {include file="language.html"}
 <title>LMS</title>
 <link href="css/style.css" rel="stylesheet" type="text/css">
-<SCRIPT TYPE="text/javascript" SRC="js/autoiframe.js"></SCRIPT>
-<SCRIPT TYPE="text/javascript" SRC="js/common.js"></SCRIPT>
+<script src="js/autoiframe.js"></script>
+<script src="js/common.js"></script>
 </head>
 <body>
 <TABLE class="lmsbox-inner" id="table">
     <THEAD>
 	<TR>
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG SRC="img/nodegroup.gif" alt="">
 		</TD>
-		<TD WIDTH="99%" NOWRAP>
+		<td class="lms-ui-nowrap lms-ui-cell-main">
 			<B>{t a=$total|default:0}Node's Groups ($a):{/t}</B>
 		</TD>
 	</TR>
@@ -24,13 +24,13 @@
 	{cycle values="light,lucid" print=false}
 	{foreach from=$nodegroups item=nodegroup}
 	<tr class="highlight {cycle}"  >
-		<TD WIDTH="1%">
+		<td class="lms-ui-cell-fit">
 			<IMG src="img/nodegroup.gif" ALT="">
 			{*
 			<IMG src="img/info1.gif" ALT="">
 			*}
 		</TD>
-		<TD WIDTH="99%" onClick="parent.location.href='?m=nodegroupinfo&amp;id={$nodegroups[nodegroups].id}';" class="nobr">
+		<td onclick="parent.location.href='?m=nodegroupinfo&amp;id={$nodegroups[nodegroups].id}';" class="lms-ui-cell-main nobr">
 			<B>{$nodegroup.name}</B><BR>
 			{*
 			    {$nodegroup.description|truncate:50:"&hellip;":true}
@@ -40,7 +40,7 @@
 	{/foreach}
     </TBODY>
 </TABLE>
-<SCRIPT TYPE="text/javascript">
+<script>
 <!--
 var table = document.getElementById('table');
 autoiframe_setsize('autoiframe', table.offsetWidth, table.offsetHeight);

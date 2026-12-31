@@ -9,7 +9,7 @@
 
 </style>
 
-<script type="text/javascript" src="js/location_box.js"></script>
+<script src="js/location_box.js"></script>
 
 <form name="netdev" id="netdev" method="post" action="?m={$layout.module}{if $layout.module == 'netdevedit'}&id={$netdev.id}{/if}">
 	<input type="submit" class="hiddenbtn">
@@ -47,7 +47,7 @@
 				{box_row icon="hardware" label="Manufacturer"}
 					<input type="hidden" id="producer-value" name="netdev[producer]">
 					<input type="hidden" id="producerid-value" name="netdev[producerid]">
-					<select id="producer" maxlength="100"
+					<select id="producer" data-options='{ "maxlength": 100 }'
 							data-value="{$netdev.producer}"
 							data-id-value="{$netdev.producerid}"
 							data-alt-field="#producerid-value"
@@ -62,7 +62,7 @@
 				{box_row icon="hardware"  label="Model"}
 					<input type="hidden" id="model-value" name="netdev[model]">
 					<input type="hidden" id="modelid-value" name="netdev[modelid]">
-					<select id="model" maxlength="100"
+					<select id="model" data-options='{ "maxlength": 100 }'
 							data-value="{$netdev.model}"
 							data-id-value="{$netdev.modelid}"
 							data-alt-field="#modelid-value"
