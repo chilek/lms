@@ -7,8 +7,12 @@
  *  See LICENSE.md and COPYRIGHTS.md.
  */
 
+require_once __DIR__ . '/UserpanelLoginCodes.php';
+
 class Session
 {
+    use UserpanelLoginCodes;
+
     public $id;
     private $login;
     private $passwd;
@@ -36,7 +40,6 @@ class Session
 
     private $authcoderequired = '';
     private $authcode = null;
-    private $phoneNumbers = array();
     private $smsWait = 0;
 
     public function __construct(&$DB, $timeout = 600)
@@ -73,7 +76,7 @@ class Session
         }
 
         if (isset($remindform)) {
-            $sms_service = ConfigHelper::getConfig('sms.service', '', true);
+            $sms_service = $LMS->getCustomerSMSService();
             if (($remindform['type'] == 1 && !ConfigHelper::checkConfig('userpanel.mail_credential_reminders'))
                 || ($remindform['type'] == 2 && (!ConfigHelper::checkConfig('userpanel.sms_credential_reminders') || empty($sms_service)))) {
                 return;
@@ -91,51 +94,32 @@ class Session
                         return;
                     }
                     $base_where = ' AND c.id = ?';
-                    $params = array($customerid);
+                    $params = [$customerid];
                     break;
 
                 case USERPANEL_REMINDER_TYPE_SSNTEN:
                 default:
                     $ten = preg_replace('/[^a-z0-9]/i', '', $remindform['ten']);
-                    $params = array($ten, $ten);
+                    $params = [$ten, $ten];
                     $base_where = ' AND ((c.ten <> \'\' AND REPLACE(REPLACE(c.ten, \'-\', \'\'), \' \', \'\') = ?)
                                     OR (c.ssn <> \'\' AND c.ssn = ?))';
                     break;
             }
             switch ($remindform['type']) {
                 case 1:
-                    if (!check_email($remindform['email'])) {
-                        return;
-                    }
-                    $join = 'JOIN customercontacts cc ON cc.customerid = c.id';
-                    $where = ' AND cc.contact = ? AND cc.type & ? = ?';
-                    $params = array_merge(
-                        $params,
-                        array(
-                            $remindform['email'],
-                            CONTACT_EMAIL | CONTACT_DISABLED,
-                            CONTACT_EMAIL,
-                        )
-                    );
+                    $emailReminder = true;
+                    $requested = $remindform['email'] ?? null;
                     break;
                 case 2:
-                    $phone = preg_replace('/[\s\-]/', '', $remindform['phone']);
-                    if (!preg_match('/^[0-9]+$/', $phone)) {
-                        return;
-                    }
-                    $join = 'JOIN customercontacts cc ON cc.customerid = c.id';
-                    $where = ' AND REPLACE(REPLACE(cc.contact, \'-\', \'\'), \' \', \'\') = ? AND cc.type & ? = ?';
-                    $params = array_merge(
-                        $params,
-                        array(
-                            $phone,
-                            CONTACT_MOBILE | CONTACT_DISABLED,
-                            CONTACT_MOBILE,
-                        )
-                    );
+                    $emailReminder = false;
+                    $requested = $remindform['phone'] ?? null;
                     break;
                 default:
                     return;
+            }
+            if (!is_string($requested) || strlen($requested) > 255
+                || $this->normalizeCodeContact($requested, $emailReminder) === '') {
+                return;
             }
 
             $allowed_customer_status = $this->getAllowedCustomerStatus();
@@ -152,24 +136,31 @@ class Session
             $customers = $this->db->GetAll(
                 'SELECT
                     c.id,
-                    cc.contact,
                     e.extid,
                     d.userpanel_url
                 FROM customers c
                 LEFT JOIN divisions d ON d.id = c.divisionid
-                ' . $join . "
-                LEFT JOIN customerextids e ON e.customerid = c.id AND e.serviceproviderid "
+                LEFT JOIN customerextids e ON e.customerid = c.id AND e.serviceproviderid '
                     . ($auth_type != USERPANEL_AUTH_TYPE_EXTID_PIN || empty($service_provider_id) ? ' IS NULL' : ' = ' . $service_provider_id) .
                 " WHERE c.deleted = 0
                   " . $base_where
                     . (isset($allowed_customer_status) ? ' AND c.status IN (' . implode(', ', $allowed_customer_status) . ')' : '')
-                    . $where
                 . ' ORDER BY (CASE WHEN d.userpanel_url IS NULL THEN 2 ELSE 1 END)',
                 $params
             );
 
-            if (empty($customers)) {
-                if ($remindform['type'] != 2 || !$this->isCredentialReminderSmsRefused(null)) {
+            $matchedCustomers = [];
+            foreach ($customers ?: [] as $customer) {
+                $contacts = $this->codeDeliveryContacts($emailReminder, !$emailReminder, (int) $customer['id']);
+                $contact = $this->findCodeDeliveryContact($contacts, $requested);
+                if ($contact !== null) {
+                    $customer['reminder_recipient'] = $contact['address'];
+                    $matchedCustomers[] = $customer;
+                }
+            }
+
+            if (!$matchedCustomers) {
+                if (!$this->isCredentialReminderRefused(null, $emailReminder)) {
                     $this->error = trans('If the provided data is correct, credential reminder has been sent.');
                 }
                 return;
@@ -181,7 +172,7 @@ class Session
             $userpanel_url = Utils::trimUrl($userpanel_url);
 
             $customer_matched = false;
-            foreach ($customers as $customer) {
+            foreach ($matchedCustomers as $customer) {
                 if (empty($customer['userpanel_url'])) {
                     $customer_matched = true;
                     break;
@@ -195,7 +186,7 @@ class Session
             }
 
             if (!$customer_matched) {
-                $customer = reset($customers);
+                $customer = reset($matchedCustomers);
             }
 
             $pinResetUrl = $this->getPinResetBaseUrl($customer['userpanel_url']);
@@ -205,7 +196,7 @@ class Session
                 return;
             }
 
-            if ($remindform['type'] == 2 && $this->isCredentialReminderSmsRefused($customer['id'])) {
+            if ($this->isCredentialReminderRefused($customer['id'], $emailReminder)) {
                 return;
             }
 
@@ -246,16 +237,16 @@ class Session
             );
             if ($remindform['type'] == 1) {
                 $LMS->SendMail(
-                    $customer['contact'],
-                    array('From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
-                        'To' => '<' . $customer['contact'] . '>',
-                        'Subject' => $subject),
+                    $customer['reminder_recipient'],
+                    ['From' => '<' . ConfigHelper::getConfig('userpanel.reminder_mail_sender') . '>',
+                        'To' => '<' . $customer['reminder_recipient'] . '>',
+                        'Subject' => $subject],
                     $body
                 );
             } else {
                 $sms_options = $LMS->getCustomerSMSOptions();
 
-                $LMS->SendSMS($phone, $body, null, $sms_options ?? null);
+                $LMS->SendSMS($customer['reminder_recipient'], $body, null, $sms_options ?? null);
             }
             $this->error = trans('If the provided data is correct, credential reminder has been sent.');
             return;
@@ -266,98 +257,39 @@ class Session
             $this->restore('session_login', $this->login);
             $this->restore('session_authcoderequired', $this->authcoderequired);
             $this->restore('session_id', $this->id);
-            $this->restore('session_authcode', $session_authcode);
         }
 
-        if (!empty($loginform['backtologinform'])) {
+        if (!empty($loginform['backtologinform'])
+            || ($this->get('session_auth_contact_started')
+                && time() - (int) $this->get('session_auth_contact_started') >= 300)) {
+            if (empty($loginform['backtologinform'])) {
+                $this->error = trans('This login step has expired. Log in again.');
+            }
             $this->authcoderequired = '';
             $this->login = null;
             $this->id = null;
-            $this->remove('session_authcode');
+            $this->clearLoginCode();
             $this->remove('session_login');
             $this->remove('session_authcoderequired');
             $this->remove('session_id');
+            unset($loginform);
         }
 
-        if ($this->login && !$this->authcoderequired) {
+        if ($this->login && $this->id && !$this->authcoderequired) {
             $this->islogged = true;
-        } elseif (isset($loginform)) {
+            $this->isPasswdChangeRequired = $this->get('passwd_change_required');
+        } elseif (is_array($loginform ?? null)) {
             if ($this->authcoderequired && $this->id) {
-                if (!empty($loginform['phone-number'])) {
-                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                    $this->islogged = false;
-
-                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                    switch ($this->authcoderequired) {
-                        case 'sms':
-                            $phones = explode(',', $authinfo['phones']);
-
-                            $maskedPhoneNumber = $loginform['phone-number'];
-
-                            $phone = null;
-                            foreach ($phones as $phoneNumber) {
-                                if ($maskedPhoneNumber == Utils::maskPhoneNumber($phoneNumber)) {
-                                    $phone = $phoneNumber;
-                                    break;
-                                }
-                            }
-
-                            if (isset($phone)) {
-                                $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
-                                if (!$smsLimit['allowed']) {
-                                    $this->close();
-
-                                    header('Content-Type: application/json');
-                                    die(json_encode([
-                                        'wait' => $smsLimit['wait'],
-                                    ]));
-                                }
-
-                                $authcode = random_int(100000, 999999);
-                                $this->save('session_authcode_attempts', 0);
-                                $this->save('session_authcode', $authcode);
-                                $this->save('session_authcode_dt', time());
-
-                                $sms_options = $LMS->getCustomerSMSOptions();
-
-                                $LMS->SendSMS(
-                                    $phone,
-                                    trans('Your one-time password is: $a', $authcode),
-                                    null,
-                                    $sms_options ?? null
-                                );
-
-                                $this->close();
-
-                                header('Content-Type: application/json');
-                                die(json_encode(array(
-                                    'info' => trans('Your one-time password has been sent via SMS to your phone number $a.', $maskedPhoneNumber),
-                                )));
-                            }
-                            break;
-                        case 'email':
-                            break;
-                    }
-                } elseif (empty($loginform['authcode'])) {
-                    $this->authcoderequired = '';
-                    $this->login = null;
-                    $this->id = null;
-                    $this->remove('session_authcode');
-                    $this->remove('session_login');
-                    $this->remove('session_authcoderequired');
-                    $this->remove('session_id');
-                } else {
+                if (!$this->validatePostToken()) {
+                    $this->error = trans('This login step has expired. Log in again.');
+                } elseif (!$this->handleLoginContact($loginform) && !empty($loginform['authcode'])) {
                     writesyslog('Login attempt (using authentication code) by customer ID: ' . $this->id, LOG_INFO);
 
                     $authinfo = $this->GetCustomerAuthInfo($this->id);
                     $authcode = $loginform['authcode'];
                     $attempts = (int) $this->get('session_authcode_attempts');
 
-                    if ($attempts < 5 && is_string($authcode) && isset($session_authcode)
-                        && time() - (int) $this->get('session_authcode_dt') < 300
-                        && hash_equals((string) $session_authcode, $authcode)) {
+                    if ($authinfo && $attempts < 5 && is_string($authcode) && $this->verifyLoginCode($authcode)) {
                         $this->islogged = true;
                         $this->isPasswdChangeRequired = $this->unsecure_pin_validity && !preg_match('/^\$[0-9a-z]+\$/', $authinfo['passwd']);
                         $this->authcoderequired = '';
@@ -379,8 +311,7 @@ class Session
 
                         writesyslog('Customer with ID: ' . $this->id . ' (using authentication code) logged in.', LOG_INFO);
 
-                        $this->remove('session_authcode');
-                        $this->remove('session_authcode_dt');
+                        $this->clearLoginCode();
                     } else {
                         $this->save('session_authcode_attempts', min($attempts + 1, 5));
                         $this->error = trans('Incorrect one-time password!');
@@ -406,9 +337,12 @@ class Session
                     $authinfo = $this->GetCustomerAuthInfo($authdata['id']);
                     if ($authinfo != null && isset($authinfo['enabled'])
                         && $authinfo['enabled'] == 0
-                        && time() - $authinfo['failedlogindate'] < 600) {
+                        && time() - $authinfo['failedlogindate'] < self::loginTimeout(
+                            'login_lockout_duration_minutes',
+                            USERPANEL_LOGIN_LOCKOUT_DURATION_MINUTES
+                        )) {
                         $authdata['passwd'] = null;
-                        $this->error = trans('Access is temporarily blocked. Please try again in 10 minutes.');
+                        $this->error = trans('Access denied!');
                     } else {
                         if ($authdata['passwd'] != null) {
                             $this->islogged = true;
@@ -443,53 +377,9 @@ class Session
                                 if ($this->authcoderequired) {
                                     $this->islogged = false;
 
-                                    $authinfo = $this->GetCustomerAuthInfo($this->id);
-
-                                    switch ($this->authcoderequired) {
-                                        case 'sms':
-                                            $sms_service = ConfigHelper::getConfig('sms.service', '', true);
-                                            if (empty($sms_service)) {
-                                                $this->error = trans('SMS sending service is not configured!');
-                                            } else {
-                                                if (empty($authinfo['phones'])) {
-                                                    $this->error = trans('You dont\'t have any phone numbers assigned to your account!');
-                                                } else {
-                                                    $phones = explode(',', $authinfo['phones']);
-                                                    if (count($phones) == 1) {
-                                                        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_AUTHCODE, $this->id);
-                                                        if (!$smsLimit['allowed']) {
-                                                            $this->smsWait = $smsLimit['wait'];
-                                                        } else {
-                                                            $authcode = random_int(100000, 999999);
-                                                            $this->save('session_authcode_attempts', 0);
-                                                            $this->save('session_authcode', $authcode);
-                                                            $this->save('session_authcode_dt', time());
-
-                                                            $sms_options = $LMS->getCustomerSMSOptions();
-
-                                                            $phone = reset($phones);
-                                                            $LMS->SendSMS(
-                                                                $phone,
-                                                                trans('Your one-time password is: $a', $authcode),
-                                                                null,
-                                                                $sms_options ?? null
-                                                            );
-
-                                                            $this->info = trans('Your one-time password has been sent via SMS to your phone number $a.', Utils::maskPhoneNumber($phone));
-                                                        }
-                                                    } else {
-                                                        foreach ($phones as &$phone) {
-                                                            $phone = Utils::maskPhoneNumber($phone);
-                                                        }
-                                                        unset($phone);
-                                                        $this->phoneNumbers = $phones;
-                                                    }
-                                                }
-                                            }
-                                            break;
-                                        case 'email':
-                                            break;
-                                    }
+                                    $this->clearLoginCode();
+                                    $this->save('session_auth_contact_started', time());
+                                    $this->startLoginChallenge();
                                 } else {
                                     $this->save('session_login', $this->login);
 
@@ -520,7 +410,10 @@ class Session
                                 $authinfo['failedlogindate'] = 0;
                             }
 
-                            if (time() - $authinfo['failedlogindate'] < 600) {
+                            if (time() - $authinfo['failedlogindate'] < self::loginTimeout(
+                                'login_failure_window_minutes',
+                                USERPANEL_LOGIN_FAILURE_WINDOW_MINUTES
+                            )) {
                                 if (isset($authinfo['enabled']) && $authinfo['enabled'] > 0) {
                                     $authinfo['enabled'] -= 1;
                                 }
@@ -900,13 +793,14 @@ class Session
         $authinfo['id'] = $this->db->GetOne(
             'SELECT c.id FROM customers c, customercontacts cc
             WHERE customerid = c.id
-                AND contact = ? AND cc.type < ?
+                AND contact = ? AND (cc.type & ?) > 0 AND (cc.type & ?) = 0
                 AND deleted = 0
                 ' . (isset($allowed_customer_status) ? ' AND c.status IN (' . implode(', ', $allowed_customer_status) . ')' : '') . '
                 LIMIT 1',
             array(
                 $this->login,
-                CONTACT_EMAIL,
+                CONTACT_MOBILE | CONTACT_LANDLINE | CONTACT_FAX,
+                CONTACT_DISABLED,
             )
         );
 
@@ -1207,35 +1101,11 @@ class Session
                 failedlogindate,
                 failedloginip,
                 enabled,
-                m.emails,
-                p.phones,
                 up_customers.id AS lastlogininfo
             FROM customers c
             LEFT JOIN up_customers ON up_customers.customerid = c.id
-            LEFT JOIN (
-                SELECT
-                    customercontacts.customerid,
-                    ' . $this->db->GroupConcat('customercontacts.contact') . ' AS emails
-                FROM customercontacts
-                WHERE (customercontacts.type & ?) = ?
-                GROUP BY customercontacts.customerid
-            ) m ON m.customerid = c.id
-            LEFT JOIN (
-                SELECT
-                    customercontacts.customerid,
-                    ' . $this->db->GroupConcat('customercontacts.contact') . ' AS phones
-                FROM customercontacts
-                WHERE (customercontacts.type & ?) = ?
-                GROUP BY customercontacts.customerid
-            ) p ON p.customerid = c.id
             WHERE c.id = ?',
-            array(
-                CONTACT_EMAIL | CONTACT_NOTIFICATIONS | CONTACT_DISABLED,
-                CONTACT_EMAIL | CONTACT_NOTIFICATIONS,
-                CONTACT_MOBILE | CONTACT_NOTIFICATIONS | CONTACT_DISABLED,
-                CONTACT_MOBILE | CONTACT_NOTIFICATIONS,
-                $customerid,
-            )
+            [$customerid]
         );
     }
 
@@ -1318,7 +1188,7 @@ class Session
         }
     }
 
-    private function getSmsLimitWait($where, array $params, $limit, $window, $now)
+    private function getDeliveryLimitWait($where, array $params, $limit, $window, $now)
     {
         $dt = $this->db->GetOne(
             'SELECT dt FROM up_sms_attempts
@@ -1333,25 +1203,30 @@ class Session
 
     public function checkSmsLimits($type, $customerId = null, int $quantity = 1)
     {
-        $unavailable = ['allowed' => false, 'wait' => 60, 'ipWait' => 0];
+        return $this->checkDeliveryLimits($type, $customerId, $quantity);
+    }
+
+    private function checkDeliveryLimits($type, $customerId, int $quantity = 1, bool $email = false): array
+    {
+        $unavailable = ['allowed' => false, 'wait' => 60, 'ipWait' => 0, 'unavailable' => true];
         $db = $this->db;
-        if ($quantity < 1 || $db->BeginTrans() === false) {
+        if (empty($this->ip) || $type < 0 || ($email && !$type) || $quantity < 1 || $db->BeginTrans() === false) {
             return $unavailable;
         }
 
         $locked = false;
         $committed = false;
         try {
-            // Reserve quota before handing any message to the SMS provider.
+            // Reserve quota before handing a message to the delivery provider.
             $lock = $db->LockByHandle(LOCK_USERPANEL_SMS);
             $locked = $db->GetDbType() === LMSDB::POSTGRESQL ? $lock !== false : (int) $lock === 1;
             if (!$locked) {
                 return $unavailable;
             }
 
-            $errorCount = count($db->GetErrors());
-            $result = $this->reserveSmsQuota($type, $customerId, $quantity);
-            if ($result === null || count($db->GetErrors()) !== $errorCount || $db->CommitTrans() === false) {
+            $errorCount = $db->GetErrorCount();
+            $result = $this->reserveDeliveryQuota($type, $customerId, $quantity, $email);
+            if ($result === null || $db->GetErrorCount() !== $errorCount || $db->CommitTrans() === false) {
                 return $unavailable;
             }
             $committed = true;
@@ -1368,14 +1243,20 @@ class Session
         }
     }
 
-    private function reserveSmsQuota($type, $customerId, int $quantity)
+    private function reserveDeliveryQuota($type, $customerId, int $quantity, bool $email)
     {
         $now = time();
-        $window = intval(ConfigHelper::getConfig('userpanel.sms_limit_window', 3600));
-        $customerLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_customer', 5));
-        $ipLimit = intval(ConfigHelper::getConfig('userpanel.sms_limit_per_ip', 10));
-        $dailyLimit = intval(ConfigHelper::getConfig('userpanel.sms_daily_limit', 0));
-        $minInterval = intval(ConfigHelper::getConfig('userpanel.sms_min_interval', 60));
+        $channel = $email ? 'e-mail' : 'SMS';
+        $prefix = $email ? 'userpanel.email_' : 'userpanel.sms_';
+        $window = intval(ConfigHelper::getConfig($prefix . 'limit_window', 3600));
+        $customerLimit = intval(ConfigHelper::getConfig($prefix . 'limit_per_customer', 5));
+        $ipLimit = intval(ConfigHelper::getConfig($prefix . 'limit_per_ip', 10));
+        $dailyLimit = intval(ConfigHelper::getConfig($prefix . 'daily_limit', 0));
+        $minInterval = intval(ConfigHelper::getConfig($prefix . 'min_interval', 60));
+
+        // Keep existing SMS attempts intact; negative types separate e-mail attempts in the same table.
+        $channelFilter = $email ? 'type < 0' : 'type >= 0';
+        $storedType = $email ? -$type : $type;
 
         $ip = $this->ip;
         if (strpos($ip, ':') !== false && ($binaryIp = inet_pton($ip)) !== false) {
@@ -1387,7 +1268,7 @@ class Session
         if ($window > 0 && $ipLimit > 0) {
             $ipWait = ($quantity > $ipLimit
                 ? $window
-                : $this->getSmsLimitWait('ip = ?', [$ip], $ipLimit - $quantity + 1, $window, $now));
+                : $this->getDeliveryLimitWait($channelFilter . ' AND ip = ?', [$ip], $ipLimit - $quantity + 1, $window, $now));
         }
 
         if (!empty($customerId)) {
@@ -1395,15 +1276,15 @@ class Session
             if ($window > 0 && $customerLimit > 0) {
                 $customerWait = ($quantity > $customerLimit
                     ? $window
-                    : $this->getSmsLimitWait('customerid = ?', [$customerId], $customerLimit - $quantity + 1, $window, $now));
+                    : $this->getDeliveryLimitWait($channelFilter . ' AND customerid = ?', [$customerId], $customerLimit - $quantity + 1, $window, $now));
             }
             if ($minInterval > 0) {
-                $intervalWait = $this->getSmsLimitWait('customerid = ' . $customerId . ' AND type = ?', [$type], 1, $minInterval, $now);
+                $intervalWait = $this->getDeliveryLimitWait('customerid = ? AND type = ?', [$customerId, $storedType], 1, $minInterval, $now);
             }
             if ($dailyLimit > 0) {
                 $dailyWait = ($quantity > $dailyLimit
                     ? 86400
-                    : $this->getSmsLimitWait('customerid IS NOT NULL', [], $dailyLimit - $quantity + 1, 86400, $now));
+                    : $this->getDeliveryLimitWait($channelFilter . ' AND customerid IS NOT NULL', [], $dailyLimit - $quantity + 1, 86400, $now));
             }
         }
 
@@ -1411,10 +1292,10 @@ class Session
 
         if ($wait > 0) {
             if ($dailyWait > 0) {
-                writesyslog('Userpanel daily SMS limit (' . $dailyLimit . ') exceeded', LOG_WARNING);
+                writesyslog('Userpanel daily ' . $channel . ' limit (' . $dailyLimit . ') exceeded', LOG_WARNING);
             }
             writesyslog(
-                'Userpanel SMS sending refused (type: ' . $type . ', customer ID: ' . (empty($customerId) ? '-' : $customerId)
+                'Userpanel ' . $channel . ' sending refused (type: ' . $type . ', customer ID: ' . (empty($customerId) ? '-' : $customerId)
                     . ', IP: ' . $this->ip . ', wait: ' . $wait . ' s)',
                 LOG_WARNING
             );
@@ -1426,13 +1307,13 @@ class Session
             ];
         }
 
-        $args = [$type, $customerId ?: null, $ip, $now];
+        $args = [$storedType, $customerId ?: null, $ip, $now];
         if ($this->db->Execute(
             'INSERT INTO up_sms_attempts (type, customerid, ip, dt) VALUES '
                 . implode(', ', array_fill(0, $quantity, '(?, ?, ?, ?)')),
             array_merge(...array_fill(0, $quantity, $args))
         ) !== $quantity || $this->db->Execute(
-            'DELETE FROM up_sms_attempts WHERE dt < ?',
+            'DELETE FROM up_sms_attempts WHERE ' . $channelFilter . ' AND dt < ?',
             [$now - max($window, $minInterval, 86400)]
         ) === false) {
             return null;
@@ -1445,15 +1326,15 @@ class Session
         ];
     }
 
-    private function isCredentialReminderSmsRefused($customerId)
+    private function isCredentialReminderRefused($customerId, bool $email): bool
     {
-        $smsLimit = $this->checkSmsLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId);
-        if ($smsLimit['allowed']) {
+        $limit = $this->checkDeliveryLimits(USERPANEL_SMS_TYPE_CREDENTIAL_REMINDER, $customerId, email: $email);
+        if ($limit['allowed']) {
             return false;
         }
 
-        if ($smsLimit['ipWait'] > 0) {
-            $this->smsWait = $smsLimit['ipWait'];
+        if (!$email && $limit['ipWait'] > 0) {
+            $this->smsWait = $limit['ipWait'];
         } else {
             $this->error = trans('If the provided data is correct, credential reminder has been sent.');
         }
@@ -1679,10 +1560,5 @@ class Session
     public function authCodeRequired()
     {
         return $this->authcoderequired != '';
-    }
-
-    public function getCustomerPhoneNumbers()
-    {
-        return $this->phoneNumbers;
     }
 }
