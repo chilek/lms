@@ -39,7 +39,13 @@ interface LMSDocumentManagerInterface
 
     public function UpdateDocumentPostAddress($docid, $customerid);
 
-    public function DeleteDocumentAddresses($docid);
+    public function getDocumentAddresses($docids, $type = null): array;
+
+    public function addDocumentAddresses($docid, array $data, array $source = []);
+
+    public function updateDocumentAddresses($docid, array $data);
+
+    public function deleteDocumentAddresses($docid, ?array $ids = null);
 
     public function isArchiveDocument($id);
 

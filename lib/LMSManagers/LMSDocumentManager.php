@@ -22,6 +22,17 @@ use \Lms\KSeF\KSeF;
 class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterface
 {
 
+    private function getDocumentLocationAddresses(array $documents)
+    {
+        $locations = [];
+        foreach ($this->getDocumentAddresses(array_column($documents, 'docid'), DOCUMENT_ADDRESS_LOCATION) as $row) {
+            if ($row['id'] !== null) {
+                $locations[$row['docid']][] = $row['location'];
+            }
+        }
+        return $locations;
+    }
+
     public function GetDocuments($customerid = null, $limit = null, $all = false)
     {
         if (!$customerid) {
@@ -50,7 +61,9 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 $customerid,
             )
         )) {
+            $locations = $this->getDocumentLocationAddresses($list);
             foreach ($list as &$doc) {
+                $doc['locations'] = $locations[$doc['docid']] ?? [];
                 $doc['attachments'] = $this->db->GetAll('SELECT * FROM documentattachments
 					WHERE docid = ? ORDER BY type DESC, filename', array($doc['docid']));
                 if (!empty($doc['reference'])) {
@@ -78,6 +91,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
      *      type - document type (default: 0 = any), array() or single integer value
      *      service - service type (default: 0 = any), array() or single integer value
      *      customer - document customer (default: null = any): single integer value
+     *      location - customer address id (default: 0 = any)
      *      numberplan - document numbering plan (default: null = any): single integer value
      *      usertype - document user type (default: creator): supported values:
      *          creator, authorising, archiving
@@ -118,6 +132,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         $to = $params['to'] ?? 0;
         $status = $params['status'] ?? -1;
         $archived = $params['archived'] ?? -1;
+        $location = $params['location'] ?? 0;
         $limit = $params['limit'] ?? null;
         $offset = $params['offset'] ?? null;
         $count = isset($params['count']) && $params['count'];
@@ -228,6 +243,16 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 $status_sql = '';
         }
 
+        $queryParams = [Auth::GetCurrentUser(), DOCRIGHT_VIEW];
+        $locationFilter = '';
+        if ($location) {
+            $locationFilter = ' AND EXISTS (SELECT 1 FROM documentaddresses da
+                JOIN customerview c ON c.id = d.customerid
+                JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = ?
+                WHERE da.docid = d.id AND da.type = ? AND da.address_id = ?)';
+            array_push($queryParams, Auth::GetCurrentUser(), DOCUMENT_ADDRESS_LOCATION, (int) $location);
+        }
+
         if ($count) {
             return $this->db->GetOne(
                 'SELECT COUNT(documentcontents.docid)
@@ -260,11 +285,9 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                     . ($from ? ' AND ' . $datefield . ' >= ' . intval($from) : '')
                     . ($to ? ' AND ' . $datefield . ' <= ' . intval($to) : '')
                     . $status_sql
-                    . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived)),
-                array(
-                    Auth::GetCurrentUser(),
-                    DOCRIGHT_VIEW,
-                )
+                    . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived))
+                    . $locationFilter,
+                $queryParams
             );
         }
 
@@ -307,19 +330,19 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             . ($to ? ' AND ' . $datefield . ' <= ' . intval($to) : '')
             . $status_sql
             . ($archived == -1 ? '' : ' AND d.archived = ' . intval($archived))
+            . $locationFilter
             . $sqlord
             . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
             . (isset($offset) ? ' OFFSET ' . intval($offset) : ''),
-            array(
-                Auth::GetCurrentUser(),
-                DOCRIGHT_VIEW,
-            )
+            $queryParams
         );
 
         if (empty($list)) {
             $list = array();
         } else {
+            $locations = $this->getDocumentLocationAddresses($list);
             foreach ($list as &$document) {
+                $document['locations'] = $locations[$document['docid']] ?? [];
                 $document['attachments'] = $this->db->GetAll('SELECT id, filename, md5sum, contenttype, type, type AS main, cdate
 				    FROM documentattachments WHERE docid = ? ORDER BY type DESC, filename', array($document['docid']));
                 if (!empty($document['reference'])) {
@@ -2422,17 +2445,139 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         }
     }
 
-    public function DeleteDocumentAddresses($docid)
+    public function getDocumentAddresses($docids, $type = null): array
     {
-        // deletes addresses' records which are bound to given document
-        $addresses = $this->db->GetRow(
-            'SELECT recipient_address_id, post_address_id FROM documents WHERE id = ?',
-            array($docid)
+        if (empty($docids)) {
+            return [];
+        }
+
+        $params = [(array) $docids];
+        if ($type !== null) {
+            $params[] = $type;
+        }
+        return $this->db->GetAll(
+            'SELECT da.id AS documentaddressid, da.docid, da.recipient_no, da.address_id AS id, da.ten, da.type, a.location,
+                a.state, a.state_id, a.city, a.city_id, a.street, a.street_id, a.zip, a.postoffice,
+                a.name, a.address, a.house, a.flat, a.country_id
+            FROM documentaddresses da
+            LEFT JOIN vaddresses a ON a.id = da.address_id
+            WHERE da.docid IN ?' . ($type === null ? '' : ' AND da.type = ?') . '
+            ORDER BY da.docid, a.location',
+            $params
+        ) ?? [];
+    }
+
+    private function addDocumentAddress($docid, $addressId, $type, $recipientNo = null, $ten = null)
+    {
+        $this->db->Execute(
+            'INSERT INTO documentaddresses (docid, recipient_no, address_id, ten, type) VALUES (?, ?, ?, ?, ?)',
+            [$docid, $recipientNo, $addressId, $ten, $type]
         );
-        foreach ($addresses as $address_id) {
-            if (!empty($address_id)) {
-                $this->db->Execute('DELETE FROM addresses WHERE id = ?', array($address_id));
+    }
+
+    public function addDocumentAddresses($docid, array $data, array $source = [])
+    {
+        foreach ($data['location_ids'] ?? [] as $addressId) {
+            $this->addDocumentAddress($docid, $addressId, DOCUMENT_ADDRESS_LOCATION);
+        }
+
+        foreach (DOCUMENT_RECIPIENT_SUFFIXES as $recipientNo => $suffix) {
+            $key = 'recipient_address_id' . $suffix;
+            $addressId = (int) ($data[$key] ?? 0);
+            if ($addressId <= 0) {
+                continue;
             }
+
+            if (!isset($locations)) {
+                $locations = new LMSLocationManager($this->db, $this->auth, $this->cache, $this->syslog);
+            }
+            if ($addressId == ($source[$key] ?? null)) {
+                $ten = $source['recipient_ten' . $suffix];
+                $type = $source['recipient_type' . $suffix];
+            } else {
+                $ten = $locations->getRecipientTen($addressId);
+                $type = $locations->getEntityType($addressId);
+            }
+
+            $copy = $locations->CopyAddress($addressId);
+            if ($copy) {
+                $this->addDocumentAddress($docid, $copy, $type, $recipientNo, $ten);
+            }
+        }
+    }
+
+    public function updateDocumentAddresses($docid, array $data)
+    {
+        $locations = [];
+        $recipients = [];
+        foreach ($this->getDocumentAddresses($docid) as $address) {
+            if ($address['type'] == DOCUMENT_ADDRESS_LOCATION) {
+                $locations[$address['id']][] = $address['documentaddressid'];
+            } elseif ($address['recipient_no'] !== null) {
+                $recipients[$address['recipient_no']] = $address;
+            }
+        }
+
+        $removed = [];
+        $changed = [];
+        if (array_key_exists('location_ids', $data)) {
+            $removed = array_merge(...array_values(array_diff_key($locations, array_flip($data['location_ids']))));
+            $changed['location_ids'] = array_diff($data['location_ids'], array_keys($locations));
+        }
+        foreach (DOCUMENT_RECIPIENT_SUFFIXES as $recipientNo => $suffix) {
+            $key = 'recipient_address_id' . $suffix;
+            if (!array_key_exists($key, $data)) {
+                continue;
+            }
+
+            $addressId = (int) $data[$key];
+            if (isset($recipients[$recipientNo])) {
+                if ($recipients[$recipientNo]['id'] == $addressId) {
+                    continue;
+                }
+                $removed[] = $recipients[$recipientNo]['documentaddressid'];
+            }
+            $changed[$key] = $addressId;
+        }
+        if ($removed) {
+            $this->deleteDocumentAddresses($docid, $removed);
+        }
+        $this->addDocumentAddresses($docid, $changed);
+    }
+
+    private function deleteDocumentAddressCopy($addressId)
+    {
+        if ($addressId) {
+            $this->db->Execute(
+                'DELETE FROM addresses WHERE id = ?
+                    AND NOT EXISTS (SELECT 1 FROM documentaddresses WHERE address_id = ?)
+                    AND NOT EXISTS (SELECT 1 FROM customer_addresses WHERE address_id = ?)',
+                [$addressId, $addressId, $addressId]
+            );
+        }
+    }
+
+    public function deleteDocumentAddresses($docid, ?array $ids = null)
+    {
+        if ($ids !== null) {
+            if (!$ids) {
+                return;
+            }
+            $addresses = $this->db->GetCol(
+                'SELECT address_id FROM documentaddresses WHERE docid = ? AND recipient_no IS NOT NULL AND id IN ?',
+                [$docid, $ids]
+            );
+            $this->db->Execute('DELETE FROM documentaddresses WHERE docid = ? AND id IN ?', [$docid, $ids]);
+        } else {
+            $addresses = $this->db->GetCol(
+                'SELECT address_id FROM documentaddresses WHERE docid = ? AND recipient_no IS NOT NULL
+                UNION SELECT post_address_id FROM documents WHERE id = ?',
+                [$docid, $docid]
+            );
+            $this->db->Execute('DELETE FROM documentaddresses WHERE docid = ?', [$docid]);
+        }
+        foreach ($addresses ?? [] as $addressId) {
+            $this->deleteDocumentAddressCopy($addressId);
         }
     }
 

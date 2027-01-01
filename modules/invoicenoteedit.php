@@ -630,58 +630,6 @@ switch ($action) {
 
         $DB->BeginTrans();
 
-        // updates customer recipient address stored in document
-        $prev_rec_addr = $DB->GetOne('SELECT recipient_address_id FROM documents WHERE id = ?', array($iid));
-        if (empty($prev_rec_addr)) {
-            $prev_rec_addr = -1;
-        }
-
-        if ($prev_rec_addr != $cnote['recipient_address_id']) {
-            if ($prev_rec_addr > 0) {
-                $DB->Execute('DELETE FROM addresses WHERE id = ?', array($prev_rec_addr));
-            }
-
-            if ($cnote['recipient_address_id'] > 0) {
-                $recipient_ten = $LMS->getRecipientTen($cnote['recipient_address_id']);
-                $recipient_type = $LMS->getEntityType($cnote['recipient_address_id']);
-                $DB->Execute(
-                    'UPDATE documents SET recipient_address_id = ?, recipient_ten = ?, recipient_type = ? WHERE id = ?',
-                    array(
-                        $LMS->CopyAddress($cnote['recipient_address_id']),
-                        $recipient_ten,
-                        $recipient_type,
-                        $iid,
-                    )
-                );
-            }
-        }
-
-        // updates customer recipient address stored in document
-        $prev_rec_addr2 = $DB->GetOne('SELECT recipient_address_id2 FROM documents WHERE id = ?', array($iid));
-        if (empty($prev_rec_addr2)) {
-            $prev_rec_addr2 = -1;
-        }
-
-        if ($prev_rec_addr2 != $cnote['recipient_address_id2']) {
-            if ($prev_rec_addr2 > 0) {
-                $DB->Execute('DELETE FROM addresses WHERE id = ?', array($prev_rec_addr2));
-            }
-
-            if ($cnote['recipient_address_id2'] > 0) {
-                $recipient_ten2 = $LMS->getRecipientTen($cnote['recipient_address_id2']);
-                $recipient_type2 = $LMS->getEntityType($cnote['recipient_address_id2']);
-                $DB->Execute(
-                    'UPDATE documents SET recipient_address_id2 = ?, recipient_ten2 = ?, recipient_type2 = ? WHERE id = ?',
-                    array(
-                        $LMS->CopyAddress($cnote['recipient_address_id2']),
-                        $recipient_ten2,
-                        $recipient_type2,
-                        $iid,
-                    )
-                );
-            }
-        }
-
         if ($use_current_customer_data) {
             $LMS->UpdateDocumentPostAddress($iid, $cnote['customerid']);
         }
@@ -776,6 +724,11 @@ switch ($action) {
         ));
         $args[SYSLOG::RES_NUMPLAN] = !empty($cnote['numberplanid']) ? $cnote['numberplanid'] : null;
         $args[SYSLOG::RES_DOC] = $iid;
+
+        $LMS->updateDocumentAddresses(
+            $iid,
+            Utils::filterArrayByKeys($cnote, ['recipient_address_id', 'recipient_address_id2'])
+        );
 
         $DB->Execute('UPDATE documents SET cdate = ?, sdate = ?, paytime = ?, paytype = ?, flags = ?, customerid = ?,
 				name = ?, address = ?, ten = ?, ssn = ?, zip = ?, city = ?, countryid = ?, reason = ?, divisionid = ?,

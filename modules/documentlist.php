@@ -108,10 +108,17 @@ if (!isset($_GET['init'])) {
     } elseif (!isset($filter['archived'])) {
         $filter['archived'] = -1;
     }
+
+    if (isset($_GET['location'])) {
+        $filter['location'] = intval($_GET['location']);
+    } elseif (!isset($filter['location'])) {
+        $filter['location'] = 0;
+    }
 } else {
     $filter = array(
         'status' => -1,
         'archived' => -1,
+        'location' => 0,
     );
     $SMARTY->clearAssign('persistent_filter');
     $SESSION->saveFilter($filter);
@@ -189,6 +196,15 @@ $SMARTY->assign('users', $LMS->GetUserNames(array('withDeleted' => true)));
 $SMARTY->assign('numberplans', $LMS->GetNumberPlans(array(
     'doctype' => array(DOC_CONTRACT, DOC_ANNEX, DOC_PROTOCOL, DOC_ORDER, DOC_SHEET, -6, -7, -8, -9, -99, DOC_PRICE_LIST, DOC_PROMOTION, DOC_WARRANTY, DOC_REGULATIONS, DOC_OTHER),
 )));
+$SMARTY->assign('locations', $DB->GetAll('SELECT DISTINCT a.id, a.location
+    FROM documents d
+    JOIN documentcontents dc ON dc.docid = d.id
+    JOIN docrights r ON r.doctype = d.type AND r.userid = ? AND (r.rights & ?) > 0
+    JOIN userdivisions ud ON ud.divisionid = d.divisionid AND ud.userid = r.userid
+    JOIN customerview c ON c.id = d.customerid
+    JOIN documentaddresses da ON da.docid = d.id AND da.type = ?
+    JOIN vaddresses a ON a.id = da.address_id
+    ORDER BY a.location', [Auth::GetCurrentUser(), DOCRIGHT_VIEW, DOCUMENT_ADDRESS_LOCATION]));
 $SMARTY->assign('documentlist', $documentlist);
 $SMARTY->assign('pagination', $pagination);
 $SMARTY->assign('filter', $filter);

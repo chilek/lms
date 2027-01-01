@@ -3807,10 +3807,25 @@ class LMS
         return $manager->UpdateDocumentPostAddress($docid, $customerid);
     }
 
-    public function DeleteDocumentAddresses($docid)
+    public function getDocumentAddresses($docids, $type = null): array
+    {
+        return $this->getDocumentManager()->getDocumentAddresses($docids, $type);
+    }
+
+    public function addDocumentAddresses($docid, array $data, array $source = [])
+    {
+        $this->getDocumentManager()->addDocumentAddresses($docid, $data, $source);
+    }
+
+    public function updateDocumentAddresses($docid, array $data)
+    {
+        $this->getDocumentManager()->updateDocumentAddresses($docid, $data);
+    }
+
+    public function deleteDocumentAddresses($docid, ?array $ids = null)
     {
         $manager = $this->getDocumentManager();
-        return $manager->DeleteDocumentAddresses($docid);
+        return $manager->deleteDocumentAddresses($docid, $ids);
     }
 
     public function isArchiveDocument($id)

@@ -379,6 +379,31 @@ class KSeF
         return $this->smartNumberFormatter->format($number ?? 0);
     }
 
+    private function getInvoiceRecipientAddresses(array $invoice): array
+    {
+        if (isset($invoice['recipient_addresses'])) {
+            $recipients = $invoice['recipient_addresses'];
+            ksort($recipients);
+            return $recipients;
+        }
+
+        $recipients = [];
+        foreach (DOCUMENT_RECIPIENT_SUFFIXES as $recipientNo => $suffix) {
+            if (!empty($invoice['recipient_address_id' . $suffix])) {
+                $recipient = [
+                    'id' => $invoice['recipient_address_id' . $suffix],
+                    'type' => $invoice['recipient_type' . $suffix],
+                    'ten' => $invoice['recipient_ten' . $suffix],
+                ];
+                foreach (['name', 'address', 'zip', 'city', 'country_id'] as $field) {
+                    $recipient[$field] = $invoice['rec_' . $field . $suffix];
+                }
+                $recipients[$recipientNo] = $recipient;
+            }
+        }
+        return $recipients;
+    }
+
     public function getInvoiceXml(array $invoice)
     {
         if (!isset($this->divisions[$invoice['divisionid']])) {
@@ -510,19 +535,16 @@ class KSeF
             $xml .= "\t\t<IDNabywcy>" . $buyerUuid . "</IDNabywcy>" . PHP_EOL;
         }
 
+        $recipients = $this->getInvoiceRecipientAddresses($invoice);
         $jst = $gv = false;
 
-        if (!empty($invoice['recipient_address_id'])) {
-            if ($invoice['recipient_type'] == 1) {
-                $jst = true;
-            } elseif ($invoice['recipient_type'] == 2) {
-                $gv = true;
+        foreach ($recipients as $recipient) {
+            if (empty($recipient['id'])) {
+                continue;
             }
-        }
-        if (!empty($invoice['recipient_address_id2'])) {
-            if ($invoice['recipient_type2'] == 1) {
+            if ($recipient['type'] == 1) {
                 $jst = true;
-            } elseif ($invoice['recipient_type2'] == 2) {
+            } elseif ($recipient['type'] == 2) {
                 $gv = true;
             }
         }
@@ -531,11 +553,13 @@ class KSeF
 
         $xml .= "\t</Podmiot2>" . PHP_EOL;
 
-        $recipientTen = $recipientName = null;
-
-        if (!empty($invoice['recipient_address_id'])) {
+        $recipientUuids = [];
+        foreach ($recipients as $recipientNo => $recipient) {
+            if (empty($recipient['id'])) {
+                continue;
+            }
             $recipientUe = $recipientForeign = false;
-            $recipientTen = preg_replace('/[\s\-]/', '', $invoice['recipient_ten']);
+            $recipientTen = preg_replace('/[\s\-]/', '', (string) $recipient['ten']);
             if (!empty($recipientTen)) {
                 if (preg_match('/^(?<country>[A-Z]{2})(?<ten>[A-Z0-9]+)$/', $recipientTen, $recipientM)) {
                     if (strpos($recipientTen, 'GB') === false) {
@@ -543,7 +567,7 @@ class KSeF
                     } else {
                         $recipientForeign = true;
                     }
-                } elseif (!empty($invoice['rec_country_id']) && !empty($invoice['division_countryid']) && $invoice['rec_country_id'] != $invoice['division_countryid']) {
+                } elseif (!empty($recipient['country_id']) && !empty($invoice['division_countryid']) && $recipient['country_id'] != $invoice['division_countryid']) {
                     $recipientForeign = true;
                 }
             }
@@ -552,8 +576,8 @@ class KSeF
 
             if ($invoice['type'] == DOC_CNOTE) {
                 $recipientUuid = \Ramsey\Uuid\Uuid::uuid4();
-                $recipientUuid = $recipientUuid->getHex();
-                $xml .= "\t\t<IDNabywcy>" . $recipientUuid . "</IDNabywcy>" . PHP_EOL;
+                $recipientUuids[$recipientNo] = $recipientUuid->getHex();
+                $xml .= "\t\t<IDNabywcy>" . $recipientUuids[$recipientNo] . "</IDNabywcy>" . PHP_EOL;
             }
 
             $xml .= "\t\t<DaneIdentyfikacyjne>" . PHP_EOL;
@@ -563,21 +587,21 @@ class KSeF
             } elseif ($recipientForeign) {
                 $xml .= "\t\t\t<KodKraju>" . $recipientM['country'] . "</KodKraju>\n";
                 $xml .= "\t\t\t<NrID>" . $recipientM['ten'] . "</NrID>\n";
-            } elseif (empty($invoice['recipient_ten'])) {
+            } elseif (empty($recipient['ten'])) {
                 $xml .= "\t\t\t<BrakID>1</BrakID>" . PHP_EOL;
-            } elseif (check_ksef_internal_id($invoice['recipient_ten'])) {
-                $xml .= "\t\t\t<IDWew>" . self::formatInternalId($invoice['recipient_ten']) . "</IDWew>" . PHP_EOL;
+            } elseif (check_ksef_internal_id($recipient['ten'])) {
+                $xml .= "\t\t\t<IDWew>" . self::formatInternalId($recipient['ten']) . "</IDWew>" . PHP_EOL;
             } else {
                 $xml .= "\t\t\t<NIP>" . preg_replace('/[^0-9]/', '', $recipientTen) . "</NIP>" . PHP_EOL;
             }
-            $recipientName = trim($invoice['rec_name']);
+            $recipientName = trim((string) $recipient['name']);
             if (!empty($recipientName)) {
                 $xml .= "\t\t\t<Nazwa>" . htmlspecialchars($recipientName) . "</Nazwa>" . PHP_EOL;
             }
             $xml .= "\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
 
-            if (!empty($invoice['rec_country_id']) && isset($this->countries[$invoice['rec_country_id']])) {
-                $recCountryCode = substr($this->countries[$invoice['rec_country_id']]['ccode'], 3);
+            if (!empty($recipient['country_id']) && isset($this->countries[$recipient['country_id']])) {
+                $recCountryCode = substr($this->countries[$recipient['country_id']]['ccode'], 3);
             } else {
                 $recCountryCode = 'PL';
             }
@@ -585,18 +609,18 @@ class KSeF
             $xml .= "\t\t<Adres>" . PHP_EOL;
             $xml .= "\t\t\t<KodKraju>" . $recCountryCode . "</KodKraju>" . PHP_EOL;
             $xml .= "\t\t\t<AdresL1>"
-                . (empty($invoice['rec_address'])
+                . (empty($recipient['address'])
                     ? '-'
-                    : htmlspecialchars($invoice['rec_address'])
+                    : htmlspecialchars($recipient['address'])
                 ) . "</AdresL1>" . PHP_EOL;
             $xml .= "\t\t\t<AdresL2>"
-                . (empty($invoice['rec_zip']) && empty($invoice['rec_city'])
+                . (empty($recipient['zip']) && empty($recipient['city'])
                     ? '-'
-                    : htmlspecialchars((empty($invoice['rec_zip']) ? '' : $invoice['rec_zip'] . ' ') . $invoice['rec_city'])
+                    : htmlspecialchars((empty($recipient['zip']) ? '' : $recipient['zip'] . ' ') . $recipient['city'])
                 ) . "</AdresL2>" . PHP_EOL;
             $xml .= "\t\t</Adres>" . PHP_EOL;
 
-            switch ($invoice['recipient_type']) {
+            switch ($recipient['type']) {
                 case 1:
                     $role = '8';
                     break;
@@ -614,93 +638,6 @@ class KSeF
                     break;
             }
             $xml .= "\t\t<Rola>" . $role . "</Rola>" . PHP_EOL;
-
-            $xml .= "\t</Podmiot3>" . PHP_EOL;
-        }
-
-        $recipientTen2 = $recipientName2 = null;
-
-        if (!empty($invoice['recipient_address_id2'])) {
-            $recipientUe2 = $recipientForeign2 = false;
-            $recipientTen2 = preg_replace('/[\s\-]/', '', $invoice['recipient_ten2']);
-            if (!empty($recipientTen2)) {
-                if (preg_match('/^(?<country>[A-Z]{2})(?<ten>[A-Z0-9]+)$/', $recipientTen2, $recipientM2)) {
-                    if (strpos($recipientTen2, 'GB') === false) {
-                        $recipientUe2 = true;
-                    } else {
-                        $recipientForeign2 = true;
-                    }
-                } elseif (!empty($invoice['rec_country_id2']) && !empty($invoice['division_countryid']) && $invoice['rec_country_id2'] != $invoice['division_countryid']) {
-                    $recipientForeign2 = true;
-                }
-            }
-
-            $xml .= "\t<Podmiot3>" . PHP_EOL;
-
-            if ($invoice['type'] == DOC_CNOTE) {
-                $recipientUuid2 = \Ramsey\Uuid\Uuid::uuid4();
-                $recipientUuid2 = $recipientUuid2->getHex();
-                $xml .= "\t\t<IDNabywcy>" . $recipientUuid2 . "</IDNabywcy>" . PHP_EOL;
-            }
-
-            $xml .= "\t\t<DaneIdentyfikacyjne>" . PHP_EOL;
-            if ($recipientUe2) {
-                $xml .= "\t\t\t<KodUE>" . $recipientM2['country'] . "</KodUE>\n";
-                $xml .= "\t\t\t<KodVatUE>" . $recipientM2['ten'] . "</KodVatUE>\n";
-            } elseif ($recipientForeign2) {
-                $xml .= "\t\t\t<KodKraju>" . $recipientM2['country'] . "</KodKraju>\n";
-                $xml .= "\t\t\t<NrID>" . $recipientM2['ten'] . "</NrID>\n";
-            } elseif (empty($invoice['recipient_ten2'])) {
-                $xml .= "\t\t\t<BrakID>1</BrakID>" . PHP_EOL;
-            } elseif (check_ksef_internal_id($invoice['recipient_ten2'])) {
-                $xml .= "\t\t\t<IDWew>" . self::formatInternalId($invoice['recipient_ten2']) . "</IDWew>" . PHP_EOL;
-            } else {
-                $xml .= "\t\t\t<NIP>" . preg_replace('/[^0-9]/', '', $recipientTen2) . "</NIP>" . PHP_EOL;
-            }
-            $recipientName2 = trim($invoice['rec_name2']);
-            if (!empty($recipientName2)) {
-                $xml .= "\t\t\t<Nazwa>" . htmlspecialchars($recipientName2) . "</Nazwa>" . PHP_EOL;
-            }
-            $xml .= "\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
-
-            if (!empty($invoice['rec_country_id2']) && isset($this->countries[$invoice['rec_country_id2']])) {
-                $recCountryCode2 = substr($this->countries[$invoice['rec_country_id2']]['ccode'], 3);
-            } else {
-                $recCountryCode2 = 'PL';
-            }
-
-            $xml .= "\t\t<Adres>" . PHP_EOL;
-            $xml .= "\t\t\t<KodKraju>" . $recCountryCode2 . "</KodKraju>" . PHP_EOL;
-            $xml .= "\t\t\t<AdresL1>"
-                . (empty($invoice['rec_address2'])
-                    ? '-'
-                    : htmlspecialchars($invoice['rec_address2'])
-                ) . "</AdresL1>" . PHP_EOL;
-            $xml .= "\t\t\t<AdresL2>"
-                . (empty($invoice['rec_zip2']) && empty($invoice['rec_city2'])
-                    ? '-'
-                    : htmlspecialchars((empty($invoice['rec_zip2']) ? '' : $invoice['rec_zip2'] . ' ') . $invoice['rec_city2'])
-                ) . "</AdresL2>" . PHP_EOL;
-            $xml .= "\t\t</Adres>" . PHP_EOL;
-
-            switch ($invoice['recipient_type2']) {
-                case 1:
-                    $role2 = '8';
-                    break;
-                case 2:
-                    $role2 = '10';
-                    break;
-                case 3:
-                    $role2 = '11';
-                    break;
-                case 4:
-                    $role2 = '4';
-                    break;
-                default:
-                    $role2 = '2';
-                    break;
-            }
-            $xml .= "\t\t<Rola>" . $role2 . "</Rola>" . PHP_EOL;
 
             $xml .= "\t</Podmiot3>" . PHP_EOL;
         }
@@ -1096,20 +1033,24 @@ class KSeF
                 $xml .= "\t\t</Podmiot2K>" . PHP_EOL;
             }
 
-            if (!empty($invoice['invoice']['recipient_address_id'])) {
-                $correctedRecipientTen = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten']);
-                $correctedRecipientName = trim($invoice['invoice']['rec_name']);
+            foreach ($this->getInvoiceRecipientAddresses($invoice['invoice']) as $recipientNo => $correctedRecipient) {
+                if (empty($correctedRecipient['id'])) {
+                    continue;
+                }
+                $recipient = $recipients[$recipientNo] ?? [];
+                $correctedRecipientTen = preg_replace('/[\s\-]/', '', (string) $correctedRecipient['ten']);
+                $correctedRecipientName = trim((string) $correctedRecipient['name']);
 
-                if (empty($invoice['recipient_address_id'])
-                    || $recipientTen != $correctedRecipientTen
-                    || $recipientName != $correctedRecipientName
-                    || $invoice['rec_address'] != $invoice['invoice']['rec_address']
-                    || $invoice['rec_zip'] != $invoice['invoice']['rec_zip']
-                    || $invoice['rec_city'] != $invoice['invoice']['rec_city']
-                    || $invoice['rec_country_id'] != $invoice['invoice']['rec_country_id']) {
-                    if (!isset($recipientUuid)) {
+                if (empty($recipient['id'])
+                    || preg_replace('/[\s\-]/', '', (string) ($recipient['ten'] ?? '')) != $correctedRecipientTen
+                    || trim((string) ($recipient['name'] ?? '')) != $correctedRecipientName
+                    || ($recipient['address'] ?? null) != $correctedRecipient['address']
+                    || ($recipient['zip'] ?? null) != $correctedRecipient['zip']
+                    || ($recipient['city'] ?? null) != $correctedRecipient['city']
+                    || ($recipient['country_id'] ?? null) != $correctedRecipient['country_id']) {
+                    if (!isset($recipientUuids[$recipientNo])) {
                         $recipientUuid = \Ramsey\Uuid\Uuid::uuid4();
-                        $recipientUuid = $recipientUuid->getHex();
+                        $recipientUuids[$recipientNo] = $recipientUuid->getHex();
                     }
 
                     $correctedRecipientUe = $correctedRecipientForeign = false;
@@ -1120,7 +1061,7 @@ class KSeF
                             } else {
                                 $correctedRecipientForeign = true;
                             }
-                        } elseif (!empty($invoice['invoice']['rec_country_id']) && !empty($invoice['invoice']['division_countryid']) && $invoice['invoice']['rec_country_id'] != $invoice['invoice']['division_countryid']) {
+                        } elseif (!empty($correctedRecipient['country_id']) && !empty($invoice['invoice']['division_countryid']) && $correctedRecipient['country_id'] != $invoice['invoice']['division_countryid']) {
                             $correctedRecipientForeign = true;
                         }
                     }
@@ -1134,9 +1075,9 @@ class KSeF
                     } elseif ($correctedRecipientForeign) {
                         $xml .= "\t\t\t\t<KodKraju>" . $correctedRecipientM['country'] . "</KodKraju>\n";
                         $xml .= "\t\t\t\t<NrID>" . $correctedRecipientM['ten'] . "</NrID>\n";
-                    } elseif (empty($invoice['invoice']['recipient_ten'])) {
+                    } elseif (empty($correctedRecipient['ten'])) {
                         $xml .= "\t\t\t\t<BrakID>1</BrakID>" . PHP_EOL;
-                    } elseif (check_ksef_internal_id($invoice['invoice']['recipient_ten'])) {
+                    } elseif (check_ksef_internal_id($correctedRecipient['ten'])) {
                         $correctedRecipientTen = substr(preg_replace('/[^0-9]/', '', $correctedRecipientTen), 0, 10);
                         $xml .= "\t\t\t\t<NIP>" . $correctedRecipientTen . "</NIP>" . PHP_EOL;
                     } else {
@@ -1148,8 +1089,8 @@ class KSeF
                     }
                     $xml .= "\t\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
 
-                    if (!empty($invoice['invoice']['rec_country_id']) && isset($this->countries[$invoice['invoice']['rec_country_id']])) {
-                        $correctedRecipientCountryCode = substr($this->countries[$invoice['invoice']['rec_country_id']]['ccode'], 3);
+                    if (!empty($correctedRecipient['country_id']) && isset($this->countries[$correctedRecipient['country_id']])) {
+                        $correctedRecipientCountryCode = substr($this->countries[$correctedRecipient['country_id']]['ccode'], 3);
                     } else {
                         $correctedRecipientCountryCode = 'PL';
                     }
@@ -1157,96 +1098,18 @@ class KSeF
                     $xml .= "\t\t\t<Adres>" . PHP_EOL;
                     $xml .= "\t\t\t\t<KodKraju>" . $correctedRecipientCountryCode . "</KodKraju>" . PHP_EOL;
                     $xml .= "\t\t\t\t<AdresL1>"
-                        . (empty($invoice['invoice']['rec_address'])
+                        . (empty($correctedRecipient['address'])
                             ? '-'
-                            : htmlspecialchars($invoice['invoice']['rec_address'])
+                            : htmlspecialchars($correctedRecipient['address'])
                         ) . "</AdresL1>" . PHP_EOL;
                     $xml .= "\t\t\t\t<AdresL2>"
-                        . (empty($invoice['invoice']['rec_zip']) && empty($invoice['invoice']['rec_city'])
+                        . (empty($correctedRecipient['zip']) && empty($correctedRecipient['city'])
                             ? '-'
-                            : htmlspecialchars((empty($invoice['invoice']['rec_zip']) ? '' : $invoice['invoice']['rec_zip'] . ' ') . $invoice['invoice']['rec_city'])
+                            : htmlspecialchars((empty($correctedRecipient['zip']) ? '' : $correctedRecipient['zip'] . ' ') . $correctedRecipient['city'])
                         ) . "</AdresL2>" . PHP_EOL;
                     $xml .= "\t\t\t</Adres>" . PHP_EOL;
 
-                    $xml .= "\t\t\t<IDNabywcy>" . $recipientUuid . "</IDNabywcy>" . PHP_EOL;
-
-                    $xml .= "\t\t</Podmiot2K>" . PHP_EOL;
-                }
-            }
-
-            if (!empty($invoice['invoice']['recipient_address_id2'])) {
-                $correctedRecipientTen2 = preg_replace('/[\s\-]/', '', $invoice['invoice']['recipient_ten2']);
-                $correctedRecipientName2 = trim($invoice['invoice']['rec_name2']);
-
-                if (empty($invoice['recipient_address_id2'])
-                    || $recipientTen2 != $correctedRecipientTen2
-                    || $recipientName2 != $correctedRecipientName2
-                    || $invoice['rec_address2'] != $invoice['invoice']['rec_address2']
-                    || $invoice['rec_zip2'] != $invoice['invoice']['rec_zip2']
-                    || $invoice['rec_city2'] != $invoice['invoice']['rec_city2']
-                    || $invoice['rec_country_id2'] != $invoice['invoice']['rec_country_id2']) {
-                    if (!isset($recipientUuid2)) {
-                        $recipientUuid2 = \Ramsey\Uuid\Uuid::uuid4();
-                        $recipientUuid2 = $recipientUuid2->getHex();
-                    }
-
-                    $correctedRecipientUe2 = $correctedRecipientForeign2 = false;
-                    if (!empty($correctedRecipientTen2)) {
-                        if (preg_match('/^(?<country>[A-Z]{2})(?<ten>[A-Z0-9]+)$/', $correctedRecipientTen2, $correctedRecipientM2)) {
-                            if (strpos($correctedRecipientTen2, 'GB') === false) {
-                                $correctedRecipientUe2 = true;
-                            } else {
-                                $correctedRecipientForeign2 = true;
-                            }
-                        } elseif (!empty($invoice['invoice']['rec_country_id2']) && !empty($invoice['invoice']['division_countryid']) && $invoice['invoice']['rec_country_id2'] != $invoice['invoice']['division_countryid']) {
-                            $correctedRecipientForeign2 = true;
-                        }
-                    }
-
-                    $xml .= "\t\t<Podmiot2K>" . PHP_EOL;
-
-                    $xml .= "\t\t\t<DaneIdentyfikacyjne>" . PHP_EOL;
-                    if ($correctedRecipientUe2) {
-                        $xml .= "\t\t\t\t<KodUE>" . $correctedRecipientM2['country'] . "</KodUE>\n";
-                        $xml .= "\t\t\t\t<KodVatUE>" . $correctedRecipientM2['ten'] . "</KodVatUE>\n";
-                    } elseif ($correctedRecipientForeign2) {
-                        $xml .= "\t\t\t\t<KodKraju>" . $correctedRecipientM2['country'] . "</KodKraju>\n";
-                        $xml .= "\t\t\t\t<NrID>" . $correctedRecipientM2['ten'] . "</NrID>\n";
-                    } elseif (empty($invoice['invoice']['recipient_ten2'])) {
-                        $xml .= "\t\t\t\t<BrakID>1</BrakID>" . PHP_EOL;
-                    } elseif (check_ksef_internal_id($invoice['invoice']['recipient_ten2'])) {
-                        $correctedRecipientTen2 = substr(preg_replace('/[^0-9]/', '', $correctedRecipientTen2), 0, 10);
-                        $xml .= "\t\t\t\t<NIP>" . $correctedRecipientTen2 . "</NIP>" . PHP_EOL;
-                    } else {
-                        $correctedRecipientTen2 = preg_replace('/[^0-9]/', '', $correctedRecipientTen2);
-                        $xml .= "\t\t\t\t<NIP>" . $correctedRecipientTen2 . "</NIP>" . PHP_EOL;
-                    }
-                    if (!empty($correctedRecipientName2)) {
-                        $xml .= "\t\t\t\t<Nazwa>" . htmlspecialchars($correctedRecipientName2) . "</Nazwa>" . PHP_EOL;
-                    }
-                    $xml .= "\t\t\t</DaneIdentyfikacyjne>" . PHP_EOL;
-
-                    if (!empty($invoice['invoice']['rec_country_id2']) && isset($this->countries[$invoice['invoice']['rec_country_id2']])) {
-                        $correctedRecipientCountryCode2 = substr($this->countries[$invoice['invoice']['rec_country_id2']]['ccode'], 3);
-                    } else {
-                        $correctedRecipientCountryCode2 = 'PL';
-                    }
-
-                    $xml .= "\t\t\t<Adres>" . PHP_EOL;
-                    $xml .= "\t\t\t\t<KodKraju>" . $correctedRecipientCountryCode2 . "</KodKraju>" . PHP_EOL;
-                    $xml .= "\t\t\t\t<AdresL1>"
-                        . (empty($invoice['invoice']['rec_address2'])
-                            ? '-'
-                            : htmlspecialchars($invoice['invoice']['rec_address2'])
-                        ) . "</AdresL1>" . PHP_EOL;
-                    $xml .= "\t\t\t\t<AdresL2>"
-                        . (empty($invoice['invoice']['rec_zip2']) && empty($invoice['invoice']['rec_city2'])
-                            ? '-'
-                            : htmlspecialchars((empty($invoice['invoice']['rec_zip2']) ? '' : $invoice['invoice']['rec_zip2'] . ' ') . $invoice['invoice']['rec_city2'])
-                        ) . "</AdresL2>" . PHP_EOL;
-                    $xml .= "\t\t\t</Adres>" . PHP_EOL;
-
-                    $xml .= "\t\t\t<IDNabywcy>" . $recipientUuid2 . "</IDNabywcy>" . PHP_EOL;
+                    $xml .= "\t\t\t<IDNabywcy>" . $recipientUuids[$recipientNo] . "</IDNabywcy>" . PHP_EOL;
 
                     $xml .= "\t\t</Podmiot2K>" . PHP_EOL;
                 }

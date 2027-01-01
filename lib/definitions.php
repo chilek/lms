@@ -2191,6 +2191,9 @@ const POSTAL_ADDRESS = 0,
     DEFAULT_LOCATION_ADDRESS = 3,
     RECIPIENT_ADDRESS = 4;
 
+const DOCUMENT_ADDRESS_LOCATION = 50;
+const DOCUMENT_RECIPIENT_SUFFIXES = [1 => '', 2 => '2'];
+
 const FILE_CONTAINER_TYPE_PRIVILEGES = [
     'netdevid'      => 'network_management',
     'netdevmodelid' => 'network_management',

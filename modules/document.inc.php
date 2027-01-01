@@ -423,14 +423,38 @@ function GetCustomerConsents($template, $customerid, $JSResponse, $consents = nu
     $JSResponse->script('initMultiChecks("#customer-consent-table .lms-ui-multi-check")');
 }
 
+function getDocumentLocationAddresses($customerid)
+{
+    global $DB;
+
+    if (!$customerid) {
+        return [];
+    }
+
+    return $DB->GetAllByKey(
+        'SELECT a.id, a.location FROM customer_addresses ca
+        JOIN customerview c ON c.id = ca.customer_id
+        JOIN vaddresses a ON a.id = ca.address_id
+        WHERE ca.customer_id = ? ORDER BY a.location',
+        'id',
+        [$customerid]
+    ) ?? [];
+}
+
 function CustomerChanged($doctype, $doctemplate, $customerid)
 {
+    global $SMARTY;
+
     $JSResponse = new XajaxResponse();
 
     GetPlugin($doctemplate, $customerid, false, $JSResponse);
     GetTemplates($doctype, $doctemplate, $JSResponse);
     GetReferenceDocuments($doctemplate, $customerid, $JSResponse);
     GetCustomerConsents($doctemplate, $customerid, $JSResponse);
+
+    $SMARTY->assign('location_addresses', getDocumentLocationAddresses((int) $customerid));
+    $SMARTY->assign('selected_location_ids', []);
+    $JSResponse->assign('document-locations', 'innerHTML', $SMARTY->fetch('document/documentlocations.html'));
 
     return $JSResponse;
 }

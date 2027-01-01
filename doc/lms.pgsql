@@ -585,14 +585,6 @@ CREATE TABLE documents (
 	comment text DEFAULT NULL,
 	cuserid integer		DEFAULT NULL
 		CONSTRAINT documents_cuserid_fkey REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE,
-	recipient_address_id integer DEFAULT NULL
-		REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
-	recipient_ten varchar(50) DEFAULT NULL,
-	recipient_type smallint DEFAULT NULL,
-	recipient_address_id2 integer DEFAULT NULL
-		CONSTRAINT documents_recipient_address_id2_fkey REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
-	recipient_ten2 varchar(50) DEFAULT NULL,
-	recipient_type2 smallint DEFAULT NULL,
 	post_address_id integer DEFAULT NULL
 		REFERENCES addresses (id) ON DELETE SET NULL ON UPDATE CASCADE,
 	template varchar(255) DEFAULT NULL,
@@ -618,6 +610,21 @@ CREATE INDEX documents_closed_idx ON documents(closed);
 CREATE INDEX documents_reference_idx ON documents(reference);
 CREATE INDEX documents_type_idx ON documents (type);
 CREATE INDEX documents_fullnumber_idx ON documents (fullnumber);
+
+/* --------------------------------------------------------
+  Structure of table "documentaddresses"
+-------------------------------------------------------- */
+DROP TABLE IF EXISTS documentaddresses CASCADE;
+CREATE TABLE documentaddresses (
+	id serial PRIMARY KEY,
+	docid integer NOT NULL REFERENCES documents (id) ON DELETE CASCADE ON UPDATE CASCADE,
+	recipient_no integer DEFAULT NULL,
+	address_id integer DEFAULT NULL REFERENCES addresses (id) ON DELETE CASCADE ON UPDATE CASCADE,
+	ten varchar(50) DEFAULT NULL,
+	type smallint DEFAULT NULL,
+	UNIQUE (docid, recipient_no)
+);
+CREATE INDEX documentaddresses_address_id_idx ON documentaddresses (address_id);
 
 /* --------------------------------------------------------
   Structure of table "documentcontents"
@@ -5088,6 +5095,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123102');
 
 COMMIT;

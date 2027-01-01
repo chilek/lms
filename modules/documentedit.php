@@ -37,8 +37,7 @@ $document = $DB->GetRow(
 		archived, confirmdate, adate, auserid,
 		type, number, numberplans.template,
 		cdate, sdate, cuserid, numberplanid, title, fromdate, todate, description, divisionid, documents.customerid,
-		r.rights AS docrights,
-		customerid
+		r.rights AS docrights
 	FROM documents
 	JOIN docrights r ON (r.doctype = documents.type)
 	LEFT JOIN documentcontents ON (documents.id = docid)
@@ -62,8 +61,18 @@ $document['attachments'] = $DB->GetAllByKey(
     array($_GET['id'])
 );
 
+$location_addresses = getDocumentLocationAddresses($document['customerid']);
+$stored_locations = array_column(
+    $LMS->getDocumentAddresses($document['id'], DOCUMENT_ADDRESS_LOCATION),
+    null,
+    'id'
+);
+$location_addresses += $stored_locations;
+$selected_location_ids = array_keys($stored_locations);
+
 if (isset($_POST['document'])) {
     $documentedit = $_POST['document'];
+    $selected_location_ids = array_intersect(array_keys($location_addresses), (array) ($documentedit['location_ids'] ?? []));
     $documentedit['id'] = $_GET['id'];
 
     $oldfdate = $documentedit['fromdate'];
@@ -277,6 +286,8 @@ if (isset($_POST['document'])) {
             $args
         );
 
+        $LMS->updateDocumentAddresses($document['id'], ['location_ids' => $selected_location_ids]);
+
         if ($SYSLOG) {
             $args[SYSLOG::RES_CUST] = $document['customerid'];
 
@@ -389,6 +400,8 @@ $numberplans = GetDocumentNumberPlans($document['type'], $document['customerid']
 if (empty($numberplans)) {
     $numberplans = $LMS->getSystemDefaultNumberPlan(array('doctype' => $document['type']));
 }
+$SMARTY->assign('location_addresses', $location_addresses);
+$SMARTY->assign('selected_location_ids', $selected_location_ids);
 $SMARTY->assign('numberplans', $numberplans);
 $SMARTY->assign('planDocumentType', $document['type']);
 
