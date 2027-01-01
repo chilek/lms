@@ -131,7 +131,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_selectdb($dbname)
     {
-        $result = mysqli_select_db($dbname, $this->_dblink);
+        $result = mysqli_select_db($this->_dblink, $dbname);
         if ($result) {
             $this->_dbname = $dbname;
         }
