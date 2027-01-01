@@ -192,15 +192,11 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_fetchrow_assoc($result = null)
     {
-        if ($result !== null) {
-            return mysqli_fetch_array($result, MYSQLI_ASSOC);
+        if ($result === false || ($result === null && $this->_error)) {
+            return false;
         }
 
-        if (!$this->_error) {
-            return mysqli_fetch_array($this->_result, MYSQLI_ASSOC);
-        }
-
-        return false;
+        return mysqli_fetch_array($result ?? $this->_result, MYSQLI_ASSOC);
     }
 
     /**
