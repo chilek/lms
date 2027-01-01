@@ -392,7 +392,7 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
         if (is_array($lockHandle)) {
-            $lockAcquired = $this->Execute(
+            $lockAcquired = $this->GetOne(
                 $try
                     ? 'SELECT pg_try_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)::int'
                     : 'SELECT CASE WHEN pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?) IS NOT NULL THEN 1 ELSE 0 END',
