@@ -1,7 +1,7 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
+{block name=pagetitle_text}{$layout.pagetitle} (<a class="button" href="?m=tarifftagadd">{trans("Add tag")}</a>){/block}
 {block name=module_content}
-    <h1>{$layout.pagetitle} (<a class="button" href="?m=tarifftagadd">{trans("Add tag")}</a>)</h1>
     <table class="lmsbox">
         <colgroup>
             <col style="width: 97%;">

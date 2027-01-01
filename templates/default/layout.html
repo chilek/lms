@@ -1,2 +1,3 @@
+{capture assign=layoutPagetitle}{block name=pagetitle}{if empty($layout.hide_pagetitle)}<h1>{block name=pagetitle_text}{if !empty($layout.pagetitle_escape)}{$layout.pagetitle|escape}{else}{$layout.pagetitle}{/if}{/block}</h1>{/if}{/block}{/capture}
 {include file="header.html"}
 {include file="footer.html"}

@@ -1,7 +1,6 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
 {block name=module_content}
-    <h1>{$layout.pagetitle}</h1>
     <table class="lmsbox">
         <form method="post" name="tedit" action="?m=tarifftagedit&id={$tarifftag.id}">
             <input type="submit" class="hiddenbtn">

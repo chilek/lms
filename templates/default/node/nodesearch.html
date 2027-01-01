@@ -20,7 +20,6 @@
 	}
 
 </script>
-<H1>{$layout.pagetitle}</H1>
 <FORM method="post" action="?m=nodesearch&amp;search" id="nodesearch" name="nodesearch">
 <P style="display: none;">
 <INPUT type="submit" class="hiddenbtn">
@@ -189,10 +188,10 @@
 			{date_period_preset from="#createdfrom" to="#createdto" time=true}
 			{trans("from")}
 			<input type="text" name="search[createdfrom]" id="createdfrom" value="{$nodesearch.createdfrom}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 			{trans("to")}
 			<input type="text" name="search[createdto]" id="createdto" value="{$nodesearch.createdto}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
 	<tr>
@@ -204,10 +203,10 @@
 			{date_period_preset from="#modifiedfrom" to="#modifiedto" time=true}
 			{trans("from")}
 			<input type="text" name="search[modifiedfrom]" id="modifiedfrom" value="{$nodesearch.modifiedfrom}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 			{trans("to")}
 			<input type="text" name="search[modifiedto]" id="modifiedto" value="{$nodesearch.modifiedto}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
 	<tr>
@@ -217,7 +216,7 @@
 		</td>
 		<td>
 			<input type="text" name="search[lastonlinebefore]" id="lastonlinebefore" value="{$nodesearch.lastonlinebefore}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
 	<tr>
@@ -227,7 +226,7 @@
 		</td>
 		<td>
 			<input type="text" name="search[lastonlineafter]" id="lastonlineafter" value="{$nodesearch.lastonlineafter}"
-				{tip class="calendar-time" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
+				{tip class="lms-ui-datetime" text="Enter date in YYYY/MM/DD hh:mm format (empty field means ignore) or click to choose it from calendar"}>
 		</td>
 	</tr>
 	<tr>

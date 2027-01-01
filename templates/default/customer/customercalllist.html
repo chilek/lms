@@ -1,5 +1,22 @@
 {extends file="layout.html"}
 {block name=title}LMS: {$layout.pagetitle|striphtml}{/block}
+{block name=pagetitle_text}
+	{if $cid}
+		{capture assign="customerlink"}<a href="?m=customerinfo&id={$cid}">{$customername}</a>{/capture}
+	{/if}
+	{if $uid}
+		{capture assign="userlink"}<a href="?m=userinfo&id={$uid}">{$username}</a>{/capture}
+	{/if}
+	{if $cid && $uid}
+		{t a=$customerlink b=$userlink}Call List: $a / $b{/t}
+	{elseif $cid && !$uid}
+		{t a=$customerlink}Customer Call List: $a{/t}
+	{elseif $uid & !$cid}
+		{t a=$userlink}User Call List: $a{/t}
+	{else}
+		{trans("Call List")}
+	{/if}
+{/block}
 {block name=module_content}
 <!--// $Id$ //-->
 <style>
@@ -39,24 +56,6 @@
 <form id="customer-call-edit"></form>
 
 <form id="filter" method="POST" action="?m={$layout.module}"></form>
-
-<h1>
-	{if $cid}
-		{capture assign="customerlink"}<a href="?m=customerinfo&id={$cid}">{$customername}</a>{/capture}
-	{/if}
-	{if $uid}
-		{capture assign="userlink"}<a href="?m=userinfo&id={$uid}">{$username}</a>{/capture}
-	{/if}
-	{if $cid && $uid}
-		{t a=$customerlink b=$userlink}Call List: $a / $b{/t}
-	{elseif $cid && !$uid}
-		{t a=$customerlink}Customer Call List: $a{/t}
-	{elseif $uid & !$cid}
-		{t a=$userlink}User Call List: $a{/t}
-	{else}
-		{trans("Call List")}
-	{/if}
-</h1>
 
 <table class="lmsbox" id="callpanel">
 	<colgroup>
