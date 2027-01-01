@@ -63,7 +63,7 @@ interface LMSDocumentManagerInterface
 
     public function deleteDocumentAttachments($docid, array $attachmentIds = []);
 
-    public function DeleteDocument($docid, array $attachmentIds = []);
+    public function DeleteDocument($docid, array $attachmentIds = [], bool $ownTransaction = true);
 
     public function CopyDocumentPermissions($src_userid, $dst_userid);
 

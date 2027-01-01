@@ -349,7 +349,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             die(trans('Cannot lock attachment files!'));
         }
 
-        $ownTransaction = !$this->db->InTransaction();
+        $ownTransaction = $params['ownTransaction'] ?? true;
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             $this->ReleaseAttachmentLocks($md5sums);
             return false;
@@ -396,7 +396,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                 throw new RuntimeException(trans('Cannot save file container!'));
             }
         } catch (RuntimeException $e) {
-            if ($ownTransaction && $this->db->InTransaction()) {
+            if ($ownTransaction) {
                 $this->db->RollbackTrans();
             }
             $error = $e->getMessage();
@@ -501,8 +501,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 
     public function DeleteFileFromContainer($containerId, $fileId)
     {
-        $ownTransaction = !$this->db->InTransaction();
-        if ($ownTransaction && $this->db->BeginTrans() === false) {
+        if ($this->db->BeginTrans() === false) {
             return false;
         }
 
@@ -518,9 +517,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         );
 
         if (!$md5sum) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
+            $this->db->RollbackTrans();
             return false;
         }
 
@@ -529,9 +526,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $params
         );
         if ($deletedFiles !== 1) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
+            $this->db->RollbackTrans();
             return false;
         }
 
@@ -544,13 +539,11 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$containerId]
         );
         if ($deletedContainers === false) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
+            $this->db->RollbackTrans();
             return false;
         }
 
-        if ($ownTransaction && $this->db->CommitTrans() === false) {
+        if ($this->db->CommitTrans() === false) {
             $this->db->RollbackTrans();
             return false;
         }
@@ -563,14 +556,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         return $this->DeleteFileContainers('id', $id);
     }
 
-    public function DeleteFileContainers($type, $resourceid)
+    public function DeleteFileContainers($type, $resourceid, bool $ownTransaction = true)
     {
         if (!preg_match('/^[a-z0-9_]+$/', $type)
             || !preg_match('/^[0-9]+$/', $resourceid)) {
             return null;
         }
 
-        $ownTransaction = !$this->db->InTransaction();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }

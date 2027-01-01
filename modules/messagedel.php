@@ -27,7 +27,7 @@ if (isset($_GET['id'])) {
             $DB->Execute('DELETE FROM messageitems WHERE messageid = ?' . $customerFilter, array($id));
         }
         if (!$DB->GetOne('SELECT 1 FROM messageitems WHERE messageid = ?', array($id))) {
-            $LMS->DeleteFileContainers('messageid', $id);
+            $LMS->DeleteFileContainers('messageid', $id, false);
         }
         $DB->Execute(
             'DELETE FROM messages
@@ -61,7 +61,7 @@ if (isset($_GET['id'])) {
         }
         foreach ($ids as $messageId) {
             if (!$DB->GetOne('SELECT 1 FROM messageitems WHERE messageid = ?', array($messageId))) {
-                $LMS->DeleteFileContainers('messageid', $messageId);
+                $LMS->DeleteFileContainers('messageid', $messageId, false);
             }
         }
         $DB->Execute(

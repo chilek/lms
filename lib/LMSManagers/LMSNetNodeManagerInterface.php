@@ -21,7 +21,7 @@ interface LMSNetNodeManagerInterface
 
     public function NetNodeExists($id);
 
-    public function NetNodeDelete($id);
+    public function NetNodeDelete($id, bool $ownTransaction = true);
 
     public function NetNodeUpdate($netnodedata);
 
