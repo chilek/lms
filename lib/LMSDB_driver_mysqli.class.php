@@ -341,7 +341,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             'SELECT GET_LOCK(?, ?)',
             [
                 $lockHandle,
-                $try ? 0 : 5,
+                $try ? 0 : 4294967295,
             ]
         ) === '1';
 
