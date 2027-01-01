@@ -383,7 +383,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
         if (!$this->locks[$type][$handle]['count']) {
             unset($this->locks[$type][$handle]);
         }
-          
+
         return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lock['handle']) === '1';
     }
 
