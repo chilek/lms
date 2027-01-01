@@ -114,7 +114,7 @@ if ($_FORCE_SSL && !Utils::isSecureConnection()) {
 
 $_TIMEOUT = ConfigHelper::getConfig('userpanel.timeout');
 
-$_SERVER['REMOTE_ADDR'] = str_replace("::ffff:", "", $_SERVER['REMOTE_ADDR']);
+$_SERVER['REMOTE_ADDR'] = Utils::getPeerIp();
 
 require_once(LIB_DIR . DIRECTORY_SEPARATOR . 'language.php');
 require_once(USERPANEL_LIB_DIR . DIRECTORY_SEPARATOR . 'Session.class.php');
