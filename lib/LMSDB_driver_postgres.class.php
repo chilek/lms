@@ -182,11 +182,11 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_fetchrow_assoc($result = null)
     {
-        if (!$this->_error) {
-            return @pg_fetch_array($result ?: $this->_result, null, PGSQL_ASSOC);
-        } else {
+        if ($result === false || ($result === null && $this->_error)) {
             return false;
         }
+
+        return @pg_fetch_array($result ?? $this->_result, null, PGSQL_ASSOC);
     }
 
     /**
