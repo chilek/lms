@@ -1163,6 +1163,7 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
 
             if (!empty($files)) {
                 $LMS->AddFileContainer(array(
+                    'ownTransaction' => false,
                     'description' => 'message-' . $msgid,
                     'files' => $files,
                     'type' => 'messageid',

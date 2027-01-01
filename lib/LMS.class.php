@@ -2281,10 +2281,10 @@ class LMS
         return $manager->NetNodeExists($id);
     }
 
-    public function NetNodeDelete($id)
+    public function NetNodeDelete($id, bool $ownTransaction = true)
     {
         $manager = $this->getNetNodeManager();
-        return $manager->NetNodeDelete($id);
+        return $manager->NetNodeDelete($id, $ownTransaction);
     }
 
     public function NetNodeUpdate($netnodedata)
@@ -3879,10 +3879,10 @@ class LMS
         return $manager->deleteDocumentAttachments($docid, $attachmentIds);
     }
 
-    public function DeleteDocument($docid, array $attachmentIds = [])
+    public function DeleteDocument($docid, array $attachmentIds = [], bool $ownTransaction = true)
     {
         $manager = $this->getDocumentManager();
-        return $manager->DeleteDocument($docid, $attachmentIds);
+        return $manager->DeleteDocument($docid, $attachmentIds, $ownTransaction);
     }
 
     public function CopyDocumentPermissions($src_userid, $dst_userid)
@@ -5308,10 +5308,10 @@ class LMS
         return $manager->DeleteFileContainer($id);
     }
 
-    public function DeleteFileContainers($type, $resourceid)
+    public function DeleteFileContainers($type, $resourceid, bool $ownTransaction = true)
     {
         $manager = $this->getFileManager();
-        return $manager->DeleteFileContainers($type, $resourceid);
+        return $manager->DeleteFileContainers($type, $resourceid, $ownTransaction);
     }
 
     public function FileExists($md5sum)

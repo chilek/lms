@@ -31,7 +31,7 @@ interface LMSFileManagerInterface
 
     public function DeleteFileContainer($id);
 
-    public function DeleteFileContainers($type, $resourceid);
+    public function DeleteFileContainers($type, $resourceid, bool $ownTransaction = true);
 
     public function FileExists($md5sum);
 }

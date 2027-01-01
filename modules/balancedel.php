@@ -125,7 +125,7 @@ if (!empty($ids)) {
 
     if (!empty($refdocs)) {
         foreach ($refdocs as $refdoc) {
-            $LMS->DeleteDocument($refdoc['docid']);
+            $LMS->DeleteDocument($refdoc['docid'], [], false);
         }
     }
 }
@@ -150,7 +150,7 @@ if (!empty($docitems)) {
 
         if (!empty($refdocs)) {
             foreach ($refdocs as $refdoc) {
-                $LMS->DeleteDocument($refdoc['docid']);
+                $LMS->DeleteDocument($refdoc['docid'], [], false);
             }
         }
     }
@@ -173,7 +173,7 @@ if (!empty($invoices)) {
 
         if (!empty($refdocs)) {
             foreach ($refdocs as $refdoc) {
-                $LMS->DeleteDocument($refdoc['docid']);
+                $LMS->DeleteDocument($refdoc['docid'], [], false);
             }
         }
     }
