@@ -433,6 +433,11 @@ abstract class LMSDB_common implements LMSDBInterface
         return $this->transactionActive;
     }
 
+    protected function _driver_in_transaction(): bool
+    {
+        return $this->transactionActive;
+    }
+
     /**
      * Commits transaction.
      *
@@ -450,6 +455,10 @@ abstract class LMSDB_common implements LMSDBInterface
             $this->transactionActive = false;
             $this->releaseHandleLocks(LMSDB::LOCK_TRANSACTION);
             $this->runCommitCallbacks();
+        } elseif (!$this->_driver_in_transaction()) {
+            $this->transactionActive = false;
+            $this->commitCallbacks = [];
+            $this->UnLockAllByHandle();
         }
 
         return $result;

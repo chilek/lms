@@ -184,11 +184,15 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_fetchrow_assoc($result = null)
     {
-        if (!$this->_error) {
-            return @pg_fetch_array($result ?: $this->_result, null, PGSQL_ASSOC);
-        } else {
-            return false;
+        if ($result !== null) {
+            return @pg_fetch_array($result, null, PGSQL_ASSOC);
         }
+
+        if (!$this->_error) {
+            return @pg_fetch_array($this->_result, null, PGSQL_ASSOC);
+        }
+
+        return false;
     }
 
     /**
@@ -330,8 +334,19 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      *
      * @return int|false
      */
+    protected function _driver_in_transaction(): bool
+    {
+        return $this->_dblink
+            && in_array(pg_transaction_status($this->_dblink), [PGSQL_TRANSACTION_INTRANS, PGSQL_TRANSACTION_INERROR], true);
+    }
+
     public function _driver_committrans()
     {
+        if ($this->_dblink && pg_transaction_status($this->_dblink) === PGSQL_TRANSACTION_INERROR) {
+            $this->Execute('ROLLBACK');
+            return false;
+        }
+
         return $this->Execute('COMMIT');
     }
 
