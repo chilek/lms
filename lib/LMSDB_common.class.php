@@ -976,6 +976,20 @@ abstract class LMSDB_common implements LMSDBInterface
         }
     }
 
+    public function RunSchemaUpgrade(callable $callback)
+    {
+        $handle = 'lms.upgrade.' . md5($this->_dbname);
+        if (!$this->LockByHandle($handle, LMSDB::LOCK_SESSION)) {
+            throw new RuntimeException('Could not acquire database upgrade lock');
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $this->UnLockByHandle($handle);
+        }
+    }
+
     public function UpgradeDb($dbver = DBVERSION, $pluginclass = null, $libdir = null, $docdir = null)
     {
         $keytype = 'dbversion' . (is_null($pluginclass) ? '' : '_' . $pluginclass);
@@ -992,22 +1006,22 @@ abstract class LMSDB_common implements LMSDBInterface
                 return $dbver;
             }
 
+            $autoUpdate = isset($GLOBALS['CONFIG']['database']['auto_update'])
+                && ConfigHelper::checkValue($GLOBALS['CONFIG']['database']['auto_update']);
+            if ($version !== null && $version !== false && !$autoUpdate) {
+                $errorMessage = empty($pluginclass) ? 'CORE' : "Plugin '" . $pluginclass . "'";
+                $this->_upgrade_errors[] = $errorMessage . " database schema could be updated"
+                    . " from version '" . $version . "' to '" . $dbver . "'<br>";
+                return $version;
+            }
+
             // A concurrent installer may create dbinfo before the locked read.
             $this->errors = $errors;
 
             // The lock must survive commits between migration files.
-            $postgres = $this->_dbtype == LMSDB::POSTGRESQL;
-            $handle = 'lms.upgrade.' . md5($this->_dbname);
-            $locked = $this->LockByHandle($handle, LMSDB::LOCK_SESSION);
-            if (!$locked) {
-                throw new RuntimeException('Could not acquire database upgrade lock');
-            }
-
-            try {
-                return $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir);
-            } finally {
-                $this->UnLockByHandle($handle);
-            }
+            return $this->RunSchemaUpgrade(
+                fn () => $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir)
+            );
         } finally {
             $this->_warnings = $warnings;
         }
@@ -1178,16 +1192,14 @@ abstract class LMSDB_common implements LMSDBInterface
             $this->errors = array();
 
             if (is_null($pluginclass)) {
-                // check if dbinfo table exists (call by name)
-                $dbinfo = $this->GetOne('SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?', array('dbinfo'));
                 // check if any tables exists in this database
-                $tables = $this->GetOne('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema NOT IN (?, ?)', array('information_schema', 'pg_catalog'));
+                $tables = $this->ListTables();
             } else {
                 $dbinfo = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', array('dbinfo_' . $pluginclass));
                 $tables = 0;
             }
             // if there are no tables we can install lms database
-            if (empty($dbinfo) && $tables == 0 && empty($this->errors)) {
+            if ((is_null($pluginclass) || empty($dbinfo)) && empty($tables) && empty($this->errors)) {
                 // detect database type and select schema dump file to load
                 if ($this->_dbtype == LMSDB::POSTGRESQL) {
                     $schema = 'lms.pgsql';

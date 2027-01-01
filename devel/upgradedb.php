@@ -143,19 +143,21 @@ $CONFIG['database']['auto_update'] = true;
 
 echo 'DB Type: ' . $CONFIG['database']['type'] . PHP_EOL;
 
-foreach ($facilities as $facility) {
-    switch ($facility) {
-        case 'core':
-            $DB->UpgradeDb();
-            if ($DB->GetErrors()) {
-                break 2;
-            }
-            break;
-        case 'plugins':
-            LMSPluginManager::getInstance();
-            break;
+$DB->RunSchemaUpgrade(function () use ($DB, $facilities) {
+    foreach ($facilities as $facility) {
+        switch ($facility) {
+            case 'core':
+                $DB->UpgradeDb();
+                if ($DB->GetErrors()) {
+                    break 2;
+                }
+                break;
+            case 'plugins':
+                LMSPluginManager::getInstance();
+                break;
+        }
     }
-}
+});
 
 $errors = $DB->GetErrors();
 if (!empty($errors)) {
