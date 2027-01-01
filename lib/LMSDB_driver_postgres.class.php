@@ -403,7 +403,9 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
                 $try
                     ? 'SELECT pg_try_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)::int'
                     : 'SELECT CASE WHEN pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?) IS NOT NULL THEN 1 ELSE 0 END',
-                $lockHandle
+                [
+                    $lockHandle,
+                ]
             ) === '1';
         }
 
