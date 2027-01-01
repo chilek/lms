@@ -1349,14 +1349,14 @@ class Session
                 return $unavailable;
             }
 
-            $errorCount = count($db->GetErrors());
+            $errorCount = $db->GetErrorCount();
             $result = $this->reserveSmsQuota($type, $customerId, $quantity);
-            if ($result === null || count($db->GetErrors()) !== $errorCount || $db->CommitTrans() === false) {
+            if ($result === null || $db->GetErrorCount() !== $errorCount || $db->CommitTrans() === false) {
                 return $unavailable;
             }
             $committed = true;
             return $result;
-        } catch (mysqli_sql_exception $e) {
+        } catch (Exception $e) {
             return $unavailable;
         } finally {
             if (!$committed) {
@@ -1514,7 +1514,7 @@ class Session
             }
             $committed = true;
             return $token;
-        } catch (mysqli_sql_exception $e) {
+        } catch (Exception $e) {
             return null;
         } finally {
             if (!$committed) {
@@ -1652,7 +1652,7 @@ class Session
             }
 
             $committed = true;
-        } catch (mysqli_sql_exception $e) {
+        } catch (Exception $e) {
             $result['error'] = $error;
             return $result;
         } finally {

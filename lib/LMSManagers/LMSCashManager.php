@@ -749,9 +749,9 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
             FROM cashimport i
             LEFT JOIN sourcefiles f ON f.id = i.sourcefileid
             LEFT JOIN customers c ON c.id = i.customerid
-            WHERE i.closed = 0
-                ' . (empty($ids) ? '' : ' AND i.id IN ' . $this->db->Escape(array_keys($ids)))
-                . (empty($ids) ? ' AND i.customerid IS NOT NULL' : '')
+            WHERE i.closed = 0'
+                . (empty($ids) ? ' AND i.customerid IS NOT NULL' : ' AND i.id IN ?'),
+            empty($ids) ? [] : [array_keys($ids)]
         );
 
         if (!empty($imports)) {
@@ -771,13 +771,22 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
             $customers = $cashimports = [];
 
             foreach ($imports as $import) {
-                if (empty($import['customerid'])) {
-                    if (empty($ids[$import['id']])) {
+                $customerId = $import['customerid'];
+                if (empty($customerId)) {
+                    $customerId = $ids[$import['id']] ?? null;
+                    if (empty($customerId)) {
                         continue;
                     }
-                    $customerId = $ids[$import['id']];
-                } else {
-                    $customerId = $import['customerid'];
+                    $selectedCustomers ??= $this->db->GetAllByKey(
+                        'SELECT id, divisionid FROM customerview WHERE id IN ?',
+                        'id',
+                        [array_unique($ids)]
+                    ) ?? [];
+                    if (!isset($selectedCustomers[$customerId])) {
+                        continue;
+                    }
+                    $import['customerid'] = $customerId;
+                    $import['divisionid'] = $selectedCustomers[$customerId]['divisionid'];
                 }
 
                 $this->db->BeginTrans();
@@ -868,7 +877,10 @@ class LMSCashManager extends LMSManager implements LMSCashManagerInterface
                     }
                 }
 
-                $this->db->Execute('UPDATE cashimport SET closed = 1 WHERE id = ?', array($import['id']));
+                $this->db->Execute(
+                    'UPDATE cashimport SET closed = 1, customerid = ? WHERE id = ?',
+                    [$customerId, $import['id']]
+                );
 
                 if ($this->syslog) {
                     $args = array(

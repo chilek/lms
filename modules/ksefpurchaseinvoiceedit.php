@@ -101,6 +101,7 @@ switch ($action) {
         );
         break;
     case 'set-tags':
+        $errorCount = $DB->GetErrorCount();
         if (empty($_POST['tags'])) {
             $selectedTags = [];
         } else {
@@ -135,10 +136,12 @@ switch ($action) {
             $invoiceTags = [];
         }
 
+        if ($DB->GetErrorCount() !== $errorCount || $DB->BeginTrans() === false) {
+            $res = false;
+            break;
+        }
+
         $res = 1;
-
-        $DB->BeginTrans();
-
         foreach ($selectedTags as $selectedTag) {
             if (!isset($existingTags[$selectedTag])) {
                 $res = $DB->Execute(
@@ -202,35 +205,29 @@ switch ($action) {
         }
 
         if (!empty($res)) {
-            $DB->Execute(
+            $res = $DB->Execute(
                 'DELETE FROM ksefinvoicetags
                 WHERE NOT EXISTS (
                     SELECT 1 FROM ksefinvoicetagassignments a
                     WHERE a.ksef_invoice_tag_id = ksefinvoicetags.id
                 )'
-            );
-
-            if (!empty($DB->GetErrors())) {
-                $res = 0;
-            }
+            ) !== false;
         }
 
-        $DB->CommitTrans();
+        if (empty($res) || $DB->GetErrorCount() !== $errorCount || $DB->CommitTrans() === false) {
+            $DB->RollbackTrans();
+            $res = false;
+        }
 
         break;
     case 'clear-tags':
-        $res = true;
-
-        $DB->Execute(
+        $errorCount = $DB->GetErrorCount();
+        $res = $DB->Execute(
             'DELETE FROM ksefinvoicetagassignments WHERE ksef_invoice_id = ?',
             [
                 $id,
             ]
-        );
-
-        if (!empty($DB->GetErrors())) {
-            $res = false;
-        }
+        ) !== false && $DB->GetErrorCount() === $errorCount;
 
         break;
     case 'rename-tag':

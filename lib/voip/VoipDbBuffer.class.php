@@ -230,8 +230,10 @@ class VoipDbBuffer
                 $skipped = count($this->cdr_container) - count($records);
                 $this->cdr_container = [];
                 return $skipped;
-            } catch (mysqli_sql_exception $e) {
-                if ($attempt === 0 && $e->getCode() === 1062 && $this->isCdrDuplicateError($e->getMessage())) {
+            } catch (UnexpectedValueException $e) {
+                throw $e;
+            } catch (Exception $e) {
+                if ($attempt === 0 && $this->isCdrDuplicateError($e->getMessage())) {
                     continue;
                 }
                 return false;

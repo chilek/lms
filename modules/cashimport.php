@@ -146,24 +146,15 @@ if (isset($_GET['action']) && $_GET['action'] == 'csv') {
 
     if (!empty($marks)) {
         $allowedMarks = $DB->GetCol(
-            'SELECT id FROM cashimport
-            WHERE id IN ?
-                AND (customerid IS NULL OR customerid IN (SELECT id FROM customerview))',
+            'SELECT i.id FROM cashimport i
+            LEFT JOIN customerview c ON c.id = i.customerid
+            WHERE i.id IN ?
+                AND (i.customerid IS NULL OR c.id IS NOT NULL)',
             [
                 array_keys($marks),
             ]
         );
-        if (empty($allowedMarks)) {
-            $allowedMarks = [];
-        }
-        $allowedMarks = array_flip($allowedMarks);
-        $marks = array_filter(
-            $marks,
-            function ($customerId, $markIdx) use ($allowedMarks) {
-                return isset($allowedMarks[$markIdx]);
-            },
-            ARRAY_FILTER_USE_BOTH
-        );
+        $marks = Utils::filterArrayByKeys($marks, $allowedMarks ?? []);
     }
 
     if (!empty($marks)) {
