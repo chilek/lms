@@ -30,6 +30,8 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      */
     public function __construct($dbhost, $dbuser, $dbpasswd, $dbname)
     {
+        parent::__construct();
+
         if (!extension_loaded('pgsql')) {
             trigger_error('PostgreSQL extension not loaded!', E_USER_WARNING);
             $this->_loaded = false;
@@ -442,6 +444,7 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             throw new RuntimeException('Unable to release lock which is not acquired earlier.');
         }
 
+        $lockHandle = $this->locks[$type][$handle]['handle'];
         $this->locks[$type][$handle]['count']--;
         if (empty($this->locks[$type][$handle]['count'])) {
             unset($this->locks[$type][$handle]);
@@ -450,7 +453,7 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         return $type === LMSDB::LOCK_SESSION
             ? $this->GetOne(
                 'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
-                $lock['handle']
+                is_array($lockHandle) ? $lockHandle : [$lockHandle]
             ) === '1'
             : true;
     }
