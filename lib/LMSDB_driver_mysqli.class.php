@@ -36,6 +36,8 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             return;
         }
 
+        mysqli_report(MYSQLI_REPORT_OFF);
+
         $this->_dbtype = LMSDB::MYSQLI;
 
         //$this->_version .= ' ('.preg_replace('/^.Revision: ([0-9.]+).*/','\1',$this->_revision).'/'.preg_replace('/^.Revision: ([0-9.]+).*/','\1','$Revision$').'-mysqli)';
