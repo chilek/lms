@@ -476,7 +476,7 @@ class Utils
         $trader_id = strpos($trader_id, $trader_country) == 0
             ? preg_replace('/^' . $trader_country . '/', '', $trader_id) : $trader_id;
 
-        curl_setopt($curl, CURLOPT_URL, 'https://wl-api.mf.gov.pl/api/search/nip/' . $trader_id . '?date=' . date('Y-m-d'));
+        curl_setopt($curl, CURLOPT_URL, 'https://wykazpodatnikowvat.mf.gov.pl/api/search/nip/' . $trader_id . '?date=' . date('Y-m-d'));
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_TIMEOUT, 10);
         curl_setopt($curl, CURLOPT_HTTPHEADER, array('Accept: application/json'));
