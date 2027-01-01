@@ -392,15 +392,19 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
         if (is_array($lockHandle)) {
-            $lockAcquired = (bool) $this->Execute(
-                'SELECT pg' . ($try ? '_try' : '') . '_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)',
+            $lockAcquired = $this->Execute(
+                $try
+                    ? 'SELECT pg_try_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?)::int'
+                    : 'SELECT CASE WHEN pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?, ?) IS NOT NULL THEN 1 ELSE 0 END',
                 $lockHandle
-            );
+            ) === '1';
         } else {
-            $lockAcquired = (bool) $this->Execute(
-                'SELECT pg' . ($try ? '_try' : '') . '_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)',
+            $lockAcquired = $this->GetOne(
+                $try
+                    ? 'SELECT pg_try_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?)::int'
+                    : 'SELECT CASE WHEN pg_advisory' . ($type === LMSDB::LOCK_SESSION ? '' : '_xact') . '_lock(?) IS NOT NULL THEN 1 ELSE 0 END',
                 $lockHandle
-            );
+            ) === '1';
         }
 
         if ($lockAcquired && !isset($this->locks[$type][$handle])) {
@@ -426,10 +430,10 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
             unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
 
-            return (bool) $this->GetOne(
-                'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')',
+            return $this->GetOne(
+                'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
                 $lockHandle
-            );
+            ) === '1';
         } elseif (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
             unset($this->locks[LMSDB::LOCK_TRANSACTION][$handle]);
 
