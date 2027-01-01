@@ -75,6 +75,7 @@ abstract class LMSDB_common implements LMSDBInterface
     protected $sqlQueryTime = 0;
 
     private $transactionActive = false;
+    private $commitCallbacks = [];
     protected $locks;
 
     public function __construct()
@@ -447,7 +448,8 @@ abstract class LMSDB_common implements LMSDBInterface
 
         if ($result !== false) {
             $this->transactionActive = false;
-            $this->UnLockAllByHandle();
+            $this->releaseHandleLocks(LMSDB::LOCK_TRANSACTION);
+            $this->runCommitCallbacks();
         }
 
         return $result;
@@ -471,7 +473,7 @@ abstract class LMSDB_common implements LMSDBInterface
         if ($result !== false) {
             $this->transactionActive = false;
             $this->commitCallbacks = [];
-            $this->UnLockAllByHandle();
+            $this->releaseHandleLocks(LMSDB::LOCK_TRANSACTION);
         }
 
         return $result;
@@ -564,18 +566,25 @@ abstract class LMSDB_common implements LMSDBInterface
             return;
         }
 
-        foreach ($this->locks as &$locks) {
-            if (empty($locks)) {
+        $this->releaseHandleLocks();
+
+        $this->runCommitCallbacks();
+    }
+
+    private function releaseHandleLocks(?int $type = null): void
+    {
+        $types = $type === null ? array_keys($this->locks) : [$type];
+        foreach ($types as $lockType) {
+            if (empty($this->locks[$lockType])) {
                 continue;
             }
 
-            foreach (array_keys($locks) as $handle) {
-                $this->UnLockByHandle($handle);
+            foreach ($this->locks[$lockType] as $lock) {
+                $count = $lock['count'];
+                while ($count-- > 0 && $this->releaseHandleLock($lock['handle'], $lockType, $lockType === LMSDB::LOCK_TRANSACTION)) {
+                }
             }
         }
-        unset($locks);
-
-        $this->runCommitCallbacks();
     }
 
     /**
@@ -644,20 +653,67 @@ abstract class LMSDB_common implements LMSDBInterface
      * @return string
      */
 
+    private function getHandleLockKey(string|int $handle): string
+    {
+        return (is_string($handle) ? 's:' : 'i:') . $handle;
+    }
+
+    private function acquireHandleLock(string|int $handle, int $type, bool $try = false): bool
+    {
+        $acquired = $try
+            ? $this->_driver_trylockbyhandle($handle, $type)
+            : $this->_driver_lockbyhandle($handle, $type);
+
+        if ($acquired) {
+            $lockKey = $this->getHandleLockKey($handle);
+            if (!isset($this->locks[$type][$lockKey])) {
+                $this->locks[$type][$lockKey] = [
+                    'handle' => $handle,
+                    'count' => 0,
+                ];
+            }
+            $this->locks[$type][$lockKey]['count']++;
+        }
+
+        return $acquired;
+    }
+
     public function LockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        return $this->_driver_lockbyhandle($handle, $type);
+        return $this->acquireHandleLock($handle, $type);
     }
 
     public function tryLockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        return $this->_driver_trylockbyhandle($handle, $type);
+        return $this->acquireHandleLock($handle, $type, true);
     }
-
 
     public function UnLockByHandle(string|int $handle): bool
     {
-        return $this->_driver_unlockbyhandle($handle);
+        $lockKey = $this->getHandleLockKey($handle);
+        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$lockKey])) {
+            $type = LMSDB::LOCK_TRANSACTION;
+        } elseif (isset($this->locks[LMSDB::LOCK_SESSION][$lockKey])) {
+            $type = LMSDB::LOCK_SESSION;
+        } else {
+            return false;
+        }
+
+        return $this->releaseHandleLock($handle, $type);
+    }
+
+    private function releaseHandleLock(string|int $handle, int $type, bool $force = false): bool
+    {
+        $released = $this->_driver_unlockbyhandle($handle, $type);
+        if ($released || $force) {
+            $lockKey = $this->getHandleLockKey($handle);
+            $this->locks[$type][$lockKey]['count']--;
+            if (!$this->locks[$type][$lockKey]['count']) {
+                unset($this->locks[$type][$lockKey]);
+            }
+        }
+
+        return $released || $force;
     }
 
     public function GetDBVersion()

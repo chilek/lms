@@ -36,6 +36,8 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             return;
         }
 
+        parent::__construct();
+
         $this->_dbtype = LMSDB::POSTGRESQL;
 
         //$this->_version .= ' ('.preg_replace('/^.Revision: ([0-9.]+).*/','\1',$this->_revision).'/'.preg_replace('/^.Revision: ([0-9.]+).*/','\1','$Revision$').')';
@@ -409,16 +411,6 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             ) === '1';
         }
 
-        if ($lockAcquired) {
-            if (!isset($this->locks[$type][$handle])) {
-                $this->locks[$type][$handle] = [
-                    'handle' => $lockHandle,
-                    'count' => 0,
-                ];
-            }
-            $this->locks[$type][$handle]['count']++;
-        }
-
         return $lockAcquired;
     }
 
@@ -432,25 +424,14 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
         return $this->lockByHandleHelper($handle, $type, true);
     }
 
-    public function _driver_unlockbyhandle(string|int $handle): bool
+    public function _driver_unlockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
-            $type = LMSDB::LOCK_TRANSACTION;
-        } elseif (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
-            $type = LMSDB::LOCK_SESSION;
-        } else {
-            throw new RuntimeException('Unable to release lock which is not acquired earlier.');
-        }
-
-        $this->locks[$type][$handle]['count']--;
-        if (empty($this->locks[$type][$handle]['count'])) {
-            unset($this->locks[$type][$handle]);
-        }
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
         return $type === LMSDB::LOCK_SESSION
             ? $this->GetOne(
                 'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
-                $lock['handle']
+                is_array($lockHandle) ? $lockHandle : [$lockHandle]
             ) === '1'
             : true;
     }

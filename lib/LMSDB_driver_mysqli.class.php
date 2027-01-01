@@ -36,6 +36,8 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             return;
         }
 
+        parent::__construct();
+
         $this->_dbtype = LMSDB::MYSQLI;
 
         //$this->_version .= ' ('.preg_replace('/^.Revision: ([0-9.]+).*/','\1',$this->_revision).'/'.preg_replace('/^.Revision: ([0-9.]+).*/','\1','$Revision$').'-mysqli)';
@@ -336,27 +338,15 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
 
     private function lockByHandleHelper(string|int $handle, int $type, bool $try = false): bool
     {
-        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : (string) $handle;
 
-        $acquiredLock = (string) $this->GetOne(
+        return (string) $this->GetOne(
             'SELECT GET_LOCK(?, ?)',
             [
                 $lockHandle,
                 $try ? 0 : 5,
             ]
         ) === '1';
-
-        if ($acquiredLock) {
-            if (!isset($this->locks[$type][$handle])) {
-                $this->locks[$type][$handle] = [
-                    'handle' => $lockHandle,
-                    'count' => 0,
-                ];
-            }
-            $this->locks[$type][$handle]['count']++;
-        }
-
-        return $acquiredLock;
     }
 
     public function _driver_lockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
@@ -369,22 +359,11 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
         return $this->lockByHandleHelper($handle, $type, true);
     }
 
-    public function _driver_unlockbyhandle(string|int $handle): bool
+    public function _driver_unlockbyhandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool
     {
-        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
-            $type = LMSDB::LOCK_TRANSACTION;
-        } elseif (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
-            $type = LMSDB::LOCK_SESSION;
-        } else {
-            throw new RuntimeException('Unable to release lock which is not acquired earlier.');
-        }
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : (string) $handle;
 
-        $this->locks[$type][$handle]['count']--;
-        if (!$this->locks[$type][$handle]['count']) {
-            unset($this->locks[$type][$handle]);
-        }
-
-        return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lock['handle']) === '1';
+        return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', [$lockHandle]) === '1';
     }
 
     /**
