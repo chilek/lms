@@ -312,6 +312,7 @@ if (isset($_POST['document'])) {
                     );
                     if ($deleted === false) {
                         $DB->RollbackTrans();
+                        $LMS->ReleaseAttachmentLocks();
                         die(trans('Cannot delete file!'));
                     }
                     if ($deleted) {
@@ -336,12 +337,17 @@ if (isset($_POST['document'])) {
 
         $DB->CommitTrans();
 
+        $LMS->ReleaseAttachmentLocks();
+
         if ($closing && !$document['closed']) {
             $LMS->CommitDocuments(array($documentedit['id']), false, false);
         }
 
         $SESSION->redirect_to_history_entry();
     } else {
+        if (!$error) {
+            $LMS->ReleaseAttachmentLocks();
+        }
         $document['title'] = $documentedit['title'];
         $document['type'] = $documentedit['type'];
         $document['description'] = $documentedit['description'];

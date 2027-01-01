@@ -268,30 +268,14 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
      *          if 'data' component of file structure is defined then we treat it as file contents
      *      type - string - type of assigned resource (customerid, netdevid, netnodeid, etc.)
      */
-    private function attachmentLockNames(array $md5sums)
+    public function AcquireAttachmentLocks(): bool
     {
-        $names = [];
-        foreach ($md5sums as $md5sum) {
-            if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
-                return false;
-            }
-            $names[] = 'lms-attachment:' . $md5sum;
-        }
-        return $names;
+        return $this->db->LockByHandle('lms-attachment', LMSDB::LOCK_SESSION);
     }
 
-    public function AcquireAttachmentLocks(array $md5sums): bool
+    public function ReleaseAttachmentLocks()
     {
-        $names = $this->attachmentLockNames($md5sums);
-        return $names !== false && $this->db->AcquireNamedLocks($names);
-    }
-
-    public function ReleaseAttachmentLocks(array $md5sums)
-    {
-        $names = $this->attachmentLockNames($md5sums);
-        if ($names !== false) {
-            $this->db->ReleaseNamedLocks($names);
-        }
+        $this->db->UnLockByHandle('lms-attachment');
     }
 
     /**
@@ -300,13 +284,12 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
      */
     public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
     {
-        $names = $this->attachmentLockNames([$md5sum]);
-        if ($names === false) {
+        if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
             return;
         }
 
         $this->db->AfterCommit(function () use ($md5sum, $document) {
-            if (!$this->AcquireAttachmentLocks([$md5sum])) {
+            if (!$this->AcquireAttachmentLocks()) {
                 // An orphan is preferable to unlinking a referenced file.
                 error_log('LMS: cannot lock attachment for cleanup: ' . $md5sum);
                 return;
@@ -326,9 +309,9 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                     }
                 }
             } finally {
-                $this->ReleaseAttachmentLocks([$md5sum]);
+                $this->ReleaseAttachmentLocks();
             }
-        }, $names[0] . ($document ? ':document' : ':file'));
+        }, 'lms-attachment:' . $md5sum . ($document ? ':document' : ':file'));
     }
 
     public function AddFileContainer(array $params)
@@ -344,14 +327,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         }
         unset($file);
 
-        $md5sums = array_column($files, 'md5sum');
-        if (!$this->AcquireAttachmentLocks($md5sums)) {
+        if (!$this->AcquireAttachmentLocks()) {
             die(trans('Cannot lock attachment files!'));
         }
 
         $ownTransaction = !$this->db->InTransaction();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
-            $this->ReleaseAttachmentLocks($md5sums);
+            $this->ReleaseAttachmentLocks();
             return false;
         }
 
@@ -401,7 +383,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
             $error = $e->getMessage();
         } finally {
-            $this->ReleaseAttachmentLocks($md5sums);
+            $this->ReleaseAttachmentLocks();
         }
 
         if ($error !== null) {

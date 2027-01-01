@@ -210,6 +210,7 @@ function module_main()
                         $error = $LMS->AddDocumentFileAttachments($files);
                         if (!$error) {
                             $attachmentids = $LMS->AddDocumentScans($documentid, $files);
+                            $LMS->ReleaseAttachmentLocks();
                             if ($attachmentids) {
                                 $mail_dsn = ConfigHelper::getConfig('userpanel.document_notification_mail_dsn_address', '', true);
                                 $mail_mdn = ConfigHelper::getConfig('userpanel.document_notification_mail_mdn_address', '', true);

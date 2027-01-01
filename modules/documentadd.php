@@ -675,6 +675,8 @@ if (isset($_POST['document'])) {
 
         $DB->CommitTrans();
 
+        $LMS->ReleaseAttachmentLocks();
+
         if ($LMS->DocumentExists($docid)) {
             if (!empty($document['archive-reference']) && !empty($document['reference'])) {
                 $LMS->ArchiveDocuments([$document['reference']['id']]);

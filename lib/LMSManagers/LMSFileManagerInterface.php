@@ -17,9 +17,9 @@ interface LMSFileManagerInterface
 
     public function GetZippedFileContainer($id);
 
-    public function AcquireAttachmentLocks(array $md5sums): bool;
+    public function AcquireAttachmentLocks(): bool;
 
-    public function ReleaseAttachmentLocks(array $md5sums);
+    public function ReleaseAttachmentLocks();
 
     public function ScheduleAttachmentCleanup($md5sum, bool $document = false);
 
