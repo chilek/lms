@@ -77,6 +77,10 @@ interface LMSDBInterface
 
     public function UnLockAllByHandle(?int $type = null): void;
 
+    public function DeferCustomerBalanceUpdates(): bool;
+
+    public function RefreshDeferredCustomerBalances(): bool;
+
     public function GetDBVersion();
 
     public function SetEncoding($name);

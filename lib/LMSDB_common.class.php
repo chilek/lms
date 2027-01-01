@@ -492,6 +492,16 @@ abstract class LMSDB_common implements LMSDBInterface
         unset($locks);
     }
 
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        return true;
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        return true;
+    }
+
     public function GetDBVersion()
     {
         return $this->_driver_dbversion();
