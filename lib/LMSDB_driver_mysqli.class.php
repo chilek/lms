@@ -329,7 +329,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
         }
     }
 
-    private function getLockKey(string $name): array
+    private function getLockKey(string $name): string
     {
         return hash('sha256', $this->_dbname . ':' . $name);
     }
