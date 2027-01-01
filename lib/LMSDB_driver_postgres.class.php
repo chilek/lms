@@ -434,28 +434,25 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
 
     public function _driver_unlockbyhandle(string|int $handle): bool
     {
-        if (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
-            $lock = $this->locks[LMSDB::LOCK_SESSION][$handle];
-            $lock['count']--;
-            if (!$lock['count']) {
-                unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
-            }
-
-            return $this->GetOne(
-                'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
-                $lock['handle']
-            ) === '1';
-        } elseif (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
-            $lock = $this->locks[LMSDB::LOCK_TRANSACTION][$handle];
-            $lock['count']--;
-            if (!$lock['count']) {
-                unset($this->locks[LMSDB::LOCK_TRANSACTION][$handle]);
-            }
-
-            return true;
+        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
+            $type = LMSDB::LOCK_TRANSACTION;
+        } elseif (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
+            $type = LMSDB::LOCK_SESSION;
         } else {
             throw new RuntimeException('Unable to release lock which is not acquired earlier.');
         }
+
+        $this->locks[$type][$handle]['count']--;
+        if (empty($this->locks[$type][$handle]['count'])) {
+            unset($this->locks[$type][$handle]);
+        }
+
+        return $type === LMSDB::LOCK_SESSION
+            ? $this->GetOne(
+                'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
+                $lock['handle']
+            ) === '1'
+            : true;
     }
 
     /**
