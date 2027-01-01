@@ -458,7 +458,7 @@ abstract class LMSDB_common implements LMSDBInterface
         } elseif (!$this->_driver_in_transaction()) {
             $this->transactionActive = false;
             $this->commitCallbacks = [];
-            $this->UnLockAllByHandle();
+            $this->releaseHandleLocks(LMSDB::LOCK_TRANSACTION);
         }
 
         return $result;
