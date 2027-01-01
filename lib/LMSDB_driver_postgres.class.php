@@ -409,8 +409,14 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
             ) === '1';
         }
 
-        if ($lockAcquired && !isset($this->locks[$type][$handle])) {
-            $this->locks[$type][$handle] = $lockHandle;
+        if ($lockAcquired) {
+            if (!isset($this->locks[$type][$handle])) {
+                $this->locks[$type][$handle] = [
+                    'handle' => $lockHandle,
+                    'count' => 0,
+                ];
+            }
+            $this->locks[$type][$handle]['count']++;
         }
 
         return $lockAcquired;
@@ -429,15 +435,22 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
     public function _driver_unlockbyhandle(string|int $handle): bool
     {
         if (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
-            $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
-            unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
+            $lock = $this->locks[LMSDB::LOCK_SESSION][$handle];
+            $lock['count']--;
+            if (!$lock['count']) {
+                unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
+            }
 
             return $this->GetOne(
                 'SELECT pg_advisory_unlock(?' . (is_array($lockHandle) ? ' ,?' : '') . ')::int',
-                $lockHandle
+                $lock['handle']
             ) === '1';
         } elseif (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
-            unset($this->locks[LMSDB::LOCK_TRANSACTION][$handle]);
+            $lock = $this->locks[LMSDB::LOCK_TRANSACTION][$handle];
+            $lock['count']--;
+            if (!$lock['count']) {
+                unset($this->locks[LMSDB::LOCK_TRANSACTION][$handle]);
+            }
 
             return true;
         } else {

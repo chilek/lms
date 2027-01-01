@@ -346,8 +346,14 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             ]
         ) === '1';
 
-        if ($acquiredLock && !isset($this->locks[$type][$handle])) {
-            $this->locks[$type][$handle] = $lockHandle;
+        if ($acquiredLock) {
+            if (!isset($this->locks[$type][$handle])) {
+                $this->locks[LMSDB::LOCK_SESSION][$handle] = [
+                    'handle' => $lockHandle,
+                    'count' => 0,
+                ];
+            }
+            $this->locks[LMSDB::LOCK_SESSION][$handle]['count']++;
         }
 
         return $acquiredLock;
@@ -365,11 +371,14 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
 
     public function _driver_unlockbyhandle(string|int $handle): bool
     {
-        if (isset($this->locks[LMSDB::LOCK_TRANSACTION][$handle])) {
-            $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
-            unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
-
-            return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lockHandle) === '1';
+        if (isset($this->locks[LMSDB::LOCK_SESSION][$handle])) {
+            $lock = $this->locks[LMSDB::LOCK_SESSION][$handle];
+            $lock['count']--;
+            if (!$lock['count']) {
+                unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
+            }
+            
+            return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lock['handle']) === '1';
         } else {
             throw new RuntimeException('Unable to release lock which is not acquired earlier.');
         }
