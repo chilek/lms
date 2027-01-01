@@ -338,7 +338,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
     {
         $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
 
-        $acquiredLock = $this->GetOne(
+        $acquiredLock = (string) $this->GetOne(
             'SELECT GET_LOCK(?, ?)',
             [
                 $lockHandle,
@@ -369,7 +369,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             $lockHandle = $this->locks[LMSDB::LOCK_SESSION][$handle];
             unset($this->locks[LMSDB::LOCK_SESSION][$handle]);
 
-            return $this->GetOne('SELECT RELEASE_LOCK(?)', $lockHandle);
+            return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lockHandle) === '1';
         } else {
             throw new RuntimeException('Unable to release lock which is not acquired earlier.');
         }
