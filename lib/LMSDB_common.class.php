@@ -62,19 +62,8 @@ abstract class LMSDB_common implements LMSDBInterface
 
     protected $_warnings = true;
 
-    private $_upgrade_errors = array();
-
-    /**
-     * True while UpgradeDb() holds the migration transaction.
-     * BeginTrans() and CommitTrans() from the script are then ignored.
-     *
-     * @var bool|null
-     */
-    private $_upgrade_transaction = null;
-
     protected $sqlQueryTime = 0;
 
-    private $transactionActive = false;
     protected $locks;
 
     public function __construct()
@@ -416,20 +405,9 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function BeginTrans()
     {
-        if ($this->_upgrade_transaction === true) {
-            return true;
-        }
         $result = $this->_driver_begintrans();
-        if ($result !== false) {
-            $this->transactionActive = true;
-        }
 
         return $result;
-    }
-
-    public function InTransaction(): bool
-    {
-        return $this->transactionActive;
     }
 
     /**
@@ -439,16 +417,7 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function CommitTrans()
     {
-        if ($this->_upgrade_transaction === true) {
-            return true;
-        }
-
         $result = $this->_driver_committrans();
-
-        if ($result !== false) {
-            $this->transactionActive = false;
-            $this->UnLockAllByHandle();
-        }
 
         return $result;
     }
@@ -460,160 +429,9 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function RollbackTrans()
     {
-        if ($this->_upgrade_transaction === true) {
-            $this->errors[] = [
-                'query' => 'ROLLBACK',
-                'error' => 'RollbackTrans() is not allowed during schema upgrade transaction',
-            ];
-            return false;
-        }
         $result = $this->_driver_rollbacktrans();
-        if ($result !== false) {
-            $this->transactionActive = false;
-            $this->commitCallbacks = [];
-            $this->UnLockAllByHandle();
-        }
 
         return $result;
-    }
-
-    /**
-     * Session-scoped named locks can protect resources without database rows.
-     * Hold acquired locks until the enclosing transaction ends.
-     * PostgreSQL uses the two-integer advisory-lock namespace; MySQL lock names
-     * include the database name. Bound waits, including lock-order inversions
-     * between batches in an existing transaction.
-     */
-    protected function lockNamedResource($name): bool
-    {
-        if ($this->_dbtype == LMSDB::MYSQLI) {
-            $name = hash('sha256', $this->_dbname . ':' . $name);
-
-            return (string) $this->GetOne('SELECT GET_LOCK(?, 5)', [$name]) === '1';
-        }
-
-        if ($this->_dbtype == LMSDB::POSTGRESQL) {
-            $key = $this->namedLockKey($name);
-            $deadline = microtime(true) + 5;
-            do {
-                $locked = $this->GetOne(
-                    'SELECT CASE WHEN pg_try_advisory_lock(CAST(? AS integer), CAST(? AS integer)) THEN 1 ELSE 0 END',
-                    $key
-                );
-                if ((string) $locked === '1') {
-                    return true;
-                }
-                if ((string) $locked !== '0') {
-                    return false;
-                }
-                usleep(50000);
-            } while (microtime(true) < $deadline);
-        }
-
-        return false;
-    }
-
-    protected function unlockNamedResource($name)
-    {
-        if ($this->_dbtype == LMSDB::MYSQLI) {
-            $name = hash('sha256', $this->_dbname . ':' . $name);
-            $this->GetOne('SELECT RELEASE_LOCK(?)', [$name]);
-        } elseif ($this->_dbtype == LMSDB::POSTGRESQL) {
-            $this->GetOne(
-                'SELECT pg_advisory_unlock(CAST(? AS integer), CAST(? AS integer))',
-                $this->namedLockKey($name)
-            );
-        }
-    }
-
-    public function AcquireNamedLocks(array $names): bool
-    {
-        foreach ($names as $name) {
-            if (!is_string($name) || $name === '') {
-                return false;
-            }
-        }
-        $names = array_unique($names);
-        sort($names, SORT_STRING);
-
-        $acquired = [];
-        foreach ($names as $name) {
-            if (isset($this->namedLocks[$name])) {
-                continue;
-            }
-
-            if (!$this->lockNamedResource($name)) {
-                // In an aborted PostgreSQL transaction, unlock must wait
-                // for rollback. Keep track of all acquired session locks.
-                if (!$this->transactionActive) {
-                    $this->UnLockAllByHandle();
-                }
-                return false;
-            }
-
-            $this->namedLocks[$name] = true;
-            $acquired[] = $name;
-        }
-
-        return true;
-    }
-
-    public function UnLockAllByHandle(): void
-    {
-        if ($this->transactionActive) {
-            return;
-        }
-
-        foreach ($this->locks as &$locks) {
-            if (empty($locks)) {
-                continue;
-            }
-
-            foreach (array_keys($locks) as $handle) {
-                $this->UnLockByHandle($handle);
-            }
-        }
-        unset($locks);
-
-        $this->runCommitCallbacks();
-    }
-
-    /**
-     * Run a callback after a successful commit and release of named locks,
-     * or immediately if no transaction or named locks are active.
-     * Rollback discards pending callbacks. A key replaces a pending callback.
-     */
-    public function AfterCommit(callable $callback, ?string $key = null)
-    {
-        if ($key === null) {
-            $this->commitCallbacks[] = $callback;
-        } else {
-            $this->commitCallbacks[$key] = $callback;
-        }
-        $this->runCommitCallbacks();
-    }
-
-    private function runCommitCallbacks()
-    {
-        if ($this->transactionActive || !empty($this->namedLocks)) {
-            return;
-        }
-
-        $callbacks = $this->commitCallbacks;
-        $this->commitCallbacks = [];
-        foreach ($callbacks as $callback) {
-            $callback();
-        }
-    }
-
-    public function DeferCustomerBalanceUpdates(): bool
-    {
-        return true;
-    }
-
-    public function RefreshDeferredCustomerBalances(): bool
-    {
-        return true;
     }
 
     /**
@@ -658,6 +476,20 @@ abstract class LMSDB_common implements LMSDBInterface
     public function UnLockByHandle(string|int $handle): bool
     {
         return $this->_driver_unlockbyhandle($handle);
+    }
+
+    public function UnLockAllByHandle(?int $type = null): void
+    {
+        foreach ($this->locks as $lockType => $locks) {
+            if (empty($locks) && !empty($type) && $type !== $lockType) {
+                continue;
+            }
+
+            foreach (array_keys($locks) as $handle) {
+                $this->UnLockByHandle($handle);
+            }
+        }
+        unset($locks);
     }
 
     public function GetDBVersion()

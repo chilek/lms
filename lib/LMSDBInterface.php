@@ -65,20 +65,6 @@ interface LMSDBInterface
 
     public function RollbackTrans();
 
-    public function InTransaction(): bool;
-
-    public function AcquireNamedLocks(array $names): bool;
-
-    public function UnLockAllByHandle(): void;
-
-    public function AfterCommit(callable $callback, ?string $key = null);
-
-    /** Defer balance updates until commit in the current transaction, if supported. */
-    public function DeferCustomerBalanceUpdates(): bool;
-
-    /** Refresh deferred balances before committing the transaction. */
-    public function RefreshDeferredCustomerBalances(): bool;
-
     public function LockTables($table, $locktype = null);
 
     public function UnLockTables();
@@ -88,6 +74,8 @@ interface LMSDBInterface
     public function tryLockByHandle(string|int $handle, int $type = LMSDB::LOCK_TRANSACTION): bool;
 
     public function UnLockByHandle(string|int $handle): bool;
+
+    public function UnLockAllByHandle(?int $type = null): void;
 
     public function GetDBVersion();
 
@@ -112,8 +100,6 @@ interface LMSDBInterface
     public function GetResult();
 
     public function &GetErrors();
-
-    public function GetErrorCount(): int;
 
     public function SetErrors(array $errors = array());
 
