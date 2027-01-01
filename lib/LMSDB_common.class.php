@@ -419,6 +419,10 @@ abstract class LMSDB_common implements LMSDBInterface
     {
         $result = $this->_driver_committrans();
 
+        if ($result !== false) {
+            $this->UnLockAllByHandle(LMSDB::LOCK_TRANSACTION);
+        }
+
         return $result;
     }
 
@@ -430,6 +434,10 @@ abstract class LMSDB_common implements LMSDBInterface
     public function RollbackTrans()
     {
         $result = $this->_driver_rollbacktrans();
+
+        if ($result !== false) {
+            $this->UnLockAllByHandle(LMSDB::LOCK_TRANSACTION);
+        }
 
         return $result;
     }
@@ -481,7 +489,7 @@ abstract class LMSDB_common implements LMSDBInterface
     public function UnLockAllByHandle(?int $type = null): void
     {
         foreach ($this->locks as $lockType => $locks) {
-            if (empty($locks) && !empty($type) && $type !== $lockType) {
+            if (empty($locks) || (isset($type) && $type !== $lockType)) {
                 continue;
             }
 
