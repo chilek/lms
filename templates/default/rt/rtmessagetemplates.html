@@ -4,6 +4,6 @@
 	<option value="0">{trans("— none —")}</option>
 	{foreach $templates as $template}
 		<option value="{$template.id}" data-subject="{base64_encode($template.subject)}"
-			data-message="{base64_encode($template.message)}">{$template.name}</option>
+			data-message="{base64_encode($template.message)}">{$template.name|escape}</option>
 	{/foreach}
 </select>

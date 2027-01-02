@@ -89,7 +89,7 @@
 					{tip text="last name" trigger="lastname" class="natural-person-property"}
 					{if !$division.firstname || !$division.lastname || !$division.birthdate} disabled{/if}>
 				<input type="text" name="division[birthdate]" id="birthdate"
-					value="{$division.birthdate}"
+					value="{$division.birthdate|escape}"
 					size="15"
 					placeholder="{trans("birth date")}"
 					{tip text="birth date" trigger="birthdate" class="natural-person-property lms-ui-date lms-ui-date-unix"}
@@ -142,7 +142,7 @@
 				<strong>{trans("TEN")}</strong>
 			</td>
 			<td>
-				<input type="text" size="40" value="{$division.ten}" name="division[ten]"
+				<input type="text" size="40" value="{$division.ten|escape}" name="division[ten]"
 					{tip text="Enter Tax Exempt Number (optional)" trigger="ten"}>
 				{if $division.tenwarning}
 					<input type="hidden" name="division[tenwarning]" value="1">
@@ -181,7 +181,7 @@
 				<strong>{trans("REGON")}</strong>
 			</td>
 			<td>
-				<input type="text" size="40" value="{$division.regon}" name="division[regon]"
+				<input type="text" size="40" value="{$division.regon|escape}" name="division[regon]"
 					{tip text="Enter Business Registration Number (optional)" trigger="regon"}>
 					{button type="link" icon="division" class="gusapi-button"
 						data_type=Utils::GUS_REGON_API_SEARCH_TYPE_REGON
@@ -209,7 +209,7 @@
 				<strong>{trans("RBE:")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.rbe}" name="division[rbe]" size="30"
+				<input type="text" value="{$division.rbe|escape}" name="division[rbe]" size="30"
 					{tip text="Enter National Court Register / Register of Business Entities Number (optional)" trigger="rbe"}>
 				{button type="link" icon="division" class="gusapi-button"
 					data_type=Utils::GUS_REGON_API_SEARCH_TYPE_RBE
@@ -224,7 +224,7 @@
 				<strong>{trans("Telecom number:")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.telecomnumber}" name="division[telecomnumber]" size="30"
+				<input type="text" value="{$division.telecomnumber|escape}" name="division[telecomnumber]" size="30"
 					{tip text="Enter Telecom Registry Number (optional)" trigger="telecomnumber"}>
 			</td>
 		</tr>
@@ -249,11 +249,11 @@
 			</td>
 			<td>
 				{trans("Bank:")}
-				<input type="text" name="division[bank]" value="{$division.bank}" size="45"
+				<input type="text" name="division[bank]" value="{$division.bank|escape}" size="45"
 					{tip text="Enter bank name (optional)" trigger="bank"}>
 				<br>
 				{trans("Number:")}
-				<input type="text" name="division[account]" value="{$division.account}" size="45"
+				<input type="text" name="division[account]" value="{$division.account|escape}" size="45"
 					{tip text="Enter bank account or mass payments account prefix (optional)" trigger="account"}>
 			</td>
 		</tr>
@@ -265,7 +265,7 @@
 				<strong>{trans("Email")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.email}" name="division[email]" size="40"
+				<input type="text" value="{$division.email|escape}" name="division[email]" size="40"
 					{tip text="Enter e-mail address (optional)" trigger="email"}>
 			</td>
 		</tr>
@@ -277,7 +277,7 @@
 				<strong>{trans("Service Email")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.serviceemail}" name="division[serviceemail]" size="40"
+				<input type="text" value="{$division.serviceemail|escape}" name="division[serviceemail]" size="40"
 					{tip text="Enter e-mail address (optional)" trigger="serviceemail"}>
 			</td>
 		</tr>
@@ -289,7 +289,7 @@
 				<strong>{trans("Phone")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.phone}" name="division[phone]" size="40"
+				<input type="text" value="{$division.phone|escape}" name="division[phone]" size="40"
 					{tip text="Enter phone number (optional)" trigger="phone"}>
 			</td>
 		</tr>
@@ -301,7 +301,7 @@
 				<strong>{trans("Service Phone")}</strong>
 			</td>
 			<td>
-				<input type="text" value="{$division.servicephone}" name="division[servicephone]" size="40"
+				<input type="text" value="{$division.servicephone|escape}" name="division[servicephone]" size="40"
 					{tip text="Enter phone number (optional)" trigger="servicephone"}>
 			</td>
 		</tr>
@@ -314,7 +314,7 @@
 			</td>
 			<td>
 				<input type="text" size="80" name="division[url]"
-					value="{$division.url}"
+					value="{$division.url|escape}"
 					placeholder="{trans("URL address")}"
 					{tip trigger="url"}>
 			</td>
@@ -328,7 +328,7 @@
 			</td>
 			<td>
 				<input type="text" size="80" name="division[userpanel_url]"
-					value="{$division.userpanel_url}"
+					value="{$division.userpanel_url|escape}"
 					placeholder="{trans("URL address")}"
 					{tip trigger="userpanel_url"}>
 			</td>
@@ -342,7 +342,7 @@
 			</td>
 			<td>
 				<textarea name="division[description]" cols="45" rows="4"
-					{tip text="Enter additional information (optional)"}>{$division.description}</textarea>
+					{tip text="Enter additional information (optional)"}>{$division.description|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -354,7 +354,7 @@
 			</td>
 			<td>
 				<textarea name="division[inv_header]" cols="45" rows="4"
-					{tip text="Enter invoice header (optional)" trigger="inv_header"}>{$division.inv_header}</textarea>
+					{tip text="Enter invoice header (optional)" trigger="inv_header"}>{$division.inv_header|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -366,7 +366,7 @@
 			</td>
 			<td>
 				<textarea name="division[inv_footer]" cols="45" rows="4"
-					{tip text="Enter invoice footer (optional)" trigger="inv_footer"}>{$division.inv_footer}</textarea>
+					{tip text="Enter invoice footer (optional)" trigger="inv_footer"}>{$division.inv_footer|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -377,7 +377,7 @@
 				<strong>{trans("Invoice author:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="division[inv_author]" value="{$division.inv_author}" size="45"
+				<input type="text" name="division[inv_author]" value="{$division.inv_author|escape}" size="45"
 					{tip text="Enter invoices author (optional)" trigger="inv_author"}>
 			</td>
 		</tr>
@@ -389,7 +389,7 @@
 				<strong>{trans("Invoice creation place:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="division[inv_cplace]" value="{$division.inv_cplace}" size="45"
+				<input type="text" name="division[inv_cplace]" value="{$division.inv_cplace|escape}" size="45"
 					{tip text="Enter invoices creation place (optional)" trigger="inv_cplace"}>
 			</td>
 		</tr>

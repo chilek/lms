@@ -44,17 +44,17 @@ switch ($_RELOAD_TYPE) {
 
             foreach ($hosts as $host) {
                 if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
-                    echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
-                    echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
+                    echo '<h3>' . trans('Host:') . ' ' . htmlspecialchars($host['name']) . '</h3>';
+                    echo '<table width="100%" class="superlight" cellpadding="5"><tr><td class="fall">';
                     foreach ($execlist as $execcmd) {
                         $execcmd = str_replace('%host', escapeshellarg($host['name']), $execcmd);
                         $execcmd_buffer = popen("$execcmd", "r");
-                        echo '<P><B>' . $execcmd . '</B>:</P>';
+                        echo '<p><b>' . htmlspecialchars($execcmd) . '</b>:</p>';
                         flush();
 
                         while (!feof($execcmd_buffer)) {
                             $output = fread($execcmd_buffer, 1);
-                            echo nl2br($output);
+                            echo nl2br(htmlspecialchars($output, ENT_QUOTES));
                             flush();
                             ob_flush();
                         }
@@ -97,13 +97,13 @@ switch ($_RELOAD_TYPE) {
 
                 foreach ($hosts as $host) {
                     if (count($hosts) == 1 || in_array($host['id'], $_POST['hosts'])) {
-                        echo '<H3>' . trans('Host:') . ' ' . $host['name'] . '</H3>';
-                        echo '<TABLE WIDTH="100%" class="superlight" CELLPADDING="5"><TR><TD class="fall">';
+                        echo '<h3>' . trans('Host:') . ' ' . htmlspecialchars($host['name']) . '</h3>';
+                        echo '<table width="100%" class="superlight" cellpadding="5"><tr><td class="fall">';
                         foreach ($sqlqueries as $query) {
                             $query = str_replace('%TIME%', '?NOW?', $query);
                             $query = str_replace('%host', $host['name'], $query);
-                            echo '<B>' . trans('Query:') . '</B>';
-                            echo '<PRE>' . $query . '</PRE>';
+                            echo '<b>' . trans('Query:') . '</b>';
+                            echo '<pre>' . htmlspecialchars($query) . '</pre>';
                             $DB->Execute($query);
                         }
                         echo '</TD></TR></TABLE>';
@@ -133,6 +133,6 @@ switch ($_RELOAD_TYPE) {
         break;
 
     default:
-        echo '<P><B><FONT COLOR="RED">' . trans('Error: Unknown reload type: "$a"!', $_RELOAD_TYPE) . '</FONT></B></P>';
+        echo '<p><b><font color="red">' . trans('Error: Unknown reload type: "$a"!', htmlspecialchars($_RELOAD_TYPE)) . '</font></b></p>';
         break;
 }

@@ -74,7 +74,7 @@
 						$('#ksef-purchase-invoice-tags [name="tags[]"] option').each(function () {
 							if ($(this).prop('selected')) {
 								var tagId = $(this).val();
-								var tagName = $(this).text();
+								var tagName = escapeHtml($(this).text());
 								tagsHtml += '<span class="ksef-invoice-tag-name" data-tag-id="' + tagId + '">' + tagName + '</span>';
 								tagsHtml += '<span class="ksef-invoice-tag-name-edit" data-tag-id="' + tagId + '"><input type="text" size="35" value="' + tagName + '"></span>';
 							}

@@ -49,7 +49,7 @@
 				<strong>{trans("Title:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="document[title]" value="{$document.title}" required
+				<input type="text" name="document[title]" value="{$document.title|escape}" required
 					{tip text="Enter document title" trigger="title"} size="40">
 			</td>
 		</tr>
@@ -63,7 +63,7 @@
 				<strong>{trans("Customer:")}</strong>
 			</td>
 			<td>
-				<a href="?m=customerinfo&id={$document.customerid}">{$document.customer_name}</a>
+				<a href="?m=customerinfo&id={$document.customerid}">{$document.customer_name|escape}</a>
 			</td>
 		</tr>
 		<tr>
@@ -123,11 +123,11 @@
 			</td>
 			<td>
 				{trans("from:")}
-				<input type="text" name="document[fromdate]" value="{if $document.fromdate}{$document.fromdate}{/if}"
+				<input type="text" name="document[fromdate]" value="{if $document.fromdate}{$document.fromdate|escape}{/if}"
 					placeholder="{trans("yyyy/mm/dd")}"
 					{tip class="lms-ui-date" text="Enter start date in YYYY/MM/DD format (optional)" trigger="fromdate"} size="10">&nbsp;
 				{trans("to:")}
-				<input type="text" name="document[todate]" value="{if $document.todate}{$document.todate}{/if}"
+				<input type="text" name="document[todate]" value="{if $document.todate}{$document.todate|escape}{/if}"
 					placeholder="{trans("yyyy/mm/dd")}"
 					{tip class="lms-ui-date" text="Enter end date in YYYY/MM/DD format (optional)" trigger="todate"} size="10">
 			</td>
@@ -142,7 +142,7 @@
 			</td>
 			<td>
 				<input type="text" name="document[confirmdate]" id="confirmdate"
-					value="{if $document.confirmdate > 0}{$document.confirmdatestring}{/if}"
+					value="{if $document.confirmdate > 0}{$document.confirmdatestring|escape}{/if}"
 					placeholder="{trans("yyyy/mm/dd")}"
 					{tip class="lms-ui-date" text="Enter date in YYYY/MM/DD format we wait for customer action till (optional)" trigger="confirmdate"}
 					size="10">
@@ -167,7 +167,7 @@
 			</td>
 			<td>
 				<textarea name="document[description]" rows="5" cols="50"
-					{tip text="Enter additional information (optional)"}>{$document.description}</textarea>
+					{tip text="Enter additional information (optional)"}>{$document.description|escape}</textarea>
 			</td>
 		</tr>
 		<tr>
@@ -227,7 +227,7 @@
 				<select size="1" name="document[template]" {tip text="Select template to generate new document if you haven't got prepared file" trigger="template"}>
 					<option value="0">... {trans("select template")} ...</option>
 					{foreach $docengines as $item}
-						<option value="{$item.name}"{if $document.template == $item.name} selected{/if}>{$item.title}</option>
+						<option value="{$item.name|escape}"{if $document.template == $item.name} selected{/if}>{$item.title|escape}</option>
 					{/foreach}
 				</select>
 			</td>

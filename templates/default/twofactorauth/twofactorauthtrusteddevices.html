@@ -44,7 +44,7 @@
             <div class="lms-ui-tab-table-row" data-trusted-device-id="{$trusteddevice.id}">
                 <div class="lms-ui-tab-table-wrapper col-3">
                     <div class="lms-ui-tab-table-column user-agent">
-                        {$trusteddevice.useragent}
+                        {$trusteddevice.useragent|escape}
                     </div>
                     <div class="lms-ui-tab-table-wrapper col-2">
                         <div class="lms-ui-tab-table-column ip-address">

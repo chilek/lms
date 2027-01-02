@@ -186,10 +186,13 @@ if (isset($_GET['ajax'])) {
 
         $used_ips = $DB->GetAllByKey(
             'SELECT
-                ipaddr as ip, nod.name, nd.name as netdev_name,
-                CASE WHEN nod.ownerid IS NULL THEN nd.id ELSE nod.id END as id
+                ipaddr as ip,
+                CASE WHEN nod.ownerid IS NULL OR c.id IS NOT NULL THEN nod.name ELSE NULL END AS name,
+                nd.name as netdev_name,
+                CASE WHEN nod.ownerid IS NULL THEN nd.id WHEN c.id IS NOT NULL THEN nod.id ELSE -1 END as id
             FROM
                 nodes nod
+                LEFT JOIN customerview c ON c.id = nod.ownerid
                 LEFT JOIN netdevices nd ON nod.ownerid IS NULL AND nd.id = nod.netdev
                 LEFT JOIN networks net  ON net.id = nod.netid
                 LEFT JOIN hosts h       ON h.id = net.hostid

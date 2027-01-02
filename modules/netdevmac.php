@@ -12,9 +12,9 @@ $error = array();
 
 function checkNetDevMacPermission($netdevid)
 {
-    global $DB, $LMS;
+    global $LMS;
 
-    $ownerId = $DB->GetOne('SELECT ownerid FROM netdevices WHERE id = ?', array(intval($netdevid)));
+    $ownerId = $LMS->getNetDevOwner(intval($netdevid));
     return empty($ownerId) || $LMS->checkUserCustomerPermission($ownerId);
 }
 

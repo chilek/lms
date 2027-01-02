@@ -116,8 +116,9 @@ else
 	exit 1;
 }
 
-my $dbq = $dbase->prepare("SELECT customers.id AS id, UPPER(lastname) AS lastname, name, SUM(cash.value) AS balance FROM customers LEFT JOIN cash ON customers.id = cash.customerid WHERE deleted = 0 GROUP BY customers.id, lastname, name HAVING SUM(cash.value) >= $limit ORDER BY lastname, name");
-$dbq->execute();
+my $dbq = $dbase->prepare("SELECT customers.id AS id, UPPER(lastname) AS lastname, name, SUM(cash.value) AS balance FROM customers LEFT JOIN cash ON customers.id = cash.customerid WHERE deleted = 0 GROUP BY customers.id, lastname, name HAVING SUM(cash.value) >= ? ORDER BY lastname, name");
+die "Invalid limit setting!\n" unless $limit =~ /\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\z/;
+$dbq->execute($limit);
 while (my $row = $dbq->fetchrow_hashref())
 {
 	if(!$quiet)

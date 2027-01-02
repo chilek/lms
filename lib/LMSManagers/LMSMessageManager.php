@@ -14,6 +14,28 @@
 class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
 {
 
+    public function checkUserMessagePermission(int|string $messageId): bool
+    {
+        $userid = intval(Auth::GetCurrentUser());
+        return (bool) $this->db->GetOne(
+            'SELECT 1
+            FROM messageitems i
+            LEFT JOIN customers c ON c.id = i.customerid'
+            . ($userid ? ' LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ?' : '')
+            . ' LEFT JOIN (
+                SELECT DISTINCT a.customerid
+                FROM vcustomerassignments a
+                JOIN excludedgroups e ON a.customergroupid = e.customergroupid
+                WHERE e.userid = lms_current_user()
+            ) e ON e.customerid = i.customerid
+            WHERE i.messageid = ?
+                AND e.customerid IS NULL'
+            . ($userid ? ' AND (c.id IS NULL OR ud.userid IS NOT NULL)' : '')
+            . ' LIMIT 1',
+            $userid ? [$userid, intval($messageId)] : [intval($messageId)]
+        );
+    }
+
     public function GetMessages($customerid, $limit = null)
     {
         $userid = Auth::GetCurrentUser();
@@ -45,7 +67,7 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
             WHERE i.customerid = ?'
             . (empty($userid) ? '' : ' AND (c.id IS NULL OR ud.userid IS NOT NULL)')
             . ' ORDER BY m.cdate DESC'
-            . ($limit ? ' LIMIT ' . $limit : ''),
+            . ($limit ? ' LIMIT ' . intval($limit) : ''),
             array($customerid)
         );
 
@@ -451,7 +473,10 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
 
     public function GetMessageList(array $params)
     {
-        extract($params);
+        extract(Utils::filterArrayByKeys($params, [
+            'search', 'cat', 'status', 'order', 'datefrom', 'dateto', 'type', 'count',
+            'limit', 'offset',
+        ]));
         foreach (array('search', 'cat', 'status') as $var) {
             if (!isset(${$var})) {
                 ${$var} = null;
@@ -662,8 +687,8 @@ class LMSMessageManager extends LMSManager implements LMSMessageManagerInterface
             . (!empty($userjoin) ? 'JOIN vusers u ON u.id = m.userid ' : '')
             . (!empty($where) ? $where : '')
             . (empty($sqlord) ? '' : $sqlord . ' ' . $direction)
-            . (isset($limit) ? ' LIMIT ' . $limit : '')
-            . (isset($offset) ? ' OFFSET ' . $offset : '')
+            . (isset($limit) ? ' LIMIT ' . intval($limit) : '')
+            . (isset($offset) ? ' OFFSET ' . intval($offset) : '')
         );
 
         if (!empty($result)) {

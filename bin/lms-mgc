@@ -220,11 +220,13 @@ sub instance($)
 	}
 
 	my $groups_sql = '';
+	my @groups_params;
 
 	if($customergroups)
 	{
-		$customergroups = "UPPER('$customergroups')";
-	        $customergroups =~ s/[ \t]+/\'\),UPPER\(\'/g;
+		my @groups = split /[ \t]+/, $customergroups, -1;
+		$customergroups = join(',', map { 'UPPER(?)' } @groups);
+		push @groups_params, @groups;
 		$groups_sql .= " WHERE ownerid IN (SELECT DISTINCT a.customerid
 				FROM vcustomerassignments a
 				JOIN customergroups g ON (a.customergroupid = g.id)
@@ -232,8 +234,9 @@ sub instance($)
 	}
 	if($excluded_customergroups)
 	{
-		$excluded_customergroups = "UPPER('$excluded_customergroups')";
-	        $excluded_customergroups =~ s/[ \t]+/\'\),UPPER\(\'/g;
+		my @groups = split /[ \t]+/, $excluded_customergroups, -1;
+		$excluded_customergroups = join(',', map { 'UPPER(?)' } @groups);
+		push @groups_params, @groups;
 		
 		if($groups_sql) {
 			$groups_sql .= 'AND';
@@ -358,8 +361,8 @@ sub instance($)
 		print "debug: starting network $srcnetwork\n" if $debug;
 		my $dbq = $dbase->prepare("SELECT id, name, inet_ntoa(address) AS address, mask, interface, 
 				gateway, dns, dns2, domain, wins, dhcpstart, dhcpend, inet_ntoa(snat) as snat
-				FROM networks WHERE name = '$srcnetwork'");
-		$dbq->execute();
+				FROM networks WHERE name = ?");
+		$dbq->execute($srcnetwork);
 		my $row = $dbq->fetchrow_hashref();
 		if(!$row)
 		{
@@ -403,8 +406,8 @@ sub instance($)
 				$dstnetwork = uc($dstnetwork);
 				my $sdbq = $dbase->prepare("SELECT id, name, inet_ntoa(address) AS address, 
 						mask, interface, gateway, dns, domain, wins, dhcpstart, dhcpend, inet_ntoa(snat) as snat
-						FROM networks WHERE name = '$dstnetwork'");
-				$sdbq->execute();
+						FROM networks WHERE name = ?");
+				$sdbq->execute($dstnetwork);
 				my $srow = $sdbq->fetchrow_hashref();
 				my $dtnh = $dst_network_header;
 				$dtnh =~ s/\%ID/$row->{'id'}/g;
@@ -534,7 +537,7 @@ sub instance($)
 			FROM vnodes 
 			LEFT JOIN customers ON ownerid = customers.id
 			$groups_sql");
-		$dbq->execute();
+		$dbq->execute(@groups_params);
 		while (my $row = $dbq->fetchrow_hashref())
 		{
 			$pubiplist{$row->{'ipaddr'}} = $row->{'ipaddr_pub'};

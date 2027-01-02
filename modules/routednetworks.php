@@ -15,12 +15,7 @@ if (empty($nodeid) && isset($_GET['netid'])) {
 }
 $ownerId = $LMS->GetNodeOwner($nodeid);
 if (empty($ownerId)) {
-    $ownerId = $DB->GetOne(
-        'SELECT nd.ownerid FROM netdevices nd
-        JOIN nodes n ON n.netdev = nd.id AND n.ownerid IS NULL
-        WHERE n.id = ?',
-        array($nodeid)
-    );
+    $ownerId = $LMS->getNetDevOwnerByNodeId($nodeid);
 }
 if (!empty($ownerId) && !$LMS->checkUserCustomerPermission($ownerId)) {
     access_denied();

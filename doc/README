@@ -1971,8 +1971,8 @@ query = SELECT p.mail_bcc
 
    It's possible to do database compacting with cron. Compacting page can
    be viewed (executed) directly by web browser in following way:
-links -dump \
-"http://lms/?m=trafficdbcompact&level=low&removeold=1&removedeleted=1&loginform[login]=login&loginform[pwd]=pass&override=1"
+wget -q -O - --post-data "loginform[login]=login&loginform[pwd]=pass" \
+"http://lms/?m=trafficdbcompact&level=low&removeold=1&removedeleted=1"
      __________________________________________________________________
 
 3.12.3. Reports

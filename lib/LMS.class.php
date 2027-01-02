@@ -3145,15 +3145,18 @@ class LMS
                 }
                 if ($files) {
                     foreach ($files as $chunk) {
+                        $safeFilename = str_replace(['\\', '"'], ['\\\\', '\\"'], preg_replace('/[\r\n]+/', '', $chunk['filename']));
+                        $safeContentType = preg_replace('/[\r\n]+/', '', $chunk['content_type']);
                         $buf .= '--' . $boundary . "\n";
                         $buf .= "Content-Transfer-Encoding: base64\n";
-                        $buf .= "Content-Type: " . $chunk['content_type'] . "; name=\"" . $chunk['filename'] . "\"\n";
+                        $buf .= "Content-Type: " . $safeContentType . "; name=\"" . $safeFilename . "\"\n";
                         $buf .= "Content-Description:\n";
                         if (isset($headers['X-LMS-Format']) && $headers['X-LMS-Format'] == 'html' && isset($chunk['content-id'])) {
-                            $buf .= "Content-ID: <" . $chunk['content-id'] . ">\n";
-                            $buf .= "Content-Disposition: inline; filename=\"" . $chunk['filename'] . "\"\n\n";
+                            $safeContentId = preg_replace('/[\r\n<>]+/', '', $chunk['content-id']);
+                            $buf .= "Content-ID: <" . $safeContentId . ">\n";
+                            $buf .= "Content-Disposition: inline; filename=\"" . $safeFilename . "\"\n\n";
                         } else {
-                            $buf .= "Content-Disposition: attachment; filename=\"" . $chunk['filename'] . "\"\n\n";
+                            $buf .= "Content-Disposition: attachment; filename=\"" . $safeFilename . "\"\n\n";
                         }
                         $buf .= chunk_split(base64_encode($chunk['data']), 60);
                     }
@@ -3571,6 +3574,12 @@ class LMS
             'status' => MSG_ERROR,
             'errors' => $errors,
         );
+    }
+
+    public function checkUserMessagePermission(int|string $messageId): bool
+    {
+        $manager = $this->getMessageManager();
+        return $manager->checkUserMessagePermission($messageId);
     }
 
     public function GetMessages($customerid, $limit = null)

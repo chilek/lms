@@ -330,14 +330,14 @@ function multiselect(options) {
 					if (!data.length) {
 						data = ' ';
 					}
-					data += 'data-' + key + '="' + value + '"';
+					data += 'data-' + key + '="' + escapeHtml(String(value)) + '"';
 				});
 
 				list += '<li class="' + class_name + (selected ? ' selected' : '') +
 					(blend || disabled ? ' blend' : '') + (disabled ? ' disabled' : '') +
 					(inOptGroup ? ' in-optgroup' : '') + '"' + data + '>';
 
-				list += '<input type="checkbox" value="' + $(this).val() + '" class="' + class_name +
+				list += '<input type="checkbox" value="' + escapeHtml($(this).val()) + '" class="' + class_name +
 					'"' + (selected ? ' checked' : '') +
 					(blend ? ' blend' : '') + (disabled ? ' disabled' : '') + '/>';
 

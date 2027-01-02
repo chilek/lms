@@ -29,36 +29,10 @@ if ((string) $containerType !== ''
     access_denied();
 }
 
-function checkMessageAttachmentAccess($messageId)
-{
-    global $DB;
-
-    $userid = intval(Auth::GetCurrentUser());
-    return (bool) $DB->GetOne(
-        'SELECT 1
-        FROM messageitems i
-        LEFT JOIN customers c ON c.id = i.customerid'
-        . ($userid ? ' LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userid : '')
-        . ' LEFT JOIN (
-            SELECT DISTINCT a.customerid
-            FROM vcustomerassignments a
-            JOIN excludedgroups e ON a.customergroupid = e.customergroupid
-            WHERE e.userid = lms_current_user()
-        ) e ON e.customerid = i.customerid
-        WHERE i.messageid = ?
-            AND e.customerid IS NULL'
-        . ($userid ? ' AND (c.id IS NULL OR ud.userid IS NOT NULL)' : '')
-        . ' LIMIT 1',
-        [intval($messageId)]
-    );
-}
-
 if (isset($_GET['attachmentaction'])) {
     switch ($_GET['attachmentaction']) {
         case 'updatecontainer':
-            if (!$LMS->checkFileContainerPermission($containerType, $containerId)
-                || ($containerType == 'messageid'
-                    && !checkMessageAttachmentAccess($DB->GetOne('SELECT messageid FROM filecontainers WHERE id = ?', [$containerId])))) {
+            if (!$LMS->checkFileContainerPermission($containerType, $containerId)) {
                 die;
             }
 
@@ -75,9 +49,7 @@ if (isset($_GET['attachmentaction'])) {
             }
             break;
         case 'deletecontainer':
-            if (!$LMS->checkFileContainerPermission($containerType, $containerId)
-                || ($containerType == 'messageid'
-                    && !checkMessageAttachmentAccess($DB->GetOne('SELECT messageid FROM filecontainers WHERE id = ?', [$containerId])))) {
+            if (!$LMS->checkFileContainerPermission($containerType, $containerId)) {
                 access_denied();
             }
 
@@ -100,9 +72,7 @@ if (isset($_GET['attachmentaction'])) {
             break;
         case 'viewfile':
             $fileId = intval($_GET['fileid']);
-            if (!$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)
-                || ($containerType == 'messageid'
-                    && !checkMessageAttachmentAccess($DB->GetOne('SELECT messageid FROM filecontainers WHERE id = ?', [$containerId])))) {
+            if (!$LMS->checkFileContainerPermission($containerType, $containerId, $fileId)) {
                 die;
             }
 
@@ -121,8 +91,9 @@ if (isset($_GET['attachmentaction'])) {
                         header('Content-Length: ' . filesize($file['filepath']));
                     } else {
                         if (isset($_GET['thumbnail']) && ($width = intval($_GET['thumbnail'])) > 0
-                            && class_exists('Imagick') && strpos($file['contenttype'], 'image/') === 0) {
-                            $imagick = new \Imagick($file['filepath']);
+                            && class_exists('Imagick') && strpos($file['contenttype'], 'image/') === 0
+                            && ($imageFormat = Utils::getRasterImageFormat($file['filepath']))) {
+                            $imagick = new \Imagick($imageFormat . ':' . $file['filepath']);
                             $imagick->scaleImage($width, 0);
                             header('Content-Type: ' . $file['contenttype']);
                             echo $imagick->getImageBlob();
@@ -163,15 +134,15 @@ if (isset($_GET['attachmentaction'])) {
                     header('Content-Disposition: attachment; filename="' . $file['filename'] . '"');
                 }
                 header('Pragma: public');
+            } else {
+                header('Content-Type: text/plain');
             }
             echo @file_get_contents($file['filepath']);
             die;
             break;
 
         case 'downloadzippedcontainer':
-            if (!$LMS->checkFileContainerPermission($containerType, $containerId)
-                || ($containerType == 'messageid'
-                    && !checkMessageAttachmentAccess($DB->GetOne('SELECT messageid FROM filecontainers WHERE id = ?', [$containerId])))) {
+            if (!$LMS->checkFileContainerPermission($containerType, $containerId)) {
                 access_denied();
             }
 
@@ -205,7 +176,7 @@ if (isset($_POST['upload'])) {
     extract($result);
     $SMARTY->assign('fileupload', $fileupload);
 
-    if ($uploaded_attachmenttype == 'messageid' && !checkMessageAttachmentAccess($attachmentresourceid)) {
+    if ($uploaded_attachmenttype == 'messageid' && !$LMS->checkUserMessagePermission($attachmentresourceid)) {
         access_denied();
     }
 

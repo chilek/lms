@@ -149,7 +149,7 @@
 	<select id="qs-customerext-properties" class="lms-ui-quicksearch-property-selection lms-ui-multiselect-selection-group" multiple title="{trans("Click here to select which service providers should be used during external customer identifiers search")}">
 		<option value="default"{if !isset($qs_properties.customerext) || isset($qs_properties.customerext.default)} selected{/if}>{trans("<!qs>default")}</option>
 		{foreach $serviceproviders as $serviceprovider}
-			<option value="{$serviceprovider.name}"{if !isset($qs_properties.customerext) || isset($qs_properties.customerext[$serviceprovider.name])} selected{/if}>{$serviceprovider.name}</option>
+			<option value="{$serviceprovider.name|escape}"{if !isset($qs_properties.customerext) || isset($qs_properties.customerext[$serviceprovider.name])} selected{/if}>{$serviceprovider.name|escape}</option>
 		{/foreach}
 	</select>
 </div>

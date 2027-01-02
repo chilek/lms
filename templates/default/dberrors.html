@@ -4,6 +4,7 @@
 		<IMG SRC="img/warning.png" ALT="{trans("Error!")}">
 		<span class="lms-ui-alert">{trans("Database errors occurred!")}</span><BR>
 	</p>
+	{if empty($hide_details) && $layout.logid}
 	<p>
 		{foreach $layout.dberrors as $dberror}
 			{if $layout.dbdebug}
@@ -14,4 +15,5 @@
 			{/if}
 		{/foreach}
 	</p>
+	{/if}
 </div>

@@ -866,12 +866,6 @@ $menu = array(
                     'tip' => trans('List of Hosts'),
                     'prio' => 70,
                 ),
-                'daemoninstancelist' => array(
-                    'name' => trans('Daemon'),
-                    'link' => '?m=daemoninstancelist',
-                    'tip' => trans('Daemon(s) Configuration'),
-                    'prio' => 80,
-                ),
                 'cashsourcelist' => array(
                     'name' => trans('Import Sources'),
                     'link' => '?m=cashsourcelist',

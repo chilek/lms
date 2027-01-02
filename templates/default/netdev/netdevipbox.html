@@ -91,7 +91,7 @@
 						</div>
 						<div class="lms-ui-tab-table-column network">
 							<strong>
-								<a href="?m=netinfo&id={$netdevip.netid}">{$netdevip.netname|truncate:"20":"&hellip;":true}</a>
+								<a href="?m=netinfo&id={$netdevip.netid}">{$netdevip.netname|trunescape:20}</a>
 							</strong>
 						</div>
 					</div>

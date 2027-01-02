@@ -98,7 +98,7 @@ $SESSION->save('crlp', $page);
 $SESSION->add_history_entry();
 
 $layout['pagetitle'] = trans('Cash History of Registry:') .
-        ' <A href="?m=receiptlist&regid=' . $regid . '">' . $DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid)) . '</A>';
+        ' <a href="?m=receiptlist&regid=' . $regid . '">' . htmlspecialchars($DB->GetOne('SELECT name FROM cashregs WHERE id = ?', array($regid))) . '</a>';
 
 $SMARTY->assign('pagelimit', $pagelimit);
 $SMARTY->assign('page', $page);

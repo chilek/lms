@@ -1,10 +1,5 @@
-{box title="Database errors occurred!"}
+{box title="Error!"}
 <div class="alert alert-danger">
-    <ul>
-        {foreach from=$layout.dberrors item=dberror}
-        <li><strong>{trans("Query:")}</strong> {$dberror.query|escape}</li>
-        <li><strong>{trans("Error:")}</strong> {$dberror.error|escape}</li>
-        {/foreach}
-    </ul>
+    {trans("Database errors occurred!")}
 </div>
 {/box}

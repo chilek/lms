@@ -530,6 +530,11 @@ $customer = !empty($_GET['customer']) ? intval($_GET['customer']) : null;
 $net = !empty($_GET['net']) ? intval($_GET['net']) : null;
 $add = !empty($_GET['add']) ? intval($_GET['add']) : null;
 
+$ownerId = $customer ?: ($nodeid ? intval($LMS->GetNodeOwner($nodeid)) : 0);
+if ($ownerId && !$LMS->checkUserCustomerPermission($ownerId)) {
+    access_denied();
+}
+
 if (empty($_GET['popup'])) {
     header('Content-type: image/png');
     TrafficGraph($nodeid, $net, $customer, $bar, $from, $to, $add);

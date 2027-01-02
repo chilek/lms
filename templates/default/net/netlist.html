@@ -85,7 +85,7 @@
 						<strong>{$net.name|trunescape:40}</strong>
 						<br>
 						<img src="img/ip.gif">
-						{if $net.hostname}{$net.hostname}{else}{trans("none")}{/if}
+						{if $net.hostname}{$net.hostname|escape}{else}{trans("none")}{/if}
 						/ {$net.address}
 						/ {$net.prefix} {if $net.interface}({$net.interface}){/if}
 						{if $net.vlanid}/ {$net.vlanid}{/if}
@@ -174,7 +174,7 @@
 			if (assigned) {
 				alertDialog($t("Network has assigned IP addresses!"), this);
 			} else {
-				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", name), this).done(function () {
+				confirmDialog($t("Are you sure, you want to remove network '$a' from database?", escapeHtml(name)), this).done(function () {
 					location.href = $(this).attr('href');
 				});
 			}

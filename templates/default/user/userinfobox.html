@@ -93,7 +93,7 @@
 				<strong>{trans("E-mail:")}</strong>
 			</td>
 			<td>
-				<a href="mailto:{$userinfo.email}">{$userinfo.email}</a>
+				<a href="mailto:{$userinfo.email|escape}">{$userinfo.email|escape}</a>
 			</td>
 		</tr>
 {/if}
@@ -106,7 +106,7 @@
 				<strong>{trans("Phone:")}</strong>
 			</td>
 			<td>
-				{$userinfo.phone}
+				{$userinfo.phone|escape}
 			</td>
 		</tr>
 {/if}

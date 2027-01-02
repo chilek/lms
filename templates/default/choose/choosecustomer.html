@@ -27,9 +27,9 @@
 	<tr>
 		<td class="fall dark" align="center" nowrap>
 			<img src="img/customer.gif" alt="">
-			<input type="text" class="lms-ui-deferred-submit" name="searchcustomer" value="{$searchcustomer}" size="20">
+			<input type="text" class="lms-ui-deferred-submit" name="searchcustomer" value="{$searchcustomer|escape}" size="20">
 			<img src="img/node.gif" alt="">
-			<input type="text" class="lms-ui-deferred-submit" name="searchnode" value="{$searchnode}" size="20">
+			<input type="text" class="lms-ui-deferred-submit" name="searchnode" value="{$searchnode|escape}" size="20">
 		</td>
 	</tr>
 </table>
@@ -48,9 +48,9 @@ document.search.searchcustomer.focus();
 	{section name=customerlist loop=$customerlist}
 	<tr class="highlight {cycle}"  >
 		<td {$customerlist[customerlist].id} style="vertical-align: top;" onClick="sendvalue(targetfield,'{$customerlist[customerlist].id}');">
-			<b>{$customerlist[customerlist].customername}</b>
+			<b>{$customerlist[customerlist].customername|escape}</b>
 			({$customerlist[customerlist].id|string_format:"%04d"})<br>
-			{$customerlist[customerlist].address}{if $customerlist[customerlist].city != ""},{/if} {$customerlist[customerlist].zip} {$customerlist[customerlist].city}
+			{$customerlist[customerlist].address|escape}{if $customerlist[customerlist].city != ""},{/if} {$customerlist[customerlist].zip|escape} {$customerlist[customerlist].city|escape}
 		</td>
 		<td style="width: 1%;" class="text-right valign-top nobr" onClick="sendvalue(targetfield,'{$customerlist[customerlist].id}');">
 			{foreach from=$customerlist[customerlist].nodes item=node}

@@ -56,6 +56,17 @@
             </label>
         </TD>
     </TR>
+    <tr>
+        <td>
+            <img src="img/pass.gif" alt="">
+        </td>
+        <td class="bold">
+            {trans("Current password:")}
+        </td>
+        <td>
+            <input type="password" name="userinfo[currentpasswd]" value="" autocomplete="current-password" form="twofactorauthedit" required {tip trigger="currentpasswd"}>
+        </td>
+    </tr>
     <TR id="twofactorauthsecretkey"{if $userinfo.twofactorauth != 1} style="display: none;"{/if}>
         <td>
             <IMG src="img/pass.gif" alt="">

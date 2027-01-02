@@ -20,10 +20,11 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return false;
         }
 
+        $isMessageContainer = $containerType == 'messageid';
+        $column = $isMessageContainer ? 'c.messageid' : 'c.id';
         if ($fileId === null) {
             $result = $this->db->GetOne(
-                'SELECT
-                    c.id
+                'SELECT ' . $column . '
                 FROM filecontainers c
                 WHERE
                     c.id = ?
@@ -39,8 +40,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
 
             $result = $this->db->GetOne(
-                'SELECT
-                    f.id
+                'SELECT ' . $column . '
                 FROM filecontainers c
                 JOIN files f ON f.containerid = c.id
                 WHERE
@@ -52,6 +52,11 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
                     $fileId,
                 ]
             );
+        }
+
+        if (!empty($result) && $isMessageContainer) {
+            $message_manager = new LMSMessageManager($this->db, $this->auth, $this->cache, $this->syslog);
+            return $message_manager->checkUserMessagePermission($result);
         }
 
         return !empty($result);
@@ -450,12 +455,22 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return $error;
         }
 
-        $temporary = @tempnam($path, '.lms-attachment-');
+        $directory = realpath($path);
+        if ($directory === false) {
+            return $error;
+        }
+
+        $temporary = @tempnam($directory, '.lms-attachment-');
         if ($temporary === false) {
             return $error;
         }
 
         try {
+            // tempnam() can fall back to the system directory. Keep the rename atomic.
+            if (dirname($temporary) !== $directory) {
+                return $error;
+            }
+
             if ($data === null) {
                 $saved = @copy($source, $temporary);
             } else {

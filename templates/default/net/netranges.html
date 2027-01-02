@@ -376,7 +376,7 @@
         {foreach $buildings as $building}
             <tr class="highlight"{if !empty($building.netrangeid)} data-netrangeid="{$building.netrangeid}"{/if}>
                 <td class="nobr">
-                    {$building.zip} {$building.city|escape},
+                    {$building.zip|escape} {$building.city|escape},
                     {if strlen($building.rstreet)}
                         {$building.rstreet|escape}
                     {/if}

@@ -66,7 +66,7 @@
 			{$balancelist.after[balancelist]|money_format}
 		</TD>
 		<TD ALIGN="LEFT">
-			{$balancelist.comment[balancelist]|wordwrap:60:"<br />\n"}
+			{$balancelist.comment[balancelist]|escape|wordwrap:60:"<br />\n"}
 		</TD>
 	</TR>
 	{sectionelse}

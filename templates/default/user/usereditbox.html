@@ -111,7 +111,7 @@
 				<strong>{trans("E-mail:")}</strong>
 			</td>
 			<td>
-				<input type="email" name="userinfo[email]" value="{$userinfo.email}" size="40"
+				<input type="email" name="userinfo[email]" value="{$userinfo.email|escape}" size="40"
 					{tip text="Enter e-mail address (optional)" trigger="email"}>
 			</td>
 		</tr>
@@ -123,7 +123,7 @@
 				<strong>{trans("Phone:")}</strong>
 			</td>
 			<td>
-				<input type="tel" name="userinfo[phone]" value="{$userinfo.phone}" size="40"
+				<input type="tel" name="userinfo[phone]" value="{$userinfo.phone|escape}" size="40"
 					{tip text="Enter phone number for SMS notification (optional)" trigger="phone"}>
 			</td>
 		</tr>
@@ -231,6 +231,19 @@
 				</label>
 			</td>
 		</tr>
+		{if $userinfo.id == $layout.logid}
+		<tr>
+			<td>
+				{icon name="password"}
+			</td>
+			<td>
+				<strong>{trans("Current password:")}</strong>
+			</td>
+			<td>
+				<input type="password" name="userinfo[currentpasswd]" value="" autocomplete="current-password" {tip trigger="currentpasswd"}>
+			</td>
+		</tr>
+		{/if}
 		<tr id="twofactorauthsecretkey"{if $userinfo.twofactorauth != 1} style="display: none;"{/if}>
 			<td>
 				{icon name="password"}

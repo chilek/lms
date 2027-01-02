@@ -204,13 +204,13 @@ print PFFILE "block out all\n";
 
 foreach my $key (@networks)
 {
-	my $dbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER('$key')");
-	$dbq->execute();
+	my $dbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER(?)");
+	$dbq->execute($key);
 	while (my $row = $dbq->fetchrow_hashref()) {
 		foreach my $skey (@fw_networks)
 		{
-			my $sdbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER('$skey')");
-			$sdbq->execute();
+			my $sdbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER(?)");
+			$sdbq->execute($skey);
 			while(my $srow = $sdbq->fetchrow_hashref())
 			{
 				print PFFILE "pass in from $row->{'address'}/$row->{'mask'} to $srow->{'address'}/$srow->{'mask'}\n";
@@ -223,8 +223,8 @@ foreach my $key (@networks)
 
 foreach my $key (@networks)
 {
-	my $dbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER('$key')");
-	$dbq->execute();
+	my $dbq = $dbase->prepare("SELECT inet_ntoa(address) AS address, mask FROM networks WHERE name = UPPER(?)");
+	$dbq->execute($key);
 	while (my $row = $dbq->fetchrow_hashref()) {
 		my $sdbq = $dbase->prepare("SELECT inet_ntoa(ipaddr) AS ipaddr FROM vnodes WHERE access = 1");
 		$sdbq->execute();

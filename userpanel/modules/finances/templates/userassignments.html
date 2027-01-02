@@ -37,7 +37,7 @@
 	{if ($assignment.tariffid || $assignment.liabilityid) && !$assignment.suspended
 		&& ($show_all_assignments || ($assignment.datefrom <= $smarty.now && (empty($assignment.dateto) || $assignment.dateto >= $smarty.now)))}
 	<tr class="dark">
-		<td><strong>{if ConfigHelper::checkConfig('userpanel.show_tariffname')}{$assignment.name}{/if}</strong></td>
+		<td><strong>{if ConfigHelper::checkConfig('userpanel.show_tariffname')}{$assignment.name|escape}{/if}</strong></td>
 		{if $show_discounted_value}
 			<td class="nobr" align="right">
 				{moneyf($assignment.discounted_value, $assignment.currency)}

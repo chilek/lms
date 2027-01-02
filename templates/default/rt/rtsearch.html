@@ -126,7 +126,7 @@
 					{tip text="Select queue" class="lms-ui-multiselect" trigger="queue"} multiple data-default-value="{trans("— all —")}">
 					{foreach $queuelist as $item}
 						<option value="{$item.id}"
-							{if is_array($search.queue) && in_array($item.id, $search.queue)} selected{/if}>{$item.name}</option>
+							{if is_array($search.queue) && in_array($item.id, $search.queue)} selected{/if}>{$item.name|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -257,7 +257,7 @@
 					onchange="xajax_netnode_changed($(this).val(), $('#netdevid').val())">
 					<option value="">{trans("— none —")}</option>
 					{foreach $netnodelist as $idx => $n}
-						<option value="{$idx}">{$n.name} ({$n.id})</option>
+						<option value="{$idx}">{$n.name|escape} ({$n.id})</option>
 					{/foreach}
 				</select>
 			</td>

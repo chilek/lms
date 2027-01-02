@@ -45,9 +45,11 @@ if (!empty($ticket['childtickets'])) {
 }
 
 if (!empty($ticket['relatedtickets'])) {
-    foreach ($ticket['relatedtickets'] as $rticket) {
+    foreach ($ticket['relatedtickets'] as $key => $rticket) {
         if ($LMS->CheckTicketAccess($rticket['id'], RT_RIGHT_READ)) {
             $relatedticketscontent[] = $LMS->GetTicketContents($rticket['id']);
+        } else {
+            unset($ticket['relatedtickets'][$key]);
         }
     }
 }
@@ -56,6 +58,8 @@ if (!empty($ticket['parentid'])) {
     $parentticket = true;
     if ($LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
         $parentticketcontent[] = $LMS->GetTicketContents($ticket['parentid']);
+    } elseif (!empty($ticket['parent']['id'])) {
+        $ticket['parent']['name'] = '';
     }
 }
 
@@ -63,16 +67,6 @@ if (!empty($ticket['childtickets'])) {
     $ticket['childtickets'] = array_values(array_filter($ticket['childtickets'], function ($childTicket) use ($LMS) {
         return $LMS->CheckTicketAccess($childTicket['id'], RT_RIGHT_READ);
     }));
-}
-
-if (!empty($ticket['relatedtickets'])) {
-    $ticket['relatedtickets'] = array_filter($ticket['relatedtickets'], function ($relatedTicket) use ($LMS) {
-        return $LMS->CheckTicketAccess($relatedTicket['id'], RT_RIGHT_READ);
-    });
-}
-
-if (!empty($ticket['parent']['id']) && !$LMS->CheckTicketAccess($ticket['parentid'], RT_RIGHT_READ)) {
-    $ticket['parent']['name'] = '';
 }
 
 $categories = $LMS->GetUserCategories(Auth::GetCurrentUser());

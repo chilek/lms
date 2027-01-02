@@ -83,6 +83,8 @@ $userinfo = $_POST['userinfo'] ?? array();
 if ($userinfo) {
     $acl = $_POST['acl'];
     $userinfo['id'] = $id;
+    $currentPassword = $userinfo['currentpasswd'] ?? null;
+    unset($userinfo['currentpasswd']);
 
     foreach ($userinfo as $key => $value) {
         if (!is_array($value)) {
@@ -163,6 +165,19 @@ if ($userinfo) {
                         break;
                     }
                 }
+            }
+        }
+    }
+
+    if ($id == Auth::GetCurrentUser()) {
+        $storedUser = $LMS->GetUserInfo($id);
+        $newTwoFactorAuth = intval($userinfo['twofactorauth']);
+        if ($newTwoFactorAuth == -1
+            || $newTwoFactorAuth != intval($storedUser['twofactorauth'])
+            || ($newTwoFactorAuth == 1 && ($userinfo['twofactorauthsecretkey'] ?? '') != $storedUser['twofactorauthsecretkey'])
+        ) {
+            if (!$LMS->checkPassword($currentPassword)) {
+                $error['currentpasswd'] = trans('Wrong current password!');
             }
         }
     }

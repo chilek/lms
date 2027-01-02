@@ -102,14 +102,14 @@
 					</td>
 					<td class="text-left">
 						{if $item.customer}
-							{$item.customer}
+							{$item.customer|escape}
 						{elseif $item.customerid}
 							{$cust = $item.customerid}
-							{$customerlist.$cust.customername}
+							{$customerlist.$cust.customername|escape}
 						{/if}
 					 </td>
 					<td class="text-left">
-						{$item.description}
+						{$item.description|escape}
 					</td>
 					<td class="text-left lms-ui-multi-check-ignore">
 						{customerlist form="cashimport" customers=$customerlist selected=$item.customerid
@@ -189,7 +189,7 @@
 							{$lines = $file.lines}
 							<tr class="lms-ui-distinguished-row" >
 								<td colspan="2">
-									{t a=$filename}File $a:{/t}
+									{t a=$filename|escape}File $a:{/t}
 								</td>
 							</tr>
 							{foreach $lines as $key => $item}
@@ -220,7 +220,7 @@
 															{trans("Customer:")}
 														</td>
 														<td>
-															{$item.customer}{if $item.customerid} ({$item.customerid|string_format:"%04d"}){/if}
+															{$item.customer|escape}{if $item.customerid} ({$item.customerid|string_format:"%04d"}){/if}
 														</td>
 													</tr>
 												{/if}
@@ -240,13 +240,13 @@
 															{trans("Description:")}
 														</td>
 														<td>
-															{$item.comment}
+															{$item.comment|escape}
 														</td>
 													</tr>
 												{/if}
 											</table>
 										{else}
-											{$item}
+											{$item|escape}
 										{/if}
 									</td>
 								</tr>
@@ -293,7 +293,7 @@
 				<select name="source" {tip text="Select import source (optional)" trigger="source"} form="parser">
 					<option value="0">{trans("— auto —")}</option>
 					{foreach $sourcelist as $item}
-						<option value="{$item.id}">{$item.name}</option>
+						<option value="{$item.id}">{$item.name|escape}</option>
 					{/foreach}
 				</select>
 			</td>
@@ -345,8 +345,8 @@
 						{foreach $sourcefiles as $item}
 						<tr>
 							<td class="bold nobr">{$item.idate|date_format:"Y-m-d H:i"}</td>
-							<td><a href="?m=balancelist&sourcefileid={$item.id}">{$item.name}</a></td>
-							<td class="text-center nobr">{$item.username}</td>
+							<td><a href="?m=balancelist&sourcefileid={$item.id}">{$item.name|escape}</a></td>
+							<td class="text-center nobr">{$item.username|escape}</td>
 							<td class="text-center">{$item.count|default:0}</td>
 							<td class="text-right">
 								{button type="link" class="delete-cashpackage" tip="Delete" icon="delete" href="?m=cashpackagedel&id={$item.id}"}

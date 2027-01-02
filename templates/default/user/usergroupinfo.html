@@ -24,7 +24,7 @@
 		<td style="width: 98%;" colspan="2">
 		    <table width="100%" cellpadding="3">
 			<tr>
-			    <td class="fall superlight">{$usergroup.description|replace:"\n":"<br>"}</td>
+			    <td class="fall superlight">{$usergroup.description|escape|replace:"\n":"<br>"}</td>
 			</tr>
 		    </table>
 		</td>

@@ -91,7 +91,7 @@
 					<textarea name="message[body]" id="message-body" cols="75" rows="10"
 						{tip class="lms-ui-wysiwyg-editor lms-ui-helpdesk" text="Enter message content" trigger="body"}
 						{if isset($message.wysiwyg.body)} data-wysiwyg="{$message.wysiwyg.body}"{/if}
-						>{$message.body}</textarea>
+						>{$message.body|escape}</textarea>
 					{speech_recognition target="#message-body"}
 				</div>
 			{/box_row}
@@ -236,7 +236,7 @@
 						<option value="{$item.id}"
 							{if $item.newmessagesubject && $item.newmessagebody || $item.newmessagesmsbody} data-newmessage-notify="1"{/if}
 							{if $item.resolveticketsubject && $item.resolveticketbody || $item.resolveticketsmsbody} data-resolveticket-notify="1"{/if}
-							{if $item.id == $message.queueid} selected{/if}>{$item.name}</option>
+							{if $item.id == $message.queueid} selected{/if}>{$item.name|escape}</option>
 					{/foreach}
 				</select>
 			{/box_row}
@@ -258,7 +258,7 @@
 							class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 							{if $user.id == $message.owner} selected{/if}
 						>{strip}
-							{$user.rname|trunescape:40} ({$user.login})
+							{$user.rname|trunescape:40} ({$user.login|escape})
 						{/strip}</option>
 					{/foreach}
 				</select>
@@ -287,13 +287,13 @@
 								class="{if !$user.access} lms-ui-disabled{/if}{if $user.deleted} lms-ui-crossed{/if}"
 								{if $user.id == $message.verifierid} selected{/if}
 							>{strip}
-								{$user.rname|trunescape:40} ({$user.login})
+								{$user.rname|trunescape:40} ({$user.login|escape})
 							{/strip}</option>
 						{/foreach}
 					</select>
 				{else}
 					<input type="hidden" name="message[verifierid]" value="{$ticket.verifierid}">
-					<span title="{trans("Only verifier can change this")}">{$ticket.verifier_username}</span>
+					<span title="{trans("Only verifier can change this")}">{$ticket.verifier_username|escape}</span>
 				{/if}
 			{/box_row}
 

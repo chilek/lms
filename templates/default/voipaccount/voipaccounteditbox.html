@@ -67,7 +67,7 @@
                     {trans("Login:")}
                 </td>
                 <td>
-                    <input type="text" name="voipaccountedit[login]" value="{$voipaccountinfo.login}" maxlength="32"
+                    <input type="text" name="voipaccountedit[login]" value="{$voipaccountinfo.login|escape}" maxlength="32"
                            size="30" {tip text="Enter VoIP account login" trigger="login" bold=1} required>
                     ({$voipaccountinfo.id|string_format:"%04d"})
                 </td>
@@ -96,7 +96,7 @@
                                                 {trans("Password:")}
                                             </td>
                                             <td>
-                                                <input type="{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}password{else}text{/if}" name="voipaccountedit[passwd]" value="{$voipaccountinfo.passwd}" {tip text="Enter password" trigger="passwd"} required>
+                                                <input type="{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}password{else}text{/if}" name="voipaccountedit[passwd]" value="{$voipaccountinfo.passwd|escape}" {tip text="Enter password" trigger="passwd"} required>
                                                 <a href="#" id="genpasswd"  {tip text="Click to generate random password"}>&raquo;&raquo;&raquo;</a>
                                             </td>
                                         </tr>
@@ -115,7 +115,7 @@
                                                         <td>
                                                             {strip}
                                                             <input type="tel" name="voipaccountedit[numbers][0][phone]"
-                                                                value="{$voipaccountinfo.numbers[0].phone}"
+                                                                value="{$voipaccountinfo.numbers[0].phone|escape}"
                                                                 placeholder="{trans("<!phone>number")}"
                                                                 {tip class="phone-number" trigger="phone-number-0"}>
                                                             <input type="search" name="voipaccountedit[numbers][0][info]"
@@ -140,7 +140,7 @@
                                                                 <td>
                                                                     {strip}
                                                                     <input type="tel" name="voipaccountedit[numbers][{$k}][phone]"
-                                                                        value="{$v.phone}" placeholder="{trans("<!phone>number")}"
+                                                                        value="{$v.phone|escape}" placeholder="{trans("<!phone>number")}"
                                                                         {tip class="phone-number" trigger="phone-number-{$k}"}>
                                                                     <input type="search" name="voipaccountedit[numbers][{$k}][info]"
                                                                         value="{$v.info|default:""|escape}"
@@ -186,7 +186,7 @@
                                                 {if ConfigHelper::checkPrivilege('superuser')}
                                                     <input type="text"
                                                            name="voipaccountedit[cost_limit]"
-                                                           value="{$voipaccountinfo.cost_limit}"
+                                                           value="{$voipaccountinfo.cost_limit|escape}"
                                                            placeholder="{trans("default")}: {ConfigHelper::getConfig('voip.default_cost_limit')|money_format}">
                                                 {else}
                                                     {$voipaccountinfo.cost_limit|money_format}
@@ -204,7 +204,7 @@
                                             </td>
                                             <td>
                                                 {if ConfigHelper::checkPrivilege('superuser')}
-                                                    <input type="text" name="voipaccountedit[balance]" value="{$voipaccountinfo.balance}">
+                                                    <input type="text" name="voipaccountedit[balance]" value="{$voipaccountinfo.balance|escape}">
                                                 {else}
                                                     {$voipaccountinfo.balance}
                                                 {/if}

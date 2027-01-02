@@ -20,7 +20,7 @@
 				<strong>{trans("Label:")}</strong>
 			</td>
 			<td>
-				<input type="text" name="taxrateedit[label]" value="{$taxrateedit.label}" size="16"
+				<input type="text" name="taxrateedit[label]" value="{$taxrateedit.label|escape}" size="16"
 					{tip text="Enter tax rate label" trigger="label"}>
 			</td>
 		</tr>

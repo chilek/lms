@@ -122,7 +122,7 @@ $tariffs = $DB->GetAllByKey(
     'id'
 );
 
-$layout['pagetitle'] = trans('Schema Info: $a', $schema['name']);
+$layout['pagetitle'] = trans('Schema Info: $a', htmlspecialchars($schema['name']));
 
 $SESSION->add_history_entry();
 

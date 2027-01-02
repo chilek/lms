@@ -108,10 +108,10 @@ switch ($type) {
 
         $param_labels = array();
         if ($_POST['network']) {
-            $param_labels[] = trans('Network: $a', $LMS->GetNetworkName($_POST['network']));
+            $param_labels[] = trans('Network: $a', htmlspecialchars($LMS->GetNetworkName($_POST['network'])));
         }
         if ($_POST['customergroup']) {
-            $param_labels[] = trans('Group: $a', $LMS->CustomergroupGetName($_POST['customergroup']));
+            $param_labels[] = trans('Group: $a', htmlspecialchars($LMS->CustomergroupGetName($_POST['customergroup'])));
         }
         $layout['pagetitle'] = trans(
             '$a Customer List $b',
@@ -188,21 +188,24 @@ switch ($type) {
             $date['to'] = mktime(23, 59, 59); //koniec dnia dzisiejszego
         }
 
+        $id = intval($_POST['customer'] ?? 0);
+        if (!$id || !$LMS->checkUserCustomerPermission($id)) {
+            access_denied();
+        }
+
         $layout['pagetitle'] = trans(
             'Customer $a Balance Sheet ($b to $c)',
-            $LMS->GetCustomerName($_POST['customer']),
+            htmlspecialchars($LMS->GetCustomerName($_POST['customer'])),
             ($from ?: ''),
             $to
         );
 
-        $id = $_POST['customer'];
-
         if ($tslist = $DB->GetAll('SELECT cash.id AS id, time, cash.value AS value,
-			taxes.label AS taxlabel, customerid, comment, name AS username 
-				    FROM cash 
+			taxes.label AS taxlabel, customerid, comment, vusers.name AS username
+				    FROM cash
 				    LEFT JOIN taxes ON (taxid = taxes.id)
-				    LEFT JOIN users ON users.id=userid 
-				    WHERE customerid=? ORDER BY time', array($id))
+				    LEFT JOIN vusers ON vusers.id = userid
+				    WHERE customerid = ? ORDER BY time', [$id])
         ) {
             foreach ($tslist as $row) {
                 foreach ($row as $column => $value) {

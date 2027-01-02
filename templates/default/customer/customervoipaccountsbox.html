@@ -72,7 +72,7 @@
 					<div class="lms-ui-tab-table-wrapper col-6">
 						<div class="lms-ui-tab-table-wrapper col-2">
 							<div class="lms-ui-tab-table-column login">
-								{$voipaccount.login}
+								{$voipaccount.login|escape}
 							</div>
 							<div class="lms-ui-tab-table-column id">
 								({$voipaccount.id|string_format:"%04d"})
@@ -96,11 +96,11 @@
 						</div>
 						<div class="lms-ui-tab-table-wrapper col-2">
 							<div class="lms-ui-tab-table-column password">
-								{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}{'*'|str_repeat:8}{else}{$voipaccount.passwd}{/if}
+								{if ConfigHelper::checkPrivilege('hide_voip_passwords', false)}{'*'|str_repeat:8}{else}{$voipaccount.passwd|escape}{/if}
 							</div>
 							<div class="lms-ui-tab-table-column number">
 								{foreach $voipaccount.phones as $phone}
-									{$phone.phone}{if !$phone@last}, {/if}
+									{$phone.phone|escape}{if !$phone@last}, {/if}
 								{/foreach}
 							</div>
 						</div>

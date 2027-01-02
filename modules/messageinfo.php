@@ -30,16 +30,21 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
             break;
     }
 
+    $userid = intval(Auth::GetCurrentUser());
+    $params = $userid ? [$userid, intval($id)] : [intval($id)];
     if ($search!='' && $cat) {
         switch ($cat) {
             case 'customerid':
-                $where[] = ' i.customerid = ' . intval($search);
+                $where[] = 'i.customerid = ?';
+                $params[] = intval($search);
                 break;
             case 'destination':
-                $where[] = ' UPPER(REPLACE(i.destination, \' \', \'\')) ?LIKE? UPPER(' . $DB->Escape('%' . str_replace(' ', '', $search) . '%') . ')';
+                $where[] = 'UPPER(REPLACE(i.destination, \' \', \'\')) ?LIKE? UPPER(?)';
+                $params[] = '%' . str_replace(' ', '', $search) . '%';
                 break;
             case 'name':
-                $where[] = ' UPPER(c.lastname) ?LIKE? UPPER(' . $DB->Escape('%' . $search . '%') . ')';
+                $where[] = 'UPPER(c.lastname) ?LIKE? UPPER(?)';
+                $params[] = '%' . $search . '%';
                 break;
         }
     }
@@ -53,7 +58,8 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
             case MSG_CANCELLED:
             case MSG_DRAFT:
             case MSG_BOUNCED:
-                $where[] = 'i.status = ' . $status;
+                $where[] = 'i.status = ?';
+                $params[] = intval($status);
                 break;
         }
     }
@@ -61,8 +67,6 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
     if (!empty($where)) {
         $where = ' AND ' . implode(' AND ', $where);
     }
-
-    $userid = Auth::GetCurrentUser();
 
     $result = $DB->GetAll(
         'SELECT
@@ -81,7 +85,7 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
         LEFT JOIN customers c ON c.id = i.customerid'
         . (empty($userid)
             ? ''
-            : ' LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userid
+            : ' LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ?'
         )
         . ' LEFT JOIN (
             SELECT
@@ -95,9 +99,10 @@ function GetItemList($id, $order = 'id,desc', $search = null, $cat = null, $stat
                 ? ''
                 : ' AND (c.id IS NULL OR ud.userid IS NOT NULL)'
         )
-        . ' AND i.messageid = ' . intval($id)
+        . ' AND i.messageid = ?'
         . (!empty($where) ? $where : '')
-        . $sqlord . ' ' . $direction
+        . $sqlord . ' ' . $direction,
+        $params
     );
     if (empty($result)) {
         $result = [];
@@ -116,24 +121,7 @@ if (!$message) {
     $SESSION->redirect('?m=messagelist');
 }
 
-$userid = intval(Auth::GetCurrentUser());
-if (!$DB->GetOne(
-    'SELECT 1
-    FROM messageitems i
-    LEFT JOIN customers c ON c.id = i.customerid'
-    . ($userid ? ' LEFT JOIN userdivisions ud ON ud.divisionid = c.divisionid AND ud.userid = ' . $userid : '')
-    . ' LEFT JOIN (
-        SELECT DISTINCT a.customerid
-        FROM vcustomerassignments a
-        JOIN excludedgroups e ON a.customergroupid = e.customergroupid
-        WHERE e.userid = lms_current_user()
-    ) e ON e.customerid = i.customerid
-    WHERE i.messageid = ?
-        AND e.customerid IS NULL'
-    . ($userid ? ' AND (c.id IS NULL OR ud.userid IS NOT NULL)' : '')
-    . ' LIMIT 1',
-    [intval($message['id'])]
-)) {
+if (!$LMS->checkUserMessagePermission($message['id'])) {
     $SESSION->redirect('?m=messagelist');
 }
 
@@ -250,7 +238,7 @@ if (($page - 1) * $pagelimit >= $listdata['total']) {
 }
 $SESSION->save('milp', $page);
 
-$layout['pagetitle'] = trans('Message Info: $a', $subject);
+$layout['pagetitle'] = trans('Message Info: $a', htmlspecialchars($subject));
 
 $SESSION->add_history_entry();
 

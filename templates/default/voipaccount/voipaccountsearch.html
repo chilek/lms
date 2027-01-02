@@ -43,6 +43,7 @@
                     <input type="text" name="search[login]" {tip text="Enter login or it's fragment"}>
                 </td>
             </tr>
+            {if !ConfigHelper::checkPrivilege('hide_voip_passwords', false)}
             <tr>
                 <td class="nobr">
                     {icon name="password"}
@@ -52,6 +53,7 @@
                     <input type="text" name="search[password]" {tip text="Enter password or it's fragment"}>
                 </td>
             </tr>
+            {/if}
             <tr>
                 <td class="nobr">
                     {icon name="phone"}

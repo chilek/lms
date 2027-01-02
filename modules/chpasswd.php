@@ -28,7 +28,7 @@ if ($LMS->UserExists($id)) {
             if ($id == Auth::GetCurrentUser() && !$LMS->checkPassword($passwd['currentpasswd'])) {
                 $error['currentpasswd'] = trans('Wrong current password!');
             } elseif ($passwd['passwd'] == '' || $passwd['confirm'] == '') {
-                $error['passwd'] = trans('Empty passwords are not allowed!') . '<BR>';
+                $error['passwd'] = trans('Empty passwords are not allowed!');
             } elseif ($passwd['passwd'] != $passwd['confirm']) {
                 $error['passwd'] = trans('Passwords do not match!');
             } elseif (!check_password_strength($passwd['passwd'])) {
@@ -46,6 +46,7 @@ if ($LMS->UserExists($id)) {
             if (!$error) {
                 $LMS->SetUserPassword($id, $passwd['passwd'], $net);
                 if (!$net) {
+                    $SESSION->removeUserSessions($id, true);
                     $SESSION->remove('session_passwdrequiredchange');
                 }
                 $SESSION->redirect_to_history_entry();

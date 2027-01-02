@@ -65,7 +65,7 @@ if (!isset($_POST['xjxfun'])) {                  // xajax was called and handled
 
     $SESSION->add_history_entry();
 
-    $layout['pagetitle'] = trans('Device Info: $a $b $c', $netdev['name'], $netdev['producer'], $netdev['model']);
+    $layout['pagetitle'] = trans('Device Info: $a $b $c', htmlspecialchars($netdev['name']), htmlspecialchars($netdev['producer'] ?? ''), htmlspecialchars($netdev['model'] ?? ''));
 
     $netdev['id'] = $id;
 

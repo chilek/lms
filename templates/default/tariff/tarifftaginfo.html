@@ -14,7 +14,7 @@
                     <td style="width: 100%;">
                         <table width="100%" cellpadding="3">
                             <tr>
-                                <td class="fall superlight">{$tarifftag.description|replace:"\n":"<br>"}</td>
+                                <td class="fall superlight">{$tarifftag.description|escape|replace:"\n":"<br>"}</td>
                             </tr>
                         </table>
                     </td>

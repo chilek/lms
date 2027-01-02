@@ -180,7 +180,7 @@ if ($promotion) {
     $promotion = $LMS->getPromotion($promotionid);
 }
 
-$layout['pagetitle'] = trans('Promotion Edit: $a', $promotion['name']);
+$layout['pagetitle'] = trans('Promotion Edit: $a', htmlspecialchars($promotion['name']));
 
 $SMARTY->assign('error', $error);
 $SMARTY->assign('warning', $warning);
