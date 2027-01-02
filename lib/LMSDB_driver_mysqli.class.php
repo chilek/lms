@@ -30,6 +30,8 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function __construct($dbhost, $dbuser, $dbpasswd, $dbname)
     {
+        parent::__construct();
+
         if (!extension_loaded('mysqli')) {
             trigger_error('MySQLi extension not loaded!', E_USER_WARNING);
             $this->_loaded = false;
@@ -378,12 +380,13 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
             throw new RuntimeException('Unable to release lock which is not acquired earlier.');
         }
 
+        $lockHandle = $this->locks[$type][$handle]['handle'];
         $this->locks[$type][$handle]['count']--;
         if (!$this->locks[$type][$handle]['count']) {
             unset($this->locks[$type][$handle]);
         }
 
-        return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', $lock['handle']) === '1';
+        return (string) $this->GetOne('SELECT RELEASE_LOCK(?)', [$lockHandle]) === '1';
     }
 
     /**
