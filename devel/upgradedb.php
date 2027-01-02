@@ -147,7 +147,7 @@ foreach ($facilities as $facility) {
     switch ($facility) {
         case 'core':
             $DB->UpgradeDb();
-            if ($DB->GetErrors()) {
+            if ($DB->GetErrorCount()) {
                 break 2;
             }
             break;
@@ -157,7 +157,7 @@ foreach ($facilities as $facility) {
     }
 }
 
-$errors = $DB->GetErrors();
+$errors = array_filter($DB->GetErrors(), fn ($error) => empty($error['success']));
 if (!empty($errors)) {
     echo 'DB schema upgrade errors:' . PHP_EOL;
     foreach ($errors as $error) {
