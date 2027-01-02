@@ -335,7 +335,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
 
     private function lockByHandleHelper(string|int $handle, int $type, bool $try = false): bool
     {
-        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : $handle;
+        $lockHandle = is_string($handle) ? $this->getLockKey($handle) : (string) $handle;
 
         $acquiredLock = (string) $this->GetOne(
             'SELECT GET_LOCK(?, ?)',
