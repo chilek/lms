@@ -1282,7 +1282,7 @@ $payments = $DB->GetAll(
 if ($DB->BeginTrans() === false) {
     exit(1);
 }
-if (!$DB->DeferCustomerBalanceUpdates()) {
+if (!$LMS->DeferCustomerBalanceUpdates()) {
     $DB->RollbackTrans();
     exit(1);
 }
@@ -2713,7 +2713,7 @@ $DB->Execute("DELETE FROM voip_rule_states");
 if ($test) {
     $DB->RollbackTrans();
 } else {
-    if (!$DB->RefreshDeferredCustomerBalances()) {
+    if (!$LMS->RefreshDeferredCustomerBalances()) {
         $DB->RollbackTrans();
         exit(1);
     }

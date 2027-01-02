@@ -4356,6 +4356,34 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
     }
 
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        if ($this->db->GetDbType() !== LMSDB::POSTGRESQL) {
+            return true;
+        }
+
+        return $this->db->Execute("SELECT set_config('lms.customer_balance_updates', 'deferred', true)") !== false;
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        if ($this->db->GetDbType() !== LMSDB::POSTGRESQL) {
+            return true;
+        }
+
+        $state = $this->db->GetOne("SELECT current_setting('lms.customer_balance_updates', true)");
+        if ($state !== 'dirty') {
+            return $state === 'deferred';
+        }
+
+        // Do not wait for a competing writer while holding billing's own write locks.
+        if ($this->db->Execute('LOCK TABLE cash, receiptcontents, cashregs IN SHARE MODE NOWAIT') === false) {
+            return false;
+        }
+
+        return $this->db->Execute('SELECT customerbalances_refresh()') !== false;
+    }
+
     public function AddBalance($addbalance)
     {
         if (isset($addbalance['sourceid']) && $addbalance['sourceid'] == -1) {
