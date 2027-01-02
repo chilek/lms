@@ -16,6 +16,7 @@
  */
 class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
 {
+    private $multiExecuteError = null;
 
     /**
      * Constructs driver.
@@ -99,6 +100,9 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_geterror()
     {
+        if ($this->multiExecuteError !== null) {
+            return $this->multiExecuteError;
+        }
         if ($this->_dblink) {
             return mysqli_error($this->_dblink);
         } elseif ($this->_query) {
@@ -148,6 +152,7 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_execute($query)
     {
+        $this->multiExecuteError = null;
         $this->_query = $query;
 
         $this->_result = @mysqli_query($this->_dblink, $query);
@@ -160,6 +165,92 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
     }
 
     /**
+     * Split a MySQL script without treating delimiters inside literals or comments as SQL boundaries.
+     */
+    private function splitQueries(string $query): ?array
+    {
+        $queries = [];
+        $delimiter = ';';
+        $length = strlen($query);
+        $start = 0;
+        $hasSql = false;
+
+        for ($i = 0; $i < $length;) {
+            // DELIMITER is a client directive, only recognized at the start of a line outside SQL.
+            if ($i === 0 || $query[$i - 1] === "\n") {
+                $directive = $i + strspn($query, " \t", $i);
+                if ($directive + 9 <= $length
+                    && substr_compare($query, 'DELIMITER', $directive, 9, true) === 0
+                    && str_contains(" \t\r\n", $query[$directive + 9] ?? '')) {
+                    $end = strpos($query, "\n", $directive);
+                    $end = $end === false ? $length : $end;
+                    $delimiter = trim(substr($query, $directive + 9, $end - $directive - 9));
+                    if ($hasSql || $delimiter === '' || strpbrk($delimiter, " \t\r\n\\") !== false) {
+                        return null;
+                    }
+                    $start = $i = $end + 1;
+                    continue;
+                }
+            }
+
+            $char = $query[$i];
+            $next = $query[$i + 1] ?? '';
+            if ($char === $delimiter[0] && substr_compare($query, $delimiter, $i, strlen($delimiter)) === 0) {
+                if ($hasSql) {
+                    $queries[] = substr($query, $start, $i - $start);
+                }
+                $i += strlen($delimiter);
+                $start = $i;
+                $hasSql = false;
+                continue;
+            }
+
+            if ($char === '#' || ($char === '-' && $next === '-' && isset($query[$i + 2])
+                && ord($query[$i + 2]) <= 32)) {
+                $end = strpos($query, "\n", $i);
+                $i = $end === false ? $length : $end + 1;
+                continue;
+            }
+            if ($char === '/' && $next === '*') {
+                $end = strpos($query, '*/', $i + 2);
+                if ($end === false) {
+                    return null;
+                }
+                // Version-specific MySQL and MariaDB comments can themselves contain executable SQL.
+                $hasSql = $hasSql || substr_compare($query, '/*!', $i, 3) === 0
+                    || substr_compare($query, '/*M!', $i, 4) === 0;
+                $i = $end + 2;
+                continue;
+            }
+
+            if ($char === "'" || $char === '"' || $char === '`') {
+                $hasSql = true;
+                while (++$i < $length) {
+                    if ($query[$i] === '\\' && $char !== '`') {
+                        ++$i;
+                    } elseif ($query[$i] === $char) {
+                        if (($query[$i + 1] ?? '') !== $char) {
+                            break;
+                        }
+                        ++$i;
+                    }
+                }
+                if ($i >= $length) {
+                    return null;
+                }
+            } elseif (!str_contains(" \t\r\n\v\f", $char)) {
+                $hasSql = true;
+            }
+            ++$i;
+        }
+
+        if ($hasSql) {
+            $queries[] = substr($query, $start);
+        }
+        return $queries;
+    }
+
+    /**
      * Executes multiple queries at once.
      *
      * @param string $query
@@ -167,15 +258,20 @@ class LMSDB_driver_mysqli extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_multi_execute($query)
     {
+        $this->multiExecuteError = null;
         $this->_query = $query;
 
-        $queries = preg_split("/;+(?=([^'|^\\\']*['|\\\'][^'|^\\\']*['|\\\'])*[^'|^\\\']*[^'|^\\\']$)/", $query);
+        $queries = $this->splitQueries($query);
+        if ($queries === null) {
+            $this->multiExecuteError = 'Invalid MySQL script: incomplete literal, comment or DELIMITER directive';
+            $this->_result = false;
+            $this->_error = true;
+            return false;
+        }
         foreach ($queries as $q) {
-            if (strlen(trim($q)) > 0) {
-                $this->_driver_execute($q);
-                if ($this->_error) {
-                    return false;
-                }
+            $this->_driver_execute($q);
+            if ($this->_error) {
+                return false;
             }
         }
 
