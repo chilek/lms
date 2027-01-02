@@ -347,8 +347,12 @@
 				<i class="lms-ui-icon-star{if $customer.karma > 0} green{else} red{/if}" title="{trans('Karma')}"></i>
 				(<span class="lms-ui-counter">{$customer.karma}</span>)
 			{/if}
-			<BR>
-			{icon name="home"}&nbsp;{$customer.full_address}{if $customer.country != ""}, {t}{$customer.country}{/t}{/if}
+			{if $customer.full_address}
+				<br>
+				{location_address address=$customer.full_address type=$smarty.const.BILLING_ADDRESS}{if !empty($customer.country)}, {trans($customer.country)|escape}{/if}
+			{elseif !empty($customer.country)}
+				<br>{trans($customer.country)|escape}
+			{/if}
 		</TD>
 		<TD class="text-right nobr">
 			({if $customer.extid}{$customer.extid|escape} / {/if}{$customer.id|string_format:"%04d"})

@@ -76,9 +76,9 @@
 		{/if}
 		{if $ticket.netdevid || $ticket.netnodeid }<br>{/if}
 		{if $ticket.address_id}
-			{$ticket.vacity}, {$ticket.street} {$ticket.house}{if $ticket.flat}/{$ticket.flat}{/if}
+			{location_address address=$ticket.location type=$smarty.const.LOCATION_ADDRESS}
 		{else}
-			{$ticket.address}<br>{$ticket.city}
+			{location_address address="{$ticket.address}{if $ticket.address && $ticket.city}, {/if}{$ticket.city}" type=$smarty.const.BILLING_ADDRESS}
 		{/if}
 	</TD>
 	<TD class="nobr text-center ticket-deadline">

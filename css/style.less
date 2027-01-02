@@ -2064,6 +2064,38 @@ table.dataTable {
 	padding-top: 2px;
 }
 
+.address-container {
+	display: inline-flex;
+	justify-content: flex-start;
+	max-width: 100%;
+
+	.address-properties {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		min-width: 0;
+
+		> * {
+			display: flex;
+			justify-content: flex-start;
+			flex-wrap: nowrap;
+		}
+
+		.address-city-teryt {
+			flex-wrap: wrap;
+			column-gap: 0.3em;
+		}
+	}
+
+	.address-buttons {
+		display: flex;
+		justify-content: flex-start;
+		flex-wrap: nowrap;
+		align-items: center;
+	}
+}
+
 .address-full {
 	display: inline-block;
 	height: 13px;

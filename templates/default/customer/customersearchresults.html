@@ -73,7 +73,7 @@
 	{/foreach}
 	{section name=customerlist loop=$customerlist start=$start max=$pagelimit}
 	<TR class="highlight {if $customerlist[customerlist].deleted} lms-ui-resource-deleted{/if} {if $customerlist[customerlist].account && !$customerlist[customerlist].nodeac} blend{/if}" data-name="{$customerlist[customerlist].customername|escape:"javascript"|escape:"html"}">
-		<TD onClick="return self.location.href='?m=customerinfo&id={$customerlist[customerlist].id}';" valign="top">
+		<td data-target-url="?m=customerinfo&amp;id={$customerlist[customerlist].id}" valign="top">
 			{icon name="customer-status-{$_CSTATUSES[$customerlist[customerlist].status].alias}"}
 			{if $customerlist[customerlist].info}
 				<i class="lms-ui-icon-optional-info" title="{nl2br(htmlspecialchars($customerlist[customerlist].info))}"></i>
@@ -86,8 +86,12 @@
 				<i class="lms-ui-icon-star{if $customerlist[customerlist].karma > 0} green{else} red{/if}" title="{trans('Karma')}"></i>
 				(<span class="lms-ui-counter">{$customerlist[customerlist].karma}</span>)
 			{/if}
-			<br>
-			{icon name="home"}&nbsp;{$customerlist[customerlist].full_address}{if $customerlist[customerlist].country != ""}, {t}{$customerlist[customerlist].country}{/t}{/if}
+			{if $customerlist[customerlist].full_address}
+				<br>
+				{location_address address=$customerlist[customerlist].full_address type=$smarty.const.BILLING_ADDRESS}{if !empty($customerlist[customerlist].country)}, {trans($customerlist[customerlist].country)|escape}{/if}
+			{elseif !empty($customerlist[customerlist].country)}
+				<br>{trans($customerlist[customerlist].country)|escape}
+			{/if}
 		</TD>
 		<TD valign="top" align="right" NOWRAP>
 			({$customerlist[customerlist].id|string_format:"%04d"})
