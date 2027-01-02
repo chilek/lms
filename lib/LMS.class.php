@@ -1723,6 +1723,16 @@ class LMS
         return $manager->DebitNoteContentDelete($docid, $itemid);
     }
 
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        return $this->getFinanceManager()->DeferCustomerBalanceUpdates();
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        return $this->getFinanceManager()->RefreshDeferredCustomerBalances();
+    }
+
     public function AddBalance($addbalance)
     {
         $manager = $this->getFinanceManager();

@@ -87,6 +87,10 @@ interface LMSFinanceManagerInterface
 
     public function GetBalanceList(array $params);
 
+    public function DeferCustomerBalanceUpdates(): bool;
+
+    public function RefreshDeferredCustomerBalances(): bool;
+
     public function AddBalance($addbalance);
 
     public function DelBalance($id);
