@@ -29,7 +29,7 @@ interface LMSFileManagerInterface
 
     public function UpdateFileContainer(array $params);
 
-    public function commitAttachmentChanges(): bool;
+    public function commitAttachmentChanges(?int $errorCount = null): bool;
 
     public function rollbackAttachmentChanges(): void;
 

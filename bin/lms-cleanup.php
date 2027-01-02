@@ -120,7 +120,10 @@ if (isset($resources['finances'])) {
         $balances = Utils::array_column($balances, 'balance', 'customerid');
     }
 
-    $DB->BeginTrans();
+    $errorCount = $DB->GetErrorCount();
+    if ($DB->BeginTrans() === false) {
+        exit(1);
+    }
 
     if (!$quiet) {
         echo 'Creating starting balance records... ';
@@ -221,7 +224,7 @@ if (isset($resources['finances'])) {
 
     if ($test) {
         $LMS->rollbackAttachmentChanges();
-    } elseif (!$LMS->commitAttachmentChanges()) {
+    } elseif (!$LMS->commitAttachmentChanges($errorCount)) {
         exit(1);
     }
 }
@@ -262,7 +265,10 @@ if (isset($resources['customers'])) {
         )
     );
 
-    $DB->BeginTrans();
+    $errorCount = $DB->GetErrorCount();
+    if ($DB->BeginTrans() === false) {
+        exit(1);
+    }
 
     if (!$quiet) {
         echo 'Permanently deleting customer(s)... ';
@@ -284,7 +290,7 @@ if (isset($resources['customers'])) {
 
     if ($test) {
         $LMS->rollbackAttachmentChanges();
-    } elseif (!$LMS->commitAttachmentChanges()) {
+    } elseif (!$LMS->commitAttachmentChanges($errorCount)) {
         exit(1);
     }
 }

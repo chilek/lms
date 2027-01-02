@@ -5747,7 +5747,10 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
         $numplanid = $numplans[$proforma['divisionid']];
 
-        $this->db->BeginTrans();
+        $errorCount = $this->db->GetErrorCount();
+        if ($this->db->BeginTrans() === false) {
+            return false;
+        }
         $tables = array('documents', 'cash', 'invoicecontents', 'numberplans', 'divisions', 'vdivisions',
             'customerview', 'customercontacts', 'netdevices', 'nodes',
             'logtransactions', 'logmessages', 'logmessagekeys', 'logmessagedata',
@@ -5909,7 +5912,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         $this->db->UnLockTables();
-        if (!(new LMSFileManager($this->db))->commitAttachmentChanges()) {
+        if (!(new LMSFileManager($this->db))->commitAttachmentChanges($errorCount)) {
             return false;
         }
 

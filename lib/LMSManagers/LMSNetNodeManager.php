@@ -322,6 +322,11 @@ class LMSNetNodeManager extends LMSManager implements LMSNetNodeManagerInterface
 
     public function NetNodeDelete($id, bool $ownTransaction = true)
     {
+        $errorCount = $this->db->GetErrorCount();
+        if ($ownTransaction && $this->db->BeginTrans() === false) {
+            return false;
+        }
+
         $addr_id = $this->db->GetOne('SELECT address_id FROM netnodes WHERE id = ?', array($id));
 
         if (!empty($addr_id) && !$this->db->GetOne('SELECT 1 FROM customer_addresses WHERE address_id = ?', array($addr_id))) {
@@ -329,9 +334,20 @@ class LMSNetNodeManager extends LMSManager implements LMSNetNodeManagerInterface
         }
 
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-        $file_manager->DeleteFileContainers('netnodeid', $id, $ownTransaction);
+        if ($file_manager->DeleteFileContainers('netnodeid', $id, false) === false) {
+            if ($ownTransaction) {
+                $file_manager->rollbackAttachmentChanges();
+            }
+            return false;
+        }
 
-        return $this->db->Execute("DELETE FROM netnodes WHERE id=?", array($id));
+        $result = $this->db->Execute("DELETE FROM netnodes WHERE id=?", [$id]);
+
+        if ($ownTransaction && !$file_manager->commitAttachmentChanges($errorCount)) {
+            return false;
+        }
+
+        return $result;
     }
 
     public function NetNodeUpdate($netnodedata)

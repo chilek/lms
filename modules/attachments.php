@@ -94,6 +94,7 @@ if (isset($_GET['attachmentaction'])) {
                 access_denied();
             }
 
+            $errorCount = $DB->GetErrorCount();
             if ($DB->BeginTrans() === false) {
                 die(trans('Cannot delete file!'));
             }
@@ -107,7 +108,7 @@ if (isset($_GET['attachmentaction'])) {
                 }
             }
 
-            if (!$deleted || !$LMS->commitAttachmentChanges()) {
+            if (!$deleted || !$LMS->commitAttachmentChanges($errorCount)) {
                 die(trans('Cannot delete file!'));
             }
             break;

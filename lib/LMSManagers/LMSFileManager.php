@@ -305,8 +305,13 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         $this->db->RollbackTrans();
     }
 
-    public function commitAttachmentChanges(): bool
+    public function commitAttachmentChanges(?int $errorCount = null): bool
     {
+        if ($errorCount !== null && $this->db->GetErrorCount() !== $errorCount) {
+            $this->rollbackAttachmentChanges();
+            return false;
+        }
+
         // Detach the batch even if COMMIT fails or throws.
         $attachments = self::$pendingAttachments[$this->db] ?? [];
         unset(self::$pendingAttachments[$this->db]);
@@ -588,6 +593,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return null;
         }
 
+        $errorCount = $this->db->GetErrorCount();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }
@@ -599,7 +605,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$resourceid]
         ) === false) {
             if ($ownTransaction) {
-                $this->db->RollbackTrans();
+                $this->rollbackAttachmentChanges();
             }
             return false;
         }
@@ -609,7 +615,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         if (!empty($ids)) {
             if ($this->db->Execute('SELECT md5sum FROM files WHERE containerid IN ? FOR UPDATE', [$ids]) === false) {
                 if ($ownTransaction) {
-                    $this->db->RollbackTrans();
+                    $this->rollbackAttachmentChanges();
                 }
                 return false;
             }
@@ -618,7 +624,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $deleted = $this->db->Execute('DELETE FROM filecontainers WHERE id IN ?', [$ids]);
             if ($deleted === false) {
                 if ($ownTransaction) {
-                    $this->db->RollbackTrans();
+                    $this->rollbackAttachmentChanges();
                 }
                 return false;
             }
@@ -628,7 +634,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
         }
 
-        if ($ownTransaction && !$this->commitAttachmentChanges()) {
+        if ($ownTransaction && !$this->commitAttachmentChanges($errorCount)) {
             return false;
         }
 

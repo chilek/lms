@@ -1309,9 +1309,15 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
     public function DeleteNetDev($id)
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-        $file_manager->DeleteFileContainers('netdevid', $id);
+        $errorCount = $this->db->GetErrorCount();
+        if ($this->db->BeginTrans() === false) {
+            return false;
+        }
+        if ($file_manager->DeleteFileContainers('netdevid', $id, false) === false) {
+            $file_manager->rollbackAttachmentChanges();
+            return false;
+        }
 
-        $this->db->BeginTrans();
         if ($this->syslog) {
             $netlinks = $this->db->GetAll('SELECT id, src, dst FROM netlinks WHERE src = ? OR dst = ?', array($id, $id));
             if (!empty($netlinks)) {
@@ -1376,7 +1382,9 @@ class LMSNetDevManager extends LMSManager implements LMSNetDevManagerInterface
         $this->db->Execute('UPDATE nodes SET netdev = NULL WHERE netdev=?', array($id));
         $result = $this->db->Execute('DELETE FROM netdevices WHERE id=?', array($id));
 
-        $this->db->CommitTrans();
+        if (!$file_manager->commitAttachmentChanges($errorCount)) {
+            return false;
+        }
 
         return $result;
     }

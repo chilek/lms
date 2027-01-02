@@ -5302,9 +5302,9 @@ class LMS
         $this->getFileManager()->ScheduleAttachmentCleanup($md5sum, $document);
     }
 
-    public function commitAttachmentChanges(): bool
+    public function commitAttachmentChanges(?int $errorCount = null): bool
     {
-        return $this->getFileManager()->commitAttachmentChanges();
+        return $this->getFileManager()->commitAttachmentChanges($errorCount);
     }
 
     public function rollbackAttachmentChanges(): void

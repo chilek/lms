@@ -3888,6 +3888,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             return false;
         }
 
+        $errorCount = $this->db->GetErrorCount();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }
@@ -3915,7 +3916,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             throw $e;
         }
 
-        return !$ownTransaction || (new LMSFileManager($this->db))->commitAttachmentChanges();
+        return !$ownTransaction || (new LMSFileManager($this->db))->commitAttachmentChanges($errorCount);
     }
 
     public function CopyDocumentPermissions($src_userid, $dst_userid)

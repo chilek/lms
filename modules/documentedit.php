@@ -236,7 +236,11 @@ if (isset($_POST['document'])) {
     }
 
     if (!$error && !$warning) {
-        $DB->BeginTrans();
+        $errorCount = $DB->GetErrorCount();
+        if ($DB->BeginTrans() === false) {
+            $LMS->ReleaseAttachmentLocks();
+            die(trans('Database errors occurred!'));
+        }
 
         $fullnumber = docnumber(array(
             'number' => $documentedit['number'],
@@ -335,11 +339,15 @@ if (isset($_POST['document'])) {
 
         $LMS->AddDocumentAttachments($documentedit['id'], $files);
 
-        $committed = $LMS->commitAttachmentChanges();
+        $committed = $LMS->commitAttachmentChanges($errorCount);
 
         $LMS->ReleaseAttachmentLocks();
 
-        if ($committed && $closing && !$document['closed']) {
+        if (!$committed) {
+            die(trans('Database errors occurred!'));
+        }
+
+        if ($closing && !$document['closed']) {
             $LMS->CommitDocuments(array($documentedit['id']), false, false);
         }
 

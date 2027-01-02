@@ -99,7 +99,10 @@ $invoiceTypes = array(DOC_INVOICE, DOC_INVOICE_PRO, DOC_CNOTE);
 
 $balanceTypes = array_merge($invoiceTypes, array(DOC_RECEIPT, DOC_DNOTE));
 
-$DB->BeginTrans();
+$errorCount = $DB->GetErrorCount();
+if ($DB->BeginTrans() === false) {
+    die(trans('Database errors occurred!'));
+}
 
 sort($ids);
 
@@ -199,6 +202,8 @@ if (!empty($notes)) {
     }
 }
 
-$LMS->commitAttachmentChanges();
+if (!$LMS->commitAttachmentChanges($errorCount)) {
+    die(trans('Database errors occurred!'));
+}
 
 $SESSION->redirect_to_history_entry();

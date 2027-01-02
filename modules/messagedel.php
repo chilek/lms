@@ -12,7 +12,10 @@ $customerFilter = ' AND (customerid IS NULL OR customerid IN (SELECT id FROM cus
 if (isset($_GET['id'])) {
     $id = intval($_GET['id']);
     if ($id) {
-        $DB->BeginTrans();
+        $errorCount = $DB->GetErrorCount();
+        if ($DB->BeginTrans() === false) {
+            die(trans('Database errors occurred!'));
+        }
         if (isset($_GET['customerid'])) {
             $DB->Execute(
                 'DELETE FROM messageitems
@@ -27,7 +30,10 @@ if (isset($_GET['id'])) {
             $DB->Execute('DELETE FROM messageitems WHERE messageid = ?' . $customerFilter, array($id));
         }
         if (!$DB->GetOne('SELECT 1 FROM messageitems WHERE messageid = ?', array($id))) {
-            $LMS->DeleteFileContainers('messageid', $id, false);
+            if ($LMS->DeleteFileContainers('messageid', $id, false) === false) {
+                $LMS->rollbackAttachmentChanges();
+                die(trans('Cannot delete file!'));
+            }
         }
         $DB->Execute(
             'DELETE FROM messages
@@ -35,12 +41,17 @@ if (isset($_GET['id'])) {
                 AND NOT EXISTS (SELECT 1 FROM messageitems i WHERE i.messageid = messages.id)',
             array($id)
         );
-        $LMS->commitAttachmentChanges();
+        if (!$LMS->commitAttachmentChanges($errorCount)) {
+            die(trans('Database errors occurred!'));
+        }
     }
 } elseif (isset($_POST['marks'])) {
     $ids = Utils::filterIntegers($_POST['marks']);
     if (!empty($ids)) {
-        $DB->BeginTrans();
+        $errorCount = $DB->GetErrorCount();
+        if ($DB->BeginTrans() === false) {
+            die(trans('Database errors occurred!'));
+        }
         if (isset($_GET['customerid'])) {
             $DB->Execute(
                 'DELETE FROM messageitems
@@ -61,7 +72,10 @@ if (isset($_GET['id'])) {
         }
         foreach ($ids as $messageId) {
             if (!$DB->GetOne('SELECT 1 FROM messageitems WHERE messageid = ?', array($messageId))) {
-                $LMS->DeleteFileContainers('messageid', $messageId, false);
+                if ($LMS->DeleteFileContainers('messageid', $messageId, false) === false) {
+                    $LMS->rollbackAttachmentChanges();
+                    die(trans('Cannot delete file!'));
+                }
             }
         }
         $DB->Execute(
@@ -72,7 +86,9 @@ if (isset($_GET['id'])) {
                 $ids,
             )
         );
-        $LMS->commitAttachmentChanges();
+        if (!$LMS->commitAttachmentChanges($errorCount)) {
+            die(trans('Database errors occurred!'));
+        }
     }
 }
 
