@@ -24,7 +24,7 @@ if ($api) {
 
 $DB->BeginTrans();
 
-$result = $LMS->NetNodeDelete($id);
+$result = $LMS->NetNodeDelete($id, false);
 
 $LMS->CleanupProjects();
 

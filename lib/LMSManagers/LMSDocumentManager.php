@@ -1938,9 +1938,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                             $result = $lms->SendDocuments(
                                 $docs,
                                 $userpanel ? 'userpanel' : 'frontend',
-                                compact(
-                                    'currtime'
-                                )
+                                ['currtime' => $currtime, 'ownTransaction' => false]
                             );
                             if ($userpanel) {
                                 $info = array_merge($info, $result['info']);
@@ -3617,6 +3615,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                                 $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
                             }
                             $file_manager->AddFileContainer(array(
+                                'ownTransaction' => $ownTransaction ?? true,
                                 'description' => 'message-' . $msgid,
                                 'files' => $files,
                                 'type' => 'messageid',
@@ -3800,7 +3799,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         ),
                     ),
                     $type,
-                    compact('currtime')
+                    ['currtime' => $currtime, 'ownTransaction' => $ownTransaction ?? true]
                 );
             }
         }
@@ -3853,7 +3852,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         return count($attachments) === $deletedAttachments;
     }
 
-    public function DeleteDocument($docid, array $attachmentIds = [])
+    public function DeleteDocument($docid, array $attachmentIds = [], bool $ownTransaction = true)
     {
         $document = $this->db->GetRow(
             'SELECT
@@ -3875,7 +3874,6 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
             return false;
         }
 
-        $ownTransaction = !$this->db->InTransaction();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }

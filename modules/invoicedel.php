@@ -52,7 +52,7 @@ foreach ($ids as $id) {
     $LMS->InvoiceDelete($id);
     if (!empty($refdocs)) {
         foreach ($refdocs as $refdoc) {
-            $LMS->DeleteDocument($refdoc['docid']);
+            $LMS->DeleteDocument($refdoc['docid'], [], false);
         }
     }
 
