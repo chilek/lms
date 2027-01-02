@@ -64,6 +64,10 @@ abstract class LMSDB_common implements LMSDBInterface
 
     protected $sqlQueryTime = 0;
 
+    private $_upgrade_errors = [];
+
+    private $_upgrade_transaction = null;
+
     protected $locks;
 
     public function __construct()
@@ -405,9 +409,7 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function BeginTrans()
     {
-        $result = $this->_driver_begintrans();
-
-        return $result;
+        return $this->_upgrade_transaction === true ? true : $this->_driver_begintrans();
     }
 
     /**
@@ -417,9 +419,7 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function CommitTrans()
     {
-        $result = $this->_driver_committrans();
-
-        return $result;
+        return $this->_upgrade_transaction === true ? true : $this->_driver_committrans();
     }
 
     /**
@@ -429,9 +429,15 @@ abstract class LMSDB_common implements LMSDBInterface
      */
     public function RollbackTrans()
     {
-        $result = $this->_driver_rollbacktrans();
+        if ($this->_upgrade_transaction === true) {
+            $this->errors[] = [
+                'query' => 'ROLLBACK',
+                'error' => 'RollbackTrans() is not allowed during schema upgrade transaction',
+            ];
+            return false;
+        }
 
-        return $result;
+        return $this->_driver_rollbacktrans();
     }
 
     /**
@@ -1084,14 +1090,14 @@ abstract class LMSDB_common implements LMSDBInterface
                                     if ($useTransaction) {
                                         $started = $this->BeginTrans();
                                         $this->_upgrade_transaction = true;
-                                        if ($started === false || $this->errors) {
+                                        if ($started === false || $this->GetErrorCount()) {
                                             $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
                                             $this->_upgrade_rollback();
                                             break;
                                         }
                                     }
                                     require $fname;
-                                    if ($this->errors) {
+                                    if ($this->GetErrorCount()) {
                                         $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
                                         $this->_upgrade_rollback();
                                         break;
@@ -1110,7 +1116,7 @@ abstract class LMSDB_common implements LMSDBInterface
                                         'UPDATE dbinfo SET keyvalue = ? WHERE keytype = ?',
                                         [$upgrade, $keytype]
                                     );
-                                    if ($this->errors) {
+                                    if ($this->GetErrorCount()) {
                                         $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
                                         $this->_upgrade_rollback();
                                         break;
@@ -1120,7 +1126,7 @@ abstract class LMSDB_common implements LMSDBInterface
                                         $errorsCount = count($this->errors);
                                         $result = $this->CommitTrans();
                                         $this->_upgrade_drop_idle_transaction_errors($errorsCount);
-                                        if ($result === false || count($this->errors) > $errorsCount) {
+                                        if ($result === false || $this->GetErrorCount()) {
                                             $this->RollbackTrans();
                                             $this->_upgrade_drop_idle_transaction_errors($errorsCount);
                                             $this->_upgrade_log('Error in DB schema upgrade: ' . $fname);
@@ -1169,7 +1175,7 @@ abstract class LMSDB_common implements LMSDBInterface
                         . " from version '" . $dbversion . "' to '" . $dbver . "'<br>";
                 }
             }
-            if (empty($this->errors)) {
+            if (!$this->GetErrorCount()) {
                 $this->_upgrade_log_version($pluginclass, $dbversion, $lastupgrade ?? $dbversion);
             }
         } else {
@@ -1187,7 +1193,7 @@ abstract class LMSDB_common implements LMSDBInterface
                 $tables = 0;
             }
             // if there are no tables we can install lms database
-            if (empty($dbinfo) && $tables == 0 && empty($this->errors)) {
+            if (empty($dbinfo) && $tables == 0 && !$this->GetErrorCount()) {
                 // detect database type and select schema dump file to load
                 if ($this->_dbtype == LMSDB::POSTGRESQL) {
                     $schema = 'lms.pgsql';
@@ -1209,7 +1215,7 @@ abstract class LMSDB_common implements LMSDBInterface
                     throw new RuntimeException('Could not load database schema!');
                 }
                 $version = $this->GetOne('SELECT keyvalue FROM dbinfo WHERE keytype = ?', [$keytype]);
-                if ($version !== null && $version !== false && empty($this->errors)) {
+                if ($version !== null && $version !== false && !$this->GetErrorCount()) {
                     $this->_upgrade_log_version($pluginclass, null, $version);
                 }
             } else {                 // database might be installed so don't miss any error
