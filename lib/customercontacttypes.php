@@ -11,8 +11,12 @@ function format_customer_phone($contact)
 {
     return '<a href="?m=messageadd&customerid='  . $contact['customerid'] . '&type=' . MSG_SMS . '&contactid=' . $contact['id'] . '">'
         . '<i class="lms-ui-icon-quick-send"></i></a>'
-        . '&nbsp;<a class="phone_number" href="tel:' . htmlspecialchars($contact['contact']) . '">' . htmlspecialchars($contact['contact']) . '</a>&nbsp;'
-        . Utils::createCallPhoneUrl($contact['contact']);
+        . '&nbsp;' . LMSSmartyPlugins::phoneFunction([
+            'number' => $contact['contact'],
+            'icon' => false,
+            'clipboard_button' => false,
+            'call_button' => true,
+        ], null);
 }
 
 function format_customer_email($contact)
