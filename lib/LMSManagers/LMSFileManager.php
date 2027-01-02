@@ -9,6 +9,10 @@
 
 class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 {
+    // Managers sharing a connection also share its pending attachment deletions.
+    private static ?WeakMap $pendingAttachments = null;
+    private bool $containerLockHeld = false;
+
     public function checkFileContainerPermission($containerType, $containerId, $fileId = null)
     {
         if (!isset(FILE_CONTAINER_TYPE_PRIVILEGES[$containerType])) {
@@ -261,36 +265,21 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         }
     }
 
-    /**
-     * @param array $params
-     *      description - string - container description
-     *      files - array() of file description structures
-     *          if 'data' component of file structure is defined then we treat it as file contents
-     *      type - string - type of assigned resource (customerid, netdevid, netnodeid, etc.)
-     */
-    private function attachmentLockNames(array $md5sums)
+    public function AcquireAttachmentLocks(): bool
     {
-        $names = [];
-        foreach ($md5sums as $md5sum) {
-            if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
-                return false;
-            }
-            $names[] = 'lms-attachment:' . $md5sum;
-        }
-        return $names;
+        return $this->db->LockByHandle('lms-attachment', LMSDB::LOCK_SESSION);
     }
 
-    public function AcquireAttachmentLocks(array $md5sums): bool
+    public function ReleaseAttachmentLocks()
     {
-        $names = $this->attachmentLockNames($md5sums);
-        return $names !== false && $this->db->AcquireNamedLocks($names);
+        $this->db->UnLockByHandle('lms-attachment');
     }
 
-    public function ReleaseAttachmentLocks(array $md5sums)
+    public function releaseFileContainerLock(): void
     {
-        $names = $this->attachmentLockNames($md5sums);
-        if ($names !== false) {
-            $this->db->ReleaseNamedLocks($names);
+        if ($this->containerLockHeld) {
+            $this->ReleaseAttachmentLocks();
+            $this->containerLockHeld = false;
         }
     }
 
@@ -300,37 +289,82 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
      */
     public function ScheduleAttachmentCleanup($md5sum, bool $document = false)
     {
-        $names = $this->attachmentLockNames([$md5sum]);
-        if ($names === false) {
+        if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
             return;
         }
 
-        $this->db->AfterCommit(function () use ($md5sum, $document) {
-            if (!$this->AcquireAttachmentLocks([$md5sum])) {
-                // An orphan is preferable to unlinking a referenced file.
-                error_log('LMS: cannot lock attachment for cleanup: ' . $md5sum);
-                return;
-            }
-
-            try {
-                $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
-                $documents = $document_manager->DocumentAttachmentExists($md5sum);
-                $files = $this->FileExists($md5sum);
-                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
-                if ((string) $documents === '0') {
-                    if ($document) {
-                        @unlink($name . '.pdf');
-                    }
-                    if ((string) $files === '0') {
-                        @unlink($name);
-                    }
-                }
-            } finally {
-                $this->ReleaseAttachmentLocks([$md5sum]);
-            }
-        }, $names[0] . ($document ? ':document' : ':file'));
+        self::$pendingAttachments ??= new WeakMap();
+        self::$pendingAttachments[$this->db] ??= [];
+        self::$pendingAttachments[$this->db][$md5sum] = $document
+            || (self::$pendingAttachments[$this->db][$md5sum] ?? false);
     }
 
+    public function rollbackAttachmentChanges(): void
+    {
+        unset(self::$pendingAttachments[$this->db]);
+        $this->db->RollbackTrans();
+    }
+
+    public function commitAttachmentChanges(?int $errorCount = null): bool
+    {
+        if ($errorCount !== null && $this->db->GetErrorCount() !== $errorCount) {
+            $this->rollbackAttachmentChanges();
+            return false;
+        }
+
+        // Detach the batch even if COMMIT fails or throws.
+        $attachments = self::$pendingAttachments[$this->db] ?? [];
+        unset(self::$pendingAttachments[$this->db]);
+        $committed = false;
+        try {
+            $committed = $this->db->CommitTrans() !== false;
+        } finally {
+            if (!$committed) {
+                $this->db->RollbackTrans();
+            }
+        }
+
+        if ($committed && $attachments) {
+            $this->deleteAttachments($attachments);
+        }
+
+        return $committed;
+    }
+
+    private function deleteAttachments(array $attachments): void
+    {
+        if (!$this->AcquireAttachmentLocks()) {
+            error_log('LMS: cannot lock attachments for cleanup');
+            return;
+        }
+
+        try {
+            $document_manager = new LMSDocumentManager($this->db, $this->auth, $this->cache, $this->syslog);
+            foreach ($attachments as $md5sum => $document) {
+                if ((string) $document_manager->DocumentAttachmentExists($md5sum) !== '0') {
+                    continue;
+                }
+
+                $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
+                if ($document) {
+                    @unlink($name . '.pdf');
+                }
+                if ((string) $this->FileExists($md5sum) === '0') {
+                    @unlink($name);
+                }
+            }
+        } finally {
+            $this->ReleaseAttachmentLocks();
+        }
+    }
+
+    /**
+     * @param array $params
+     *      description - string - container description
+     *      files - array() of file description structures
+     *          if 'data' component of file structure is defined then we treat it as file contents
+     *      type - string - type of assigned resource (customerid, netdevid, netnodeid, etc.)
+     */
     public function AddFileContainer(array $params)
     {
         if (!isset($params['type'], $params['resourceid'], FILE_CONTAINER_TYPE_PRIVILEGES[$params['type']])
@@ -344,14 +378,17 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         }
         unset($file);
 
-        $md5sums = array_column($files, 'md5sum');
-        if (!$this->AcquireAttachmentLocks($md5sums)) {
+        $ownTransaction = $params['ownTransaction'] ?? true;
+        if (($ownTransaction || !$this->containerLockHeld) && !$this->AcquireAttachmentLocks()) {
             die(trans('Cannot lock attachment files!'));
         }
+        if (!$ownTransaction) {
+            // The caller releases this lock once, after its transaction ends.
+            $this->containerLockHeld = true;
+        }
 
-        $ownTransaction = $params['ownTransaction'] ?? true;
         if ($ownTransaction && $this->db->BeginTrans() === false) {
-            $this->ReleaseAttachmentLocks($md5sums);
+            $this->ReleaseAttachmentLocks();
             return false;
         }
 
@@ -401,7 +438,9 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
             $error = $e->getMessage();
         } finally {
-            $this->ReleaseAttachmentLocks($md5sums);
+            if ($ownTransaction) {
+                $this->ReleaseAttachmentLocks();
+            }
         }
 
         if ($error !== null) {
@@ -411,13 +450,17 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
     }
 
     /**
-     * The caller must hold the digest lock until the reference is committed.
+     * The caller must hold the attachment lock until the reference is committed.
      * Never overwrite a shared blob. Verify size and SHA-256 even for an
      * existing orphan, and publish new contents by an atomic same-directory
      * rename, so a failed copy cannot leave a partial canonical file.
      */
     public function StoreAttachmentFile($md5sum, $source, $data = null)
     {
+        if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+            return trans('Cannot save file container!');
+        }
+
         $path = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2);
         $name = $path . DIRECTORY_SEPARATOR . $md5sum;
         $error = trans('Can\'t save file in "$a" directory!', $path);
@@ -501,10 +544,6 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
 
     public function DeleteFileFromContainer($containerId, $fileId)
     {
-        if ($this->db->BeginTrans() === false) {
-            return false;
-        }
-
         $params = [$containerId, $fileId];
         $md5sum = $this->db->GetOne(
             'SELECT f.md5sum
@@ -517,7 +556,6 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         );
 
         if (!$md5sum) {
-            $this->db->RollbackTrans();
             return false;
         }
 
@@ -526,11 +564,8 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $params
         );
         if ($deletedFiles !== 1) {
-            $this->db->RollbackTrans();
             return false;
         }
-
-        $this->DeleteFileByMD5SUM($md5sum);
 
         $deletedContainers = $this->db->Execute(
             'DELETE FROM filecontainers
@@ -539,15 +574,10 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$containerId]
         );
         if ($deletedContainers === false) {
-            $this->db->RollbackTrans();
             return false;
         }
 
-        if ($this->db->CommitTrans() === false) {
-            $this->db->RollbackTrans();
-            return false;
-        }
-
+        $this->DeleteFileByMD5SUM($md5sum);
         return true;
     }
 
@@ -563,6 +593,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             return null;
         }
 
+        $errorCount = $this->db->GetErrorCount();
         if ($ownTransaction && $this->db->BeginTrans() === false) {
             return false;
         }
@@ -574,7 +605,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$resourceid]
         ) === false) {
             if ($ownTransaction) {
-                $this->db->RollbackTrans();
+                $this->rollbackAttachmentChanges();
             }
             return false;
         }
@@ -584,7 +615,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         if (!empty($ids)) {
             if ($this->db->Execute('SELECT md5sum FROM files WHERE containerid IN ? FOR UPDATE', [$ids]) === false) {
                 if ($ownTransaction) {
-                    $this->db->RollbackTrans();
+                    $this->rollbackAttachmentChanges();
                 }
                 return false;
             }
@@ -593,7 +624,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $deleted = $this->db->Execute('DELETE FROM filecontainers WHERE id IN ?', [$ids]);
             if ($deleted === false) {
                 if ($ownTransaction) {
-                    $this->db->RollbackTrans();
+                    $this->rollbackAttachmentChanges();
                 }
                 return false;
             }
@@ -603,8 +634,7 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             }
         }
 
-        if ($ownTransaction && $this->db->CommitTrans() === false) {
-            $this->db->RollbackTrans();
+        if ($ownTransaction && !$this->commitAttachmentChanges($errorCount)) {
             return false;
         }
 

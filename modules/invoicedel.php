@@ -47,7 +47,10 @@ foreach ($ids as $id) {
         $refdocs = null;
     }
 
-    $DB->BeginTrans();
+    $errorCount = $DB->GetErrorCount();
+    if ($DB->BeginTrans() === false) {
+        die(trans('Database errors occurred!'));
+    }
 
     $LMS->InvoiceDelete($id);
     if (!empty($refdocs)) {
@@ -56,7 +59,9 @@ foreach ($ids as $id) {
         }
     }
 
-    $DB->CommitTrans();
+    if (!$LMS->commitAttachmentChanges($errorCount)) {
+        die(trans('Database errors occurred!'));
+    }
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);

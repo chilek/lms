@@ -17,9 +17,11 @@ interface LMSFileManagerInterface
 
     public function GetZippedFileContainer($id);
 
-    public function AcquireAttachmentLocks(array $md5sums): bool;
+    public function AcquireAttachmentLocks(): bool;
 
-    public function ReleaseAttachmentLocks(array $md5sums);
+    public function ReleaseAttachmentLocks();
+
+    public function releaseFileContainerLock(): void;
 
     public function ScheduleAttachmentCleanup($md5sum, bool $document = false);
 
@@ -27,6 +29,11 @@ interface LMSFileManagerInterface
 
     public function UpdateFileContainer(array $params);
 
+    public function commitAttachmentChanges(?int $errorCount = null): bool;
+
+    public function rollbackAttachmentChanges(): void;
+
+    /** The caller must start the transaction and commit or roll back attachment changes. */
     public function DeleteFileFromContainer($containerId, $fileId);
 
     public function DeleteFileContainer($id);

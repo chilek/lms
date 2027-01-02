@@ -617,7 +617,10 @@ switch ($action) {
             die('Fatal error: couldn\'t get quote for ' . htmlspecialchars($invoice['currency']) . ' currency!<br>');
         }
 
-        $DB->BeginTrans();
+        $errorCount = $DB->GetErrorCount();
+        if ($DB->BeginTrans() === false) {
+            die(trans('Database errors occurred!'));
+        }
 
 /*
         $tables = array('documents', 'cash', 'invoicecontents', 'numberplans', 'divisions', 'vdivisions',
@@ -743,7 +746,9 @@ switch ($action) {
 
         $DB->UnLockByHandle(LOCK_INVOICE_NUMBER);
 
-        $DB->CommitTrans();
+        if (!$LMS->commitAttachmentChanges($errorCount)) {
+            die(trans('Database errors occurred!'));
+        }
 
         $SESSION->remove('invoicecontents', true);
         $SESSION->remove('invoicecustomer', true);

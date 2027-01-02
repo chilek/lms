@@ -236,7 +236,11 @@ if (isset($_POST['document'])) {
     }
 
     if (!$error && !$warning) {
-        $DB->BeginTrans();
+        $errorCount = $DB->GetErrorCount();
+        if ($DB->BeginTrans() === false) {
+            $LMS->ReleaseAttachmentLocks();
+            die(trans('Database errors occurred!'));
+        }
 
         $fullnumber = docnumber(array(
             'number' => $documentedit['number'],
@@ -311,7 +315,8 @@ if (isset($_POST['document'])) {
                         [$attachmentid, $documentedit['id']]
                     );
                     if ($deleted === false) {
-                        $DB->RollbackTrans();
+                        $LMS->rollbackAttachmentChanges();
+                        $LMS->ReleaseAttachmentLocks();
                         die(trans('Cannot delete file!'));
                     }
                     if ($deleted) {
@@ -334,7 +339,13 @@ if (isset($_POST['document'])) {
 
         $LMS->AddDocumentAttachments($documentedit['id'], $files);
 
-        $DB->CommitTrans();
+        $committed = $LMS->commitAttachmentChanges($errorCount);
+
+        $LMS->ReleaseAttachmentLocks();
+
+        if (!$committed) {
+            die(trans('Database errors occurred!'));
+        }
 
         if ($closing && !$document['closed']) {
             $LMS->CommitDocuments(array($documentedit['id']), false, false);
@@ -342,6 +353,9 @@ if (isset($_POST['document'])) {
 
         $SESSION->redirect_to_history_entry();
     } else {
+        if (!$error) {
+            $LMS->ReleaseAttachmentLocks();
+        }
         $document['title'] = $documentedit['title'];
         $document['type'] = $documentedit['type'];
         $document['description'] = $documentedit['description'];

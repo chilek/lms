@@ -3084,8 +3084,9 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
      */
     public function deleteCustomerPermanent($id, $transaction = true)
     {
-        if ($transaction) {
-            $this->db->BeginTrans();
+        $errorCount = $this->db->GetErrorCount();
+        if ($transaction && $this->db->BeginTrans() === false) {
+            return false;
         }
 
         // Remove customer addresses
@@ -3122,8 +3123,8 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             $this->syslog->AddMessage(SYSLOG::RES_CUST, SYSLOG::OPER_DELETE, array(SYSLOG::RES_CUST => $id));
         }
 
-        if ($transaction) {
-            $this->db->CommitTrans();
+        if ($transaction && !(new LMSFileManager($this->db))->commitAttachmentChanges($errorCount)) {
+            return false;
         }
 
         return $result;

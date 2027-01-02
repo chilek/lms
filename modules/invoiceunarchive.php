@@ -37,8 +37,14 @@ if (empty($ids)) {
     $SESSION->redirect($_SERVER['HTTP_REFERER']);
 }
 
-foreach ($ids as $id) {
-    $LMS->DeleteArchiveTradeDocument($id);
+$errorCount = $DB->GetErrorCount();
+if ($DB->BeginTrans() !== false) {
+    foreach ($ids as $id) {
+        $LMS->DeleteArchiveTradeDocument($id);
+    }
+    if (!$LMS->commitAttachmentChanges($errorCount)) {
+        die(trans('Database errors occurred!'));
+    }
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);
