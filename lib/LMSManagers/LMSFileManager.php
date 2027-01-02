@@ -537,12 +537,8 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         $this->ScheduleAttachmentCleanup($md5sum);
     }
 
-    public function DeleteFileFromContainer($containerId, $fileId, bool $ownTransaction = true)
+    public function DeleteFileFromContainer($containerId, $fileId)
     {
-        if ($ownTransaction && $this->db->BeginTrans() === false) {
-            return false;
-        }
-
         $params = [$containerId, $fileId];
         $md5sum = $this->db->GetOne(
             'SELECT f.md5sum
@@ -555,9 +551,6 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
         );
 
         if (!$md5sum) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
             return false;
         }
 
@@ -566,9 +559,6 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             $params
         );
         if ($deletedFiles !== 1) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
             return false;
         }
 
@@ -579,14 +569,11 @@ class LMSFileManager extends LMSManager implements LMSFileManagerInterface
             [$containerId]
         );
         if ($deletedContainers === false) {
-            if ($ownTransaction) {
-                $this->db->RollbackTrans();
-            }
             return false;
         }
 
         $this->DeleteFileByMD5SUM($md5sum);
-        return !$ownTransaction || $this->commitAttachmentChanges();
+        return true;
     }
 
     public function DeleteFileContainer($id)

@@ -33,7 +33,8 @@ interface LMSFileManagerInterface
 
     public function rollbackAttachmentChanges(): void;
 
-    public function DeleteFileFromContainer($containerId, $fileId, bool $ownTransaction = true);
+    /** The caller must start the transaction and commit or roll back attachment changes. */
+    public function DeleteFileFromContainer($containerId, $fileId);
 
     public function DeleteFileContainer($id);
 

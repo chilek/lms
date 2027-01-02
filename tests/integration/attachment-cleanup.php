@@ -92,20 +92,22 @@ try {
     $documents = new LMSDocumentManager($db);
 
     $path = fixture($db, 1, 'single');
+    check($db->BeginTrans() !== false, 'Begin single file deletion');
     check($lms->DeleteFileFromContainer(1, 1), 'Delete single file');
-    check(!file_exists($path) && $manager->FileExists(basename($path)) === '0', 'Own COMMIT');
-    echo "PASS own COMMIT\n";
+    check(is_file($path) && $lms->commitAttachmentChanges(), 'Commit single file deletion');
+    check(!file_exists($path) && $db->GetOne('SELECT COUNT(*) FROM filecontainers') === '0', 'Empty container');
+    echo "PASS single file and empty container\n";
 
     $path = fixture($db, 2, 'external');
     $db->BeginTrans();
-    check($lms->DeleteFileFromContainer(2, 2, false), 'Delete in outer transaction');
+    check($lms->DeleteFileFromContainer(2, 2), 'Delete in outer transaction');
     check(is_file($path) && $manager->FileExists(basename($path)) === '0', 'Before COMMIT');
     check($manager->commitAttachmentChanges() && !file_exists($path), 'After COMMIT');
     echo "PASS outer COMMIT across managers\n";
 
     $path = fixture($db, 3, 'rollback');
     $db->BeginTrans();
-    check($manager->DeleteFileFromContainer(3, 3, false) && is_file($path), 'Before rollback');
+    check($manager->DeleteFileFromContainer(3, 3) && is_file($path), 'Before rollback');
     $lms->rollbackAttachmentChanges();
     check(is_file($path) && $manager->FileExists(basename($path)) === '1', 'Rollback restored row');
     // Make a leaked queue entry observable on the next unrelated commit.
@@ -116,7 +118,9 @@ try {
 
     $path = fixture($db, 4, 'failed commit');
     check($db->Execute('INSERT INTO pinned VALUES (4)') === 1, 'Deferred constraint');
-    check(!$lms->DeleteFileFromContainer(4, 4), 'Expected deferred COMMIT failure');
+    check($db->BeginTrans() !== false, 'Begin deferred constraint test');
+    check($lms->DeleteFileFromContainer(4, 4) && is_file($path), 'Delete before deferred check');
+    check(!$lms->commitAttachmentChanges(), 'Expected deferred COMMIT failure');
     check(is_file($path) && $manager->FileExists(basename($path)) === '1', 'Failed COMMIT removed file');
     echo "PASS failed COMMIT (deferred foreign key)\n";
 
@@ -136,8 +140,10 @@ try {
     $throwing = database(ThrowingCommitDatabase::class);
     $path = fixture($throwing, 12, 'throwing commit');
     $files = new LMSFileManager($throwing);
+    check($throwing->BeginTrans() !== false, 'Begin throwing commit test');
+    check($files->DeleteFileFromContainer(12, 12), 'Delete before throwing commit');
     try {
-        $files->DeleteFileFromContainer(12, 12);
+        $files->commitAttachmentChanges();
         throw new RuntimeException('Exception missing');
     } catch (RuntimeException $e) {
         check($e->getMessage() === 'Simulated commit exception', $e->getMessage());
@@ -180,7 +186,7 @@ try {
     check($db->Execute('INSERT INTO documentattachments VALUES (3, 9, ?)', [basename($path)]) === 1, 'Document');
     $db->BeginTrans();
     check($documents->deleteDocumentAttachments(9), 'Queue document');
-    check($lms->DeleteFileFromContainer(9, 9, false), 'Queue file');
+    check($lms->DeleteFileFromContainer(9, 9), 'Queue file');
     $other = database();
     $other->BeginTrans();
     check((new LMSFileManager($other))->commitAttachmentChanges() && is_file($path), 'Wrong connection');

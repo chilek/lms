@@ -5312,9 +5312,9 @@ class LMS
         $this->getFileManager()->rollbackAttachmentChanges();
     }
 
-    public function DeleteFileFromContainer($containerId, $fileId, bool $ownTransaction = true)
+    public function DeleteFileFromContainer($containerId, $fileId)
     {
-        return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId, $ownTransaction);
+        return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId);
     }
 
     public function DeleteFileContainer($id)

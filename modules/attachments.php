@@ -94,7 +94,20 @@ if (isset($_GET['attachmentaction'])) {
                 access_denied();
             }
 
-            if (!$LMS->DeleteFileFromContainer($containerId, $fileId)) {
+            if ($DB->BeginTrans() === false) {
+                die(trans('Cannot delete file!'));
+            }
+
+            $deleted = false;
+            try {
+                $deleted = $LMS->DeleteFileFromContainer($containerId, $fileId);
+            } finally {
+                if (!$deleted) {
+                    $LMS->rollbackAttachmentChanges();
+                }
+            }
+
+            if (!$deleted || !$LMS->commitAttachmentChanges()) {
                 die(trans('Cannot delete file!'));
             }
             break;
