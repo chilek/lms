@@ -1282,6 +1282,7 @@ $payments = $DB->GetAll(
 if ($DB->BeginTrans() === false) {
     exit(1);
 }
+$attachmentLocks = 0;
 if (!$DB->DeferCustomerBalanceUpdates()) {
     $DB->RollbackTrans();
     exit(1);
@@ -2287,6 +2288,9 @@ foreach ($assigns as $assign) {
                             }
 
                             $error = $LMS->AddDocumentFileAttachments($files);
+                            if (empty($error)) {
+                                $attachmentLocks++;
+                            }
 
                             if (!empty($file) && file_exists($file)) {
                                 @unlink($file);
@@ -2710,12 +2714,16 @@ if ($delete_old_assignments_after_days) {
 // clear voip tariff rule states
 $DB->Execute("DELETE FROM voip_rule_states");
 
-if ($test) {
+$refreshFailed = !$test && !$DB->RefreshDeferredCustomerBalances();
+if ($test || $refreshFailed) {
     $DB->RollbackTrans();
 } else {
-    if (!$DB->RefreshDeferredCustomerBalances()) {
-        $DB->RollbackTrans();
-        exit(1);
-    }
     $DB->CommitTrans();
+}
+while ($attachmentLocks > 0) {
+    $LMS->ReleaseAttachmentLocks();
+    $attachmentLocks--;
+}
+if ($refreshFailed) {
+    exit(1);
 }

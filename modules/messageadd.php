@@ -1173,6 +1173,7 @@ if (isset($_POST['message']) && !isset($_GET['sent'])) {
         }
 
         $DB->CommitTrans();
+        $LMS->releaseFileContainerLock();
 
         $message['id'] = $msgid;
 

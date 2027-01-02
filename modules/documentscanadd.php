@@ -59,7 +59,11 @@ if (isset($_POST['documentscans'])) {
                     if (!empty($error)) {
                         die($error['files']);
                     }
-                    $LMS->AddDocumentAttachments($docid, [$file]);
+                    try {
+                        $LMS->AddDocumentAttachments($docid, [$file]);
+                    } finally {
+                        $LMS->ReleaseAttachmentLocks();
+                    }
                 }
             }
         }

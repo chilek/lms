@@ -1935,15 +1935,18 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                             if (!isset($lms)) {
                                 $lms = LMS::getInstance();
                             }
+                            $file_manager ??= new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
                             $result = $lms->SendDocuments(
                                 $docs,
                                 $userpanel ? 'userpanel' : 'frontend',
-                                ['currtime' => $currtime, 'ownTransaction' => false]
+                                ['currtime' => $currtime, 'ownTransaction' => false, 'file_manager' => $file_manager]
                             );
                             if ($userpanel) {
                                 $info = array_merge($info, $result['info']);
                                 $errors = array_merge($errors, $result['errors']);
                                 if (!empty($errors)) {
+                                    $this->db->RollbackTrans();
+                                    $file_manager->releaseFileContainerLock();
                                     return compact('info', 'errors');
                                 }
                             }
@@ -2072,6 +2075,9 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
         }
 
         $this->db->CommitTrans();
+        if (isset($file_manager)) {
+            $file_manager->releaseFileContainerLock();
+        }
 
         if ($userpanel) {
             return compact('info', 'errors');
@@ -2443,7 +2449,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $md5sum = md5($file['data']);
-        if (!$file_manager->AcquireAttachmentLocks([$md5sum])) {
+        if (!$file_manager->AcquireAttachmentLocks()) {
             return trans('Cannot lock attachment files!');
         }
 
@@ -2460,7 +2466,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
             return $error;
         } finally {
-            $file_manager->ReleaseAttachmentLocks([$md5sum]);
+            $file_manager->ReleaseAttachmentLocks();
         }
     }
 
@@ -2496,13 +2502,11 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     public function AddDocumentFileAttachments(array $files)
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
-        $md5sums = array_column($files, 'md5sum');
-        if (!$file_manager->AcquireAttachmentLocks($md5sums)) {
+        if (!$file_manager->AcquireAttachmentLocks()) {
             return ['files' => trans('Cannot lock attachment files!')];
         }
 
-        // Keep these locks across the separate AddDocumentAttachments call.
-        // If a transaction is already running, its commit/rollback owns them.
+        // The caller releases the session lock after storing the references.
         $error = [];
         $stat = stat(DOC_DIR);
         try {
@@ -2532,12 +2536,12 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 }
             }
         } catch (Throwable $e) {
-            $file_manager->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks();
             throw $e;
         }
 
         if (!empty($error)) {
-            $file_manager->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks();
         }
 
         return $error;
@@ -2547,14 +2551,16 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
     {
         $file_manager = new LMSFileManager($this->db, $this->auth, $this->cache, $this->syslog);
         $attachmentIds = [];
-        $md5sums = array_column($files, 'md5sum');
-        if (!$file_manager->AcquireAttachmentLocks($md5sums)) {
+        if (!$file_manager->AcquireAttachmentLocks()) {
             throw new RuntimeException(trans('Cannot lock attachment files!'));
         }
 
         try {
             foreach ($files as $file) {
                 $md5sum = $file['md5sum'];
+                if (!is_string($md5sum) || !preg_match('/^[a-f0-9]{32}$/D', $md5sum)) {
+                    throw new RuntimeException(trans('Cannot save file container!'));
+                }
                 $name = DOC_DIR . DIRECTORY_SEPARATOR . substr($md5sum, 0, 2) . DIRECTORY_SEPARATOR . $md5sum;
                 clearstatcache(true, $name);
                 if (!is_file($name)) {
@@ -2594,7 +2600,7 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
 
             return $attachmentIds;
         } finally {
-            $file_manager->ReleaseAttachmentLocks($md5sums);
+            $file_manager->ReleaseAttachmentLocks();
         }
     }
 
@@ -3799,7 +3805,11 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                         ),
                     ),
                     $type,
-                    ['currtime' => $currtime, 'ownTransaction' => $ownTransaction ?? true]
+                    [
+                        'currtime' => $currtime,
+                        'ownTransaction' => $ownTransaction ?? true,
+                        'file_manager' => $file_manager ?? null,
+                    ]
                 );
             }
         }
