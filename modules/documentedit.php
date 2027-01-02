@@ -311,7 +311,7 @@ if (isset($_POST['document'])) {
                         [$attachmentid, $documentedit['id']]
                     );
                     if ($deleted === false) {
-                        $DB->RollbackTrans();
+                        $LMS->rollbackAttachmentChanges();
                         $LMS->ReleaseAttachmentLocks();
                         die(trans('Cannot delete file!'));
                     }
@@ -335,11 +335,11 @@ if (isset($_POST['document'])) {
 
         $LMS->AddDocumentAttachments($documentedit['id'], $files);
 
-        $DB->CommitTrans();
+        $committed = $LMS->commitAttachmentChanges();
 
         $LMS->ReleaseAttachmentLocks();
 
-        if ($closing && !$document['closed']) {
+        if ($committed && $closing && !$document['closed']) {
             $LMS->CommitDocuments(array($documentedit['id']), false, false);
         }
 

@@ -220,9 +220,9 @@ if (isset($resources['finances'])) {
     }
 
     if ($test) {
-        $DB->RollbackTrans();
-    } else {
-        $DB->CommitTrans();
+        $LMS->rollbackAttachmentChanges();
+    } elseif (!$LMS->commitAttachmentChanges()) {
+        exit(1);
     }
 }
 
@@ -283,9 +283,9 @@ if (isset($resources['customers'])) {
     }
 
     if ($test) {
-        $DB->RollbackTrans();
-    } else {
-        $DB->CommitTrans();
+        $LMS->rollbackAttachmentChanges();
+    } elseif (!$LMS->commitAttachmentChanges()) {
+        exit(1);
     }
 }
 

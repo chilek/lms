@@ -199,6 +199,6 @@ if (!empty($notes)) {
     }
 }
 
-$DB->CommitTrans();
+$LMS->commitAttachmentChanges();
 
 $SESSION->redirect_to_history_entry();

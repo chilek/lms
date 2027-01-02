@@ -5909,7 +5909,9 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
 
         $this->db->UnLockTables();
-        $this->db->CommitTrans();
+        if (!(new LMSFileManager($this->db))->commitAttachmentChanges()) {
+            return false;
+        }
 
         return intval($invoiceid);
     }

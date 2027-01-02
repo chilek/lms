@@ -3122,8 +3122,8 @@ class LMSCustomerManager extends LMSManager implements LMSCustomerManagerInterfa
             $this->syslog->AddMessage(SYSLOG::RES_CUST, SYSLOG::OPER_DELETE, array(SYSLOG::RES_CUST => $id));
         }
 
-        if ($transaction) {
-            $this->db->CommitTrans();
+        if ($transaction && !(new LMSFileManager($this->db))->commitAttachmentChanges()) {
+            return false;
         }
 
         return $result;

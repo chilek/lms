@@ -743,7 +743,7 @@ switch ($action) {
 
         $DB->UnLockByHandle(LOCK_INVOICE_NUMBER);
 
-        $DB->CommitTrans();
+        $LMS->commitAttachmentChanges();
 
         $SESSION->remove('invoicecontents', true);
         $SESSION->remove('invoicecustomer', true);

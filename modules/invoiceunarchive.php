@@ -37,8 +37,11 @@ if (empty($ids)) {
     $SESSION->redirect($_SERVER['HTTP_REFERER']);
 }
 
-foreach ($ids as $id) {
-    $LMS->DeleteArchiveTradeDocument($id);
+if ($DB->BeginTrans() !== false) {
+    foreach ($ids as $id) {
+        $LMS->DeleteArchiveTradeDocument($id);
+    }
+    $LMS->commitAttachmentChanges();
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);

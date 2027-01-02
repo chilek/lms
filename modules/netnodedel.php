@@ -28,7 +28,7 @@ $result = $LMS->NetNodeDelete($id, false);
 
 $LMS->CleanupProjects();
 
-$DB->CommitTrans();
+$result = $LMS->commitAttachmentChanges() && $result;
 
 if ($api) {
     if ($result) {

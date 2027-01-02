@@ -56,7 +56,7 @@ foreach ($ids as $id) {
         }
     }
 
-    $DB->CommitTrans();
+    $LMS->commitAttachmentChanges();
 }
 
 $SESSION->redirect($_SERVER['HTTP_REFERER']);

@@ -35,7 +35,7 @@ if (isset($_GET['id'])) {
                 AND NOT EXISTS (SELECT 1 FROM messageitems i WHERE i.messageid = messages.id)',
             array($id)
         );
-        $DB->CommitTrans();
+        $LMS->commitAttachmentChanges();
     }
 } elseif (isset($_POST['marks'])) {
     $ids = Utils::filterIntegers($_POST['marks']);
@@ -72,7 +72,7 @@ if (isset($_GET['id'])) {
                 $ids,
             )
         );
-        $DB->CommitTrans();
+        $LMS->commitAttachmentChanges();
     }
 }
 

@@ -3846,10 +3846,14 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                 throw new RuntimeException(trans('Cannot delete file!'));
             }
 
+            if (!$deleted) {
+                continue;
+            }
+
             $deletedAttachments++;
             $file_manager->ScheduleAttachmentCleanup($attachment['md5sum'], true);
 
-            if ($deleted && $this->syslog) {
+            if ($this->syslog) {
                 $args = [
                     SYSLOG::RES_DOCATTACH => $attachment['id'],
                     SYSLOG::RES_DOC => $docid,
@@ -3904,19 +3908,14 @@ class LMSDocumentManager extends LMSManager implements LMSDocumentManagerInterfa
                     $this->syslog->AddMessage(SYSLOG::RES_DOC, SYSLOG::OPER_DELETE, $args);
                 }
             }
-
-            if ($ownTransaction && $this->db->CommitTrans() === false) {
-                $this->db->RollbackTrans();
-                return false;
-            }
         } catch (Throwable $e) {
             if ($ownTransaction) {
-                $this->db->RollbackTrans();
+                (new LMSFileManager($this->db))->rollbackAttachmentChanges();
             }
             throw $e;
         }
 
-        return true;
+        return !$ownTransaction || (new LMSFileManager($this->db))->commitAttachmentChanges();
     }
 
     public function CopyDocumentPermissions($src_userid, $dst_userid)

@@ -5302,9 +5302,19 @@ class LMS
         $this->getFileManager()->ScheduleAttachmentCleanup($md5sum, $document);
     }
 
-    public function DeleteFileFromContainer($containerId, $fileId)
+    public function commitAttachmentChanges(): bool
     {
-        return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId);
+        return $this->getFileManager()->commitAttachmentChanges();
+    }
+
+    public function rollbackAttachmentChanges(): void
+    {
+        $this->getFileManager()->rollbackAttachmentChanges();
+    }
+
+    public function DeleteFileFromContainer($containerId, $fileId, bool $ownTransaction = true)
+    {
+        return $this->getFileManager()->DeleteFileFromContainer($containerId, $fileId, $ownTransaction);
     }
 
     public function DeleteFileContainer($id)

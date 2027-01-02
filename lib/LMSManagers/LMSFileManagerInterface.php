@@ -29,7 +29,11 @@ interface LMSFileManagerInterface
 
     public function UpdateFileContainer(array $params);
 
-    public function DeleteFileFromContainer($containerId, $fileId);
+    public function commitAttachmentChanges(): bool;
+
+    public function rollbackAttachmentChanges(): void;
+
+    public function DeleteFileFromContainer($containerId, $fileId, bool $ownTransaction = true);
 
     public function DeleteFileContainer($id);
 
