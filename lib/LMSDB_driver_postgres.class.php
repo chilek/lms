@@ -330,6 +330,11 @@ class LMSDB_driver_postgres extends LMSDB_common implements LMSDBDriverInterface
      */
     public function _driver_committrans()
     {
+        if ($this->_dblink && pg_transaction_status($this->_dblink) === PGSQL_TRANSACTION_INERROR) {
+            $this->Execute('ROLLBACK');
+            return false;
+        }
+
         return $this->Execute('COMMIT');
     }
 
