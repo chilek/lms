@@ -481,15 +481,18 @@ abstract class LMSDB_common implements LMSDBInterface
     public function UnLockAllByHandle(?int $type = null): void
     {
         foreach ($this->locks as $lockType => $locks) {
-            if (empty($locks) && !empty($type) && $type !== $lockType) {
+            if (isset($type) && $type !== $lockType) {
                 continue;
             }
 
             foreach (array_keys($locks) as $handle) {
-                $this->UnLockByHandle($handle);
+                while (isset($this->locks[$lockType][$handle])) {
+                    if (!$this->_driver_unlockbyhandle($handle, $lockType)) {
+                        break;
+                    }
+                }
             }
         }
-        unset($locks);
     }
 
     public function GetDBVersion()
