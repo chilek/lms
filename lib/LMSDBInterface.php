@@ -107,6 +107,8 @@ interface LMSDBInterface
 
     public function GetDebug();
 
+    public function RunSchemaUpgrade(callable $callback);
+
     public function UpgradeDb($dbver = DBVERSION, $pluginclass = null, $libdir = null, $docdir = null);
 
     public function getUpgradeErrors();

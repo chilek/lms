@@ -996,20 +996,25 @@ abstract class LMSDB_common implements LMSDBInterface
             $this->errors = $errors;
 
             // The lock must survive commits between migration files.
-            $postgres = $this->_dbtype == LMSDB::POSTGRESQL;
-            $handle = 'lms.upgrade.' . md5($this->_dbname);
-            $locked = $this->LockByHandle($handle, LMSDB::LOCK_SESSION);
-            if (!$locked) {
-                throw new RuntimeException('Could not acquire database upgrade lock');
-            }
-
-            try {
-                return $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir);
-            } finally {
-                $this->UnLockByHandle($handle);
-            }
+            return $this->RunSchemaUpgrade(
+                fn () => $this->_upgrade_schema($keytype, $dbver, $pluginclass, $libdir, $docdir)
+            );
         } finally {
             $this->_warnings = $warnings;
+        }
+    }
+
+    public function RunSchemaUpgrade(callable $callback)
+    {
+        $handle = 'lms.upgrade.' . md5($this->_dbname);
+        if (!$this->LockByHandle($handle, LMSDB::LOCK_SESSION)) {
+            throw new RuntimeException('Could not acquire database upgrade lock');
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $this->UnLockByHandle($handle);
         }
     }
 
