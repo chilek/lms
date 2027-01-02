@@ -4356,6 +4356,29 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         }
     }
 
+    public function DeferCustomerBalanceUpdates(): bool
+    {
+        if ($this->db->GetDbType() !== LMSDB::POSTGRESQL) {
+            return true;
+        }
+
+        return $this->db->GetOne('SELECT customerbalances_defer_updates()') === 't';
+    }
+
+    public function RefreshDeferredCustomerBalances(): bool
+    {
+        if ($this->db->GetDbType() !== LMSDB::POSTGRESQL) {
+            return true;
+        }
+
+        $state = $this->db->GetOne("SELECT current_setting('lms.customer_balance_updates', true)");
+        if ($state !== 'dirty') {
+            return $state === 'deferred';
+        }
+
+        return $this->db->Execute('SELECT customerbalances_refresh()') !== false;
+    }
+
     public function AddBalance($addbalance)
     {
         if (isset($addbalance['sourceid']) && $addbalance['sourceid'] == -1) {

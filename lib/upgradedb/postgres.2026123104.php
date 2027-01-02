@@ -1,0 +1,86 @@
+<?php
+
+/*
+ *  Copyright (C) LMS Developers
+ *
+ *  SPDX-License-Identifier: GPL-2.0-only
+ *  See LICENSE.md and COPYRIGHTS.md.
+ *
+ */
+
+$this->Execute(<<<'SQL'
+CREATE OR REPLACE FUNCTION customerbalances_defer_updates()
+    RETURNS boolean
+    LANGUAGE plpgsql
+    SET lock_timeout = '1s'
+AS $$
+BEGIN
+    IF NOT pg_try_advisory_xact_lock(hashtext('lms.customerbalances.billing'), 0) THEN
+        RETURN false;
+    END IF;
+    PERFORM pg_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0);
+    PERFORM set_config('lms.customer_balance_updates', 'deferred', true);
+    RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION customerbalances_lock_source_write()
+    RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF TG_OP = 'TRUNCATE' THEN
+        IF NOT pg_try_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0) THEN
+            RAISE EXCEPTION USING ERRCODE = '55P03',
+                MESSAGE = 'Unable to truncate while customer balances are being updated.';
+        END IF;
+    ELSE
+        PERFORM pg_advisory_xact_lock_shared(hashtext('lms.customerbalances.rebuild'), 0);
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS cash_customerbalances_source_write_trigger ON cash;
+CREATE TRIGGER cash_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON cash
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+DROP TRIGGER IF EXISTS receiptcontents_customerbalances_source_write_trigger ON receiptcontents;
+CREATE TRIGGER receiptcontents_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON receiptcontents
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+DROP TRIGGER IF EXISTS cashregs_customerbalances_source_write_trigger ON cashregs;
+CREATE TRIGGER cashregs_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON cashregs
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+DROP TRIGGER IF EXISTS customers_customerbalances_source_write_trigger ON customers;
+CREATE TRIGGER customers_customerbalances_source_write_trigger
+    BEFORE UPDATE OF id OR DELETE OR TRUNCATE ON customers
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+CREATE OR REPLACE FUNCTION customerbalances_refresh()
+    RETURNS void
+    LANGUAGE plpgsql
+    SET lock_timeout = '1s'
+AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0);
+    DELETE FROM customerbalances;
+    INSERT INTO customerbalances (customerid, balance) (
+        SELECT
+            cash.customerid,
+            COALESCE(SUM(CASE WHEN COALESCE(cr.balanceexclude, 0) = 0
+                THEN cash.value * currencyvalue ELSE 0 END), 0)
+        FROM cash
+        LEFT JOIN receiptcontents rc ON rc.docid = cash.docid AND rc.itemid = cash.itemid
+        LEFT JOIN cashregs cr ON cr.id = rc.regid
+        WHERE cash.customerid IS NOT NULL
+        GROUP BY cash.customerid
+    );
+END;
+$$;
+SQL
+);

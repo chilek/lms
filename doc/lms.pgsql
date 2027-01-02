@@ -4224,13 +4224,61 @@ CREATE TRIGGER cash_customerbalances_update_trigger AFTER INSERT OR UPDATE OR DE
 CREATE TRIGGER cash_customerbalances_truncate_trigger AFTER TRUNCATE ON cash
     EXECUTE PROCEDURE customerbalances_update();
 
-CREATE OR REPLACE FUNCTION customerbalances_refresh()
-    RETURNS void
+CREATE OR REPLACE FUNCTION customerbalances_defer_updates()
+    RETURNS boolean
+    LANGUAGE plpgsql
+    SET lock_timeout = '1s'
+AS $$
+BEGIN
+    IF NOT pg_try_advisory_xact_lock(hashtext('lms.customerbalances.billing'), 0) THEN
+        RETURN false;
+    END IF;
+    PERFORM pg_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0);
+    PERFORM set_config('lms.customer_balance_updates', 'deferred', true);
+    RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION customerbalances_lock_source_write()
+    RETURNS trigger
     LANGUAGE plpgsql
 AS $$
 BEGIN
-    -- Keep the source rows stable throughout the maintenance rebuild.
-    LOCK TABLE cash, receiptcontents, cashregs IN SHARE MODE;
+    IF TG_OP = 'TRUNCATE' THEN
+        IF NOT pg_try_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0) THEN
+            RAISE EXCEPTION USING ERRCODE = '55P03',
+                MESSAGE = 'Unable to truncate while customer balances are being updated.';
+        END IF;
+    ELSE
+        PERFORM pg_advisory_xact_lock_shared(hashtext('lms.customerbalances.rebuild'), 0);
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER cash_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON cash
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+CREATE TRIGGER receiptcontents_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON receiptcontents
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+CREATE TRIGGER cashregs_customerbalances_source_write_trigger
+    BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE ON cashregs
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+CREATE TRIGGER customers_customerbalances_source_write_trigger
+    BEFORE UPDATE OF id OR DELETE OR TRUNCATE ON customers
+    FOR EACH STATEMENT EXECUTE PROCEDURE customerbalances_lock_source_write();
+
+CREATE OR REPLACE FUNCTION customerbalances_refresh()
+    RETURNS void
+    LANGUAGE plpgsql
+    SET lock_timeout = '1s'
+AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtext('lms.customerbalances.rebuild'), 0);
     DELETE FROM customerbalances;
     INSERT INTO customerbalances (customerid, balance) (
         SELECT
@@ -5088,6 +5136,6 @@ INSERT INTO netdevicemodels (name, alternative_name, netdeviceproducerid) VALUES
 ('XR7', 'XR7 MINI PCI PCBA', 2),
 ('XR9', 'MINI PCI 600MW 900MHZ', 2);
 
-INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123100');
+INSERT INTO dbinfo (keytype, keyvalue) VALUES ('dbversion', '2026123104');
 
 COMMIT;
