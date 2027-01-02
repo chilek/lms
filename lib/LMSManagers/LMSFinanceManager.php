@@ -4362,7 +4362,7 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
             return true;
         }
 
-        return $this->db->Execute("SELECT set_config('lms.customer_balance_updates', 'deferred', true)") !== false;
+        return $this->db->GetOne('SELECT customerbalances_defer_updates()') === 't';
     }
 
     public function RefreshDeferredCustomerBalances(): bool
@@ -4374,11 +4374,6 @@ class LMSFinanceManager extends LMSManager implements LMSFinanceManagerInterface
         $state = $this->db->GetOne("SELECT current_setting('lms.customer_balance_updates', true)");
         if ($state !== 'dirty') {
             return $state === 'deferred';
-        }
-
-        // Do not wait for a competing writer while holding billing's own write locks.
-        if ($this->db->Execute('LOCK TABLE cash, receiptcontents, cashregs IN SHARE MODE NOWAIT') === false) {
-            return false;
         }
 
         return $this->db->Execute('SELECT customerbalances_refresh()') !== false;
